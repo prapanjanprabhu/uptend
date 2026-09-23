@@ -65,14 +65,18 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
         <div style={{ marginTop: 16 }}>
           <p className="healer-card-description">
             Deployment <code>{deploymentId}</code> — status: <strong>{detail.status}</strong>
-            {detail.instance && (
-              <>
-                {" "}
-                · instance <strong>{detail.instance.status}</strong> on port{" "}
-                <strong>{detail.instance.port}</strong>
-                {detail.instance.service_name && <> ({detail.instance.service_name})</>}
-              </>
-            )}
+            {(() => {
+              const first = detail.instances[0];
+              return (
+                first && (
+                  <>
+                    {" "}
+                    · instance <strong>{first.status}</strong> on port <strong>{first.port}</strong>
+                    {first.service_name && <> ({first.service_name})</>}
+                  </>
+                )
+              );
+            })()}
           </p>
           <ul className="healer-issue-list">
             {detail.steps.map((step, index) => (
