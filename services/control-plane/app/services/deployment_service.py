@@ -245,7 +245,7 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
 
 
 def _build_deploy_release_payload(
-    application: Application, release: Release, config: HealerYamlV1
+    session: Session, application: Application, release: Release, config: HealerYamlV1
 ) -> dict:
     payload: dict[str, Any] = {
         "adapter": config.adapter,
@@ -258,7 +258,16 @@ def _build_deploy_release_payload(
         },
     }
     if config.adapter == "windows-waitress-service" and config.windows is not None:
-        payload["windows"] = config.windows.model_dump()
+        windows_payload = config.windows.model_dump()
+        # manage.py check/migrate/collectstatic import settings.py, which for
+        # a real app commonly reads required config (DJANGO_SECRET_KEY, DB
+        # credentials, ...) from the environment — without this, those
+        # subprocesses only ever see the Agent service's own bare
+        # environment and fail with ImproperlyConfigured before anything
+        # else runs. See secret_service's own docstring on the Linux
+        # equivalent of this.
+        windows_payload["env"] = secret_service.get_secret_dict(session, application.id)
+        payload["windows"] = windows_payload
     elif config.adapter == "linux-docker" and config.linux is not None:
         payload["linux"] = config.linux.model_dump()
     return payload
@@ -295,8 +304,16 @@ def _build_start_instance_payload(
                 "release_dir": release.release_dir,
                 "venv_python": release.venv_python,
                 "wsgi_module": windows.wsgi_module,
-                "host": "127.0.0.1",
+                # Loopback-only here would make the instance unreachable from
+                # anywhere but the server itself — including the health
+                # checker and the Nginx gateway, both of which always connect
+                # via the server's real hostname/IP (server.hostname; see
+                # gateway_service._build_upstreams), never "127.0.0.1". Bind
+                # every interface so that address actually has something
+                # listening on it.
+                "host": "0.0.0.0",
                 "log_dir": _shared_log_dir(release_dir),
+                "env": secret_service.get_secret_dict(session, instance.application_id),
             }
         )
     elif config.adapter == "linux-docker" and config.linux is not None:
@@ -360,7 +377,7 @@ async def run_deployment(session: Session, deployment_id: uuid.UUID, lock_token:
         release.status = ReleaseStatus.BUILDING
         session.commit()
 
-        deploy_payload = _build_deploy_release_payload(application, release, config)
+        deploy_payload = _build_deploy_release_payload(session, application, release, config)
         deploy_command = await command_service.submit_command_and_wait(
             session,
             agent,

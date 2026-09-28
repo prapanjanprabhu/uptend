@@ -184,7 +184,7 @@ async def _build_release(
 ) -> bool:
     release.status = ReleaseStatus.BUILDING
     session.commit()
-    payload = _build_deploy_release_payload(application, release, config)
+    payload = _build_deploy_release_payload(session, application, release, config)
     command = await command_service.submit_command_and_wait(
         session,
         agent,

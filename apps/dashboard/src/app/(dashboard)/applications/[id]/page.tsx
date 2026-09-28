@@ -62,7 +62,10 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
       </p>
 
       <div className="healer-card" style={{ maxWidth: 640, marginBottom: 20 }}>
-        <div className="healer-card-title">Configuration</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div className="healer-card-title">Configuration</div>
+          <a href={`/applications/${application.id}/edit`}>Edit</a>
+        </div>
         {!config.source && !config.health ? (
           <p className="healer-error" style={{ marginBottom: 0 }}>
             This application&apos;s stored configuration is missing or incomplete — re-save it

@@ -69,7 +69,7 @@ def test_build_deploy_release_payload_for_linux_docker_has_no_windows_key(db_ses
     )
     release = make_release(db_session, application=application, ref="v1")
 
-    payload = _build_deploy_release_payload(application, release, config)
+    payload = _build_deploy_release_payload(db_session, application, release, config)
 
     assert payload["adapter"] == "linux-docker"
     assert "windows" not in payload
