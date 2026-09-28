@@ -172,12 +172,13 @@ export function LogViewer({ applicationId }: { applicationId: string }) {
           {deployments.map((d) => (
             <li key={d.id} className="healer-issue healer-issue-info">
               <span className="healer-issue-field">{d.status}</span>
-              deployment {d.id}
+              deployment <span className="healer-mono">{d.id}</span>
             </li>
           ))}
         </ul>
       ) : (
         <pre
+          className="healer-mono"
           style={{
             marginTop: 12,
             maxHeight: 360,

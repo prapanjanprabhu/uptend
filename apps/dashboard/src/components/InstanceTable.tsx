@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useHasPermission } from "@/components/CurrentUserProvider";
+import { StatusBadge, type HealthState } from "@/components/StatusBadge";
 import type { Instance } from "@/lib/types";
 
 const POLL_MS = 4000;
@@ -13,20 +14,28 @@ function healthLabel(instance: Instance): string {
   return instance.healthy ? "healthy" : "unhealthy";
 }
 
-const STATE_BADGE_CLASS: Record<string, string> = {
-  running: "healer-badge-ok",
-  failed: "healer-badge-error",
-  unhealthy: "healer-badge-error",
-  stopped: "healer-badge-off",
-  pending: "healer-badge-warning",
-  starting: "healer-badge-warning",
-  restarting: "healer-badge-warning",
-  draining: "healer-badge-warning",
+// Instance lifecycle status (backend InstanceStatus enum) mapped onto the
+// six semantic health states. "unhealthy" is a brief detection window
+// before self-healing kicks in (see self_healing_service.py), so it reads
+// as Degraded; the actual remediation attempt is "restarting" → Healing.
+const STATE_MAP: Record<string, HealthState> = {
+  running: "healthy",
+  unhealthy: "degraded",
+  restarting: "healing",
+  failed: "failed",
+  stopped: "paused",
+  draining: "paused",
+  pending: "unknown",
+  starting: "unknown",
 };
 
-function healthBadgeClass(instance: Instance): string {
-  if (instance.healthy === null) return "healer-badge-off";
-  return instance.healthy ? "healer-badge-ok" : "healer-badge-error";
+function instanceHealthState(instance: Instance): HealthState {
+  return STATE_MAP[instance.status] ?? "unknown";
+}
+
+function probeHealthState(instance: Instance): HealthState {
+  if (instance.healthy === null) return "unknown";
+  return instance.healthy ? "healthy" : "degraded";
 }
 
 export function InstanceTable({ applicationId }: { applicationId: string }) {
@@ -104,20 +113,13 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
               const actionable = ACTIONABLE_STATUSES.has(instance.status);
               return (
                 <tr key={instance.id}>
-                  <td>{instance.port}</td>
+                  <td className="healer-mono">{instance.port}</td>
                   <td>{instance.server_name}</td>
                   <td>
-                    <span
-                      className={`healer-badge ${STATE_BADGE_CLASS[instance.status] ?? "healer-badge-off"}`}
-                      style={{ marginBottom: 0 }}
-                    >
-                      {instance.status}
-                    </span>
+                    <StatusBadge state={instanceHealthState(instance)} label={instance.status} />
                   </td>
                   <td>
-                    <span className={`healer-badge ${healthBadgeClass(instance)}`} style={{ marginBottom: 0 }}>
-                      {healthLabel(instance)}
-                    </span>
+                    <StatusBadge state={probeHealthState(instance)} label={healthLabel(instance)} />
                   </td>
                   <td>{instance.response_time_ms !== null ? `${instance.response_time_ms} ms` : "—"}</td>
                   <td>{instance.release_version || "—"}</td>

@@ -28,6 +28,7 @@ body {
   background: var(--healer-bg);
   color: var(--healer-text);
   font-family:
+    var(--font-inter),
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
@@ -46,49 +47,71 @@ body {
    back `rgba(0,0,0,0)`) before this was moved to :root, which cascades
    to every element including body and any nested Theme instance. */
 :root {
-  /* Base / backgrounds */
-  --healer-bg: #0b0b0f; /* app background (outermost) */
-  --healer-sidebar-bg: #121216;
-  --healer-card-bg: #1a1a20;
-  --healer-input-bg: #0f0f13;
-  --healer-border: #2a2a32;
+  /* Base / backgrounds — dark-first infra-dashboard palette. There is no
+     light variant: this app has no theme toggle, so the light column of
+     the design spec isn't wired up anywhere. */
+  --healer-bg: #0b0f14; /* app background (outermost) */
+  --healer-sidebar-bg: #131a22; /* "surface" — sidebar, cards */
+  --healer-card-bg: #131a22;
+  --healer-surface-raised: #1b2430; /* drawer, modal, dialog */
+  --healer-input-bg: #0b0f14;
+  --healer-border: #263241;
 
   /* Text */
-  --healer-text: #f5f5f7; /* primary (headings) */
-  --healer-text-secondary: #9a9aa5; /* labels, descriptions */
-  --healer-text-placeholder: #5c5c66;
-  --healer-text-disabled: #44444c;
+  --healer-text: #e6edf3; /* primary (headings) */
+  --healer-text-secondary: #8b98a5; /* labels, descriptions */
+  --healer-text-placeholder: color-mix(in srgb, var(--healer-text-secondary) 55%, var(--healer-bg));
+  --healer-text-disabled: color-mix(in srgb, var(--healer-text-secondary) 35%, var(--healer-bg));
 
-  /* Accent — the brand red. Buttons and the active nav item both use it,
-     per spec. */
-  --healer-accent: #e24c4b;
-  --healer-accent-hover: #f05f5e;
-  --healer-accent-pressed: #c93f3e;
-  --healer-accent-active-bg: #3a1518; /* active nav item background */
+  /* Brand / primary action — a deep wine red. Buttons and the active nav
+     item both use it. Deliberately a different HUE (rose/magenta-leaning,
+     not orange-red) and much darker than --healer-danger (#EF4444, the
+     Failed status color) below, so "click me" and "this failed" never look
+     identical — also deliberately not the same hue as the focus ring, so
+     "click me" and "you tabbed here" don't collide either. */
+  --healer-accent: #9f1239;
+  --healer-accent-hover: color-mix(in srgb, var(--healer-accent) 85%, white);
+  --healer-accent-pressed: color-mix(in srgb, var(--healer-accent) 80%, black);
+  --healer-accent-active-bg: color-mix(in srgb, var(--healer-accent) 20%, var(--healer-bg));
 
-  /* Status — infra-dashboard semantics. --healer-danger is deliberately a
-     different red from --healer-accent (E5484D vs E24C4B) so "this is the
-     brand/primary action" and "this failed" never look identical. */
-  --healer-success: #3dbe72; /* healthy / online / success */
-  --healer-danger: #e5484d; /* unhealthy / failed / error */
-  --healer-warning: #e0a93e; /* warning / draining / pending */
-  --healer-info: #5b9bd5; /* info / neutral state */
-  --healer-offline: #6b6b75; /* offline / stopped */
+  /* Accent / focus ring — a separate blue, used only for keyboard-focus
+     outlines, never for buttons or the active nav item. */
+  --healer-focus: #60a5fa;
+
+  /* Semantic health states (the healer story). Violet "healing" is
+     deliberately outside the red/amber/green traffic-light set so an
+     in-progress auto-remediation is never mistaken for a warning or an
+     error. */
+  --healer-success: #22c55e; /* healthy */
+  --healer-warning: #f59e0b; /* degraded */
+  --healer-healing: #a78bfa; /* auto-remediation in progress */
+  --healer-danger: #ef4444; /* failed */
+  --healer-offline: #64748b; /* paused */
+  --healer-unknown: #94a3b8; /* no signal */
+  --healer-info: #60a5fa; /* secondary/navigational actions (View, Edit) */
+
+  /* Environment strips — defined for future use; this app has no
+     multi-environment concept yet, so nothing renders these today. */
+  --healer-env-prod: #ef4444;
+  --healer-env-staging: #f59e0b;
+  --healer-env-dev: #3b82f6;
 
   /* Derived translucent tints — one `color-mix()` per usage weight,
      rather than separate hand-picked colors, so every tint still traces
-     back to the exact hex above. */
+     back to the exact hex above. Status tints target ~12-16% per spec. */
   --healer-border-soft: color-mix(in srgb, var(--healer-border) 60%, transparent);
   --healer-surface-hover: color-mix(in srgb, var(--healer-text) 6%, transparent);
   --healer-accent-a2: color-mix(in srgb, var(--healer-accent) 8%, transparent);
-  --healer-accent-a3: color-mix(in srgb, var(--healer-accent) 15%, transparent);
+  --healer-accent-a3: color-mix(in srgb, var(--healer-accent) 14%, transparent);
   --healer-accent-a4: color-mix(in srgb, var(--healer-accent) 24%, transparent);
-  --healer-danger-a3: color-mix(in srgb, var(--healer-danger) 15%, transparent);
-  --healer-warning-a3: color-mix(in srgb, var(--healer-warning) 15%, transparent);
-  --healer-info-a3: color-mix(in srgb, var(--healer-info) 15%, transparent);
+  --healer-danger-a3: color-mix(in srgb, var(--healer-danger) 14%, transparent);
+  --healer-warning-a3: color-mix(in srgb, var(--healer-warning) 14%, transparent);
+  --healer-info-a3: color-mix(in srgb, var(--healer-info) 14%, transparent);
   --healer-info-a4: color-mix(in srgb, var(--healer-info) 24%, transparent);
-  --healer-success-a3: color-mix(in srgb, var(--healer-success) 15%, transparent);
-  --healer-offline-a3: color-mix(in srgb, var(--healer-offline) 18%, transparent);
+  --healer-success-a3: color-mix(in srgb, var(--healer-success) 14%, transparent);
+  --healer-offline-a3: color-mix(in srgb, var(--healer-offline) 16%, transparent);
+  --healer-healing-a3: color-mix(in srgb, var(--healer-healing) 14%, transparent);
+  --healer-unknown-a3: color-mix(in srgb, var(--healer-unknown) 14%, transparent);
 }
 
 /* Only the OUTERMOST Theme instance (app/layout.tsx), never a bare
@@ -130,7 +153,7 @@ a {
 }
 
 .healer-rail {
-  width: 264px;
+  width: 240px;
   flex-shrink: 0;
   border-right: 1px solid var(--healer-border);
   background: var(--healer-sidebar-bg);
@@ -139,11 +162,20 @@ a {
   height: 100vh;
   display: flex;
   flex-direction: column;
+  transition: width 160ms ease;
+}
+
+.healer-rail[data-collapsed="true"] {
+  width: 64px;
 }
 
 .healer-brand-block {
   padding: 20px 20px 16px;
   border-bottom: 1px solid var(--healer-border);
+}
+
+.healer-rail[data-collapsed="true"] .healer-brand-block {
+  padding: 16px 10px;
 }
 
 .healer-brand-text {
@@ -161,6 +193,11 @@ a {
   border-radius: var(--radius-3);
   color: var(--healer-text-secondary);
   font-size: 0.9rem;
+}
+
+.healer-rail[data-collapsed="true"] .healer-rail-link {
+  justify-content: center;
+  padding: 10px;
 }
 
 .healer-rail-link:hover {
@@ -197,6 +234,14 @@ a {
   border-radius: var(--radius-3);
   background: var(--healer-surface-hover);
   padding: 10px;
+}
+
+.healer-user-card-collapsed {
+  padding: 8px 4px;
+}
+
+.healer-rail[data-collapsed="true"] .healer-rail-footer {
+  padding: 8px;
 }
 
 .healer-content-column {
@@ -237,6 +282,7 @@ a {
   margin: 0;
   display: flex;
   flex-direction: column;
+  background: var(--healer-surface-raised);
 }
 
 .healer-main {
@@ -427,7 +473,7 @@ a {
 }
 
 .healer-field input:focus-visible {
-  outline: 2px solid var(--healer-accent);
+  outline: 2px solid var(--healer-focus);
   outline-offset: 1px;
 }
 
@@ -467,7 +513,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--healer-accent);
+  outline: 2px solid var(--healer-focus);
   outline-offset: 2px;
 }
 
@@ -547,8 +593,14 @@ button {
     box-shadow 120ms ease;
 }
 
-/* Accent — the default/primary tier. */
-.healer-card button,
+/* Accent — the default/primary tier. Excludes .healer-btn-danger/
+   .healer-btn-secondary explicitly: `.healer-card button` (class+element)
+   otherwise outranks the single-class `.healer-btn-danger` selector below
+   regardless of source order, silently forcing every danger/secondary
+   button inside a card back to the accent color. This was invisible
+   before the rebrand only because the old accent and danger reds
+   (#E24C4B vs #E5484D) looked the same by coincidence. */
+.healer-card button:not(.healer-btn-danger):not(.healer-btn-secondary),
 .healer-primary-button,
 .healer-login-card button[type="submit"] {
   background: var(--healer-accent);
@@ -556,13 +608,13 @@ button {
   color: var(--healer-text);
 }
 
-.healer-card button:hover:not(:disabled),
+.healer-card button:not(.healer-btn-danger):not(.healer-btn-secondary):hover:not(:disabled),
 .healer-primary-button:hover:not(:disabled),
 .healer-login-card button[type="submit"]:hover:not(:disabled) {
   background: var(--healer-accent-hover);
 }
 
-.healer-card button:active:not(:disabled),
+.healer-card button:not(.healer-btn-danger):not(.healer-btn-secondary):active:not(:disabled),
 .healer-primary-button:active:not(:disabled),
 .healer-login-card button[type="submit"]:active:not(:disabled) {
   background: var(--healer-accent-pressed);
@@ -759,6 +811,87 @@ button {
 }
 
 /* ---------------------------------------------------------------------
+   Semantic health-state badges — the healer story's core visual
+   vocabulary (Healthy / Degraded / Healing / Failed / Paused / Unknown).
+   Color is never the only signal: each one pairs its color with an icon
+   glyph, per the design spec's usage rules. Only Healing animates, so an
+   in-progress fix is the one state that visibly draws the eye.
+   --------------------------------------------------------------------- */
+
+.healer-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.healer-status-icon {
+  display: inline-flex;
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.healer-badge-healthy {
+  background: var(--healer-success-a3);
+  color: var(--healer-success);
+}
+
+.healer-badge-degraded {
+  background: var(--healer-warning-a3);
+  color: var(--healer-warning);
+}
+
+.healer-badge-healing {
+  background: var(--healer-healing-a3);
+  color: var(--healer-healing);
+}
+
+.healer-badge-healing .healer-status-icon {
+  animation: healer-spin 1.4s linear infinite;
+}
+
+.healer-badge-failed {
+  background: var(--healer-danger-a3);
+  color: var(--healer-danger);
+}
+
+.healer-badge-paused {
+  background: var(--healer-offline-a3);
+  color: var(--healer-offline);
+}
+
+.healer-badge-unknown {
+  background: var(--healer-unknown-a3);
+  color: var(--healer-unknown);
+}
+
+@keyframes healer-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .healer-badge-healing .healer-status-icon {
+    animation: none;
+  }
+}
+
+/* Monospace utility — IDs, ports, log lines, code/diff content. */
+.healer-mono {
+  font-family:
+    var(--font-mono),
+    "JetBrains Mono",
+    "IBM Plex Mono",
+    ui-monospace,
+    monospace;
+}
+
+/* ---------------------------------------------------------------------
    DataTable-style browser (the database row browser): a toolbar (page
    size + search), a scrollable table with a sticky header and sortable
    columns, and a "Showing X to Y of Z entries" footer with numbered
@@ -816,7 +949,7 @@ button {
 }
 
 .healer-dt-search input:focus-visible {
-  outline: 2px solid var(--healer-accent);
+  outline: 2px solid var(--healer-focus);
   outline-offset: 1px;
 }
 
@@ -1043,6 +1176,12 @@ button {
   font-size: 0.8rem;
   overflow-x: auto;
   margin: 0 0 12px;
+  font-family:
+    var(--font-mono),
+    "JetBrains Mono",
+    "IBM Plex Mono",
+    ui-monospace,
+    monospace;
 }
 
 .healer-token-reveal {

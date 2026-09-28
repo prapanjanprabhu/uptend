@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useHasPermission } from "@/components/CurrentUserProvider";
+import { StatusBadge } from "@/components/StatusBadge";
 import type { SecretKey, ValidationResponse } from "@/lib/types";
 
 export function ValidatePanel({
@@ -89,26 +90,40 @@ export function ValidatePanel({
       {secretNames.length > 0 && (
         <div className="healer-card" style={{ maxWidth: 640 }}>
           <div className="healer-card-title">Secrets</div>
-          <ul className="healer-issue-list" style={{ marginBottom: 12 }}>
-            {secretNames.map((name) => (
-              <li key={name} className="healer-issue healer-issue-info" style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                <span>
-                  <span className="healer-issue-field">{name}</span>
-                  {knownKeys.has(name) ? "set" : "not set"}
-                </span>
-                {knownKeys.has(name) && canManageSecrets && (
-                  <button
-                    type="button"
-                    className="healer-btn-danger"
-                    onClick={() => deleteSecret(name)}
-                    style={{ flexShrink: 0 }}
-                  >
-                    Delete
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+          <div style={{ maxHeight: 360, overflowY: "auto", marginBottom: 12 }}>
+            <table className="healer-table">
+              <caption className="healer-visually-hidden">Secret keys and whether a value is stored</caption>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Status</th>
+                  {canManageSecrets && <th>Actions</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {secretNames.map((name) => {
+                  const isSet = knownKeys.has(name);
+                  return (
+                    <tr key={name}>
+                      <td className="healer-mono">{name}</td>
+                      <td>
+                        <StatusBadge state={isSet ? "healthy" : "unknown"} label={isSet ? "set" : "not set"} />
+                      </td>
+                      {canManageSecrets && (
+                        <td>
+                          {isSet && (
+                            <button type="button" className="healer-btn-danger" onClick={() => deleteSecret(name)}>
+                              Delete
+                            </button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
           {canManageSecrets ? (
             <form onSubmit={saveSecret}>

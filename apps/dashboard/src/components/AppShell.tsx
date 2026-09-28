@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -21,6 +21,8 @@ import {
   CounterClockwiseClockIcon,
   Cross1Icon,
   DashboardIcon,
+  DoubleArrowLeftIcon,
+  DoubleArrowRightIcon,
   GearIcon,
   HamburgerMenuIcon,
   LockClosedIcon,
@@ -59,7 +61,15 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavList({ user, onNavigate }: { user: CurrentUser; onNavigate?: () => void }) {
+function NavList({
+  user,
+  onNavigate,
+  collapsed,
+}: {
+  user: CurrentUser;
+  onNavigate?: () => void;
+  collapsed?: boolean;
+}) {
   const pathname = usePathname();
   const items = [
     OVERVIEW_ITEM,
@@ -72,8 +82,12 @@ function NavList({ user, onNavigate }: { user: CurrentUser; onNavigate?: () => v
         {items.map((item) => {
           const active = isActive(pathname ?? "", item.href);
           const Icon = NAV_ICONS[item.href] ?? DashboardIcon;
+          // Collapsed: the tooltip carries the name itself, since the label
+          // text is hidden. Expanded: the label is already visible, so the
+          // tooltip instead adds the longer description on hover.
+          const tooltipContent = collapsed ? item.label : item.description;
           return (
-            <Tooltip key={item.href} content={item.description} side="right" delayDuration={400}>
+            <Tooltip key={item.href} content={tooltipContent} side="right" delayDuration={400}>
               <Link
                 href={item.href}
                 onClick={onNavigate}
@@ -82,9 +96,11 @@ function NavList({ user, onNavigate }: { user: CurrentUser; onNavigate?: () => v
                 aria-current={active ? "page" : undefined}
               >
                 <Icon width={16} height={16} />
-                <Text size="2" weight={active ? "bold" : "medium"}>
-                  {item.label}
-                </Text>
+                {!collapsed && (
+                  <Text size="2" weight={active ? "bold" : "medium"} className="healer-rail-link-label">
+                    {item.label}
+                  </Text>
+                )}
               </Link>
             </Tooltip>
           );
@@ -94,8 +110,20 @@ function NavList({ user, onNavigate }: { user: CurrentUser; onNavigate?: () => v
   );
 }
 
-function UserCard({ user }: { user: CurrentUser }) {
+function UserCard({ user, collapsed }: { user: CurrentUser; collapsed?: boolean }) {
   const initial = user.email.charAt(0).toUpperCase();
+  if (collapsed) {
+    return (
+      <Box className="healer-user-card healer-user-card-collapsed">
+        <Flex direction="column" align="center" gap="2">
+          <Tooltip content={user.email} side="right">
+            <Avatar size="2" radius="full" fallback={initial} variant="solid" />
+          </Tooltip>
+          <LogoutButton iconOnly />
+        </Flex>
+      </Box>
+    );
+  }
   return (
     <Box className="healer-user-card">
       <Flex align="center" gap="2" mb="2">
@@ -128,29 +156,75 @@ function UserCard({ user }: { user: CurrentUser }) {
  * that — one structure, two responsive presentations, rather than the same
  * nav simply reflowing horizontally at the old single breakpoint.
  */
+const RAIL_COLLAPSE_KEY = "healer.rail.collapsed";
+
 export function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      setCollapsed(window.localStorage.getItem(RAIL_COLLAPSE_KEY) === "1");
+    } catch {
+      // Private browsing / blocked storage — default to expanded.
+    }
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(RAIL_COLLAPSE_KEY, next ? "1" : "0");
+      } catch {
+        // Best-effort only — per-viewer convenience, not shared state.
+      }
+      return next;
+    });
+  }
 
   return (
     <div className="healer-shell">
-      <Box className="healer-rail" asChild>
+      <Box className="healer-rail" data-collapsed={collapsed || undefined} asChild>
         <aside aria-label="Sidebar">
           <Flex direction="column" style={{ height: "100%" }}>
-            <Box className="healer-brand-block">
-              <Text as="div" size="4" weight="bold" className="healer-brand-text">
-                Healer
-              </Text>
-              <Text as="div" size="1" color="gray">
-                V1 — deployment &amp; app management
-              </Text>
-            </Box>
+            <Flex align="center" justify="between" className="healer-brand-block">
+              {!collapsed ? (
+                <Box>
+                  <Text as="div" size="4" weight="bold" className="healer-brand-text">
+                    Healer
+                  </Text>
+                  <Text as="div" size="1" color="gray">
+                    V1 — deployment &amp; app management
+                  </Text>
+                </Box>
+              ) : (
+                <Text as="div" size="4" weight="bold" className="healer-brand-text">
+                  H
+                </Text>
+              )}
+              <Tooltip content={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="right">
+                <IconButton
+                  variant="ghost"
+                  color="gray"
+                  size="1"
+                  onClick={toggleCollapsed}
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                >
+                  {collapsed ? (
+                    <DoubleArrowRightIcon width={14} height={14} />
+                  ) : (
+                    <DoubleArrowLeftIcon width={14} height={14} />
+                  )}
+                </IconButton>
+              </Tooltip>
+            </Flex>
             <ScrollArea type="auto" scrollbars="vertical" style={{ flex: 1 }}>
               <Box px="2" py="2">
-                <NavList user={user} />
+                <NavList user={user} collapsed={collapsed} />
               </Box>
             </ScrollArea>
             <Box className="healer-rail-footer">
-              <UserCard user={user} />
+              <UserCard user={user} collapsed={collapsed} />
             </Box>
           </Flex>
         </aside>
