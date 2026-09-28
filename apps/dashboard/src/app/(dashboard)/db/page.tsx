@@ -81,7 +81,7 @@ export default function DatabaseTablesPage() {
                 <td>
                   <Link href={`/db/${t.name}`}>{t.name}</Link>
                 </td>
-                <td>{t.row_count.toLocaleString()}</td>
+                <td>{t.row_count.toLocaleString("en-US")}</td>
                 <td>{t.columns.length}</td>
                 <td>{t.editable ? "yes" : "view only"}</td>
                 <td>{t.deletable ? "yes" : "no"}</td>

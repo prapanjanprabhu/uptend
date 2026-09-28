@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { EyeOpenIcon } from "@radix-ui/react-icons";
+import { LocalDateTime } from "@/components/LocalDateTime";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import type { DeploymentSummary } from "@/lib/types";
 
@@ -61,7 +62,7 @@ export default async function DeploymentsPage() {
                     {d.status}
                   </span>
                 </td>
-                <td>{new Date(d.created_at).toLocaleString()}</td>
+                <td><LocalDateTime value={d.created_at} /></td>
                 <td>
                   <Link href={`/deployments/${d.id}`} className="healer-btn-secondary">
                     <EyeOpenIcon width={14} height={14} />

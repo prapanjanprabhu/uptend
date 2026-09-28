@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { EnrollmentTokenPanel } from "@/components/EnrollmentTokenPanel";
+import { LocalDateTime } from "@/components/LocalDateTime";
 import { RevokeAgentButton } from "@/components/RevokeAgentButton";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import type { EnrollmentToken, Server } from "@/lib/types";
@@ -48,7 +49,7 @@ export default async function ServerDetailPage({ params }: { params: { id: strin
       </span>
       <h1 className="healer-page-title">{server.name}</h1>
       <p className="healer-page-description">
-        {server.hostname} · {server.os} · registered {new Date(server.created_at).toLocaleString()}
+        {server.hostname} · {server.os} · registered <LocalDateTime value={server.created_at} />
       </p>
 
       <div className="healer-card" style={{ maxWidth: 480, marginBottom: 24 }}>
@@ -59,13 +60,19 @@ export default async function ServerDetailPage({ params }: { params: { id: strin
           <dt>Agent version</dt>
           <dd>{server.agent_version ?? "not enrolled yet"}</dd>
           <dt>Last heartbeat</dt>
-          <dd>{server.last_seen_at ? new Date(server.last_seen_at).toLocaleString() : "never"}</dd>
+          <dd><LocalDateTime value={server.last_seen_at} fallback="never" /></dd>
         </dl>
         {server.agent_version && <RevokeAgentButton serverId={server.id} />}
       </div>
 
       {tokens ? (
-        <EnrollmentTokenPanel serverId={server.id} initialTokens={tokens} />
+        <EnrollmentTokenPanel
+          serverId={server.id}
+          os={server.os}
+          online={server.online}
+          agentVersion={server.agent_version}
+          initialTokens={tokens}
+        />
       ) : (
         <div className="healer-empty-state">
           Enrollment token management requires the Administrator role.

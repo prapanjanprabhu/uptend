@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { LocalDateTime } from "@/components/LocalDateTime";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import type { AuditLogEntry } from "@/lib/types";
 
@@ -49,7 +50,7 @@ export default async function AuditLogPage() {
           <tbody>
             {entries.map((e) => (
               <tr key={e.id}>
-                <td>{new Date(e.occurred_at).toLocaleString()}</td>
+                <td><LocalDateTime value={e.occurred_at} /></td>
                 <td>{e.actor_email ?? "system"}</td>
                 <td>{e.action}</td>
                 <td>

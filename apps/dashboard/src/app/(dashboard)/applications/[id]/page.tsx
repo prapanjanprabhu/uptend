@@ -8,7 +8,8 @@ import { ReleasePanel } from "@/components/ReleasePanel";
 import { ScalePanel } from "@/components/ScalePanel";
 import { ValidatePanel } from "@/components/ValidatePanel";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
-import type { Application, SecretKey } from "@/lib/types";
+import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
+import type { Application, SecretKey, Server } from "@/lib/types";
 
 async function getApplication(id: string): Promise<Application | null> {
   const cookieHeader = cookies().toString();
@@ -18,6 +19,16 @@ async function getApplication(id: string): Promise<Application | null> {
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`failed to load application: HTTP ${response.status}`);
+  return response.json();
+}
+
+async function getServer(id: string): Promise<Server | null> {
+  const cookieHeader = cookies().toString();
+  const response = await fetch(`${CONTROL_PLANE_INTERNAL_URL}/servers/${id}`, {
+    headers: cookieHeader ? { cookie: cookieHeader } : {},
+    cache: "no-store",
+  });
+  if (!response.ok) return null;
   return response.json();
 }
 
@@ -35,8 +46,10 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
   const application = await getApplication(params.id);
   if (!application) notFound();
   const secrets = await getSecrets(params.id);
+  const server = application.server_id ? await getServer(application.server_id) : null;
 
   const config = application.config;
+  const targetAgentStatus = server ? agentStatus(server.agent_version, server.online) : null;
 
   return (
     <div>
@@ -57,6 +70,24 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
           </p>
         ) : (
           <dl className="healer-definition-list">
+            <dt>Target server</dt>
+            <dd>
+              {server ? (
+                <>
+                  <a href={`/servers/${server.id}`}>
+                    {server.name} ({server.hostname})
+                  </a>{" "}
+                  <span
+                    className={`healer-badge ${targetAgentStatus === "connected" ? "healer-badge-ok" : "healer-badge-warning"}`}
+                    style={{ marginBottom: 0 }}
+                  >
+                    {AGENT_STATUS_LABEL[targetAgentStatus!]}
+                  </span>
+                </>
+              ) : (
+                "none selected"
+              )}
+            </dd>
             <dt>Source</dt>
             <dd>
               {config.source ? `${config.source.type}: ${config.source.location}` : "not set"}

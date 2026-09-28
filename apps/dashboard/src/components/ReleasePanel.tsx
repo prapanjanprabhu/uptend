@@ -140,7 +140,7 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
               </option>
               {rollbackCandidates.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.ref} ({new Date(r.created_at).toLocaleString()})
+                  {r.ref} ({new Date(r.created_at).toLocaleString("en-US", { timeZone: "UTC" })} UTC)
                 </option>
               ))}
             </select>

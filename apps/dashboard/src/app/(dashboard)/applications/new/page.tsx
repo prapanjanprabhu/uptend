@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
+import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
 import type { AdapterName, HealerYamlConfig, Server } from "@/lib/types";
 
 const DEFAULT_WINDOWS: NonNullable<HealerYamlConfig["windows"]> = {
@@ -45,6 +46,7 @@ export default function NewApplicationPage() {
   const [certPath, setCertPath] = useState("");
   const [keyPath, setKeyPath] = useState("");
   const [secretsText, setSecretsText] = useState("");
+  const [acknowledgeNoAgent, setAcknowledgeNoAgent] = useState(false);
 
   useEffect(() => {
     apiFetch("/servers").then(async (response) => {
@@ -58,9 +60,17 @@ export default function NewApplicationPage() {
   }
 
   const matchingServers = servers.filter((s) => s.os === (adapter === "windows-waitress-service" ? "windows" : "linux"));
+  const selectedServer = servers.find((s) => s.id === serverId) ?? null;
+  const selectedServerAgentStatus = selectedServer
+    ? agentStatus(selectedServer.agent_version, selectedServer.online)
+    : null;
+  const needsAcknowledgement = selectedServerAgentStatus !== null && selectedServerAgentStatus !== "connected";
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (needsAcknowledgement && !acknowledgeNoAgent) {
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -137,17 +147,56 @@ export default function NewApplicationPage() {
 
         <label className="healer-field">
           Target server
-          <select required value={serverId} onChange={(e) => setServerId(e.target.value)}>
+          <select
+            required
+            value={serverId}
+            onChange={(e) => {
+              setServerId(e.target.value);
+              setAcknowledgeNoAgent(false);
+            }}
+          >
             <option value="" disabled>
               Select a {adapter === "windows-waitress-service" ? "Windows" : "Linux"} server…
             </option>
             {matchingServers.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} ({s.hostname})
+                {s.name} ({s.hostname}) — {AGENT_STATUS_LABEL[agentStatus(s.agent_version, s.online)]}
               </option>
             ))}
           </select>
         </label>
+
+        {matchingServers.length === 0 && (
+          <div className="healer-empty-state" style={{ marginBottom: 12 }}>
+            No {adapter === "windows-waitress-service" ? "Windows" : "Linux"} servers registered yet — add one and
+            install the Agent on it first.
+          </div>
+        )}
+
+        {selectedServer && selectedServerAgentStatus !== "connected" && (
+          <div className="healer-issue healer-issue-warning" style={{ marginBottom: 12 }}>
+            {selectedServerAgentStatus === "not_installed" ? (
+              <>
+                The Agent isn&apos;t installed on <strong>{selectedServer.name}</strong> yet — the Control Plane
+                can&apos;t deploy or manage anything there until it is. Open{" "}
+                <a href={`/servers/${selectedServer.id}`}>this server&apos;s page</a> for install steps.
+              </>
+            ) : (
+              <>
+                The Agent on <strong>{selectedServer.name}</strong> is installed but not currently connected. Check
+                that its service is running — see <a href={`/servers/${selectedServer.id}`}>this server&apos;s page</a>.
+              </>
+            )}
+            <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, fontWeight: 400 }}>
+              <input
+                type="checkbox"
+                checked={acknowledgeNoAgent}
+                onChange={(e) => setAcknowledgeNoAgent(e.target.checked)}
+              />
+              Save this application anyway — I&apos;ll get the Agent connected before deploying.
+            </label>
+          </div>
+        )}
 
         <label className="healer-field">
           Source type
@@ -334,7 +383,7 @@ export default function NewApplicationPage() {
 
         {error && <div className="healer-error">{error}</div>}
 
-        <button type="submit" disabled={submitting}>
+        <button type="submit" disabled={submitting || (needsAcknowledgement && !acknowledgeNoAgent)}>
           {submitting ? "Saving…" : "Save application"}
         </button>
       </form>

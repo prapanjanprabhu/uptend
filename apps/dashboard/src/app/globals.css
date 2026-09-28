@@ -1061,6 +1061,75 @@ button {
   font-size: 0.8rem;
 }
 
+/* Numbered Agent install instructions (server detail page, "not
+   installed"/"disconnected" states) — a vertical list of steps, each with
+   an optional runnable command block + copy button. */
+.healer-install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 12px 0;
+}
+
+.healer-install-step {
+  display: flex;
+  gap: 10px;
+}
+
+.healer-install-step-number {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--healer-accent-a3);
+  color: var(--healer-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.healer-install-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.healer-install-step-body p {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--healer-text-secondary);
+}
+
+.healer-code-block-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.healer-code-block-row .healer-code-block {
+  flex: 1;
+  margin: 0;
+}
+
+.healer-copy-button {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--healer-border);
+  background: transparent;
+  color: var(--healer-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.healer-copy-button:hover {
+  border-color: var(--healer-info);
+  color: var(--healer-info);
+}
+
 .healer-stepper {
   display: inline-flex;
   align-items: center;

@@ -1,11 +1,7 @@
 "use client";
 
+import { LocalDateTime } from "@/components/LocalDateTime";
 import type { DeploymentDetail } from "@/lib/types";
-
-function formatTime(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleTimeString();
-}
 
 function durationLabel(started: string | null, finished: string | null): string {
   if (!started || !finished) return "";
@@ -48,7 +44,7 @@ export function DeploymentTimeline({ detail }: { detail: DeploymentDetail }) {
               {step.status}
             </span>
             <span style={{ color: "var(--healer-text-secondary)", flexShrink: 0 }}>
-              {formatTime(step.started_at)}
+              <LocalDateTime value={step.started_at} mode="time" />
               {durationLabel(step.started_at, step.finished_at) &&
                 ` (${durationLabel(step.started_at, step.finished_at)})`}
             </span>
