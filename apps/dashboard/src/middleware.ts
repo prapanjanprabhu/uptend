@@ -28,5 +28,13 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Anything with a file extension (icon.png, healer-logo-dark.png,
+  // robots.txt, ...) is a static asset, not a page — exclude those, not
+  // just the couple of names this list used to hard-code. That previous
+  // list only excluded _next/static, _next/image and favicon.ico, so any
+  // other public/ file (e.g. the actual logo images) got 307-redirected to
+  // /login instead of served — breaking the logo even ON the login page
+  // itself, since middleware runs before Next.js can tell "this is public/"
+  // apart from "this is a page route".
+  matcher: ["/((?!_next/static|_next/image|.*\\..*).*)"],
 };

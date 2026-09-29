@@ -30,6 +30,7 @@ import {
   RocketIcon,
   StackIcon,
 } from "@radix-ui/react-icons";
+import { Logo } from "@/components/Logo";
 import { LogoutButton } from "@/components/LogoutButton";
 import { NAV_ITEMS } from "@/lib/nav";
 import { hasPermission } from "@/lib/permissions";
@@ -190,17 +191,13 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
             <Flex align="center" justify="between" className="healer-brand-block">
               {!collapsed ? (
                 <Box>
-                  <Text as="div" size="4" weight="bold" className="healer-brand-text">
-                    Healer
-                  </Text>
-                  <Text as="div" size="1" color="gray">
+                  <Logo iconSize={24} />
+                  <Text as="div" size="1" color="gray" mt="1">
                     V1 — deployment &amp; app management
                   </Text>
                 </Box>
               ) : (
-                <Text as="div" size="4" weight="bold" className="healer-brand-text">
-                  H
-                </Text>
+                <Logo iconOnly iconSize={24} />
               )}
               <Tooltip content={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="right">
                 <IconButton
@@ -248,7 +245,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
                 <Dialog.Content className="healer-drawer" aria-describedby={undefined}>
                   <Flex justify="between" align="center" mb="4">
                     <Dialog.Title size="4" mb="0">
-                      Healer
+                      <Logo iconSize={22} />
                     </Dialog.Title>
                     <Dialog.Close>
                       <IconButton variant="soft" color="gray" aria-label="Close navigation menu">
@@ -262,9 +259,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
                   </Box>
                 </Dialog.Content>
               </Dialog.Root>
-              <Text size="3" weight="bold" className="healer-topbar-brand">
-                Healer
-              </Text>
+              <Logo iconSize={22} />
             </Flex>
           </header>
         </Flex>

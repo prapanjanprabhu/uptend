@@ -178,13 +178,6 @@ a {
   padding: 16px 10px;
 }
 
-.healer-brand-text {
-  background: linear-gradient(135deg, var(--healer-accent-hover), var(--healer-accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .healer-rail-link {
   display: flex;
   align-items: center;
@@ -262,13 +255,6 @@ a {
 
 .healer-hamburger {
   display: none;
-}
-
-.healer-topbar-brand {
-  background: linear-gradient(135deg, var(--healer-accent-hover), var(--healer-accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .healer-drawer {
@@ -429,14 +415,22 @@ a {
     radial-gradient(circle at 80% 0%, var(--healer-accent-a2), transparent 40%);
 }
 
-.healer-login-brand {
-  font-size: 1.4rem;
+.healer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.healer-logo-text {
   font-weight: 700;
-  margin-bottom: 4px;
-  background: linear-gradient(135deg, var(--healer-accent-hover), var(--healer-accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--healer-text);
+}
+
+.healer-login-brand-text {
+  font-size: 1.5rem;
 }
 
 .healer-login-card {

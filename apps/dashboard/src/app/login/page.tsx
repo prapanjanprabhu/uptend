@@ -3,6 +3,7 @@
 import { type FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CONTROL_PLANE_URL } from "@/lib/config";
+import { Logo } from "@/components/Logo";
 
 export default function LoginPage() {
   return (
@@ -59,7 +60,9 @@ function LoginForm() {
   return (
     <div className="healer-login">
       <form className="healer-login-card" onSubmit={handleSubmit}>
-        <div className="healer-login-brand">Healer</div>
+        <div style={{ marginBottom: 12 }}>
+          <Logo iconSize={34} textClassName="healer-login-brand-text" />
+        </div>
         <p className="healer-page-description">Sign in to manage servers and deployments.</p>
 
         <label className="healer-field">
