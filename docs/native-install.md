@@ -35,19 +35,50 @@ Given a checked-out copy of this repo, one command:
 Running the binary with no arguments at all — the normal result of
 double-clicking it — opens a real GUI window instead of a CLI usage
 message: two fields for the first admin account's email/password, a
-checkbox to skip creating one, and Install/Status/Uninstall buttons with a
-live log. It self-elevates on launch (a UAC prompt on Windows, a `pkexec`
-PolicyKit prompt on Linux) since installing Postgres/Python/Node and
-registering OS services both need it. The CLI subcommands below still work
-exactly as before for scripted/ops use — the GUI only triggers on a bare
-double-click.
+checkbox to skip creating one, and Install/Status/Uninstall/Open Dashboard
+buttons with a live log. It self-elevates on launch (a UAC prompt on
+Windows, a `pkexec` PolicyKit prompt on Linux) since installing
+Postgres/Python/Node and registering OS services both need it. The CLI
+subcommands below still work exactly as before for scripted/ops use — the
+GUI only triggers on a bare double-click. The window also checks the
+services' actual status as soon as it opens and says plainly whether
+there's anything to install at all.
 
-The Linux GUI is a real native GTK3 window (via `gotk3`), not a browser
-tab — which means, unlike the Windows build, it's a dynamically-linked
-binary that needs GTK3's runtime libraries already on the target machine.
-Virtually every Linux desktop already has them (GNOME/most distros depend
-on GTK3); a minimal/headless server likely won't, and the CLI subcommands
-remain the way to install there.
+**Opening the dashboard is a real embedded browser, not a separate
+browser process** — on both OSes, "Open Dashboard" (and a successful
+Install) shows the actual Healer dashboard using a real embedded browser
+engine that's part of this same process, not `xdg-open`/an external
+`msedge.exe`/`chrome.exe`. The two platforms do this differently, and it's
+worth knowing why:
+
+- **Linux**: a genuine child widget (WebKitGTK, `libwebkit2gtk`) swapped
+  into the *same* window in place of the setup form — click "← Back to
+  Setup" to return to it. This works because GTK's widget model treats a
+  web view as just another widget you pack into a container, no different
+  from a button.
+- **Windows**: a *second* native window (WebView2, Chromium-based) rather
+  than a panel inside the same one. `lxn/walk` already owns the Win32
+  message loop for the setup window; embedding WebView2 as a literal child
+  control of that same window means two different threading models fighting
+  over ownership of that window's message queue — a real, hard-to-debug
+  Win32/COM hazard, not a cosmetic one. A second top-level window owned by
+  this same process sidesteps that risk entirely while still avoiding a
+  separate browser process. If the WebView2 Runtime isn't present on a
+  given machine (rare on current Windows, not guaranteed everywhere), it
+  falls back to opening the system default browser instead of crashing.
+
+**Runtime dependencies this adds**, beyond the plain GUI:
+- Linux: `libwebkit2gtk-4.1-0` (in addition to GTK3 itself) must already be
+  on the target machine — virtually every GNOME-based desktop already has
+  it; a minimal/headless server likely won't, and the CLI subcommands
+  remain the way to install there.
+- Windows: the WebView2 Runtime, which ships built into Windows 11 and is
+  distributed via Windows Update on Windows 10 — present on essentially any
+  up-to-date machine, with the browser fallback above as a safety net.
+
+Building the Linux binary now additionally needs
+`libwebkit2gtk-4.1-dev` alongside the GTK3 dev packages already listed
+below.
 
 ## Distribution: one binary, no repo checkout needed
 
@@ -61,10 +92,29 @@ To build a release binary (maintainers only), from `agent/`:
 ```
 go run ./cmd/embed-prep --repo-root .. --embed-dir ./cmd/healer-platform-setup/embedded
 go install github.com/akavel/rsrc@latest
-rsrc -manifest cmd/healer-platform-setup/app.manifest -o cmd/healer-platform-setup/rsrc.syso
-go build -o healer-platform-setup.exe ./cmd/healer-platform-setup    # Windows
+rsrc -manifest cmd/healer-platform-setup/app.manifest -ico cmd/healer-platform-setup/app.ico -o cmd/healer-platform-setup/rsrc.syso
+go build -ldflags="-H=windowsgui" -o healer-platform-setup.exe ./cmd/healer-platform-setup    # Windows
 rm cmd/healer-platform-setup/rsrc.syso    # see why below
 ```
+
+`-ico app.ico` embeds the Healer icon (reused from `apps/dashboard/public/favicon.ico`) as the
+`.exe`'s file/taskbar/title-bar icon. **The order of `-manifest` then `-ico`
+matters**: `rsrc` hands out resource IDs sequentially as it embeds things,
+so the manifest becomes resource 1 and the icon group becomes resource 2 —
+`webview_windows.go`'s `appIconResourceID` and `gui_windows.go`'s
+`walk.NewIconFromResourceId` call are both hardcoded to `2` to match. Embed
+them in a different order (or add a third resource before the icon) and
+that constant needs to change too.
+
+`-H=windowsgui` marks the binary as a GUI-subsystem app, so double-clicking
+it never flashes an empty console window alongside the real one (a plain
+`go build` produces a console-subsystem exe, and Explorer always opens a
+console for one of those since it doesn't have one yet). The one trade-off:
+running a CLI subcommand (`status`, `uninstall`, `install --source-dir
+...`) from an existing terminal still prints its output there, but the
+shell's prompt returns immediately instead of waiting for the command to
+finish — fine interactively, but don't rely on exit-code-after-return
+timing in a script against this particular build.
 
 `rsrc.syso` embeds `app.manifest` — `requireAdministrator` (the Windows
 equivalent of `pkexec`: shows the UAC prompt automatically, no runtime
