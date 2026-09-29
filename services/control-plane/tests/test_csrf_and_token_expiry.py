@@ -32,7 +32,7 @@ WINDOWS_CONFIG = {
 
 
 def test_scale_is_rejected_without_a_csrf_header(client, db_session):
-    login_as(client, db_session, role="Administrator", email="csrf-scale@healer.test")
+    login_as(client, db_session, role="Administrator", username="csrf-scale")
     create = client.post("/applications", json=WINDOWS_CONFIG, headers=csrf_headers(client))
     assert create.status_code == 201
 
@@ -44,7 +44,7 @@ def test_scale_is_rejected_without_a_csrf_header(client, db_session):
 
 
 def test_secret_set_is_rejected_without_a_csrf_header(client, db_session):
-    login_as(client, db_session, role="Administrator", email="csrf-secret@healer.test")
+    login_as(client, db_session, role="Administrator", username="csrf-secret")
     create = client.post("/applications", json=WINDOWS_CONFIG, headers=csrf_headers(client))
     assert create.status_code == 201
 
@@ -55,13 +55,13 @@ def test_secret_set_is_rejected_without_a_csrf_header(client, db_session):
 
 
 def test_application_create_is_rejected_without_a_csrf_header(client, db_session):
-    login_as(client, db_session, role="Administrator", email="csrf-create@healer.test")
+    login_as(client, db_session, role="Administrator", username="csrf-create")
     response = client.post("/applications", json=WINDOWS_CONFIG)
     assert response.status_code == 403
 
 
 def test_an_expired_access_token_is_rejected_by_a_protected_route(client, db_session):
-    user = login_as(client, db_session, role="Viewer", email="expired-token@healer.test")
+    user = login_as(client, db_session, role="Viewer", username="expired-token")
 
     now = datetime.now(UTC)
     expired_payload = {
@@ -81,7 +81,7 @@ def test_an_expired_access_token_is_rejected_by_a_protected_route(client, db_ses
 
 
 def test_a_token_with_the_wrong_signature_is_rejected(client, db_session):
-    login_as(client, db_session, role="Viewer", email="bad-sig@healer.test")
+    login_as(client, db_session, role="Viewer", username="bad-sig")
 
     now = datetime.now(UTC)
     payload = {

@@ -39,8 +39,8 @@ export default function SettingsPage() {
       <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>
         <div className="healer-card-title">Account</div>
         <dl className="healer-definition-list">
-          <dt>Email</dt>
-          <dd>{user.email}</dd>
+          <dt>Username</dt>
+          <dd>{user.username}</dd>
           <dt>Roles</dt>
           <dd>{user.roles.join(", ")}</dd>
         </dl>

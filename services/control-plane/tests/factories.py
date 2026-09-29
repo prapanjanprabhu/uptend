@@ -63,12 +63,12 @@ def make_release(session: Session, application: Application | None = None, **ove
 def make_user(
     session: Session,
     *,
-    email: str | None = None,
+    username: str | None = None,
     password: str = DEFAULT_TEST_PASSWORD,
     role_names: tuple[str, ...] = ("Viewer",),
 ) -> User:
-    email = email or f"user-{uuid.uuid4().hex[:8]}@healer.test"
-    user = User(email=email, password_hash=hash_password(password), is_active=True)
+    username = username or f"user-{uuid.uuid4().hex[:8]}"
+    user = User(username=username, password_hash=hash_password(password), is_active=True)
     session.add(user)
     session.flush()
 

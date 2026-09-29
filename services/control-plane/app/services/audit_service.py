@@ -43,7 +43,7 @@ def record(
 class AuditEntryView:
     id: uuid.UUID
     actor_id: uuid.UUID | None
-    actor_email: str | None
+    actor_username: str | None
     action: str
     target_type: str
     target_id: str
@@ -62,7 +62,7 @@ def list_entries(
     if limit <= 0 or limit > MAX_LIMIT:
         limit = DEFAULT_LIMIT
 
-    stmt = select(AuditLog, User.email).join(User, User.id == AuditLog.actor_id, isouter=True)
+    stmt = select(AuditLog, User.username).join(User, User.id == AuditLog.actor_id, isouter=True)
     if action:
         stmt = stmt.where(AuditLog.action == action)
     if target_type:
@@ -73,12 +73,12 @@ def list_entries(
         AuditEntryView(
             id=entry.id,
             actor_id=entry.actor_id,
-            actor_email=actor_email,
+            actor_username=actor_username,
             action=entry.action,
             target_type=entry.target_type,
             target_id=entry.target_id,
             detail=entry.detail,
             occurred_at=entry.occurred_at,
         )
-        for entry, actor_email in session.execute(stmt).all()
+        for entry, actor_username in session.execute(stmt).all()
     ]

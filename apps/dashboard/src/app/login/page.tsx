@@ -16,7 +16,7 @@ export default function LoginPage() {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -32,7 +32,7 @@ function LoginForm() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ username, password }),
       });
     } catch {
       setSubmitting(false);
@@ -43,7 +43,7 @@ function LoginForm() {
     setSubmitting(false);
 
     if (!response.ok) {
-      setError("Invalid email or password.");
+      setError("Invalid username or password.");
       return;
     }
 
@@ -66,13 +66,13 @@ function LoginForm() {
         <p className="healer-page-description">Sign in to manage servers and deployments.</p>
 
         <label className="healer-field">
-          Email
+          Username
           <input
-            type="email"
+            type="text"
             required
             autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
           />
         </label>
 

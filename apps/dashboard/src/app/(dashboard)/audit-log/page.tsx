@@ -51,7 +51,7 @@ export default async function AuditLogPage() {
             {entries.map((e) => (
               <tr key={e.id}>
                 <td><LocalDateTime value={e.occurred_at} /></td>
-                <td>{e.actor_email ?? "system"}</td>
+                <td>{e.actor_username ?? "system"}</td>
                 <td>{e.action}</td>
                 <td>
                   {e.target_type}:{e.target_id}

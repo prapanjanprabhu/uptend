@@ -5,7 +5,7 @@ from tests.support.auth import login_as
 
 
 def test_list_deployments_includes_application_name_and_kind(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-dep-1@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-dep-1")
 
     application = make_application(db_session, name="Deployments List Test")
     release = make_release(

@@ -15,7 +15,7 @@ def _register_server_and_token(client, db_session) -> tuple[str, str]:
     """Logs in as Administrator, registers a server, issues an enrollment
     token. Returns (server_id, raw_enrollment_token).
     """
-    _login_as(client, db_session, role="Administrator", email="admin-registrar@healer.test")
+    _login_as(client, db_session, role="Administrator", username="admin-registrar")
     create = client.post(
         "/servers",
         json={"name": "erp-01", "hostname": f"erp-{uuid.uuid4().hex[:8]}.internal", "os": "linux"},
@@ -94,7 +94,7 @@ def test_expired_enrollment_token_is_rejected(client, db_session):
 
 
 def test_revoked_enrollment_token_is_rejected(client, db_session):
-    _login_as(client, db_session, role="Administrator", email="revoker@healer.test")
+    _login_as(client, db_session, role="Administrator", username="revoker")
     create = client.post(
         "/servers",
         json={
@@ -131,7 +131,7 @@ def test_agent_appears_online_while_connected_and_offline_after_disconnect(clien
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    _login_as(client, db_session, role="Viewer", email="watcher@healer.test")
+    _login_as(client, db_session, role="Viewer", username="watcher")
     before_connect = client.get(f"/servers/{server_id}").json()
     assert before_connect["online"] is False
 
@@ -179,7 +179,7 @@ def test_simulated_agent_enrolls_connects_and_completes_a_safe_command(client, d
         fake = FakeAgent(ws)
         fake.hello()
 
-        _login_as(client, db_session, role="Operator", email="operator-cmd@healer.test")
+        _login_as(client, db_session, role="Operator", username="operator-cmd")
         server_status = client.get(f"/servers/{server_id}").json()
         assert server_status["online"] is True
 
@@ -209,7 +209,7 @@ def test_duplicate_command_submission_is_idempotent(client, db_session):
     agent_id = enrolled["agent_id"]
     credential = enrolled["credential"]
 
-    _login_as(client, db_session, role="Operator", email="dup-cmd@healer.test")
+    _login_as(client, db_session, role="Operator", username="dup-cmd")
     idempotency_key = str(uuid.uuid4())
 
     with client.websocket_connect(
@@ -241,7 +241,7 @@ def test_viewer_cannot_submit_a_scale_command(client, db_session):
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     agent_id = enrolled["agent_id"]
 
-    _login_as(client, db_session, role="Viewer", email="viewer-cmd@healer.test")
+    _login_as(client, db_session, role="Viewer", username="viewer-cmd")
     response = client.post(
         f"/agents/{agent_id}/commands",
         json={"type": "start_instance", "payload": {}},
@@ -255,7 +255,7 @@ def test_viewer_can_submit_a_view_command(client, db_session):
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     agent_id = enrolled["agent_id"]
 
-    _login_as(client, db_session, role="Viewer", email="viewer-cmd2@healer.test")
+    _login_as(client, db_session, role="Viewer", username="viewer-cmd2")
     response = client.post(
         f"/agents/{agent_id}/commands",
         json={"type": "inspect_host", "payload": {}},
@@ -273,7 +273,7 @@ def test_command_submitted_while_offline_is_delivered_on_reconnect(client, db_se
     agent_id = enrolled["agent_id"]
     credential = enrolled["credential"]
 
-    _login_as(client, db_session, role="Operator", email="reconnect-cmd@healer.test")
+    _login_as(client, db_session, role="Operator", username="reconnect-cmd")
     submit = client.post(
         f"/agents/{agent_id}/commands",
         json={"type": "inspect_host", "payload": {}},
@@ -321,7 +321,7 @@ def test_overdue_pending_command_expires_on_next_list_call(client, db_session):
     db_session.add(command)
     db_session.flush()
 
-    _login_as(client, db_session, role="Viewer", email="expiry-watcher@healer.test")
+    _login_as(client, db_session, role="Viewer", username="expiry-watcher")
     listed = client.get(f"/agents/{agent.id}/commands").json()
     matching = next(c for c in listed if c["id"] == str(command.id))
     assert matching["status"] == "expired"

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 class AuditLogEntryOut(BaseModel):
     id: uuid.UUID
     actor_id: uuid.UUID | None
-    actor_email: str | None
+    actor_username: str | None
     action: str
     target_type: str
     target_id: str

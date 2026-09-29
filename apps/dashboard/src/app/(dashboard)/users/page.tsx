@@ -13,7 +13,7 @@ export default function UsersPage() {
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [roles, setRoles] = useState<string[]>(["Viewer"]);
   const [submitting, setSubmitting] = useState(false);
@@ -41,7 +41,7 @@ export default function UsersPage() {
     setError(null);
     const response = await apiFetch("/users", {
       method: "POST",
-      body: JSON.stringify({ email, password, roles }),
+      body: JSON.stringify({ username, password, roles }),
     });
     setSubmitting(false);
     if (!response.ok) {
@@ -49,7 +49,7 @@ export default function UsersPage() {
       setError(typeof body.detail === "string" ? body.detail : "Could not create the user.");
       return;
     }
-    setEmail("");
+    setUsername("");
     setPassword("");
     setRoles(["Viewer"]);
     load();
@@ -63,7 +63,7 @@ export default function UsersPage() {
 
   async function toggleActive(user: UserSummary) {
     const action = user.is_active ? "deactivate" : "activate";
-    if (user.is_active && !confirm(`Deactivate ${user.email}? They will no longer be able to log in.`)) {
+    if (user.is_active && !confirm(`Deactivate ${user.username}? They will no longer be able to log in.`)) {
       return;
     }
     await apiFetch(`/users/${user.id}/${action}`, { method: "POST" });
@@ -91,8 +91,8 @@ export default function UsersPage() {
         <div className="healer-card-title">Add user</div>
         <form onSubmit={createUser}>
           <label className="healer-field">
-            Email
-            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            Username
+            <input required type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
           </label>
           <label className="healer-field">
             Password
@@ -128,7 +128,7 @@ export default function UsersPage() {
           <table className="healer-table">
             <thead>
               <tr>
-                <th>Email</th>
+                <th>Username</th>
                 <th>Roles</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -137,7 +137,7 @@ export default function UsersPage() {
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.email}</td>
+                  <td>{u.username}</td>
                   <td>
                     {ALL_ROLES.map((role) => (
                       <label key={role} style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 10 }}>

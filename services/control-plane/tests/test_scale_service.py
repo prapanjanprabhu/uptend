@@ -37,7 +37,7 @@ def _config_for(server_id: str, **overrides) -> dict:
 
 def _register_server(client, db_session, *, os: str = "windows") -> str:
     login_as(
-        client, db_session, role="Administrator", email=f"admin-{uuid.uuid4().hex[:6]}@healer.test"
+        client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}"
     )
     response = client.post(
         "/servers",
@@ -181,7 +181,7 @@ def test_scale_up_then_down_starts_and_safely_drains_real_instances(
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", email="operator-scale@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-scale")
     create = client.post(
         "/applications",
         json=_config_for(server_id, domain={"hostname": "erp-scale.ritrjpm.edu.in"}),
@@ -262,7 +262,7 @@ def test_scale_up_then_down_starts_and_safely_drains_real_instances(
 
 def test_scale_endpoint_returns_409_when_the_application_is_already_locked(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-scale-lock@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-scale-lock")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -283,11 +283,11 @@ def test_scale_endpoint_returns_409_when_the_application_is_already_locked(clien
 
 def test_viewer_cannot_trigger_a_scale(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-scale-viewer-setup@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-scale-viewer-setup")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
-    login_as(client, db_session, role="Viewer", email="viewer-scale@healer.test")
+    login_as(client, db_session, role="Viewer", username="viewer-scale")
     response = client.post(
         f"/applications/{application_id}/scale",
         json={"desired_replicas": 1},

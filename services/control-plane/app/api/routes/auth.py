@@ -54,19 +54,19 @@ def _clear_session_cookies(response: Response) -> None:
 
 @router.post("/login", response_model=UserOut)
 def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)) -> UserOut:
-    normalized_email = payload.email.strip().lower()
+    normalized_username = payload.username.strip().lower()
     try:
-        user = auth_service.authenticate(db, payload.email, payload.password)
+        user = auth_service.authenticate(db, payload.username, payload.password)
     except AuthError:
         audit_service.record(
             db,
             actor_id=None,
             action="auth.login_failed",
             target_type="user",
-            target_id=normalized_email,
+            target_id=normalized_username,
             detail={"reason": "invalid_credentials"},
         )
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid email or password")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid username or password")
 
     roles = auth_service.get_role_names(user)
     access_token = create_access_token(str(user.id), roles)
@@ -80,7 +80,7 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
         target_type="user",
         target_id=str(user.id),
     )
-    return UserOut(id=user.id, email=user.email, roles=roles)
+    return UserOut(id=user.id, username=user.username, roles=roles)
 
 
 @router.post("/refresh", response_model=UserOut, dependencies=[Depends(verify_csrf)])
@@ -100,7 +100,7 @@ def refresh(request: Request, response: Response, db: Session = Depends(get_db))
     roles = auth_service.get_role_names(user)
     access_token = create_access_token(str(user.id), roles)
     _set_session_cookies(response, access_token, new_raw_token)
-    return UserOut(id=user.id, email=user.email, roles=roles)
+    return UserOut(id=user.id, username=user.username, roles=roles)
 
 
 @router.post("/logout", response_model=MessageResponse, dependencies=[Depends(verify_csrf)])
@@ -121,7 +121,7 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)) 
 
 @router.get("/me", response_model=UserOut)
 def me(current_user: CurrentUser = Depends(get_current_user)) -> UserOut:
-    return UserOut(id=current_user.id, email=current_user.email, roles=sorted(current_user.roles))
+    return UserOut(id=current_user.id, username=current_user.username, roles=sorted(current_user.roles))
 
 
 @router.post(

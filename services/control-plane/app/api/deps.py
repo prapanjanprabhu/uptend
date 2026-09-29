@@ -15,7 +15,7 @@ from app.domain.permissions import has_permission
 @dataclass(frozen=True)
 class CurrentUser:
     id: uuid.UUID
-    email: str
+    username: str
     roles: frozenset[str]
 
 
@@ -35,7 +35,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> Current
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid or expired session")
 
-    return CurrentUser(id=user.id, email=user.email, roles=frozenset(payload.get("roles", [])))
+    return CurrentUser(id=user.id, username=user.username, roles=frozenset(payload.get("roles", [])))
 
 
 def require_permission(permission: str):

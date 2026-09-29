@@ -8,21 +8,21 @@ from tests.factories import make_user
 def test_create_user_hashes_the_password_and_assigns_roles(db_session):
     user = user_service.create_user(
         db_session,
-        email="New.User@Healer.test",
+        username="New.User",
         password="a-strong-password",
         role_names=["Operator"],
     )
 
-    assert user.email == "new.user@healer.test"  # normalized
+    assert user.username == "new.user"  # normalized
     assert user.password_hash != "a-strong-password"
     assert auth_service.get_role_names(user) == ["Operator"]
 
 
-def test_create_user_rejects_a_duplicate_email(db_session):
-    make_user(db_session, email="dup@healer.test")
+def test_create_user_rejects_a_duplicate_username(db_session):
+    make_user(db_session, username="dup")
     with pytest.raises(UserServiceError, match="already exists"):
         user_service.create_user(
-            db_session, email="dup@healer.test", password="a-strong-password", role_names=["Viewer"]
+            db_session, username="dup", password="a-strong-password", role_names=["Viewer"]
         )
 
 
@@ -30,7 +30,7 @@ def test_create_user_rejects_an_unknown_role(db_session):
     with pytest.raises(UserServiceError, match="unknown role"):
         user_service.create_user(
             db_session,
-            email="x@healer.test",
+            username="x",
             password="a-strong-password",
             role_names=["SuperAdmin"],
         )
@@ -39,7 +39,7 @@ def test_create_user_rejects_an_unknown_role(db_session):
 def test_create_user_rejects_an_empty_role_list(db_session):
     with pytest.raises(UserServiceError, match="at least one role"):
         user_service.create_user(
-            db_session, email="x@healer.test", password="a-strong-password", role_names=[]
+            db_session, username="x", password="a-strong-password", role_names=[]
         )
 
 

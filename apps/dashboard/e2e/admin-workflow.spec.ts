@@ -12,14 +12,14 @@ import { expect, test } from "@playwright/test";
 // there — genuinely works: login, registering a server, describing an
 // application, and the account/user/audit management screens.
 
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "phase12-verify@healer.test";
+const ADMIN_USERNAME = process.env.E2E_ADMIN_USERNAME ?? "phase12-verify";
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "Phase12Verify!2026";
 
 test.describe.configure({ mode: "serial" });
 
 test("an administrator can sign in, see the overview, and reach every main screen", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel(/email/i).fill(ADMIN_EMAIL);
+  await page.getByLabel(/username/i).fill(ADMIN_USERNAME);
   await page.getByLabel(/password/i).fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: /sign in/i }).click();
 
@@ -74,12 +74,12 @@ test("an administrator can create a user and see it in the audit log", async ({ 
   await login(page);
 
   await page.goto("/users");
-  const email = `e2e-user-${Date.now()}@healer.test`;
-  await page.getByLabel(/^email$/i).fill(email);
+  const username = `e2e-user-${Date.now()}`;
+  await page.getByLabel(/^username$/i).fill(username);
   await page.getByLabel(/^password$/i).fill("a-strong-e2e-password");
   await page.getByRole("button", { name: /create user/i }).click();
 
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText(username)).toBeVisible();
 
   await page.goto("/audit-log");
   await expect(page.getByText("user.create").first()).toBeVisible();
@@ -87,7 +87,7 @@ test("an administrator can create a user and see it in the audit log", async ({ 
 
 async function login(page: import("@playwright/test").Page) {
   await page.goto("/login");
-  await page.getByLabel(/email/i).fill(ADMIN_EMAIL);
+  await page.getByLabel(/username/i).fill(ADMIN_USERNAME);
   await page.getByLabel(/password/i).fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: /sign in/i }).click();
   await expect(page).toHaveURL("/");

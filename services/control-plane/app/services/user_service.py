@@ -24,7 +24,7 @@ VALID_ROLE_NAMES = set(ROLE_PERMISSIONS.keys())
 
 
 def list_users(session: Session) -> list[User]:
-    return list(session.scalars(select(User).order_by(User.email)).all())
+    return list(session.scalars(select(User).order_by(User.username)).all())
 
 
 def list_role_names() -> list[str]:
@@ -39,13 +39,13 @@ def _validate_role_names(role_names: list[str]) -> None:
         raise UserServiceError(f"unknown role(s): {', '.join(sorted(unknown))}")
 
 
-def create_user(session: Session, *, email: str, password: str, role_names: list[str]) -> User:
-    email = email.strip().lower()
+def create_user(session: Session, *, username: str, password: str, role_names: list[str]) -> User:
+    username = username.strip().lower()
     _validate_role_names(role_names)
-    if UserRepository(session).get_by_email(email) is not None:
-        raise UserServiceError("a user with this email already exists")
+    if UserRepository(session).get_by_username(username) is not None:
+        raise UserServiceError("a user with this username already exists")
 
-    user = User(email=email, password_hash=hash_password(password), is_active=True)
+    user = User(username=username, password_hash=hash_password(password), is_active=True)
     session.add(user)
     session.flush()
     _set_roles(session, user, role_names)

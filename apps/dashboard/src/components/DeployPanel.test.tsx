@@ -5,7 +5,7 @@ import { DeployPanel } from "./DeployPanel";
 
 function renderWithRole(role: string) {
   return render(
-    <CurrentUserProvider user={{ id: "u1", email: "a@b.test", roles: [role] }}>
+    <CurrentUserProvider user={{ id: "u1", username: "test-user", roles: [role] }}>
       <DeployPanel applicationId="app-1" />
     </CurrentUserProvider>
   );

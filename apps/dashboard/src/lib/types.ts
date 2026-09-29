@@ -1,6 +1,6 @@
 export interface CurrentUser {
   id: string;
-  email: string;
+  username: string;
   roles: string[];
 }
 
@@ -209,7 +209,7 @@ export interface DeploymentSummary {
 
 export interface UserSummary {
   id: string;
-  email: string;
+  username: string;
   roles: string[];
   is_active: boolean;
   created_at: string;
@@ -218,7 +218,7 @@ export interface UserSummary {
 export interface AuditLogEntry {
   id: string;
   actor_id: string | null;
-  actor_email: string | null;
+  actor_username: string | null;
   action: string;
   target_type: string;
   target_id: string;

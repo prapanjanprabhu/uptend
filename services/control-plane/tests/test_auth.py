@@ -31,13 +31,13 @@ def _make_deployment(db_session) -> Deployment:
 
 
 def test_login_success_sets_cookies_and_returns_user(client, db_session):
-    user = make_user(db_session, email="admin@healer.test", role_names=("Administrator",))
+    user = make_user(db_session, username="admin", role_names=("Administrator",))
 
-    response = client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    response = client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
 
     assert response.status_code == 200
     body = response.json()
-    assert body["email"] == user.email
+    assert body["username"] == user.username
     assert body["roles"] == ["Administrator"]
     assert client.cookies.get(ACCESS_COOKIE_NAME) is not None
     assert client.cookies.get(REFRESH_COOKIE_NAME) is not None
@@ -45,26 +45,26 @@ def test_login_success_sets_cookies_and_returns_user(client, db_session):
 
 
 def test_login_failure_wrong_password(client, db_session):
-    user = make_user(db_session, email="viewer@healer.test", role_names=("Viewer",))
+    user = make_user(db_session, username="viewer", role_names=("Viewer",))
 
-    response = client.post("/auth/login", json={"email": user.email, "password": "wrong"})
+    response = client.post("/auth/login", json={"username": user.username, "password": "wrong"})
 
     assert response.status_code == 401
     assert client.cookies.get(ACCESS_COOKIE_NAME) is None
 
 
-def test_login_failure_unknown_email(client):
+def test_login_failure_unknown_username(client):
     response = client.post(
-        "/auth/login", json={"email": "nobody@healer.test", "password": PASSWORD}
+        "/auth/login", json={"username": "nobody", "password": PASSWORD}
     )
     assert response.status_code == 401
 
 
 def test_login_records_audit_entries_without_leaking_the_password(client, db_session):
-    make_user(db_session, email="audited@healer.test", role_names=("Viewer",))
+    make_user(db_session, username="audited", role_names=("Viewer",))
 
-    client.post("/auth/login", json={"email": "audited@healer.test", "password": "wrong"})
-    client.post("/auth/login", json={"email": "audited@healer.test", "password": PASSWORD})
+    client.post("/auth/login", json={"username": "audited", "password": "wrong"})
+    client.post("/auth/login", json={"username": "audited", "password": PASSWORD})
 
     entries = db_session.query(AuditLog).filter(AuditLog.target_type == "user").all()
     actions = {entry.action for entry in entries}
@@ -85,12 +85,12 @@ def test_me_requires_authentication(client):
 
 
 def test_me_returns_current_user_after_login(client, db_session):
-    user = make_user(db_session, email="operator@healer.test", role_names=("Operator",))
-    client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    user = make_user(db_session, username="operator", role_names=("Operator",))
+    client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
 
     response = client.get("/auth/me")
     assert response.status_code == 200
-    assert response.json()["email"] == user.email
+    assert response.json()["username"] == user.username
     assert response.json()["roles"] == ["Operator"]
 
 
@@ -98,16 +98,16 @@ def test_me_returns_current_user_after_login(client, db_session):
 
 
 def test_refresh_requires_csrf_header(client, db_session):
-    user = make_user(db_session, email="csrf@healer.test", role_names=("Viewer",))
-    client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    user = make_user(db_session, username="csrf", role_names=("Viewer",))
+    client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
 
     response = client.post("/auth/refresh")  # no X-CSRF-Token header
     assert response.status_code == 403
 
 
 def test_refresh_rotates_tokens_and_rejects_replay_of_the_old_one(client, db_session):
-    user = make_user(db_session, email="rotate@healer.test", role_names=("Viewer",))
-    client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    user = make_user(db_session, username="rotate", role_names=("Viewer",))
+    client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
 
     old_refresh = client.cookies.get(REFRESH_COOKIE_NAME)
     response = client.post("/auth/refresh", headers=_csrf_headers(client))
@@ -133,8 +133,8 @@ def test_refresh_rotates_tokens_and_rejects_replay_of_the_old_one(client, db_ses
 
 
 def test_logout_clears_cookies_and_revokes_the_session(client, db_session):
-    user = make_user(db_session, email="logout@healer.test", role_names=("Viewer",))
-    client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    user = make_user(db_session, username="logout", role_names=("Viewer",))
+    client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
     refresh_token = client.cookies.get(REFRESH_COOKIE_NAME)
     csrf_token = client.cookies.get(CSRF_COOKIE_NAME)
 
@@ -156,8 +156,8 @@ def test_logout_clears_cookies_and_revokes_the_session(client, db_session):
 
 
 def test_logout_is_audited(client, db_session):
-    user = make_user(db_session, email="logout2@healer.test", role_names=("Viewer",))
-    client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    user = make_user(db_session, username="logout2", role_names=("Viewer",))
+    client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
     client.post("/auth/logout", headers=_csrf_headers(client))
 
     # Scoped to this user's id rather than a blanket count of every
@@ -177,8 +177,8 @@ def test_logout_is_audited(client, db_session):
 
 def test_viewer_can_list_deployments_but_cannot_start_one(client, db_session):
     deployment = _make_deployment(db_session)
-    user = make_user(db_session, email="viewer2@healer.test", role_names=("Viewer",))
-    client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    user = make_user(db_session, username="viewer2", role_names=("Viewer",))
+    client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
 
     list_response = client.get("/deployments")
     assert list_response.status_code == 200
@@ -191,8 +191,8 @@ def test_viewer_can_list_deployments_but_cannot_start_one(client, db_session):
 
 def test_operator_can_start_a_deployment(client, db_session):
     deployment = _make_deployment(db_session)
-    user = make_user(db_session, email="operator2@healer.test", role_names=("Operator",))
-    client.post("/auth/login", json={"email": user.email, "password": PASSWORD})
+    user = make_user(db_session, username="operator2", role_names=("Operator",))
+    client.post("/auth/login", json={"username": user.username, "password": PASSWORD})
 
     response = client.post(
         f"/deployments/{deployment.id}/actions/deploy", headers=_csrf_headers(client)

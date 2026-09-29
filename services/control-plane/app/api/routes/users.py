@@ -15,7 +15,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 def _summary(user) -> UserSummaryOut:
     return UserSummaryOut(
         id=user.id,
-        email=user.email,
+        username=user.username,
         roles=auth_service.get_role_names(user),
         is_active=user.is_active,
         created_at=user.created_at,
@@ -46,7 +46,7 @@ def create_user(
 ) -> UserSummaryOut:
     try:
         user = user_service.create_user(
-            db, email=payload.email, password=payload.password, role_names=payload.roles
+            db, username=payload.username, password=payload.password, role_names=payload.roles
         )
     except UserServiceError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
@@ -57,7 +57,7 @@ def create_user(
         action="user.create",
         target_type="user",
         target_id=str(user.id),
-        detail={"email": user.email, "roles": payload.roles},
+        detail={"username": user.username, "roles": payload.roles},
     )
     return _summary(user)
 

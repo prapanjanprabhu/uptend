@@ -86,7 +86,7 @@ announces progress instead of silently re-rendering text.
   can't provision for itself — that path stays covered by the Control
   Plane's own hermetic test suite and by this project's per-phase manual
   live verification. Run: `npm run test:e2e` (needs `docker compose up`
-  running first, and reads `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` for an
+  running first, and reads `E2E_ADMIN_USERNAME`/`E2E_ADMIN_PASSWORD` for an
   existing Administrator account).
 
 ## A note on how this phase was actually built

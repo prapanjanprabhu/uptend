@@ -36,7 +36,7 @@ def _config_for(server_id: str, **overrides) -> dict:
 
 def _register_server(client, db_session, *, os: str = "windows") -> str:
     login_as(
-        client, db_session, role="Administrator", email=f"admin-{uuid.uuid4().hex[:6]}@healer.test"
+        client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}"
     )
     response = client.post(
         "/servers",
@@ -172,7 +172,7 @@ def test_deploy_endpoint_runs_the_full_pipeline_to_a_running_instance(client, db
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", email="operator-deploy@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-deploy")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -247,7 +247,7 @@ def test_deploy_endpoint_reports_a_failed_step_and_never_starts_the_instance(cli
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", email="operator-deploy-fail@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-deploy-fail")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -334,7 +334,7 @@ def test_deploy_endpoint_syncs_the_gateway_when_a_domain_is_configured(
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", email="operator-gateway-sync@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-gateway-sync")
     create = client.post(
         "/applications",
         json=_config_for(server_id, domain={"hostname": "erp-sync.ritrjpm.edu.in"}),
@@ -396,7 +396,7 @@ def test_deploy_endpoint_stays_succeeded_even_if_the_gateway_sync_fails(
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", email="operator-gateway-sync-fail@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-gateway-sync-fail")
     create = client.post(
         "/applications",
         json=_config_for(server_id, domain={"hostname": "erp-sync-fail.ritrjpm.edu.in"}),
@@ -453,11 +453,11 @@ def test_viewer_cannot_trigger_a_deploy(client, db_session):
     # Viewer can't even create the application (needs "deploy"); use a
     # throwaway Operator login just to set up the fixture, then switch back.
     if create_response.status_code == 403:
-        login_as(client, db_session, role="Operator", email="operator-setup@healer.test")
+        login_as(client, db_session, role="Operator", username="operator-setup")
         create_response = client.post(
             "/applications", json=_config_for(server_id), headers=csrf_headers(client)
         )
-        login_as(client, db_session, role="Viewer", email="viewer-deploy@healer.test")
+        login_as(client, db_session, role="Viewer", username="viewer-deploy")
 
     application_id = create_response.json()["id"]
     response = client.post(f"/applications/{application_id}/deploy", headers=csrf_headers(client))
@@ -466,7 +466,7 @@ def test_viewer_cannot_trigger_a_deploy(client, db_session):
 
 def test_deploy_returns_409_when_no_agent_is_connected(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-no-agent@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-no-agent")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 

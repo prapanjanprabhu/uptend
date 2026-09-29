@@ -31,7 +31,7 @@ def _register_server(client, db_session, *, os: str = "windows") -> str:
     whatever role it actually wants to test with.
     """
     login_as(
-        client, db_session, role="Administrator", email=f"admin-{uuid.uuid4().hex[:6]}@healer.test"
+        client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}"
     )
     response = client.post(
         "/servers",
@@ -59,7 +59,7 @@ def test_viewer_cannot_create_an_application(client, db_session):
 
 def test_operator_can_create_view_and_update_an_application(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-crud@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-crud")
 
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     assert create.status_code == 201, create.text
@@ -87,7 +87,7 @@ def test_operator_can_create_view_and_update_an_application(client, db_session):
 
 def test_creating_two_applications_gets_distinct_slugs(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-slugs@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-slugs")
 
     first = client.post(
         "/applications",
@@ -138,7 +138,7 @@ def test_parse_yaml_endpoint_accepts_a_valid_config(client, db_session):
 
 def test_reusing_a_hostname_across_applications_is_rejected(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-domain@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-domain")
 
     first = client.post(
         "/applications",
@@ -160,7 +160,7 @@ def test_reusing_a_hostname_across_applications_is_rejected(client, db_session):
 
 def test_validate_reports_error_when_server_has_no_agent(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-noagent@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-noagent")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -176,7 +176,7 @@ def test_validate_reports_error_when_server_has_no_agent(client, db_session):
 
 def test_validate_reports_missing_secret(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-secret1@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-secret1")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -187,7 +187,7 @@ def test_validate_reports_missing_secret(client, db_session):
 
 def test_setting_a_secret_clears_the_missing_secret_issue(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-secret2@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-secret2")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -229,7 +229,7 @@ def test_validate_runs_the_command_on_a_connected_agent_and_translates_the_resul
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", email="operator-validate@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-validate")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
     client.post(
@@ -289,12 +289,12 @@ def test_validate_runs_the_command_on_a_connected_agent_and_translates_the_resul
 
 def test_viewer_can_run_validate(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="setup-viewer-test@healer.test")
+    login_as(client, db_session, role="Operator", username="setup-viewer-test")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
     client.post("/auth/logout", headers=csrf_headers(client))
 
-    login_as(client, db_session, role="Viewer", email="viewer-validate@healer.test")
+    login_as(client, db_session, role="Viewer", username="viewer-validate")
     response = client.post(f"/applications/{application_id}/validate")
     assert response.status_code == 200
 
@@ -311,7 +311,7 @@ def test_gateway_sync_endpoint_returns_the_gateway_managers_outcome(
     monkeypatch.setattr(gateway_service, "sync_gateway", fake_sync_gateway)
 
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-gateway-endpoint@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-gateway-endpoint")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -324,7 +324,7 @@ def test_gateway_sync_endpoint_returns_the_gateway_managers_outcome(
 
 
 def test_gateway_sync_endpoint_returns_404_for_an_unknown_application(client, db_session):
-    login_as(client, db_session, role="Operator", email="operator-gateway-404@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-gateway-404")
     response = client.post(
         f"/applications/{uuid.uuid4()}/gateway/sync", headers=csrf_headers(client)
     )
@@ -333,11 +333,11 @@ def test_gateway_sync_endpoint_returns_404_for_an_unknown_application(client, db
 
 def test_viewer_cannot_trigger_a_gateway_sync(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-gateway-viewer-setup@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-gateway-viewer-setup")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
-    login_as(client, db_session, role="Viewer", email="viewer-gateway-sync@healer.test")
+    login_as(client, db_session, role="Viewer", username="viewer-gateway-sync")
     response = client.post(
         f"/applications/{application_id}/gateway/sync", headers=csrf_headers(client)
     )

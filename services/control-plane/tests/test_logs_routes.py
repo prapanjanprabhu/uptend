@@ -27,7 +27,7 @@ def _register_server(client, db_session) -> str:
         client,
         db_session,
         role="Administrator",
-        email=f"admin-logs-{uuid.uuid4().hex[:6]}@healer.test",
+        username=f"admin-logs-{uuid.uuid4().hex[:6]}",
     )
     response = client.post(
         "/servers",
@@ -50,14 +50,14 @@ def _create_application(client, server_id: str) -> str:
 
 
 def test_log_sources_404s_for_unknown_application(client, db_session):
-    login_as(client, db_session, role="Viewer", email="viewer-logs-1@healer.test")
+    login_as(client, db_session, role="Viewer", username="viewer-logs-1")
     response = client.get(f"/applications/{uuid.uuid4()}/log-sources")
     assert response.status_code == 404
 
 
 def test_log_sources_lists_a_deployment_entry_with_no_instances(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-logs-1@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-logs-1")
     application_id = _create_application(client, server_id)
 
     response = client.get(f"/applications/{application_id}/log-sources")
@@ -75,7 +75,7 @@ def test_log_sources_lists_a_deployment_entry_with_no_instances(client, db_sessi
 
 def test_log_sources_lists_stdout_stderr_once_an_instance_exists(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-logs-2@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-logs-2")
     application_id = _create_application(client, server_id)
     application = ApplicationRepository(db_session).get(uuid.UUID(application_id))
 
@@ -97,7 +97,7 @@ def test_log_sources_lists_stdout_stderr_once_an_instance_exists(client, db_sess
 
 def test_get_instance_log_409s_when_agent_not_connected(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-logs-3@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-logs-3")
     application_id = _create_application(client, server_id)
     application = ApplicationRepository(db_session).get(uuid.UUID(application_id))
 
@@ -120,7 +120,7 @@ def test_get_instance_log_409s_when_agent_not_connected(client, db_session):
 
 def test_get_instance_log_404s_for_unknown_instance(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-logs-4@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-logs-4")
     application_id = _create_application(client, server_id)
 
     response = client.get(
@@ -131,7 +131,7 @@ def test_get_instance_log_404s_for_unknown_instance(client, db_session):
 
 def test_get_instance_log_rejects_an_invalid_stream_value(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", email="operator-logs-5@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-logs-5")
     application_id = _create_application(client, server_id)
 
     response = client.get(

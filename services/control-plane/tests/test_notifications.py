@@ -5,8 +5,8 @@ from tests.support.csrf import csrf_headers
 
 
 def test_list_notifications_returns_broadcast_and_own(client, db_session):
-    user = login_as(client, db_session, role="Administrator", email="admin-notif@healer.test")
-    other_user = make_user(db_session, email="other-notif@healer.test")
+    user = login_as(client, db_session, role="Administrator", username="admin-notif")
+    other_user = make_user(db_session, username="other-notif")
     db_session.add(
         Notification(user_id=None, notification_type="self_healing_gave_up", message="broadcast")
     )
@@ -35,7 +35,7 @@ def test_list_notifications_returns_broadcast_and_own(client, db_session):
 
 
 def test_mark_notification_read(client, db_session):
-    user = login_as(client, db_session, role="Operator", email="operator-notif@healer.test")
+    user = login_as(client, db_session, role="Operator", username="operator-notif")
     notification = Notification(
         user_id=user.id, notification_type="self_healing_gave_up", message="mine"
     )
@@ -48,8 +48,8 @@ def test_mark_notification_read(client, db_session):
 
 
 def test_cannot_mark_someone_elses_notification_read(client, db_session):
-    login_as(client, db_session, role="Operator", email="operator-notif-2@healer.test")
-    other_user = make_user(db_session, email="other-notif-2@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-notif-2")
+    other_user = make_user(db_session, username="other-notif-2")
     notification = Notification(
         user_id=other_user.id,
         notification_type="self_healing_gave_up",

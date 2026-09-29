@@ -3,7 +3,7 @@ from tests.support.csrf import csrf_headers
 
 
 def test_change_password_succeeds_and_requires_relogin(client, db_session):
-    login_as(client, db_session, role="Viewer", email="pw-change-1@healer.test")
+    login_as(client, db_session, role="Viewer", username="pw-change-1")
 
     response = client.post(
         "/auth/change-password",
@@ -18,13 +18,13 @@ def test_change_password_succeeds_and_requires_relogin(client, db_session):
 
     relogin = client.post(
         "/auth/login",
-        json={"email": "pw-change-1@healer.test", "password": "a-new-strong-password"},
+        json={"username": "pw-change-1", "password": "a-new-strong-password"},
     )
     assert relogin.status_code == 200
 
 
 def test_change_password_rejects_a_wrong_current_password(client, db_session):
-    login_as(client, db_session, role="Viewer", email="pw-change-2@healer.test")
+    login_as(client, db_session, role="Viewer", username="pw-change-2")
 
     response = client.post(
         "/auth/change-password",

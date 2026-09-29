@@ -15,7 +15,7 @@ function jsonResponse(body: unknown) {
 function renderWithRole(role: string, fetchMock = vi.fn().mockResolvedValue(jsonResponse(RELEASES))) {
   vi.stubGlobal("fetch", fetchMock);
   const utils = render(
-    <CurrentUserProvider user={{ id: "u1", email: "a@b.test", roles: [role] }}>
+    <CurrentUserProvider user={{ id: "u1", username: "test-user", roles: [role] }}>
       <ReleasePanel applicationId="app-1" />
     </CurrentUserProvider>
   );

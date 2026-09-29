@@ -112,12 +112,12 @@ function NavList({
 }
 
 function UserCard({ user, collapsed }: { user: CurrentUser; collapsed?: boolean }) {
-  const initial = user.email.charAt(0).toUpperCase();
+  const initial = user.username.charAt(0).toUpperCase();
   if (collapsed) {
     return (
       <Box className="healer-user-card healer-user-card-collapsed">
         <Flex direction="column" align="center" gap="2">
-          <Tooltip content={user.email} side="right">
+          <Tooltip content={user.username} side="right">
             <Avatar size="2" radius="full" fallback={initial} variant="solid" />
           </Tooltip>
           <LogoutButton iconOnly />
@@ -136,7 +136,7 @@ function UserCard({ user, collapsed }: { user: CurrentUser; collapsed?: boolean 
             weight="medium"
             style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
           >
-            {user.email}
+            {user.username}
           </Text>
           <Flex gap="1" wrap="wrap" mt="1">
             {user.roles.map((role) => (

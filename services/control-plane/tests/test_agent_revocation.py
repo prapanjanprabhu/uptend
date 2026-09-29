@@ -40,7 +40,7 @@ def test_the_old_credential_no_longer_authenticates_after_revocation(db_session)
 
 
 def test_revoke_agent_route_requires_manage_servers_permission(client, db_session):
-    login_as(client, db_session, role="Operator", email="revoke-op@healer.test")
+    login_as(client, db_session, role="Operator", username="revoke-op")
     server = make_server(db_session)
 
     response = client.post(f"/servers/{server.id}/agent/revoke", headers=csrf_headers(client))
@@ -48,7 +48,7 @@ def test_revoke_agent_route_requires_manage_servers_permission(client, db_sessio
 
 
 def test_revoke_agent_route_404s_when_no_agent_is_enrolled(client, db_session):
-    login_as(client, db_session, role="Administrator", email="revoke-admin-1@healer.test")
+    login_as(client, db_session, role="Administrator", username="revoke-admin-1")
     server = make_server(db_session)
 
     response = client.post(f"/servers/{server.id}/agent/revoke", headers=csrf_headers(client))

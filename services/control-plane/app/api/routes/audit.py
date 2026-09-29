@@ -24,7 +24,7 @@ def list_audit_log(
         AuditLogEntryOut(
             id=e.id,
             actor_id=e.actor_id,
-            actor_email=e.actor_email,
+            actor_username=e.actor_username,
             action=e.action,
             target_type=e.target_type,
             target_id=e.target_id,

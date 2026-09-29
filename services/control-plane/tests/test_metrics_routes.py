@@ -11,7 +11,7 @@ def _register_server(client, db_session) -> str:
         client,
         db_session,
         role="Administrator",
-        email=f"admin-metrics-{uuid.uuid4().hex[:6]}@healer.test",
+        username=f"admin-metrics-{uuid.uuid4().hex[:6]}",
     )
     response = client.post(
         "/servers",
@@ -28,7 +28,7 @@ def _register_server(client, db_session) -> str:
 
 def test_list_metrics_returns_recent_snapshots_oldest_first(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Viewer", email="viewer-metrics-1@healer.test")
+    login_as(client, db_session, role="Viewer", username="viewer-metrics-1")
 
     now = datetime.now(UTC)
     db_session.add(
@@ -51,7 +51,7 @@ def test_list_metrics_returns_recent_snapshots_oldest_first(client, db_session):
 
 
 def test_list_metrics_404s_for_unknown_server(client, db_session):
-    login_as(client, db_session, role="Viewer", email="viewer-metrics-2@healer.test")
+    login_as(client, db_session, role="Viewer", username="viewer-metrics-2")
     response = client.get(f"/servers/{uuid.uuid4()}/metrics")
     assert response.status_code == 404
 

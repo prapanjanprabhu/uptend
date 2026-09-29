@@ -34,7 +34,7 @@ Given a checked-out copy of this repo, one command:
 
 Running the binary with no arguments at all — the normal result of
 double-clicking it — opens a real GUI window instead of a CLI usage
-message: two fields for the first admin account's email/password, a
+message: two fields for the first admin account's username/password, a
 checkbox to skip creating one, and Install/Status/Uninstall/Open Dashboard
 buttons with a live log. It self-elevates on launch (a UAC prompt on
 Windows, a `pkexec` PolicyKit prompt on Linux) since installing

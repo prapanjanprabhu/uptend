@@ -56,12 +56,12 @@ The first Administrator account can't be created through the API (there's
 no user yet to authorize it), so it's a CLI command instead:
 
 ```bash
-make bootstrap-admin   # reads HEALER_BOOTSTRAP_ADMIN_EMAIL / _PASSWORD from .env
+make bootstrap-admin   # reads HEALER_BOOTSTRAP_ADMIN_USERNAME / _PASSWORD from .env
 # or
-cd services/control-plane && python -m app.cli.bootstrap_admin --email you@example.com --password '...'
+cd services/control-plane && python -m app.cli.bootstrap_admin --username admin --password '...'
 ```
 
-Idempotent — does nothing if that email already exists. Requires
+Idempotent — does nothing if that username already exists. Requires
 `alembic upgrade head` to have run first (the Administrator role must
 already be seeded).
 
@@ -72,19 +72,19 @@ mutation writes an `AuditLog` row (`app/services/audit_service.py`) — see
 `docs/data-model.md` for the table shape. **Never** log a password, token,
 or secret value: failed-login entries record only `{"reason":
 "invalid_credentials"}`, never the attempted password; the bootstrap CLI
-prints the new admin's email, never its password. `tests/test_auth.py::test_login_records_audit_entries_without_leaking_the_password`
+prints the new admin's username, never its password. `tests/test_auth.py::test_login_records_audit_entries_without_leaking_the_password`
 asserts this directly.
 
 ## Dashboard
 
-- `src/app/login/page.tsx` — email/password form, posts to the Control
+- `src/app/login/page.tsx` — username/password form, posts to the Control
   Plane with `credentials: "include"`.
 - `src/middleware.ts` — runs server-side on every request; forwards the
   incoming cookie header to `GET /auth/me` and redirects to `/login` if it
   isn't `200`.
 - `src/app/(dashboard)/layout.tsx` — a second, defense-in-depth auth check
   (same `/auth/me` call) wrapping every page under the `(dashboard)` route
-  group; renders the sidebar with the current user's email/roles and a
+  group; renders the sidebar with the current user's username/roles and a
   logout button.
 - `src/components/LogoutButton.tsx` — reads the CSRF cookie
   (`src/lib/csrf.ts`) and calls `POST /auth/logout`.

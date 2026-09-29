@@ -44,10 +44,10 @@ restored into database healer_restore_20260924193817 — inspect it, then drop i
   docker compose exec postgres dropdb -U healer healer_restore_20260924193817
 ```
 
-Row counts and actual row content (every user's `id`/`email`) were compared
+Row counts and actual row content (every user's `id`/`username`) were compared
 between the live `healer` database and the restored copy and matched
 exactly — `servers: 3`, `applications: 1`, `users: 3`, `audit_logs: 194`,
-byte-for-byte identical UUIDs and emails.
+byte-for-byte identical UUIDs and usernames.
 
 That comparison is now also automated — `make backup-restore-test`
 (`scripts/backup_restore_rehearsal.sh`) runs `make backup`, restores into a

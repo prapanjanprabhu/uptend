@@ -84,7 +84,7 @@ exists.
 ## Logging in
 
 ```bash
-make bootstrap-admin   # creates the first Administrator from HEALER_BOOTSTRAP_ADMIN_EMAIL/_PASSWORD in .env
+make bootstrap-admin   # creates the first Administrator from HEALER_BOOTSTRAP_ADMIN_USERNAME/_PASSWORD in .env
 ```
 
 Then open http://localhost:3000 — you'll land on `/login`. See

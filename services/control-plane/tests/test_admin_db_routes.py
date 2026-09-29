@@ -14,7 +14,7 @@ from tests.support.csrf import csrf_headers
 
 
 def test_non_administrator_cannot_list_tables(client, db_session):
-    login_as(client, db_session, role="Operator", email="operator-db-1@healer.test")
+    login_as(client, db_session, role="Operator", username="operator-db-1")
     response = client.get("/admin/db/tables")
     assert response.status_code == 403
 
@@ -22,7 +22,7 @@ def test_non_administrator_cannot_list_tables(client, db_session):
 def test_administrator_can_list_tables_and_every_table_is_editable_except_composite_pk(
     client, db_session
 ):
-    login_as(client, db_session, role="Administrator", email="admin-db-1@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-1")
     response = client.get("/admin/db/tables")
     assert response.status_code == 200
     tables = {t["name"]: t for t in response.json()}
@@ -42,17 +42,17 @@ def test_administrator_can_list_tables_and_every_table_is_editable_except_compos
 
 
 def test_password_hash_is_redacted_and_not_editable(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-2@healer.test")
-    user = make_user(db_session, email="redact-target@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-2")
+    user = make_user(db_session, username="redact-target")
 
     listing = client.get("/admin/db/tables/users/rows")
-    row = next(r for r in listing.json()["rows"] if r["email"] == "redact-target@healer.test")
+    row = next(r for r in listing.json()["rows"] if r["username"] == "redact-target")
     assert row["password_hash"] == "[REDACTED]"
 
     tables = {t["name"]: t for t in client.get("/admin/db/tables").json()}
     editable_names = {c["name"] for c in tables["users"]["editable_columns"]}
     assert "password_hash" not in editable_names
-    assert "email" in editable_names  # everything else on users IS editable now
+    assert "username" in editable_names  # everything else on users IS editable now
 
     response = client.patch(
         f"/admin/db/tables/users/rows/{user.id}",
@@ -63,23 +63,23 @@ def test_password_hash_is_redacted_and_not_editable(client, db_session):
 
 
 def test_editing_a_non_sensitive_column_on_users_succeeds(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-3@healer.test")
-    user = make_user(db_session, email="editable-field@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-3")
+    user = make_user(db_session, username="editable-field")
 
     response = client.patch(
         f"/admin/db/tables/users/rows/{user.id}",
-        json={"changes": {"email": "changed-via-admin-db@healer.test"}},
+        json={"changes": {"username": "changed-via-admin-db"}},
         headers=csrf_headers(client),
     )
     assert response.status_code == 200
-    assert response.json()["email"] == "changed-via-admin-db@healer.test"
+    assert response.json()["username"] == "changed-via-admin-db"
 
 
 def test_agent_command_env_secrets_are_redacted_and_payload_is_not_editable(client, db_session):
     from app.db.models.agent import Agent, AgentCommand
     from app.db.models.enums import AgentCommandType
 
-    login_as(client, db_session, role="Administrator", email="admin-db-4@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-4")
     server = make_server(db_session)
     agent = Agent(server_id=server.id, agent_version="1.0.0")
     db_session.add(agent)
@@ -119,7 +119,7 @@ def test_agent_command_env_secrets_are_redacted_and_payload_is_not_editable(clie
 
 
 def test_server_name_is_editable_and_change_is_audited(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-5@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-5")
     server = make_server(db_session, name="old-name")
 
     response = client.patch(
@@ -136,7 +136,7 @@ def test_server_name_is_editable_and_change_is_audited(client, db_session):
 
 
 def test_domain_hostname_edit_rejects_nginx_config_injection(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-6@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-6")
     application = make_application(db_session)
     domain = Domain(application_id=application.id, hostname="safe.example.com")
     db_session.add(domain)
@@ -151,7 +151,7 @@ def test_domain_hostname_edit_rejects_nginx_config_injection(client, db_session)
 
 
 def test_domain_cert_path_edit_rejects_path_traversal(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-7@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-7")
     application = make_application(db_session)
     domain = Domain(application_id=application.id, hostname="safe2.example.com")
     db_session.add(domain)
@@ -166,7 +166,7 @@ def test_domain_cert_path_edit_rejects_path_traversal(client, db_session):
 
 
 def test_servers_table_is_deletable(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-8@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-8")
     server = make_server(db_session)
 
     response = client.delete(f"/admin/db/tables/servers/rows/{server.id}", headers=csrf_headers(client))
@@ -178,7 +178,7 @@ def test_servers_table_is_deletable(client, db_session):
 
 
 def test_deployments_table_is_now_deletable_full_crud(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-9@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-9")
     application = make_application(db_session)
     release = make_release(db_session, application=application)
 
@@ -202,7 +202,7 @@ def test_deployments_table_is_now_deletable_full_crud(client, db_session):
 
 
 def test_search_filters_rows_across_columns(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-11@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-11")
     make_server(db_session, name="findable-by-search-xyz")
     make_server(db_session, name="unrelated-server")
 
@@ -214,7 +214,7 @@ def test_search_filters_rows_across_columns(client, db_session):
 
 
 def test_search_escapes_like_wildcards(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-12@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-12")
     make_server(db_session, name="literal-percent-%-name")
     make_server(db_session, name="does-not-contain-that-literally")
 
@@ -226,8 +226,8 @@ def test_search_escapes_like_wildcards(client, db_session):
 
 
 def test_search_does_not_match_against_redacted_columns(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-13@healer.test")
-    user = make_user(db_session, email="search-vs-redacted@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-13")
+    user = make_user(db_session, username="search-vs-redacted")
 
     # A search term that happens to be a substring of the real (bcrypt)
     # password hash must not match — that column is excluded from search
@@ -239,7 +239,7 @@ def test_search_does_not_match_against_redacted_columns(client, db_session):
 
 
 def test_sort_by_orders_rows(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-14@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-14")
     make_server(db_session, name="aaa-first-alphabetically")
     make_server(db_session, name="zzz-last-alphabetically")
 
@@ -253,7 +253,7 @@ def test_sort_by_orders_rows(client, db_session):
 
 
 def test_cannot_edit_the_primary_key_column(client, db_session):
-    login_as(client, db_session, role="Administrator", email="admin-db-10@healer.test")
+    login_as(client, db_session, role="Administrator", username="admin-db-10")
     server = make_server(db_session)
 
     tables = {t["name"]: t for t in client.get("/admin/db/tables").json()}
