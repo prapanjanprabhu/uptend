@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Docker Desktop (or Docker Engine + Compose v2) — runs Postgres, Redis, Control
+- Docker Desktop (or Docker Engine + Compose v2) — runs Postgres, Control
   Plane, Worker, Dashboard.
 - Node.js 20+ and npm — dashboard.
 - Python 3.12+ and pip — control-plane, worker, gateway-manager.
@@ -24,7 +24,7 @@ control-plane/worker/gateway-manager via pip, agent via go mod download).
 ## Running the dev stack
 
 ```bash
-make up          # builds and starts postgres, redis, control-plane, worker, dashboard
+make up          # builds and starts postgres, control-plane, worker, dashboard
 make logs        # tail logs
 make down        # stop everything
 ```
@@ -55,7 +55,6 @@ Once up:
 - Dashboard: http://localhost:3000
 - Control Plane health check: http://localhost:8000/health
 - Postgres: localhost:5432 (`healer` / see `.env`)
-- Redis: localhost:6379
 
 The Gateway Manager is intentionally **not** started by default — see
 [`docs/security-boundaries.md`](security-boundaries.md). Start it explicitly (for
@@ -115,7 +114,7 @@ make test     # pytest (control-plane, worker), go test (agent)
 ```
 apps/dashboard/           Next.js + TypeScript admin dashboard
 services/control-plane/   FastAPI control plane API (Postgres + Alembic)
-services/worker/          Celery worker (Redis broker/backend)
+services/worker/          Celery worker (Postgres broker/backend)
 services/gateway-manager/ Restricted Nginx-management service skeleton
 agent/                    Go agent (cmd/healer-agent)
 protocols/                Versioned JSON message schemas (control plane <-> agent)

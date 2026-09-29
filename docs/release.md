@@ -26,8 +26,8 @@ development).
   runtime bind mounts, and runs the Control Plane without hot reload and the
   dashboard as a production Next.js build. Images are not published to a
   registry in V1; a clean server builds them from this source checkout.
-- **Postgres/Redis**: already pinned (`postgres:16-alpine`,
-  `redis:7-alpine`) — unrelated to Healer's own version.
+- **Postgres**: already pinned (`postgres:16-alpine`) — unrelated to Healer's
+  own version.
 
 ## Explicit confirmation: none of the excluded technologies are present
 

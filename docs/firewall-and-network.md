@@ -14,7 +14,7 @@ is a new rule, just what it implies for firewall configuration.
 | 8000 (Control Plane) | Every managed server's outbound Agent connection, and administrators' browsers | The Agent WebSocket (`/ws/agent`) and the dashboard's API calls both land here. Put this behind your own TLS termination in any real deployment (`wss://`, not `ws://`). |
 | 3000 (dashboard) | Administrators' browsers | The dashboard UI. Can be co-located behind the same reverse proxy as 8000, or kept separate — V1 doesn't require either. |
 
-**Never expose**: 8100 (Gateway Manager) or 5432/6379 (Postgres/Redis) to
+**Never expose**: 8100 (Gateway Manager) or 5432 (Postgres) to
 anything outside the Docker network these services already run on. The
 Gateway Manager's own compose binding defaults to `127.0.0.1` specifically
 so an operator can't accidentally widen it without noticing — see
@@ -29,7 +29,7 @@ so an operator can't accidentally widen it without noticing — see
 
 ## Inside the Docker network (`healer-net`) — no firewall configuration needed, just awareness
 
-Control Plane <-> Postgres, Control Plane <-> Redis, Worker <-> Redis,
+Control Plane <-> Postgres, Worker <-> Postgres,
 Control Plane <-> Gateway Manager (authenticated with
 `GATEWAY_MANAGER_SHARED_SECRET`) all happen over the compose-internal
 network and are never reachable from outside the Docker host at all unless

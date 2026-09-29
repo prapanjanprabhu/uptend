@@ -43,13 +43,13 @@ never initiates an inbound connection to a managed server. This means:
 
 The dashboard (`apps/dashboard`) only ever calls the Control Plane's HTTP API
 (`NEXT_PUBLIC_CONTROL_PLANE_URL`). It has no direct connection to PostgreSQL,
-Redis, agents, or the Gateway Manager. This keeps a browser-facing surface from
+agents, or the Gateway Manager. This keeps a browser-facing surface from
 ever needing infrastructure credentials.
 
 ## 4. Worker jobs are not exposed directly
 
 Celery (`services/worker`) only receives jobs enqueued by the Control Plane
-through Redis. It is not reachable from the dashboard, from agents, or from the
+through Postgres. It is not reachable from the dashboard, from agents, or from the
 public internet.
 
 ## 5. Certificates

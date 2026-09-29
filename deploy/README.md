@@ -13,14 +13,14 @@ owns the public HTTP/HTTPS ports. Then run from the repository root:
 
 ```bash
 docker compose -f deploy/docker-compose.release.yml --env-file .env build
-docker compose -f deploy/docker-compose.release.yml --env-file .env up -d postgres redis
+docker compose -f deploy/docker-compose.release.yml --env-file .env up -d postgres
 docker compose -f deploy/docker-compose.release.yml --env-file .env run --rm --no-deps control-plane alembic upgrade head
 docker compose -f deploy/docker-compose.release.yml --env-file .env up -d
 ```
 
 The release file builds local images tagged with `HEALER_VERSION`, keeps the
 application code inside those images, and starts the central gateway by
-default. PostgreSQL and Redis have no public host ports. The local development
+default. PostgreSQL has no public host ports. The local development
 Compose file below still bind-mounts source and runs hot reload.
 
 **Run `docker compose` from the repo root, not from inside this directory** —
@@ -39,7 +39,7 @@ cp ../.env.example ../.env   # from repo root: cp .env.example .env
 make -C .. up                # or, from the repo root: docker compose up -d --build
 ```
 
-Services started by default: `postgres`, `redis`, `control-plane`, `worker`,
+Services started by default: `postgres`, `control-plane`, `worker`,
 `dashboard`.
 
 `gateway-manager` is **not** started by default — it only runs under the

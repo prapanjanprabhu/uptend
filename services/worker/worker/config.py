@@ -5,8 +5,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     healer_env: str = "development"
-    celery_broker_url: str = "redis://localhost:6379/0"
-    celery_result_backend: str = "redis://localhost:6379/1"
+    # Postgres-backed transports (Kombu's built-in SQLAlchemy broker, Celery's
+    # built-in DB result backend) — no Redis dependency anywhere in the stack.
+    celery_broker_url: str = "sqla+postgresql://healer:changeme@localhost:5432/healer"
+    celery_result_backend: str = "db+postgresql://healer:changeme@localhost:5432/healer"
 
 
 settings = Settings()

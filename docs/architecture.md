@@ -15,8 +15,9 @@ Dashboard (Next.js)
    │  HTTPS / REST+JSON
    ▼
 Control Plane API (FastAPI) ──────► PostgreSQL (state: servers, apps, releases,
-   │        │                        instances, deployments, audit log)
-   │        └────────────────────► Redis  (Celery broker/result backend)
+   │                                   instances, deployments, audit log — also
+   │                                   doubles as the Celery broker/result
+   │                                   backend, no Redis)
    │                                   │
    │                                   ▼
    │                              Worker (Celery)  — long-running / async jobs:
@@ -32,7 +33,7 @@ Control Plane API (FastAPI) ──────► PostgreSQL (state: servers, ap
                                                    exposed publicly)
 ```
 
-The Control Plane is the only component that talks to Postgres, Redis, agents, and
+The Control Plane is the only component that talks to Postgres, agents, and
 the Gateway Manager. The dashboard never talks to agents, the database, or the
 gateway manager directly — it only ever calls the Control Plane API.
 
@@ -70,8 +71,6 @@ proxy live requests itself.
 - **PostgreSQL** — durable state: registered servers, applications, releases,
   instances, deployments, certificate references, audit log entries. Managed with
   Alembic migrations from day one.
-- **Redis** — Celery broker + result backend only. Not used as a primary datastore.
-
 ## 4. V1 adapters
 
 - **Windows V1 adapter**: Django application processes run under Waitress,

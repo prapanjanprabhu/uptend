@@ -12,7 +12,7 @@ application request path.**
 ## Two paths, kept separate
 
 - **Management path** — Administrator → Dashboard → Control Plane API →
-  (PostgreSQL, Redis/Celery worker, Agents over WebSocket, Gateway Manager).
+  (PostgreSQL, Celery worker, Agents over WebSocket, Gateway Manager).
   This is where deploys, health checks, restarts and rollbacks are decided.
 - **User-traffic path** — End user → Nginx (one central gateway) → application
   instance (Waitress on Windows, Docker container on Linux). Healer's own
@@ -29,7 +29,7 @@ Manager and agents are isolated the way they are.
 |---|---|
 | `apps/dashboard` | Next.js + TypeScript admin dashboard |
 | `services/control-plane` | FastAPI control plane API, PostgreSQL + Alembic |
-| `services/worker` | Celery worker (Redis broker/backend) for durable jobs |
+| `services/worker` | Celery worker (Postgres broker/backend) for durable jobs |
 | `services/gateway-manager` | Restricted service that owns the central Nginx config |
 | `agent` | Go agent (`cmd/healer-agent`) run on each managed server |
 | `protocols` | Versioned JSON schemas for control-plane ↔ agent messages |
@@ -39,7 +39,7 @@ Manager and agents are isolated the way they are.
 ## Fixed technology (V1)
 
 Dashboard: Next.js/React/TypeScript · Control Plane: FastAPI · Persistence:
-PostgreSQL + migrations · Job queue: Redis + Celery · Agent: Go (Windows +
+PostgreSQL + migrations · Job queue: Postgres + Celery · Agent: Go (Windows +
 Linux) over outbound secure WebSocket · Public gateway: one central Nginx
 behind a restricted Gateway Manager · Windows adapter: Django/Waitress as a
 Windows Service · Linux adapter: Dockerfile-based containers · Metrics: agent

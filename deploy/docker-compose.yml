@@ -19,18 +19,6 @@ services:
     networks:
       - healer-net
 
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    networks:
-      - healer-net
-
   control-plane:
     build:
       context: ../services/control-plane
@@ -43,13 +31,10 @@ services:
       # POSTGRES_PASSWORD, forget DATABASE_URL, get a password-auth failure
       # after the next container recreation). One source of truth instead.
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-healer}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
     ports:
       - "${CONTROL_PLANE_PORT:-8000}:8000"
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     volumes:
       - ../services/control-plane:/app
@@ -62,11 +47,11 @@ services:
     env_file:
       - ../.env
     environment:
-      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
-      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      # Postgres-backed Celery transports (Kombu's SQLAlchemy broker, Celery's
+      # DB result backend) — same Postgres instance as control-plane, no Redis.
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-sqla+postgresql://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-healer}}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-db+postgresql://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-healer}}
     depends_on:
-      redis:
-        condition: service_healthy
       postgres:
         condition: service_healthy
     volumes:

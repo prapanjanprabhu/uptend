@@ -18,17 +18,6 @@ services:
       retries: 10
     networks: [healer-net]
 
-  redis:
-    image: redis:7-alpine
-    volumes:
-      - healer_redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    networks: [healer-net]
-
   control-plane:
     image: healer-control-plane:${HEALER_VERSION:-1.0.0}
     build:
@@ -37,12 +26,10 @@ services:
     env_file: ../.env
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-healer}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
     ports:
       - "${CONTROL_PLANE_PORT:-8000}:8000"
     depends_on:
       postgres: {condition: service_healthy}
-      redis: {condition: service_healthy}
     networks: [healer-net]
 
   worker:
@@ -51,11 +38,12 @@ services:
       context: ../services/worker
     env_file: ../.env
     environment:
-      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
-      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      # Postgres-backed Celery transports — same Postgres instance as
+      # control-plane, no Redis.
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-sqla+postgresql://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-healer}}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-db+postgresql://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-healer}}
     depends_on:
       postgres: {condition: service_healthy}
-      redis: {condition: service_healthy}
     networks: [healer-net]
 
   dashboard:
@@ -93,4 +81,3 @@ networks:
 
 volumes:
   healer_postgres_data:
-  healer_redis_data:

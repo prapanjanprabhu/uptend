@@ -15,9 +15,9 @@ celery_app.conf.update(
     result_serializer="json",
     timezone="UTC",
     enable_utc=True,
-    # Required on Celery 5.4+ so the worker retries connecting to Redis at
-    # startup instead of failing hard if Redis isn't ready yet (compose
-    # dependency ordering only guarantees the container health, not the
-    # instant the client connects).
+    # Required on Celery 5.4+ so the worker retries connecting to Postgres at
+    # startup instead of failing hard if it isn't ready yet (compose/service
+    # start ordering only guarantees the process started, not the instant
+    # the client can connect).
     broker_connection_retry_on_startup=True,
 )
