@@ -65,7 +65,8 @@ Full instructions: [`docs/development.md`](docs/development.md).
 
 - **Phase 1 — done:** monorepo foundation and architecture contract. `/health`
   works, the dashboard shows placeholder navigation, Celery connects to
-  Redis, and the Go agent builds and prints its version.
+  Postgres (its broker/result backend — no Redis anywhere in the stack), and
+  the Go agent builds and prints its version.
 - **Phase 2 — done:** PostgreSQL persistence layer. Full schema (users/roles,
   servers/agents, applications/releases/instances, deployments,
   domains/routing, health checks, secrets, metrics, audit log,

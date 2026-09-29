@@ -54,9 +54,11 @@ public internet.
 
 ## 5. Certificates
 
-Healer V1 only reads existing CRT/KEY file paths supplied by the administrator
-(`DEFAULT_CERT_PATH`, `DEFAULT_KEY_PATH`). It never generates keys, never talks to
-an ACME provider, and never uploads private key material through the dashboard.
+Healer V1 only reads existing CRT/KEY file paths supplied by the administrator,
+set per-domain (`domain.cert_path`/`domain.key_path` in an application's
+healer.yaml — see `app/db/models/domain.py`), not via a global env var. It
+never generates keys, never talks to an ACME provider, and never uploads
+private key material through the dashboard.
 
 ## 6. Administrator sessions and CSRF
 

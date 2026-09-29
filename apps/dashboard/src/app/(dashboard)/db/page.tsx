@@ -33,7 +33,7 @@ export default function DatabaseTablesPage() {
     );
   }
 
-  const visible = tables?.filter((t) => t.name.includes(filter.trim().toLowerCase())) ?? null;
+  const visible = tables?.filter((t) => t.name.toLowerCase().includes(filter.trim().toLowerCase())) ?? null;
 
   return (
     <div className="healer-wide-page">
