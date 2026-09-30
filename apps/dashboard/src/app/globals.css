@@ -181,6 +181,18 @@ a {
   padding: 16px 10px;
 }
 
+/* Inside the desktop app (healer-platform-setup.exe) the native title bar
+   already shows the Healer logo and name, so the sidebar's own logo block is
+   hidden to avoid showing it twice; only the collapse button stays. The
+   installer sets data-healer-desktop on <html>. */
+html[data-healer-desktop] .healer-brand-block {
+  justify-content: flex-end;
+  padding: 10px 14px;
+}
+html[data-healer-desktop] .healer-brand-block > :first-child {
+  display: none;
+}
+
 .healer-rail-link {
   display: flex;
   align-items: center;
