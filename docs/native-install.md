@@ -203,9 +203,34 @@ risking a second colliding instance — same for `uninstall`, which only ever
 stops/removes the three services it manages, never a pre-existing
 Postgres/Python/Node it didn't install.
 
+**Two Postgres services on the same machine.** On a re-run, `ensure_postgres`
+doesn't just check that *something* answers on port 5432 — it authenticates
+as the actual `healer` app role, because a bare TCP check can't tell this
+tool's own PostgreSQL 16 service apart from a second, unrelated Postgres
+instance someone already had installed (a real scenario this project hit:
+Windows happily runs two same-named-purpose services both set to Automatic,
+and whichever wins the boot race gets port 5432 — the other, including this
+tool's own, is left stopped). If the stored credentials are rejected, this
+tool first tries restarting its own Postgres service by its known name
+(`postgresql-x64-16` on Windows; `postgresql`/`postgresql-16` on Linux) —
+always safe, since starting an already-provisioned service risks no data —
+and only fails loudly, naming the conflict explicitly, if that doesn't
+resolve it. This can't fully self-heal a *persistent* conflict (e.g. both
+services set to auto-start and racing on every reboot) — that needs a human
+decision about which Postgres should own the port going forward.
+
 ## Not covered
 
 This tool does not open firewall ports, does not set up TLS, and does not
 touch the Gateway Manager (still Docker-only, restricted/internal-only per
 `docs/security-boundaries.md`). It also doesn't migrate an *existing*
 Docker-based install's data — it always starts from a fresh Postgres.
+
+## Linux (one file: window on a desktop, terminal on a server)
+
+`healer-platform-setup-linux` is one static binary. `chmod +x` it, then:
+
+- **Ubuntu/Linux desktop:** double-click (or run) it. It opens the same dark setup window as the Windows .exe — create the admin username/password, Install, then the dashboard loads inside the window. If GTK3/WebKitGTK 4.1 are missing it installs them first (a polkit password prompt). `HEALER_NO_GUI=1` forces the terminal installer instead.
+- **Ubuntu Server / SSH (no display):** it runs a guided terminal installer: server address, admin username and password, install (existing components are updated in place), opens ports 3000/8000 in `ufw` if active, and prints `http://<server-ip>:3000` to open from another PC. `--public-host <ip-or-dns>` does the same non-interactively via `install`.
+
+Release build order (the window build is embedded in the static binary): build with `-tags gui` into `agent/cmd/healer-platform-setup/gui-payload/healer-setup-gui`, then build with `CGO_ENABLED=0 -tags withgui`.

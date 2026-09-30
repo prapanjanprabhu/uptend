@@ -67,3 +67,5 @@ Thumbs.db
 
 # Logs
 *.log
+
+agent/cmd/healer-platform-setup/gui-payload/healer-setup-gui
