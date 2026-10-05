@@ -36,13 +36,16 @@ Running the binary with no arguments at all — the normal result of
 double-clicking it — opens a real GUI window instead of a CLI usage
 message: two fields for the first admin account's username/password, a
 checkbox to skip creating one, and Install/Status/Uninstall/Open Dashboard
-buttons with a live log. It self-elevates on launch (a UAC prompt on
-Windows, a `pkexec` PolicyKit prompt on Linux) since installing
-Postgres/Python/Node and registering OS services both need it. The CLI
+buttons with a live log. On Windows, setup requests elevation when it needs
+to install or update system services; opening an existing installation does
+not require elevation. Linux setup uses a `pkexec` PolicyKit prompt. The CLI
 subcommands below still work exactly as before for scripted/ops use — the
 GUI only triggers on a bare double-click. The window also checks the
 services' actual status as soon as it opens and says plainly whether
-there's anything to install at all.
+there's anything to install at all. After the first successful install,
+double-clicking the same `.exe` opens the dashboard login page directly,
+without a UAC prompt. The setup window still asks for administrator access
+when installing or updating the bundled version.
 
 **Opening the dashboard is a real embedded browser, not a separate
 browser process** — on both OSes, "Open Dashboard" (and a successful
@@ -116,17 +119,18 @@ shell's prompt returns immediately instead of waiting for the command to
 finish — fine interactively, but don't rely on exit-code-after-return
 timing in a script against this particular build.
 
-`rsrc.syso` embeds `app.manifest` — `requireAdministrator` (the Windows
-equivalent of `pkexec`: shows the UAC prompt automatically, no runtime
-`ShellExecute` relaunch needed) plus a Common Controls v6 dependency, which
+`rsrc.syso` embeds `app.manifest` — `asInvoker` lets an installed app open
+without UAC, while setup requests elevation through `ShellExecute` when
+needed. The manifest also adds a Common Controls v6 dependency, which
 `lxn/walk` actually requires to create tooltips at all: without it, every
 widget fails immediately with `Failed to create window: TTM_ADDTOOL
 failed`, because Windows silently loads the ancient default comctl32.dll
 instead. **Deliberately not committed and deleted right after building**:
 Go links any `.syso` file present in a package directory into *every*
 binary built from it, including `go test`'s own test binary for that
-package — and an elevation-requiring test binary can't even launch without
-admin rights, which would break `go test ./...` for every other developer.
+package — including `go test`'s own test binary. Keep release resources out
+of ordinary test builds to avoid coupling tests to the installed app's GUI
+manifest.
 So it only exists transiently, right before the one `go build` that
 produces the binary that actually ships.
 
@@ -230,7 +234,7 @@ Docker-based install's data — it always starts from a fresh Postgres.
 
 `healer-platform-setup-linux` is one static binary. `chmod +x` it, then:
 
-- **Ubuntu/Linux desktop:** double-click (or run) it. It opens the same dark setup window as the Windows .exe — create the admin username/password, Install, then the dashboard loads inside the window. If GTK3/WebKitGTK 4.1 are missing it installs them first (a polkit password prompt). `HEALER_NO_GUI=1` forces the terminal installer instead.
+- **Ubuntu/Linux desktop:** double-click (or run) it. On the first launch, create the admin username/password and install the platform. Later launches open the dashboard login page in a regular window without a root password prompt. A newer bundled version still requests elevation to update the installation. If GTK3/WebKitGTK 4.1 are missing, the launcher installs them first (a polkit password prompt). `HEALER_NO_GUI=1` forces the terminal installer instead.
 - **Ubuntu Server / SSH (no display):** it runs a guided terminal installer: server address, admin username and password, install (existing components are updated in place), opens ports 3000/8000 in `ufw` if active, and prints `http://<server-ip>:3000` to open from another PC. `--public-host <ip-or-dns>` does the same non-interactively via `install`.
 
 Release build order (the window build is embedded in the static binary): build with `-tags gui` into `agent/cmd/healer-platform-setup/gui-payload/healer-setup-gui`, then build with `CGO_ENABLED=0 -tags withgui`.

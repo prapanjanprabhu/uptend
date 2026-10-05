@@ -37,15 +37,11 @@ agent/dist/
 agent/cmd/healer-platform-setup/embedded/services/
 agent/cmd/healer-platform-setup/embedded/apps/
 
-# healer-platform-setup's Windows manifest resource (requireAdministrator +
-# Common Controls v6, needed for lxn/walk's tooltips to work at all —
-# without it every widget fails with "TTM_ADDTOOL failed"). Generated from
-# app.manifest via `rsrc` only for a release build: Go links any .syso file
-# present into every binary built from that directory, INCLUDING go test's
-# own test binary, and an elevation-requiring test binary can't even launch
-# without admin rights — so this stays out of the tree for normal
-# development/testing and is only regenerated right before `go build`ing
-# the binary that actually ships.
+# healer-platform-setup's Windows manifest resource (asInvoker for normal
+# dashboard launches, Common Controls v6 for lxn/walk tooltips). Generated
+# from app.manifest via `rsrc` only for a release build: Go also links any
+# .syso file here into the package's test binary, so keep release resources
+# out of ordinary development and test builds.
 agent/cmd/healer-platform-setup/rsrc.syso
 
 # Database backups (operator-generated, never committed)
