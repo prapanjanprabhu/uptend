@@ -1,5 +1,24 @@
 # Healer V1 — Replica Scaling (Phase 9)
 
+An application can target one or several registered servers. The dashboard
+application form selects the servers; its first selected server remains the
+legacy `server_id`, while `server_ids` stores the complete set. Existing
+single-server configurations need no change. Instances retain their actual
+`server_id`, so health checks, logs, stop/restart, and gateway routing use the
+correct host. A release records build artifacts separately per server.
+
+Initial deployment starts the configured minimum replicas across the selected
+servers. Later scaling places each new replica on a selected server with the
+fewest active replicas and an available port. The configured port range applies
+independently on each server, so total capacity is the port range size times
+the number of selected servers. Release updates and rollbacks build on each
+host that needs an instance before switching traffic; old instances drain on
+their own hosts. Removing a server with live instances is rejected until those
+instances are moved or stopped.
+
+For a local-folder or Dockerfile source, make the same path and code available
+on every selected server. Image references must be pullable on each host.
+
 Turns the always-exactly-one-instance deploy pipeline (Phase 7) into a real
 multi-instance system: manual replica counts within an administrator-set
 range, transactional port allocation, health-gated scale-up, and
@@ -28,10 +47,9 @@ for step-by-step progress and `GET /applications/{id}/instances` for the
 live instance table.
 
 A scale operation reuses the Deployment/DeploymentStep/DeploymentLog tables
-from the deploy pipeline — it's a Deployment against the application's
-current release that only runs `start_instance`/`stop_instance`, never
-`deploy_release`: it changes how many copies of the already-deployed release
-are running, not the release itself.
+from the deploy pipeline. It starts or stops instances of the current release.
+If scaling places the first instance of that release on a newly selected
+server, it builds the release there before starting the instance.
 
 ## Operation locks
 

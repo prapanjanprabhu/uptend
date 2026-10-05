@@ -58,10 +58,7 @@ async def tick() -> None:
         health_checks = {hc.application_id: hc for hc in session.scalars(select(HealthCheck)).all()}
         for application_id, health_check in health_checks.items():
             application = session.get(Application, application_id)
-            if application is None or application.server_id is None:
-                continue
-            server = session.get(Server, application.server_id)
-            if server is None:
+            if application is None:
                 continue
 
             running = session.scalars(
@@ -71,6 +68,9 @@ async def tick() -> None:
                 )
             ).all()
             for instance in running:
+                server = session.get(Server, instance.server_id)
+                if server is None:
+                    continue
                 await _poll_and_maybe_heal(session, application, instance, health_check, server)
 
             unhealthy = session.scalars(

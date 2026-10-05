@@ -52,7 +52,20 @@ export function ApplicationForm({
   const [adapter, setAdapter] = useState<AdapterName>(
     initialConfig?.adapter ?? "windows-waitress-service",
   );
-  const [serverId, setServerId] = useState(initialConfig?.server_id ?? "");
+  const [serverIds, setServerIds] = useState<string[]>(
+    initialConfig?.server_ids?.length
+      ? initialConfig.server_ids
+      : initialConfig?.server_id
+        ? [initialConfig.server_id]
+        : [],
+  );
+  const serverId = serverIds[0] ?? "";
+  function toggleServer(id: string) {
+    setServerIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+    setAcknowledgeNoAgent(false);
+  }
   const [sourceType, setSourceType] = useState<"folder" | "git" | "dockerfile" | "image">(
     initialConfig?.source?.type ?? "folder",
   );
@@ -125,7 +138,9 @@ export function ApplicationForm({
     if (!needle) return matchingServers;
     return matchingServers.filter((s) => `${s.name} ${s.hostname}`.toLowerCase().includes(needle));
   }, [matchingServers, serverFilter]);
-  const selectedServer = servers.find((s) => s.id === serverId) ?? null;
+  const selectedServer = servers.find(
+    (s) => serverIds.includes(s.id) && agentStatus(s.agent_version, s.online) !== "connected",
+  ) ?? null;
   const selectedServerAgentStatus = selectedServer
     ? agentStatus(selectedServer.agent_version, selectedServer.online)
     : null;
@@ -134,8 +149,8 @@ export function ApplicationForm({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!serverId) {
-      setError("Select a target server from the table first.");
+    if (!serverIds.length) {
+      setError("Select at least one target server from the table first.");
       return;
     }
     if (needsAcknowledgement && !acknowledgeNoAgent) {
@@ -149,6 +164,7 @@ export function ApplicationForm({
       name,
       adapter,
       server_id: serverId || null,
+      server_ids: serverIds,
       source: { type: sourceType, location: sourceLocation },
       windows: adapter === "windows-waitress-service" ? windows : null,
       linux_systemd: adapter === "linux-systemd" ? windows : null,
@@ -248,7 +264,7 @@ export function ApplicationForm({
                 checked={adapter === value}
                 onChange={() => {
                   switchAdapter(value);
-                  setServerId("");
+                  setServerIds([]);
                   setAcknowledgeNoAgent(false);
                 }}
               />
@@ -260,7 +276,7 @@ export function ApplicationForm({
         <div className="span-2">
           <div className="healer-server-picker-head">
             <span className="healer-field-title" id="server-picker-label">
-              Target server
+              Target servers
             </span>
             <input
               type="search"
@@ -278,7 +294,7 @@ export function ApplicationForm({
           ) : (
             <div
               className="healer-server-picker"
-              role="radiogroup"
+              role="group"
               aria-labelledby="server-picker-label"
             >
               <table className="healer-table healer-table-compact">
@@ -295,22 +311,19 @@ export function ApplicationForm({
                     <tr
                       key={s.id}
                       className="healer-pick-row"
-                      data-selected={serverId === s.id || undefined}
-                      onClick={() => {
-                        setServerId(s.id);
-                        setAcknowledgeNoAgent(false);
-                      }}
+                      data-selected={serverIds.includes(s.id) || undefined}
+                      onClick={() => toggleServer(s.id)}
                     >
                       <td>
                         <input
-                          type="radio"
-                          name="target-server"
+                          type="checkbox"
+                          name="target-servers"
                           aria-label={`Target server ${s.name}`}
-                          checked={serverId === s.id}
+                          checked={serverIds.includes(s.id)}
                           onChange={() => {
-                            setServerId(s.id);
-                            setAcknowledgeNoAgent(false);
+                            toggleServer(s.id);
                           }}
+                          onClick={(event) => event.stopPropagation()}
                         />
                       </td>
                       <td>{s.name}</td>
@@ -335,6 +348,13 @@ export function ApplicationForm({
             </div>
           )}
         </div>
+
+        {serverIds.length > 1 && (
+          <p className="span-2" style={{ margin: 0, opacity: 0.8 }}>
+            Replicas are spread across selected servers. Use the same source path and code on
+            each server, or a pinned image for Docker. Each server needs a connected Agent.
+          </p>
+        )}
 
         {selectedServer && selectedServerAgentStatus !== "connected" && (
           <div className="healer-issue healer-issue-warning span-2">

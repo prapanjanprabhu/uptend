@@ -28,6 +28,7 @@ from app.services import (
     command_service,
     gateway_service,
     lock_service,
+    placement_service,
     secret_service,
 )
 
@@ -84,8 +85,10 @@ def start_deployment(
     for why that's safe (dependency cleanup runs after background tasks,
     not before).
 
-    This is the one-time bootstrap deploy only (first release, exactly one
-    instance) — once `application.active_release_id` is set, every
+    This is the one-time bootstrap deploy. Multi-server applications start
+    their configured minimum replicas across hosts; single-server apps keep
+    the original one-instance bootstrap behavior. Once
+    `application.active_release_id` is set, every
     subsequent update goes through the health-gated blue-green flow
     instead (`POST /applications/{id}/releases` — see
     app/services/release_service.py), never this single-instance path.
@@ -103,12 +106,14 @@ def start_deployment(
         raise DeploymentSetupError("adapter linux-systemd requires a linux_systemd: section")
     if config.adapter not in ("windows-waitress-service", "linux-docker", "linux-systemd"):
         raise DeploymentSetupError(f"adapter {config.adapter!r} is not implemented")
-    if config.server_id is None:
+    targets = placement_service.target_server_ids(config)
+    if not targets:
         raise DeploymentSetupError("no target server selected")
 
-    agent = AgentRepository(session).get_by_server_id(config.server_id)
-    if agent is None or agent.status != AgentStatus.CONNECTED:
-        raise DeploymentSetupError("the target server's Agent is not currently connected")
+    for server_id in targets:
+        agent = AgentRepository(session).get_by_server_id(server_id)
+        if agent is None or agent.status != AgentStatus.CONNECTED:
+            raise DeploymentSetupError(f"the Agent on target server {server_id} is not connected")
 
     source = session.scalars(select(Source).where(Source.application_id == application.id)).first()
     if source is None:
@@ -124,25 +129,30 @@ def start_deployment(
     session.add(release)
     session.flush()
 
-    instance = _allocate_instance(
-        session,
-        application=application,
-        release=release,
-        server_id=config.server_id,
-        port_start=config.ports.start,
-        port_end=config.ports.end,
-    )
+    initial_count = application.desired_replicas if len(targets) > 1 else 1
+    instances = [
+        _allocate_instance(
+            session,
+            application=application,
+            release=release,
+            server_id=targets[slot % len(targets)],
+            port_start=config.ports.start,
+            port_end=config.ports.end,
+        )
+        for slot in range(initial_count)
+    ]
 
     deployment = Deployment(
         application_id=application.id,
         release_id=release.id,
         status=DeploymentStatus.PENDING,
-        instance_count=1,
+        instance_count=initial_count,
         created_by=actor_id,
     )
     session.add(deployment)
     session.flush()
-    instance.deployment_id = deployment.id
+    for instance in instances:
+        instance.deployment_id = deployment.id
 
     transition_deployment(session, deployment, DeploymentStatus.IN_PROGRESS, actor_id=actor_id)
     session.commit()
@@ -313,17 +323,20 @@ def _build_start_instance_payload(
         "service_name": instance.service_name,
         "port": instance.port,
     }
+    artifact = placement_service.artifact_for(
+        release, getattr(instance, "server_id", config.server_id), config.server_id
+    )
     native_section = {
         "windows-waitress-service": config.windows,
         "linux-systemd": config.linux_systemd,
     }.get(config.adapter)
     if native_section is not None:
         windows = native_section
-        release_dir = release.release_dir or ""
+        release_dir = artifact.get("release_dir") or ""
         payload.update(
             {
-                "release_dir": release.release_dir,
-                "venv_python": release.venv_python,
+                "release_dir": artifact.get("release_dir"),
+                "venv_python": artifact.get("venv_python"),
                 "wsgi_module": windows.wsgi_module,
                 # Loopback-only here would make the instance unreachable from
                 # anywhere but the server itself — including the health
@@ -344,7 +357,7 @@ def _build_start_instance_payload(
         env = dict(linux.env)
         env.update(secret_service.get_secret_dict(session, instance.application_id))
         payload["linux"] = {
-            "image_ref": release.image_ref,
+            "image_ref": artifact.get("image_ref"),
             "internal_port": linux.internal_port,
             "env": env,
             "cpu_limit": linux.cpu_limit,
@@ -355,6 +368,35 @@ def _build_start_instance_payload(
 
 def _build_stop_instance_payload(instance: Instance, config: HealerYamlV1) -> dict:
     return {"adapter": config.adapter, "service_name": instance.service_name}
+
+
+async def ensure_release_artifact(
+    session: Session,
+    deployment: Deployment,
+    application: Application,
+    release: Release,
+    config: HealerYamlV1,
+    agent,
+    server_id: uuid.UUID,
+) -> bool:
+    """Build an existing release on a newly selected server when needed."""
+    artifact = placement_service.artifact_for(release, server_id, config.server_id)
+    if placement_service.artifact_ready(artifact, config.adapter):
+        return True
+    command = await command_service.submit_command_and_wait(
+        session,
+        agent,
+        AgentCommandType.DEPLOY_RELEASE,
+        _build_deploy_release_payload(session, application, release, config),
+        idempotency_key=f"deploy-release:{deployment.id}:{server_id}",
+        ttl_seconds=600,
+        wait_seconds=480.0,
+    )
+    if not _persist_agent_outcome(session, deployment, command):
+        return False
+    placement_service.record_artifact(release, server_id, command.result or {}, config.server_id)
+    session.commit()
+    return True
 
 
 async def run_deployment(session: Session, deployment_id: uuid.UUID, lock_token: datetime) -> None:
@@ -377,87 +419,96 @@ async def run_deployment(session: Session, deployment_id: uuid.UUID, lock_token:
         application = session.get(Application, deployment.application_id)
         if release is None or application is None:
             return
-        instance = session.scalars(
-            select(Instance).where(Instance.release_id == release.id)
-        ).first()
-        if instance is None:
+        instances = session.scalars(
+            select(Instance).where(Instance.deployment_id == deployment.id)
+        ).all()
+        if not instances:
             return
 
         config = application_service.config_from_application(application)
-        agent = AgentRepository(session).get_by_server_id(instance.server_id)
-        if agent is None:
-            session.add(
-                DeploymentLog(
-                    deployment_id=deployment.id,
-                    level="error",
-                    message="the target server's Agent disappeared before deployment could run",
+        agents = {}
+        for instance in instances:
+            if instance.server_id in agents:
+                continue
+            agent = AgentRepository(session).get_by_server_id(instance.server_id)
+            if agent is None or agent.status != AgentStatus.CONNECTED:
+                session.add(
+                    DeploymentLog(
+                        deployment_id=deployment.id,
+                        level="error",
+                        message=f"the Agent on target server {instance.server_id} disconnected",
+                    )
                 )
-            )
-            transition_deployment(session, deployment, DeploymentStatus.FAILED)
-            session.commit()
-            return
+                for pending in instances:
+                    InstanceRepository(session).transition(pending, InstanceStatus.FAILED)
+                release.status = ReleaseStatus.FAILED
+                transition_deployment(session, deployment, DeploymentStatus.FAILED)
+                session.commit()
+                return
+            agents[instance.server_id] = agent
 
         release.status = ReleaseStatus.BUILDING
         session.commit()
 
-        deploy_payload = _build_deploy_release_payload(session, application, release, config)
-        deploy_command = await command_service.submit_command_and_wait(
-            session,
-            agent,
-            AgentCommandType.DEPLOY_RELEASE,
-            deploy_payload,
-            idempotency_key=f"deploy-release:{deployment.id}",
-            ttl_seconds=600,
-            wait_seconds=480.0,
-        )
-        deploy_ok = _persist_agent_outcome(session, deployment, deploy_command)
-        if deploy_ok:
-            result = deploy_command.result or {}
-            release.release_dir = result.get("release_dir")
-            release.venv_python = result.get("venv_python")
-            release.image_ref = result.get("image_ref")
-            release.status = ReleaseStatus.READY
-        else:
-            release.status = ReleaseStatus.FAILED
+        for server_id, agent in agents.items():
+            if not await ensure_release_artifact(
+                session, deployment, application, release, config, agent, server_id
+            ):
+                for pending in instances:
+                    InstanceRepository(session).transition(pending, InstanceStatus.FAILED)
+                release.status = ReleaseStatus.FAILED
+                transition_deployment(session, deployment, DeploymentStatus.FAILED)
+                session.commit()
+                return
+        release.status = ReleaseStatus.READY
         session.commit()
 
-        if not deploy_ok:
-            InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
-            transition_deployment(session, deployment, DeploymentStatus.FAILED)
+        started = []
+        for instance in instances:
+            InstanceRepository(session).transition(instance, InstanceStatus.STARTING)
             session.commit()
-            return
-
-        InstanceRepository(session).transition(instance, InstanceStatus.STARTING)
-        session.commit()
-
-        start_payload = _build_start_instance_payload(session, release, instance, config)
-        start_command = await command_service.submit_command_and_wait(
-            session,
-            agent,
-            AgentCommandType.START_INSTANCE,
-            start_payload,
-            idempotency_key=f"start-instance:{instance.id}",
-            # The "permissions" step recursively grants the low-privilege
-            # service account read+execute on the base Python installation
-            # (icacls ... /T) — a one-time-per-interpreter cost that can take
-            # well over a minute on a large stdlib/site-packages tree, so this
-            # needs real headroom, not the quick round trip start_instance's
-            # other steps would otherwise suggest.
-            ttl_seconds=200,
-            wait_seconds=180.0,
-        )
-        start_ok = _persist_agent_outcome(session, deployment, start_command)
-        if start_ok:
+            start_command = await command_service.submit_command_and_wait(
+                session,
+                agents[instance.server_id],
+                AgentCommandType.START_INSTANCE,
+                _build_start_instance_payload(session, release, instance, config),
+                idempotency_key=f"start-instance:{instance.id}",
+                ttl_seconds=200,
+                wait_seconds=180.0,
+            )
+            if not _persist_agent_outcome(session, deployment, start_command):
+                InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
+                for pending in instances:
+                    if pending.status == InstanceStatus.PENDING:
+                        InstanceRepository(session).transition(pending, InstanceStatus.FAILED)
+                for running in started:
+                    stop_command = await command_service.submit_command_and_wait(
+                        session,
+                        agents[running.server_id],
+                        AgentCommandType.STOP_INSTANCE,
+                        _build_stop_instance_payload(running, config),
+                        idempotency_key=f"abort-stop-instance:{running.id}",
+                        ttl_seconds=60,
+                        wait_seconds=45.0,
+                    )
+                    stop_ok = _persist_agent_outcome(session, deployment, stop_command)
+                    if not stop_ok:
+                        InstanceRepository(session).transition(running, InstanceStatus.DRAINING)
+                    InstanceRepository(session).transition(
+                        running, InstanceStatus.STOPPED if stop_ok else InstanceStatus.FAILED
+                    )
+                transition_deployment(session, deployment, DeploymentStatus.FAILED)
+                session.commit()
+                return
             InstanceRepository(session).transition(instance, InstanceStatus.RUNNING)
-            transition_deployment(session, deployment, DeploymentStatus.SUCCEEDED)
-            application.active_release_id = release.id
+            started.append(instance)
             session.commit()
-            if config.domain is not None:
-                await _sync_gateway_step(session, deployment, application)
-        else:
-            InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
-            transition_deployment(session, deployment, DeploymentStatus.FAILED)
-            session.commit()
+
+        transition_deployment(session, deployment, DeploymentStatus.SUCCEEDED)
+        application.active_release_id = release.id
+        session.commit()
+        if config.domain is not None:
+            await _sync_gateway_step(session, deployment, application)
     finally:
         lock_service.release(session, deployment.application_id, lock_token)
 

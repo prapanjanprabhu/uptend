@@ -18,11 +18,13 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.models.application import Application, Instance
 from app.db.models.domain import Domain
-from app.db.models.enums import AgentCommandType, AgentStatus
+from app.db.models.enums import AgentCommandType, AgentStatus, ServerOS
 from app.db.models.secret import SecretRecord
+from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
 from app.schemas.healer_yaml import HealerYamlV1
 from app.services import command_service
+from app.services.placement_service import target_server_ids
 
 Severity = Literal["error", "warning", "info"]
 
@@ -88,10 +90,11 @@ def _validate_secrets(
 def _validate_port_range_bookkeeping(
     session: Session, application: Application, config: HealerYamlV1
 ) -> list[ValidationIssue]:
-    if config.server_id is None:
+    targets = target_server_ids(config)
+    if not targets:
         return []
     stmt = select(Instance).where(
-        Instance.server_id == config.server_id,
+        Instance.server_id.in_(targets),
         Instance.application_id != application.id,
         Instance.port >= config.ports.start,
         Instance.port <= config.ports.end,
@@ -147,10 +150,27 @@ async def _validate_certificate_pair(config: HealerYamlV1) -> list[ValidationIss
 async def _validate_on_agent(
     session: Session, application: Application, config: HealerYamlV1
 ) -> list[ValidationIssue]:
-    if config.server_id is None:
+    targets = target_server_ids(config)
+    if not targets:
         return [_issue("server_id", "error", "no target server selected")]
 
-    agent = AgentRepository(session).get_by_server_id(config.server_id)
+    issues: list[ValidationIssue] = []
+    for server_id in targets:
+        issues.extend(await _validate_one_agent(session, application, config, server_id))
+    return issues
+
+
+async def _validate_one_agent(
+    session: Session, application: Application, config: HealerYamlV1, server_id: uuid.UUID
+) -> list[ValidationIssue]:
+    server = session.get(Server, server_id)
+    expected_os = (
+        ServerOS.WINDOWS if config.adapter == "windows-waitress-service" else ServerOS.LINUX
+    )
+    if server is None or server.os != expected_os:
+        return [_issue("server_ids", "error", f"server {server_id} is missing or has the wrong OS")]
+
+    agent = AgentRepository(session).get_by_server_id(server_id)
     if agent is None:
         return [_issue("server_id", "error", "the target server has no enrolled Agent yet")]
 
@@ -177,7 +197,7 @@ async def _validate_on_agent(
         ]
 
     payload = _build_validate_app_payload(config)
-    idempotency_key = f"validate-app:{application.id}:{uuid.uuid4()}"
+    idempotency_key = f"validate-app:{application.id}:{server_id}:{uuid.uuid4()}"
     command = await command_service.submit_command_and_wait(
         session,
         agent,

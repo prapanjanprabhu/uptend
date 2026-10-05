@@ -39,12 +39,14 @@ from app.services import (
     gateway_service,
     health_check_service,
     lock_service,
+    placement_service,
 )
 from app.services.deployment_service import (
     DeploymentSetupError,
     _allocate_instance,
     _build_start_instance_payload,
     _build_stop_instance_payload,
+    ensure_release_artifact,
     transition_deployment,
 )
 
@@ -122,18 +124,27 @@ def start_scale(
             f"desired replica count {target} is outside the allowed range "
             f"[{application.min_replicas}, {application.max_replicas}]"
         )
-    if application.server_id is None:
+    config = application_service.config_from_application(application)
+    targets = placement_service.target_server_ids(config)
+    if not targets:
         raise ScaleSetupError("no target server selected")
 
-    agent = AgentRepository(session).get_by_server_id(application.server_id)
-    if agent is None or agent.status != AgentStatus.CONNECTED:
-        raise ScaleSetupError("the target server's Agent is not currently connected")
+    for server_id in targets:
+        agent = AgentRepository(session).get_by_server_id(server_id)
+        if agent is None or agent.status != AgentStatus.CONNECTED:
+            raise ScaleSetupError(f"the Agent on target server {server_id} is not connected")
 
-    release = session.scalars(
-        select(Release)
-        .where(Release.application_id == application.id, Release.status == ReleaseStatus.READY)
-        .order_by(Release.created_at.desc())
-    ).first()
+    release = (
+        session.get(Release, application.active_release_id)
+        if application.active_release_id is not None
+        else None
+    )
+    if release is None:
+        release = session.scalars(
+            select(Release)
+            .where(Release.application_id == application.id, Release.status == ReleaseStatus.READY)
+            .order_by(Release.created_at.desc())
+        ).first()
     if release is None:
         raise ScaleSetupError("application has no successfully deployed release to scale")
 
@@ -219,10 +230,25 @@ async def _scale_up(
     health_check = session.scalars(
         select(HealthCheck).where(HealthCheck.application_id == application.id)
     ).first()
-    server = session.get(Server, server_id)
-
     overall_ok = True
     for _ in range(count):
+        try:
+            server_id = placement_service.next_server_id(
+                config, _live_instances(session, application.id), port_end - port_start + 1
+            )
+        except ValueError as exc:
+            _log(session, deployment, "error", str(exc))
+            return False
+        agent = AgentRepository(session).get_by_server_id(server_id)
+        if agent is None or agent.status != AgentStatus.CONNECTED:
+            _log(session, deployment, "error", f"the Agent on server {server_id} disconnected")
+            return False
+        if not await ensure_release_artifact(
+            session, deployment, application, release, config, agent, server_id
+        ):
+            _log(session, deployment, "error", f"could not build release on server {server_id}")
+            return False
+        server = session.get(Server, server_id)
         try:
             instance = _allocate_instance(
                 session,
@@ -323,9 +349,15 @@ async def _scale_down(
 
     overall_ok = True
     for instance in to_drain:
+        instance_agent = AgentRepository(session).get_by_server_id(instance.server_id)
+        if instance_agent is None:
+            InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
+            session.commit()
+            overall_ok = False
+            continue
         stop_command = await command_service.submit_command_and_wait(
             session,
-            agent,
+            instance_agent,
             AgentCommandType.STOP_INSTANCE,
             _build_stop_instance_payload(instance, config),
             idempotency_key=f"stop-instance:{instance.id}",
@@ -358,8 +390,9 @@ async def run_scale(session: Session, deployment_id: uuid.UUID, lock_token: date
         release = session.get(Release, deployment.release_id)
         if application is None or release is None:
             return
+        config = application_service.config_from_application(application)
         if (
-            application.server_id is None
+            not placement_service.target_server_ids(config)
             or application.port_range_start is None
             or application.port_range_end is None
         ):
@@ -371,7 +404,6 @@ async def run_scale(session: Session, deployment_id: uuid.UUID, lock_token: date
         port_range_start = application.port_range_start
         port_range_end = application.port_range_end
 
-        config = application_service.config_from_application(application)
         agent = AgentRepository(session).get_by_server_id(server_id)
         if agent is None:
             _log(

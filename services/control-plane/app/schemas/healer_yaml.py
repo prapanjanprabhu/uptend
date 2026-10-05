@@ -131,6 +131,7 @@ class HealerYamlV1(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     adapter: AdapterName
     server_id: uuid.UUID | None = None
+    server_ids: list[uuid.UUID] = Field(default_factory=list)
     source: SourceConfig
     windows: WindowsAdapterConfig | None = None
     linux: LinuxAdapterConfig | None = None
@@ -144,8 +145,22 @@ class HealerYamlV1(BaseModel):
     secrets: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
+    def _target_servers(self) -> "HealerYamlV1":
+        # server_id remains the first target for old descriptors and API
+        # clients. New descriptors may select several servers.
+        if self.server_ids:
+            if len(self.server_ids) != len(set(self.server_ids)):
+                raise ValueError("server_ids must not contain duplicates")
+            if self.server_id is not None and self.server_id != self.server_ids[0]:
+                raise ValueError("server_id must match the first entry in server_ids")
+            self.server_id = self.server_ids[0]
+        elif self.server_id is not None:
+            self.server_ids = [self.server_id]
+        return self
+
+    @model_validator(mode="after")
     def _replicas_fit_in_the_port_range(self) -> "HealerYamlV1":
-        port_count = self.ports.end - self.ports.start + 1
+        port_count = (self.ports.end - self.ports.start + 1) * max(len(self.server_ids), 1)
         if self.replicas.max > port_count:
             raise ValueError(
                 f"replicas.max ({self.replicas.max}) cannot exceed the number of ports in "
@@ -176,6 +191,10 @@ class HealerYamlV1(BaseModel):
                 )
             if self.source.type == "image" and self.source.ref:
                 raise ValueError("source.ref is not meaningful when source.type is 'image'")
-            if self.source.type == "image" and not IMMUTABLE_IMAGE_RE.fullmatch(self.source.location):
-                raise ValueError("source.location must be an immutable image reference with a sha256 digest")
+            if self.source.type == "image" and not IMMUTABLE_IMAGE_RE.fullmatch(
+                self.source.location
+            ):
+                raise ValueError(
+                    "source.location must be an immutable image reference with a sha256 digest"
+                )
         return self

@@ -28,8 +28,8 @@ class Application(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     adapter_type: Mapped[AdapterType] = mapped_column(
         Enum(AdapterType, name="adapter_type"), nullable=False
     )
-    # The server this application is (to be) deployed on. V1 is single-server
-    # per application — multi-server scaling is Phase 9.
+    # First target server for old clients. The complete ordered set is in
+    # config.server_ids; Instance.server_id records actual placement.
     server_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("servers.id", ondelete="SET NULL"), nullable=True
     )
@@ -125,6 +125,9 @@ class Release(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # reference this release runs from — set from deploy_release's result,
     # same as release_dir/venv_python are for Windows.
     image_ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Agent build outputs belong to a server, not to the release globally.
+    # Legacy columns above remain the first server's values for old releases.
+    server_artifacts: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
 
 class Instance(UUIDPrimaryKeyMixin, TimestampMixin, Base):

@@ -46,10 +46,16 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
   const application = await getApplication(params.id);
   if (!application) notFound();
   const secrets = await getSecrets(params.id);
-  const server = application.server_id ? await getServer(application.server_id) : null;
+  const targetIds = application.config.server_ids?.length
+    ? application.config.server_ids
+    : application.server_id
+      ? [application.server_id]
+      : [];
+  const servers = (await Promise.all(targetIds.map(getServer))).filter(
+    (server): server is Server => server !== null,
+  );
 
   const config = application.config;
-  const targetAgentStatus = server ? agentStatus(server.agent_version, server.online) : null;
 
   return (
     <div>
@@ -75,20 +81,25 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
           </p>
         ) : (
           <dl className="healer-definition-list">
-            <dt>Target server</dt>
+            <dt>Target servers</dt>
             <dd>
-              {server ? (
-                <>
-                  <a href={`/servers/${server.id}`}>
-                    {server.name} ({server.hostname})
-                  </a>{" "}
-                  <span
-                    className={`healer-badge ${targetAgentStatus === "connected" ? "healer-badge-ok" : "healer-badge-warning"}`}
-                    style={{ marginBottom: 0 }}
-                  >
-                    {AGENT_STATUS_LABEL[targetAgentStatus!]}
-                  </span>
-                </>
+              {servers.length ? (
+                servers.map((server) => {
+                  const status = agentStatus(server.agent_version, server.online);
+                  return (
+                    <div key={server.id}>
+                      <a href={`/servers/${server.id}`}>
+                        {server.name} ({server.hostname})
+                      </a>{" "}
+                      <span
+                        className={`healer-badge ${status === "connected" ? "healer-badge-ok" : "healer-badge-warning"}`}
+                        style={{ marginBottom: 0 }}
+                      >
+                        {AGENT_STATUS_LABEL[status]}
+                      </span>
+                    </div>
+                  );
+                })
               ) : (
                 "none selected"
               )}

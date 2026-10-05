@@ -31,6 +31,7 @@ export interface HealerYamlConfig {
   name: string;
   adapter: AdapterName;
   server_id: string | null;
+  server_ids?: string[];
   // Optional, not just in the type sense: the Control Plane falls back to
   // `{}` for a row whose stored config is missing/corrupted (see
   // ApplicationOut.from_model, `config=application.config or {}`), so a

@@ -62,6 +62,22 @@ make up
 
 Full instructions: [`docs/development.md`](docs/development.md).
 
+## Deploy one application on multiple servers
+
+Register and connect each server, then select multiple target servers in the
+application form. Set the replica bounds and use **Scale** to choose the live
+replica count. Healer places replicas across the selected servers, builds the
+release on each host that needs one, and routes healthy instances through the
+same gateway. Release updates and rollbacks use the selected hosts too.
+Existing single-server applications continue to work without configuration
+changes.
+
+For local-folder or Dockerfile sources, the same source path and code must be
+available on each selected server. Docker image references must be pullable
+by each selected server. Selected servers must use the same operating system
+required by the adapter and have connected Agents. See
+[`docs/scaling.md`](docs/scaling.md) for placement and capacity details.
+
 ## Status
 
 - **Phase 1 — done:** monorepo foundation and architecture contract. `/health`

@@ -56,8 +56,8 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
     <div className="healer-card" style={{ maxWidth: 640, marginTop: 20 }}>
       <div className="healer-card-title">Deploy</div>
       <p className="healer-card-description" style={{ marginBottom: 12 }}>
-        Snapshots a release, installs requirements, runs migrations and collectstatic, then starts
-        one Waitress instance on an automatically allocated port.
+        Builds a release on the selected servers, installs its requirements, runs Django checks,
+        migrations and collectstatic for native Python apps, then starts the configured replicas.
       </p>
       {!canDeploy ? (
         <p className="healer-card-description">Deploying requires the Operator or Administrator role.</p>
@@ -86,19 +86,19 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
         <div style={{ marginTop: 16 }}>
           <p className="healer-card-description">
             Deployment <code>{deploymentId}</code> — status: <strong>{detail.status}</strong>
-            {(() => {
-              const first = detail.instances[0];
-              return (
-                first && (
-                  <>
-                    {" "}
-                    · instance <strong>{first.status}</strong> on port <strong>{first.port}</strong>
-                    {first.service_name && <> ({first.service_name})</>}
-                  </>
-                )
-              );
-            })()}
           </p>
+          {detail.failure_reason && <div className="healer-error">{detail.failure_reason}</div>}
+          {detail.instances.length > 0 && (
+            <ul className="healer-issue-list">
+              {detail.instances.map((instance) => (
+                <li key={instance.id} className="healer-issue healer-issue-info">
+                  <span className="healer-issue-field">{instance.status}</span>
+                  Server {instance.server_id} · port {instance.port}
+                  {instance.service_name && ` (${instance.service_name})`}
+                </li>
+              ))}
+            </ul>
+          )}
           <ul className="healer-issue-list">
             {detail.steps.map((step, index) => (
               <li

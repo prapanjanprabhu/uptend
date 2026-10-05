@@ -40,14 +40,14 @@ from app.services import (
     gateway_service,
     health_check_service,
     lock_service,
+    placement_service,
 )
 from app.services.deployment_service import (
     DeploymentSetupError,
     _allocate_instance,
-    _build_deploy_release_payload,
     _build_start_instance_payload,
     _build_stop_instance_payload,
-    _persist_agent_outcome,
+    ensure_release_artifact,
     transition_deployment,
 )
 from app.services.scale_service import _log, _persist_instance_command_outcome
@@ -82,16 +82,21 @@ def _require_agent(session: Session, application: Application):
             "application has no active release yet — deploy it first with "
             "POST /applications/{id}/deploy"
         )
+    config = application_service.config_from_application(application)
     if (
-        application.server_id is None
+        not placement_service.target_server_ids(config)
         or application.port_range_start is None
         or application.port_range_end is None
     ):
         raise ReleaseSetupError("application has no target server or port range configured")
-    agent = AgentRepository(session).get_by_server_id(application.server_id)
-    if agent is None or agent.status != AgentStatus.CONNECTED:
-        raise ReleaseSetupError("the target server's Agent is not currently connected")
-    return agent
+    first_agent = None
+    for server_id in placement_service.target_server_ids(config):
+        agent = AgentRepository(session).get_by_server_id(server_id)
+        if agent is None or agent.status != AgentStatus.CONNECTED:
+            raise ReleaseSetupError(f"the Agent on target server {server_id} is not connected")
+        if first_agent is None:
+            first_agent = agent
+    return first_agent
 
 
 def start_new_release(
@@ -148,10 +153,16 @@ def start_rollback(
     if target.id == application.active_release_id:
         raise ReleaseSetupError("that release is already active")
     config = application_service.config_from_application(application)
-    built = (
-        (target.release_dir and target.venv_python)
-        if config.adapter in ("windows-waitress-service", "linux-systemd")
-        else target.image_ref
+    built = any(
+        placement_service.artifact_ready(artifact, config.adapter)
+        for artifact in (target.server_artifacts or {}).values()
+    ) or placement_service.artifact_ready(
+        {
+            "release_dir": target.release_dir,
+            "venv_python": target.venv_python,
+            "image_ref": target.image_ref,
+        },
+        config.adapter,
     )
     if target.status != ReleaseStatus.READY or not built:
         raise ReleaseSetupError(
@@ -181,28 +192,16 @@ async def _build_release(
     release: Release,
     config,
     agent,
+    server_id: uuid.UUID | None = None,
 ) -> bool:
-    release.status = ReleaseStatus.BUILDING
-    session.commit()
-    payload = _build_deploy_release_payload(session, application, release, config)
-    command = await command_service.submit_command_and_wait(
-        session,
-        agent,
-        AgentCommandType.DEPLOY_RELEASE,
-        payload,
-        idempotency_key=f"deploy-release:{deployment.id}",
-        ttl_seconds=600,
-        wait_seconds=480.0,
+    was_ready = release.status == ReleaseStatus.READY
+    if not was_ready:
+        release.status = ReleaseStatus.BUILDING
+        session.commit()
+    ok = await ensure_release_artifact(
+        session, deployment, application, release, config, agent, server_id or config.server_id
     )
-    ok = _persist_agent_outcome(session, deployment, command)
-    if ok:
-        result = command.result or {}
-        release.release_dir = result.get("release_dir")
-        release.venv_python = result.get("venv_python")
-        release.image_ref = result.get("image_ref")
-        release.status = ReleaseStatus.READY
-    else:
-        release.status = ReleaseStatus.FAILED
+    release.status = ReleaseStatus.READY if ok or was_ready else ReleaseStatus.FAILED
     session.commit()
     return ok
 
@@ -211,9 +210,14 @@ async def _stop_instances(
     session: Session, deployment: Deployment, agent, instances: list[Instance], config
 ) -> None:
     for instance in instances:
+        instance_agent = AgentRepository(session).get_by_server_id(instance.server_id)
+        if instance_agent is None:
+            InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
+            session.commit()
+            continue
         stop_command = await command_service.submit_command_and_wait(
             session,
-            agent,
+            instance_agent,
             AgentCommandType.STOP_INSTANCE,
             _build_stop_instance_payload(instance, config),
             idempotency_key=f"abort-stop-instance:{instance.id}",
@@ -223,6 +227,8 @@ async def _stop_instances(
         stop_ok = _persist_instance_command_outcome(
             session, deployment, stop_command, port=instance.port
         )
+        if not stop_ok and instance.status == InstanceStatus.RUNNING:
+            InstanceRepository(session).transition(instance, InstanceStatus.DRAINING)
         InstanceRepository(session).transition(
             instance, InstanceStatus.STOPPED if stop_ok else InstanceStatus.FAILED
         )
@@ -240,6 +246,7 @@ async def _start_and_health_gate(
     server_id: uuid.UUID,
     port_start: int,
     port_end: int,
+    count: int | None = None,
 ) -> list[Instance] | None:
     """Starts and health-verifies every new instance the switch needs.
     Returns None (having already stopped anything it started) the moment a
@@ -251,7 +258,7 @@ async def _start_and_health_gate(
     server = session.get(Server, server_id)
     started: list[Instance] = []
 
-    for _ in range(deployment.instance_count):
+    for _ in range(deployment.instance_count if count is None else count):
         try:
             instance = _allocate_instance(
                 session,
@@ -344,9 +351,14 @@ async def _drain_old_release(
     await asyncio.sleep(DEFAULT_DRAIN_TIMEOUT_SECONDS)
 
     for instance in old_instances:
+        instance_agent = AgentRepository(session).get_by_server_id(instance.server_id)
+        if instance_agent is None:
+            InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
+            session.commit()
+            continue
         stop_command = await command_service.submit_command_and_wait(
             session,
-            agent,
+            instance_agent,
             AgentCommandType.STOP_INSTANCE,
             _build_stop_instance_payload(instance, config),
             idempotency_key=f"stop-instance:{instance.id}",
@@ -375,34 +387,65 @@ async def _prune_old_releases(
         if release.id == application.active_release_id:
             continue  # defensive — should never happen, the active one is always the newest
         built_tag = f"healer-{application.slug}:{release.ref}"
-        if config.adapter == "linux-docker" and release.image_ref == built_tag:
+        artifacts = release.server_artifacts or (
+            {str(application.server_id): {"image_ref": release.image_ref}}
+            if application.server_id
+            else {}
+        )
+        if config.adapter == "linux-docker" and any(
+            artifact.get("image_ref") == built_tag for artifact in artifacts.values()
+        ):
             # Refuse to delete a tag another retained release still records.
             shared = session.scalars(
                 select(Release).where(Release.id != release.id, Release.image_ref == built_tag)
             ).first()
             if shared is not None:
-                _log(session, deployment, "warning", f"kept image {built_tag}: another release uses it")
-                continue
-            try:
-                command = await command_service.submit_command_and_wait(
+                _log(
                     session,
-                    agent,
-                    AgentCommandType.DEPLOY_RELEASE,
-                    {
-                        "operation": "cleanup_image",
-                        "adapter": "linux-docker",
-                        "app_slug": application.slug,
-                        "release_version": release.ref,
-                    },
-                    idempotency_key=f"cleanup-image:{release.id}:{uuid.uuid4()}",
-                    ttl_seconds=120,
-                    wait_seconds=90.0,
+                    deployment,
+                    "warning",
+                    f"kept image {built_tag}: another release uses it",
                 )
-                if command.status.value != "succeeded" or not (command.result or {}).get("ok"):
-                    _log(session, deployment, "warning", f"kept image {built_tag}: cleanup failed")
+                continue
+            cleanup_ok = True
+            for server_key, artifact in artifacts.items():
+                if artifact.get("image_ref") != built_tag:
                     continue
-            except Exception as exc:
-                _log(session, deployment, "warning", f"kept image {built_tag}: cleanup unavailable: {exc}")
+                target_agent = AgentRepository(session).get_by_server_id(uuid.UUID(server_key))
+                if target_agent is None or target_agent.status != AgentStatus.CONNECTED:
+                    cleanup_ok = False
+                    break
+                try:
+                    command = await command_service.submit_command_and_wait(
+                        session,
+                        target_agent,
+                        AgentCommandType.DEPLOY_RELEASE,
+                        {
+                            "operation": "cleanup_image",
+                            "adapter": "linux-docker",
+                            "app_slug": application.slug,
+                            "release_version": release.ref,
+                        },
+                        idempotency_key=f"cleanup-image:{release.id}:{server_key}:{uuid.uuid4()}",
+                        ttl_seconds=120,
+                        wait_seconds=90.0,
+                    )
+                    if command.status.value != "succeeded" or not (command.result or {}).get("ok"):
+                        cleanup_ok = False
+                        break
+                    # A later host can still fail cleanup. Record the tag
+                    # already removed here so rollback never assumes it is
+                    # present on this server.
+                    artifacts = {**artifacts, server_key: {**artifact, "image_ref": None}}
+                    release.server_artifacts = artifacts
+                    if str(application.server_id) == server_key:
+                        release.image_ref = None
+                    session.commit()
+                except Exception:
+                    cleanup_ok = False
+                    break
+            if not cleanup_ok:
+                _log(session, deployment, "warning", f"kept image {built_tag}: cleanup failed")
                 continue
         # Pulled digest references may be shared by other apps; leave their
         # cached image in Docker while pruning the release record.
@@ -430,7 +473,9 @@ async def _fail(
     session.commit()
 
 
-async def run_release_switch(session: Session, deployment_id: uuid.UUID, lock_token: datetime) -> None:
+async def run_release_switch(
+    session: Session, deployment_id: uuid.UUID, lock_token: datetime
+) -> None:
     """The blue-green/rollback pipeline. Runs as a FastAPI BackgroundTask —
     see `start_new_release`/`start_rollback`. Always releases the
     application's operation lock on the way out, whatever the outcome.
@@ -443,51 +488,62 @@ async def run_release_switch(session: Session, deployment_id: uuid.UUID, lock_to
         release = session.get(Release, deployment.release_id)
         if application is None or release is None:
             return
+        config = application_service.config_from_application(application)
+        targets = placement_service.target_server_ids(config)
         if (
-            application.server_id is None
+            not targets
             or application.port_range_start is None
             or application.port_range_end is None
         ):
             await _fail(session, deployment, "application is missing its server or port range")
             return
-        server_id = application.server_id
         port_range_start = application.port_range_start
         port_range_end = application.port_range_end
 
-        config = application_service.config_from_application(application)
-        agent = AgentRepository(session).get_by_server_id(server_id)
-        if agent is None:
-            await _fail(
-                session,
-                deployment,
-                "the target server's Agent disappeared before the switch could run",
-            )
-            return
+        agents = {}
+        for server_id in targets:
+            agent = AgentRepository(session).get_by_server_id(server_id)
+            if agent is None or agent.status != AgentStatus.CONNECTED:
+                await _fail(session, deployment, f"the Agent on server {server_id} disconnected")
+                return
+            agents[server_id] = agent
 
-        if deployment.kind == "blue_green":
-            if not await _build_release(session, deployment, application, release, config, agent):
+        # Build on each host before starting any new instance. For rollback,
+        # an old release may need to be materialized on a newly added host.
+        for server_id in targets[: min(deployment.instance_count, len(targets))]:
+            if not await _build_release(
+                session, deployment, application, release, config, agents[server_id], server_id
+            ):
                 await _fail(session, deployment, "release build failed", cleanup_release=release)
                 return
 
-        new_instances = await _start_and_health_gate(
-            session,
-            deployment,
-            application,
-            release,
-            config,
-            agent,
-            server_id=server_id,
-            port_start=port_range_start,
-            port_end=port_range_end,
-        )
-        if new_instances is None:
-            await _fail(
+        new_instances = []
+        for slot in range(deployment.instance_count):
+            server_id = targets[slot % len(targets)]
+            started = await _start_and_health_gate(
                 session,
                 deployment,
-                "one or more new instances failed to start or become healthy",
-                cleanup_release=release,
+                application,
+                release,
+                config,
+                agents[server_id],
+                server_id=server_id,
+                port_start=port_range_start,
+                port_end=port_range_end,
+                count=1,
             )
-            return
+            if started is None:
+                await _fail(
+                    session,
+                    deployment,
+                    "one or more new instances failed to start or become healthy",
+                    agent=agents[targets[0]],
+                    cleanup_release=release,
+                    cleanup_instances=new_instances,
+                    config=config,
+                )
+                return
+            new_instances.extend(started)
 
         old_release_id = application.active_release_id
         application.active_release_id = release.id
@@ -507,7 +563,7 @@ async def run_release_switch(session: Session, deployment_id: uuid.UUID, lock_to
                     session,
                     deployment,
                     f"gateway rejected the new release, traffic was not switched: {result.message}",
-                    agent=agent,
+                    agent=agents[targets[0]],
                     cleanup_release=release,
                     cleanup_instances=new_instances,
                     config=config,
@@ -516,10 +572,10 @@ async def run_release_switch(session: Session, deployment_id: uuid.UUID, lock_to
 
         if old_release_id is not None:
             await _drain_old_release(
-                session, deployment, application, agent, old_release_id, config
+                session, deployment, application, agents[targets[0]], old_release_id, config
             )
 
-        await _prune_old_releases(session, application, deployment, agent, config)
+        await _prune_old_releases(session, application, deployment, agents[targets[0]], config)
         transition_deployment(session, deployment, DeploymentStatus.SUCCEEDED)
         session.commit()
     finally:

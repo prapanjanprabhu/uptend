@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, require_permission, verify_csrf
 from app.db.models.application import Instance, Release
+from app.db.models.enums import InstanceStatus, ServerOS
+from app.db.models.server import Server
 from app.db.session import get_db
 from app.domain.app_validation import validate_application
 from app.domain.healer_yaml import HealerYamlParseError, parse_healer_yaml
@@ -41,10 +43,24 @@ from app.services import (
 from app.services.deployment_service import DeploymentSetupError
 from app.services.instance_service import InstanceActionError
 from app.services.lock_service import OperationLockHeldError
+from app.services.placement_service import target_server_ids
 from app.services.release_service import MIGRATION_WARNING, ReleaseSetupError
 from app.services.scale_service import ScaleSetupError
 
 router = APIRouter(prefix="/applications", tags=["applications"])
+
+
+def _check_target_servers(db: Session, config: HealerYamlV1) -> None:
+    expected_os = (
+        ServerOS.WINDOWS if config.adapter == "windows-waitress-service" else ServerOS.LINUX
+    )
+    for server_id in target_server_ids(config):
+        server = db.get(Server, server_id)
+        if server is None or server.os != expected_os:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"target server {server_id} does not exist or has the wrong OS",
+            )
 
 
 @router.post("/parse-yaml", response_model=ParseYamlResponse)
@@ -91,6 +107,7 @@ def create_application(
     current_user: CurrentUser = Depends(require_permission("deploy")),
     _csrf: None = Depends(verify_csrf),
 ) -> ApplicationOut:
+    _check_target_servers(db, config)
     try:
         application = application_service.create_application(db, config)
     except IntegrityError as exc:
@@ -121,6 +138,28 @@ def update_application(
     application = ApplicationRepository(db).get(application_id)
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
+
+    _check_target_servers(db, config)
+    targets = set(target_server_ids(config))
+    active_on_removed = db.scalars(
+        select(Instance).where(
+            Instance.application_id == application.id,
+            Instance.status.in_(
+                (
+                    InstanceStatus.RUNNING,
+                    InstanceStatus.UNHEALTHY,
+                    InstanceStatus.STARTING,
+                    InstanceStatus.PENDING,
+                    InstanceStatus.DRAINING,
+                )
+            ),
+        )
+    ).all()
+    if any(instance.server_id not in targets for instance in active_on_removed):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="stop or move the application's live instances before removing their server",
+        )
 
     try:
         application_service.update_application(db, application, config)
@@ -218,7 +257,7 @@ async def deploy_application(
 
     instance = db.scalars(
         select(Instance).where(Instance.release_id == deployment.release_id)
-    ).one()
+    ).first()
 
     audit_service.record(
         db,

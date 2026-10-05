@@ -27,7 +27,7 @@ from app.db.models.application import Application, Instance, Release
 from app.db.models.enums import AdapterType, AgentCommandType, AgentStatus
 from app.db.session import SessionLocal
 from app.repositories.agent_repository import AgentRepository
-from app.services import command_service, log_redaction, secret_service
+from app.services import command_service, log_redaction, placement_service, secret_service
 from app.services.deployment_service import _shared_log_dir
 
 DEFAULT_MAX_BYTES = 64 * 1024
@@ -131,9 +131,12 @@ async def _collect(
     if application.adapter_type == AdapterType.LINUX_DOCKER:
         payload["adapter"] = "linux-docker"
     else:
-        if not release.release_dir:
+        artifact = placement_service.artifact_for(
+            release, instance.server_id, application.server_id
+        )
+        if not artifact.get("release_dir"):
             raise LogUnavailableError("this instance's release directory is not known yet")
-        payload["log_dir"] = _shared_log_dir(release.release_dir)
+        payload["log_dir"] = _shared_log_dir(artifact["release_dir"])
     command = await command_service.submit_command_and_wait(
         session,
         agent,
