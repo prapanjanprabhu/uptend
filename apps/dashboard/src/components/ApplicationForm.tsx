@@ -404,7 +404,7 @@ export function ApplicationForm({
           {(isNativePython
             ? ([
                 ["folder", "Existing folder"],
-                ["git", "Git repository"],
+                ["git", "Git repository (not yet deployable)"],
               ] as const)
             : ([
                 ["dockerfile", "Dockerfile"],
@@ -427,6 +427,12 @@ export function ApplicationForm({
             </label>
           ))}
         </fieldset>
+        {sourceType === "git" && (
+          <p className="span-2 healer-issue healer-issue-warning" style={{ margin: 0 }}>
+            The Agent does not deploy Git sources yet. Use an existing folder on each selected
+            server for a native Django application.
+          </p>
+        )}
         <label className="healer-field span-2">
           {sourceType === "folder" && "Folder path"}
           {sourceType === "git" && "Git URL"}
