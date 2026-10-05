@@ -150,7 +150,7 @@ def start_rollback(
     config = application_service.config_from_application(application)
     built = (
         (target.release_dir and target.venv_python)
-        if config.adapter == "windows-waitress-service"
+        if config.adapter in ("windows-waitress-service", "linux-systemd")
         else target.image_ref
     )
     if target.status != ReleaseStatus.READY or not built:

@@ -51,6 +51,7 @@ class AgentCommandStatus(str, enum.Enum):
 class AdapterType(str, enum.Enum):
     WINDOWS_WAITRESS_SERVICE = "windows-waitress-service"
     LINUX_DOCKER = "linux-docker"
+    LINUX_SYSTEMD = "linux-systemd"
 
 
 class SourceType(str, enum.Enum):

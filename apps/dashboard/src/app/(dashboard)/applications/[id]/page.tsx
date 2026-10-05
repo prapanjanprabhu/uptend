@@ -58,7 +58,9 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
       <p className="healer-page-description">
         slug: {application.slug}
         {config.domain?.hostname ? ` · ${config.domain.hostname}` : ""}
-        {application.port_range_start ? ` · ports ${application.port_range_start}-${application.port_range_end}` : ""}
+        {application.port_range_start
+          ? ` · ports ${application.port_range_start}-${application.port_range_end}`
+          : ""}
       </p>
 
       <div className="healer-card" style={{ maxWidth: 640, marginBottom: 20 }}>
@@ -95,14 +97,14 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
             <dd>
               {config.source ? `${config.source.type}: ${config.source.location}` : "not set"}
             </dd>
-            {config.windows && (
+            {(config.windows ?? config.linux_systemd) && (
               <>
                 <dt>Python</dt>
-                <dd>{config.windows.python_executable}</dd>
+                <dd>{(config.windows ?? config.linux_systemd)?.python_executable}</dd>
                 <dt>WSGI module</dt>
-                <dd>{config.windows.wsgi_module}</dd>
+                <dd>{(config.windows ?? config.linux_systemd)?.wsgi_module}</dd>
                 <dt>Settings module</dt>
-                <dd>{config.windows.settings_module}</dd>
+                <dd>{(config.windows ?? config.linux_systemd)?.settings_module}</dd>
               </>
             )}
             {config.linux && (
@@ -115,8 +117,9 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
             <dd>{config.health?.path ?? "not set"}</dd>
             <dt>Replicas</dt>
             <dd>
-              {application.min_replicas}–{application.max_replicas} allowed, {application.desired_replicas}{" "}
-              desired · ports {application.port_range_start}-{application.port_range_end}
+              {application.min_replicas}–{application.max_replicas} allowed,{" "}
+              {application.desired_replicas} desired · ports {application.port_range_start}-
+              {application.port_range_end}
             </dd>
             {config.domain?.cert_path && (
               <>

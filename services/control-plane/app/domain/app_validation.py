@@ -226,4 +226,6 @@ def _build_validate_app_payload(config: HealerYamlV1) -> dict:
         payload["windows"] = config.windows.model_dump()
     if config.linux is not None:
         payload["linux"] = config.linux.model_dump()
+    if config.linux_systemd is not None:
+        payload["native"] = config.linux_systemd.model_dump()
     return payload

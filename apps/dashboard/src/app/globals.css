@@ -1331,3 +1331,225 @@ button {
        would look worse than the horizontal scroll. */
   }
 }
+
+/* ---------------------------------------------------------------------
+   Application form (Add / Edit Application): compact section cards in two
+   columns instead of one long scrolling column, a searchable server table,
+   option cards for adapter/source type, and a sticky action bar.
+   --------------------------------------------------------------------- */
+
+.healer-form-shell {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  max-width: 1180px;
+}
+
+.healer-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .healer-form-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.healer-form-card {
+  border: 1px solid var(--healer-border);
+  background: var(--healer-card-bg);
+  border-radius: var(--radius-4);
+  padding: 14px 16px 16px;
+  min-width: 0;
+}
+
+.healer-form-card h2 {
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--healer-text-secondary);
+}
+
+.healer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.healer-form-grid > .span-2 {
+  grid-column: 1 / -1;
+}
+
+.healer-form-grid .healer-field {
+  margin-bottom: 0;
+  gap: 4px;
+  font-size: 0.76rem;
+  min-width: 0;
+}
+
+.healer-form-card input:not([type="radio"]):not([type="checkbox"]),
+.healer-form-card select,
+.healer-form-card textarea {
+  font-size: 0.88rem;
+  padding: 6px 9px;
+  min-width: 0;
+  border: 1px solid var(--healer-border);
+  background: var(--healer-input-bg);
+  color: var(--healer-text);
+  border-radius: var(--radius-3);
+  font-family: inherit;
+}
+
+.healer-form-card textarea {
+  resize: vertical;
+}
+
+/* Option cards (radio buttons drawn as segmented choices). */
+.healer-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.healer-choice-group legend,
+.healer-field-title {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 0.76rem;
+  color: var(--healer-text-secondary);
+}
+
+.healer-choice {
+  flex: 1 1 150px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--healer-border);
+  border-radius: var(--radius-3);
+  background: var(--healer-input-bg);
+  color: var(--healer-text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.healer-choice:hover {
+  border-color: var(--healer-text-secondary);
+}
+
+.healer-choice[data-checked] {
+  border-color: var(--healer-accent);
+  background: color-mix(in srgb, var(--healer-accent) 14%, var(--healer-input-bg));
+}
+
+.healer-choice input {
+  accent-color: var(--healer-accent);
+  margin: 0;
+}
+
+/* Searchable, scroll-contained server table. */
+.healer-server-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.healer-server-filter {
+  width: 190px;
+  max-width: 55%;
+}
+
+.healer-server-picker {
+  max-height: 176px;
+  overflow: auto;
+  border: 1px solid var(--healer-border);
+  border-radius: var(--radius-3);
+  background: var(--healer-input-bg);
+}
+
+.healer-table-compact {
+  margin: 0;
+  width: 100%;
+}
+
+.healer-table-compact th,
+.healer-table-compact td {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.healer-table-compact thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--healer-card-bg);
+}
+
+.healer-pick-row {
+  cursor: pointer;
+}
+
+.healer-pick-row:hover {
+  background: var(--healer-surface-hover);
+}
+
+.healer-pick-row[data-selected] {
+  background: color-mix(in srgb, var(--healer-accent) 16%, transparent);
+}
+
+.healer-pick-row input {
+  accent-color: var(--healer-accent);
+  margin: 0;
+}
+
+/* Sticky save bar. */
+.healer-form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1180px;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--healer-border);
+  background: var(--healer-bg);
+}
+
+.healer-form-actions-status {
+  flex: 1;
+  min-width: 0;
+}
+
+.healer-form-actions .healer-error {
+  margin: 0;
+  display: inline-block;
+}
+
+.healer-ghost-button {
+  padding: 9px 16px;
+  border-radius: var(--radius-3);
+  border: 1px solid var(--healer-border);
+  color: var(--healer-text-secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.healer-ghost-button:hover {
+  border-color: var(--healer-text-secondary);
+  color: var(--healer-text);
+}

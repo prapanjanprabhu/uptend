@@ -1,10 +1,12 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
 import type { AdapterName, HealerYamlConfig, Server } from "@/lib/types";
+import { StatusBadge, type HealthState } from "@/components/StatusBadge";
 
 const DEFAULT_WINDOWS: NonNullable<HealerYamlConfig["windows"]> = {
   python_executable: "",
@@ -13,6 +15,11 @@ const DEFAULT_WINDOWS: NonNullable<HealerYamlConfig["windows"]> = {
   wsgi_module: "",
   settings_module: "",
 };
+
+// The native Linux adapter takes the same settings as the Windows one; only
+// the interpreter path (the system Python the release's virtualenv is built
+// from) differs.
+const LINUX_SYSTEM_PYTHON = "/usr/bin/python3";
 
 const DEFAULT_LINUX: NonNullable<HealerYamlConfig["linux"]> = {
   internal_port: 8000,
@@ -42,22 +49,42 @@ export function ApplicationForm({
   const [submitting, setSubmitting] = useState(false);
 
   const [name, setName] = useState(initialConfig?.name ?? "");
-  const [adapter, setAdapter] = useState<AdapterName>(initialConfig?.adapter ?? "windows-waitress-service");
+  const [adapter, setAdapter] = useState<AdapterName>(
+    initialConfig?.adapter ?? "windows-waitress-service",
+  );
   const [serverId, setServerId] = useState(initialConfig?.server_id ?? "");
   const [sourceType, setSourceType] = useState<"folder" | "git" | "dockerfile" | "image">(
     initialConfig?.source?.type ?? "folder",
   );
   const [sourceLocation, setSourceLocation] = useState(initialConfig?.source?.location ?? "");
-  const [windows, setWindows] = useState(initialConfig?.windows ?? DEFAULT_WINDOWS);
+  // One state object for the native-Python settings of BOTH the Windows and
+  // the Linux-systemd adapter (they are the same fields).
+  const [windows, setWindows] = useState(
+    initialConfig?.windows ??
+      initialConfig?.linux_systemd ??
+      (initialConfig?.adapter === "linux-systemd"
+        ? { ...DEFAULT_WINDOWS, python_executable: LINUX_SYSTEM_PYTHON }
+        : DEFAULT_WINDOWS),
+  );
   const [linux, setLinux] = useState(initialConfig?.linux ?? DEFAULT_LINUX);
   const [envText, setEnvText] = useState(envTextFrom(initialConfig?.linux?.env));
   const [cpuLimit, setCpuLimit] = useState(initialConfig?.linux?.cpu_limit?.toString() ?? "");
-  const [memoryLimitMb, setMemoryLimitMb] = useState(initialConfig?.linux?.memory_limit_mb?.toString() ?? "");
+  const [memoryLimitMb, setMemoryLimitMb] = useState(
+    initialConfig?.linux?.memory_limit_mb?.toString() ?? "",
+  );
   const [healthPath, setHealthPath] = useState(initialConfig?.health?.path ?? "/health/");
-  const [healthIntervalSeconds, setHealthIntervalSeconds] = useState(initialConfig?.health?.interval_seconds ?? 10);
-  const [healthTimeoutSeconds, setHealthTimeoutSeconds] = useState(initialConfig?.health?.timeout_seconds ?? 5);
-  const [healthyThreshold, setHealthyThreshold] = useState(initialConfig?.health?.healthy_threshold ?? 2);
-  const [unhealthyThreshold, setUnhealthyThreshold] = useState(initialConfig?.health?.unhealthy_threshold ?? 3);
+  const [healthIntervalSeconds, setHealthIntervalSeconds] = useState(
+    initialConfig?.health?.interval_seconds ?? 10,
+  );
+  const [healthTimeoutSeconds, setHealthTimeoutSeconds] = useState(
+    initialConfig?.health?.timeout_seconds ?? 5,
+  );
+  const [healthyThreshold, setHealthyThreshold] = useState(
+    initialConfig?.health?.healthy_threshold ?? 2,
+  );
+  const [unhealthyThreshold, setUnhealthyThreshold] = useState(
+    initialConfig?.health?.unhealthy_threshold ?? 3,
+  );
   const [portStart, setPortStart] = useState(initialConfig?.ports?.start ?? 9034);
   const [portEnd, setPortEnd] = useState(initialConfig?.ports?.end ?? 9039);
   const [minReplicas, setMinReplicas] = useState(initialConfig?.replicas?.min ?? 1);
@@ -67,6 +94,7 @@ export function ApplicationForm({
   const [keyPath, setKeyPath] = useState(initialConfig?.domain?.key_path ?? "");
   const [secretsText, setSecretsText] = useState((initialConfig?.secrets ?? []).join("\n"));
   const [acknowledgeNoAgent, setAcknowledgeNoAgent] = useState(false);
+  const [serverFilter, setServerFilter] = useState("");
 
   useEffect(() => {
     apiFetch("/servers").then(async (response) => {
@@ -76,18 +104,40 @@ export function ApplicationForm({
 
   function switchAdapter(next: AdapterName) {
     setAdapter(next);
-    setSourceType(next === "windows-waitress-service" ? "folder" : "dockerfile");
+    setSourceType(next === "linux-docker" ? "dockerfile" : "folder");
+    // Keep the interpreter field sensible for the OS without clobbering
+    // anything the user typed themselves.
+    if (next === "linux-systemd" && windows.python_executable === "") {
+      setWindows({ ...windows, python_executable: LINUX_SYSTEM_PYTHON });
+    } else if (
+      next === "windows-waitress-service" &&
+      windows.python_executable === LINUX_SYSTEM_PYTHON
+    ) {
+      setWindows({ ...windows, python_executable: "" });
+    }
   }
 
-  const matchingServers = servers.filter((s) => s.os === (adapter === "windows-waitress-service" ? "windows" : "linux"));
+  const isNativePython = adapter !== "linux-docker";
+  const isWindowsAdapter = adapter === "windows-waitress-service";
+  const matchingServers = servers.filter((s) => s.os === (isWindowsAdapter ? "windows" : "linux"));
+  const visibleServers = useMemo(() => {
+    const needle = serverFilter.trim().toLowerCase();
+    if (!needle) return matchingServers;
+    return matchingServers.filter((s) => `${s.name} ${s.hostname}`.toLowerCase().includes(needle));
+  }, [matchingServers, serverFilter]);
   const selectedServer = servers.find((s) => s.id === serverId) ?? null;
   const selectedServerAgentStatus = selectedServer
     ? agentStatus(selectedServer.agent_version, selectedServer.online)
     : null;
-  const needsAcknowledgement = selectedServerAgentStatus !== null && selectedServerAgentStatus !== "connected";
+  const needsAcknowledgement =
+    selectedServerAgentStatus !== null && selectedServerAgentStatus !== "connected";
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!serverId) {
+      setError("Select a target server from the table first.");
+      return;
+    }
     if (needsAcknowledgement && !acknowledgeNoAgent) {
       return;
     }
@@ -101,6 +151,7 @@ export function ApplicationForm({
       server_id: serverId || null,
       source: { type: sourceType, location: sourceLocation },
       windows: adapter === "windows-waitress-service" ? windows : null,
+      linux_systemd: adapter === "linux-systemd" ? windows : null,
       linux:
         adapter === "linux-docker"
           ? {
@@ -128,7 +179,9 @@ export function ApplicationForm({
       },
       ports: { start: portStart, end: portEnd },
       replicas: { min: minReplicas, max: maxReplicas },
-      domain: hostname ? { hostname, cert_path: certPath || null, key_path: keyPath || null } : null,
+      domain: hostname
+        ? { hostname, cert_path: certPath || null, key_path: keyPath || null }
+        : null,
       secrets: secretsText
         .split(/[\n,]/)
         .map((s) => s.trim())
@@ -136,13 +189,20 @@ export function ApplicationForm({
     };
 
     const response = isEdit
-      ? await apiFetch(`/applications/${applicationId}`, { method: "PATCH", body: JSON.stringify(config) })
+      ? await apiFetch(`/applications/${applicationId}`, {
+          method: "PATCH",
+          body: JSON.stringify(config),
+        })
       : await apiFetch("/applications", { method: "POST", body: JSON.stringify(config) });
     setSubmitting(false);
 
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      setError(typeof body.detail === "string" ? body.detail : "Could not save the application — check the fields below.");
+      setError(
+        typeof body.detail === "string"
+          ? body.detail
+          : "Could not save the application — check the fields below.",
+      );
       return;
     }
 
@@ -151,289 +211,432 @@ export function ApplicationForm({
     router.refresh();
   }
 
-  return (
-    <div>
-      <h1 className="healer-page-title">{isEdit ? "Edit Application" : "Add Application"}</h1>
-      <p className="healer-page-description">
-        Describe an application the way <code>healer.yaml</code> would —{" "}
-        {isEdit ? "changes are saved and can be re-validated" : "this saves and can be validated"}, but does not
-        deploy anything by itself.
-      </p>
+  const agentState: Record<ReturnType<typeof agentStatus>, HealthState> = {
+    connected: "healthy",
+    disconnected: "degraded",
+    not_installed: "unknown",
+  };
+  const osLabel = isWindowsAdapter ? "Windows" : "Linux";
 
-      <form className="healer-card" style={{ maxWidth: 640 }} onSubmit={handleSubmit}>
-        <label className="healer-field">
+  const basicsCard = (
+    <section className="healer-form-card" aria-labelledby="sec-basics">
+      <h2 id="sec-basics">Basics</h2>
+      <div className="healer-form-grid">
+        <label className="healer-field span-2">
           Name
           <input required value={name} onChange={(e) => setName(e.target.value)} />
         </label>
 
-        <label className="healer-field">
-          Adapter
-          <select value={adapter} onChange={(e) => switchAdapter(e.target.value as AdapterName)}>
-            <option value="windows-waitress-service">Windows — Django/Waitress</option>
-            <option value="linux-docker">Linux — Docker</option>
-          </select>
-        </label>
+        <fieldset className="healer-choice-group span-2">
+          <legend>Adapter</legend>
+          {(
+            [
+              ["windows-waitress-service", "Windows — Django/Waitress"],
+              ["linux-systemd", "Linux — native (systemd)"],
+              ["linux-docker", "Linux — Docker"],
+            ] as const
+          ).map(([value, text]) => (
+            <label
+              key={value}
+              className="healer-choice"
+              data-checked={adapter === value || undefined}
+            >
+              <input
+                type="radio"
+                name="adapter"
+                value={value}
+                checked={adapter === value}
+                onChange={() => {
+                  switchAdapter(value);
+                  setServerId("");
+                  setAcknowledgeNoAgent(false);
+                }}
+              />
+              {text}
+            </label>
+          ))}
+        </fieldset>
 
-        <label className="healer-field">
-          Target server
-          <select
-            required
-            value={serverId}
-            onChange={(e) => {
-              setServerId(e.target.value);
-              setAcknowledgeNoAgent(false);
-            }}
-          >
-            <option value="" disabled>
-              Select a {adapter === "windows-waitress-service" ? "Windows" : "Linux"} server…
-            </option>
-            {matchingServers.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} ({s.hostname}) — {AGENT_STATUS_LABEL[agentStatus(s.agent_version, s.online)]}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {matchingServers.length === 0 && (
-          <div className="healer-empty-state" style={{ marginBottom: 12 }}>
-            No {adapter === "windows-waitress-service" ? "Windows" : "Linux"} servers registered yet — add one and
-            install the Agent on it first.
+        <div className="span-2">
+          <div className="healer-server-picker-head">
+            <span className="healer-field-title" id="server-picker-label">
+              Target server
+            </span>
+            <input
+              type="search"
+              className="healer-server-filter"
+              placeholder={`Filter ${osLabel} servers…`}
+              aria-label="Filter servers"
+              value={serverFilter}
+              onChange={(e) => setServerFilter(e.target.value)}
+            />
           </div>
-        )}
+          {matchingServers.length === 0 ? (
+            <div className="healer-empty-state" style={{ margin: 0 }}>
+              No {osLabel} servers registered yet — add one and install the Agent on it first.
+            </div>
+          ) : (
+            <div
+              className="healer-server-picker"
+              role="radiogroup"
+              aria-labelledby="server-picker-label"
+            >
+              <table className="healer-table healer-table-compact">
+                <thead>
+                  <tr>
+                    <th aria-label="Select" style={{ width: 34 }} />
+                    <th>Server</th>
+                    <th>Hostname</th>
+                    <th>Agent</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleServers.map((s) => (
+                    <tr
+                      key={s.id}
+                      className="healer-pick-row"
+                      data-selected={serverId === s.id || undefined}
+                      onClick={() => {
+                        setServerId(s.id);
+                        setAcknowledgeNoAgent(false);
+                      }}
+                    >
+                      <td>
+                        <input
+                          type="radio"
+                          name="target-server"
+                          aria-label={`Target server ${s.name}`}
+                          checked={serverId === s.id}
+                          onChange={() => {
+                            setServerId(s.id);
+                            setAcknowledgeNoAgent(false);
+                          }}
+                        />
+                      </td>
+                      <td>{s.name}</td>
+                      <td>{s.hostname}</td>
+                      <td>
+                        <StatusBadge
+                          state={agentState[agentStatus(s.agent_version, s.online)]}
+                          label={AGENT_STATUS_LABEL[agentStatus(s.agent_version, s.online)]}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                  {visibleServers.length === 0 && (
+                    <tr>
+                      <td colSpan={4} style={{ textAlign: "center", opacity: 0.7 }}>
+                        No server matches “{serverFilter}”.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
 
         {selectedServer && selectedServerAgentStatus !== "connected" && (
-          <div className="healer-issue healer-issue-warning" style={{ marginBottom: 12 }}>
+          <div className="healer-issue healer-issue-warning span-2">
             {selectedServerAgentStatus === "not_installed" ? (
               <>
-                The Agent isn&apos;t installed on <strong>{selectedServer.name}</strong> yet — the Control Plane
-                can&apos;t deploy or manage anything there until it is. Open{" "}
-                <a href={`/servers/${selectedServer.id}`}>this server&apos;s page</a> for install steps.
+                The Agent isn&apos;t installed on <strong>{selectedServer.name}</strong> yet — the
+                Control Plane can&apos;t deploy or manage anything there until it is. Open{" "}
+                <a href={`/servers/${selectedServer.id}`}>this server&apos;s page</a> for install
+                steps.
               </>
             ) : (
               <>
-                The Agent on <strong>{selectedServer.name}</strong> is installed but not currently connected. Check
-                that its service is running — see <a href={`/servers/${selectedServer.id}`}>this server&apos;s page</a>.
+                The Agent on <strong>{selectedServer.name}</strong> is installed but not currently
+                connected. Check that its service is running — see{" "}
+                <a href={`/servers/${selectedServer.id}`}>this server&apos;s page</a>.
               </>
             )}
-            <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, fontWeight: 400 }}>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                marginTop: 8,
+                fontWeight: 400,
+              }}
+            >
               <input
                 type="checkbox"
                 checked={acknowledgeNoAgent}
                 onChange={(e) => setAcknowledgeNoAgent(e.target.checked)}
               />
-              {isEdit ? "Save anyway" : "Save this application anyway"} — I&apos;ll get the Agent connected before
-              deploying.
+              {isEdit ? "Save anyway" : "Save this application anyway"} — I&apos;ll get the Agent
+              connected before deploying.
             </label>
           </div>
         )}
+      </div>
+    </section>
+  );
 
-        <label className="healer-field">
-          Source type
-          <select value={sourceType} onChange={(e) => setSourceType(e.target.value as typeof sourceType)}>
-            {adapter === "windows-waitress-service" ? (
-              <>
-                <option value="folder">Existing folder</option>
-                <option value="git">Git repository</option>
-              </>
-            ) : (
-              <>
-                <option value="dockerfile">Dockerfile</option>
-                <option value="image">Pre-built image</option>
-              </>
-            )}
-          </select>
-        </label>
-
-        <label className="healer-field">
+  const sourceCard = (
+    <section className="healer-form-card" aria-labelledby="sec-source">
+      <h2 id="sec-source">Source</h2>
+      <div className="healer-form-grid">
+        <fieldset className="healer-choice-group span-2">
+          <legend>Source type</legend>
+          {(isNativePython
+            ? ([
+                ["folder", "Existing folder"],
+                ["git", "Git repository"],
+              ] as const)
+            : ([
+                ["dockerfile", "Dockerfile"],
+                ["image", "Pre-built image"],
+              ] as const)
+          ).map(([value, text]) => (
+            <label
+              key={value}
+              className="healer-choice"
+              data-checked={sourceType === value || undefined}
+            >
+              <input
+                type="radio"
+                name="source-type"
+                value={value}
+                checked={sourceType === value}
+                onChange={() => setSourceType(value)}
+              />
+              {text}
+            </label>
+          ))}
+        </fieldset>
+        <label className="healer-field span-2">
           {sourceType === "folder" && "Folder path"}
           {sourceType === "git" && "Git URL"}
           {sourceType === "dockerfile" && "Dockerfile path"}
           {sourceType === "image" && "Image reference (sha256 digest)"}
           <input
             required
-            placeholder={sourceType === "folder" ? "C:\\apps\\erp" : sourceType === "image" ? "myrepo/app@sha256:..." : ""}
+            placeholder={
+              sourceType === "folder"
+                ? isWindowsAdapter
+                  ? "C:\\apps\\erp"
+                  : "/srv/erp"
+                : sourceType === "image"
+                  ? "myrepo/app@sha256:..."
+                  : ""
+            }
             value={sourceLocation}
             onChange={(e) => setSourceLocation(e.target.value)}
           />
         </label>
+      </div>
+    </section>
+  );
 
-        {adapter === "windows-waitress-service" ? (
-          <>
-            <label className="healer-field">
-              Python executable
-              <input
-                required
-                placeholder="C:\apps\erp\venv\Scripts\python.exe"
-                value={windows.python_executable}
-                onChange={(e) => setWindows({ ...windows, python_executable: e.target.value })}
-              />
-            </label>
-            <label className="healer-field">
-              Requirements file (relative to source)
-              <input
-                value={windows.requirements_file}
-                onChange={(e) => setWindows({ ...windows, requirements_file: e.target.value })}
-              />
-            </label>
-            <label className="healer-field">
-              manage.py (relative to source)
-              <input value={windows.manage_py} onChange={(e) => setWindows({ ...windows, manage_py: e.target.value })} />
-            </label>
-            <label className="healer-field">
-              WSGI module
-              <input
-                required
-                placeholder="erp.wsgi"
-                value={windows.wsgi_module}
-                onChange={(e) => setWindows({ ...windows, wsgi_module: e.target.value })}
-              />
-            </label>
-            <label className="healer-field">
-              Settings module
-              <input
-                required
-                placeholder="erp.settings.production"
-                value={windows.settings_module}
-                onChange={(e) => setWindows({ ...windows, settings_module: e.target.value })}
-              />
-            </label>
-          </>
-        ) : (
-          <>
-            <label className="healer-field">
-              Internal container port
-              <input
-                type="number"
-                required
-                value={linux.internal_port}
-                onChange={(e) => setLinux({ ...linux, internal_port: Number(e.target.value) })}
-              />
-            </label>
-            <label className="healer-field">
-              Environment variables (one per line, KEY=value — literal, non-secret config only)
-              <textarea
-                rows={3}
-                value={envText}
-                onChange={(e) => setEnvText(e.target.value)}
-                placeholder={"MODE=production\nLOG_LEVEL=info"}
-              />
-            </label>
-            <div className="healer-field-row">
-              <label className="healer-field">
-                CPU limit (fractional CPUs, optional)
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  placeholder="unlimited"
-                  value={cpuLimit}
-                  onChange={(e) => setCpuLimit(e.target.value)}
-                />
-              </label>
-              <label className="healer-field">
-                Memory limit (MB, optional)
-                <input
-                  type="number"
-                  min="16"
-                  placeholder="unlimited"
-                  value={memoryLimitMb}
-                  onChange={(e) => setMemoryLimitMb(e.target.value)}
-                />
-              </label>
-            </div>
-          </>
-        )}
-
+  const runtimeCard = isNativePython ? (
+    <section className="healer-form-card" aria-labelledby="sec-runtime">
+      <h2 id="sec-runtime">{isWindowsAdapter ? "Windows runtime" : "Linux runtime (systemd)"}</h2>
+      <div className="healer-form-grid">
+        <label className="healer-field span-2">
+          Python executable
+          <input
+            required
+            placeholder={
+              isWindowsAdapter ? "C:\\apps\\erp\\venv\\Scripts\\python.exe" : LINUX_SYSTEM_PYTHON
+            }
+            value={windows.python_executable}
+            onChange={(e) => setWindows({ ...windows, python_executable: e.target.value })}
+          />
+        </label>
         <label className="healer-field">
+          Requirements file (relative to source)
+          <input
+            value={windows.requirements_file}
+            onChange={(e) => setWindows({ ...windows, requirements_file: e.target.value })}
+          />
+        </label>
+        <label className="healer-field">
+          manage.py (relative to source)
+          <input
+            value={windows.manage_py}
+            onChange={(e) => setWindows({ ...windows, manage_py: e.target.value })}
+          />
+        </label>
+        <label className="healer-field">
+          WSGI module
+          <input
+            required
+            placeholder="erp.wsgi"
+            value={windows.wsgi_module}
+            onChange={(e) => setWindows({ ...windows, wsgi_module: e.target.value })}
+          />
+        </label>
+        <label className="healer-field">
+          Settings module
+          <input
+            required
+            placeholder="erp.settings.production"
+            value={windows.settings_module}
+            onChange={(e) => setWindows({ ...windows, settings_module: e.target.value })}
+          />
+        </label>
+      </div>
+    </section>
+  ) : (
+    <section className="healer-form-card" aria-labelledby="sec-runtime">
+      <h2 id="sec-runtime">Linux container</h2>
+      <div className="healer-form-grid">
+        <label className="healer-field">
+          Internal container port
+          <input
+            type="number"
+            required
+            value={linux.internal_port}
+            onChange={(e) => setLinux({ ...linux, internal_port: Number(e.target.value) })}
+          />
+        </label>
+        <span />
+        <label className="healer-field">
+          CPU limit (fractional CPUs, optional)
+          <input
+            type="number"
+            step="0.1"
+            min="0.1"
+            placeholder="unlimited"
+            value={cpuLimit}
+            onChange={(e) => setCpuLimit(e.target.value)}
+          />
+        </label>
+        <label className="healer-field">
+          Memory limit (MB, optional)
+          <input
+            type="number"
+            min="16"
+            placeholder="unlimited"
+            value={memoryLimitMb}
+            onChange={(e) => setMemoryLimitMb(e.target.value)}
+          />
+        </label>
+        <label className="healer-field span-2">
+          Environment variables (one per line, KEY=value — literal, non-secret config only)
+          <textarea
+            rows={3}
+            value={envText}
+            onChange={(e) => setEnvText(e.target.value)}
+            placeholder={"MODE=production\nLOG_LEVEL=info"}
+          />
+        </label>
+      </div>
+    </section>
+  );
+
+  const healthCard = (
+    <section className="healer-form-card" aria-labelledby="sec-health">
+      <h2 id="sec-health">Health check</h2>
+      <div className="healer-form-grid">
+        <label className="healer-field span-2">
           Health check path
           <input required value={healthPath} onChange={(e) => setHealthPath(e.target.value)} />
         </label>
-
-        <div className="healer-field-row">
-          <label className="healer-field">
-            Health check interval (seconds)
-            <input
-              type="number"
-              min={1}
-              required
-              value={healthIntervalSeconds}
-              onChange={(e) => setHealthIntervalSeconds(Number(e.target.value))}
-            />
-          </label>
-          <label className="healer-field">
-            Health check timeout (seconds)
-            <input
-              type="number"
-              min={1}
-              required
-              value={healthTimeoutSeconds}
-              onChange={(e) => setHealthTimeoutSeconds(Number(e.target.value))}
-            />
-          </label>
-        </div>
-
-        <div className="healer-field-row">
-          <label className="healer-field">
-            Healthy threshold (consecutive passes)
-            <input
-              type="number"
-              min={1}
-              required
-              value={healthyThreshold}
-              onChange={(e) => setHealthyThreshold(Number(e.target.value))}
-            />
-          </label>
-          <label className="healer-field">
-            Unhealthy threshold (consecutive failures — allow more for a
-            slow-starting app)
-            <input
-              type="number"
-              min={1}
-              required
-              value={unhealthyThreshold}
-              onChange={(e) => setUnhealthyThreshold(Number(e.target.value))}
-            />
-          </label>
-        </div>
-
-        <div className="healer-field-row">
-          <label className="healer-field">
-            Port range start
-            <input type="number" required value={portStart} onChange={(e) => setPortStart(Number(e.target.value))} />
-          </label>
-          <label className="healer-field">
-            Port range end
-            <input type="number" required value={portEnd} onChange={(e) => setPortEnd(Number(e.target.value))} />
-          </label>
-        </div>
-
-        <div className="healer-field-row">
-          <label className="healer-field">
-            Minimum replicas
-            <input
-              type="number"
-              min={1}
-              required
-              value={minReplicas}
-              onChange={(e) => setMinReplicas(Number(e.target.value))}
-            />
-          </label>
-          <label className="healer-field">
-            Maximum replicas
-            <input
-              type="number"
-              min={minReplicas}
-              required
-              value={maxReplicas}
-              onChange={(e) => setMaxReplicas(Number(e.target.value))}
-            />
-          </label>
-        </div>
-
         <label className="healer-field">
+          Health check interval (seconds)
+          <input
+            type="number"
+            min={1}
+            required
+            value={healthIntervalSeconds}
+            onChange={(e) => setHealthIntervalSeconds(Number(e.target.value))}
+          />
+        </label>
+        <label className="healer-field">
+          Health check timeout (seconds)
+          <input
+            type="number"
+            min={1}
+            required
+            value={healthTimeoutSeconds}
+            onChange={(e) => setHealthTimeoutSeconds(Number(e.target.value))}
+          />
+        </label>
+        <label className="healer-field">
+          Healthy threshold (consecutive passes)
+          <input
+            type="number"
+            min={1}
+            required
+            value={healthyThreshold}
+            onChange={(e) => setHealthyThreshold(Number(e.target.value))}
+          />
+        </label>
+        <label className="healer-field">
+          Unhealthy threshold (consecutive failures — allow more for a slow-starting app)
+          <input
+            type="number"
+            min={1}
+            required
+            value={unhealthyThreshold}
+            onChange={(e) => setUnhealthyThreshold(Number(e.target.value))}
+          />
+        </label>
+      </div>
+    </section>
+  );
+
+  const scalingCard = (
+    <section className="healer-form-card" aria-labelledby="sec-scaling">
+      <h2 id="sec-scaling">Ports &amp; replicas</h2>
+      <div className="healer-form-grid">
+        <label className="healer-field">
+          Port range start
+          <input
+            type="number"
+            required
+            value={portStart}
+            onChange={(e) => setPortStart(Number(e.target.value))}
+          />
+        </label>
+        <label className="healer-field">
+          Port range end
+          <input
+            type="number"
+            required
+            value={portEnd}
+            onChange={(e) => setPortEnd(Number(e.target.value))}
+          />
+        </label>
+        <label className="healer-field">
+          Minimum replicas
+          <input
+            type="number"
+            min={1}
+            required
+            value={minReplicas}
+            onChange={(e) => setMinReplicas(Number(e.target.value))}
+          />
+        </label>
+        <label className="healer-field">
+          Maximum replicas
+          <input
+            type="number"
+            min={minReplicas}
+            required
+            value={maxReplicas}
+            onChange={(e) => setMaxReplicas(Number(e.target.value))}
+          />
+        </label>
+      </div>
+    </section>
+  );
+
+  const accessCard = (
+    <section className="healer-form-card" aria-labelledby="sec-access">
+      <h2 id="sec-access">Domain &amp; secrets</h2>
+      <div className="healer-form-grid">
+        <label className="healer-field span-2">
           Domain hostname (optional)
-          <input placeholder="erp.ritrjpm.edu.in" value={hostname} onChange={(e) => setHostname(e.target.value)} />
+          <input
+            placeholder="erp.ritrjpm.edu.in"
+            value={hostname}
+            onChange={(e) => setHostname(e.target.value)}
+          />
         </label>
         {hostname && (
           <>
@@ -447,8 +650,7 @@ export function ApplicationForm({
             </label>
           </>
         )}
-
-        <label className="healer-field">
+        <label className="healer-field span-2">
           Secret keys needed (one per line — values are set afterward, never here)
           <textarea
             rows={3}
@@ -457,12 +659,51 @@ export function ApplicationForm({
             placeholder={"DB_PASSWORD\nDJANGO_SECRET_KEY"}
           />
         </label>
+      </div>
+    </section>
+  );
 
-        {error && <div className="healer-error">{error}</div>}
+  return (
+    <div>
+      <h1 className="healer-page-title">{isEdit ? "Edit Application" : "Add Application"}</h1>
+      <p className="healer-page-description">
+        Describe an application the way <code>healer.yaml</code> would —{" "}
+        {isEdit ? "changes are saved and can be re-validated" : "this saves and can be validated"},
+        but does not deploy anything by itself.
+      </p>
 
-        <button type="submit" disabled={submitting || (needsAcknowledgement && !acknowledgeNoAgent)}>
-          {submitting ? "Saving…" : isEdit ? "Save changes" : "Save application"}
-        </button>
+      <form onSubmit={handleSubmit}>
+        <div className="healer-form-shell">
+          <div className="healer-form-col">
+            {basicsCard}
+            {sourceCard}
+            {scalingCard}
+          </div>
+          <div className="healer-form-col">
+            {runtimeCard}
+            {healthCard}
+            {accessCard}
+          </div>
+        </div>
+
+        <div className="healer-form-actions">
+          <div className="healer-form-actions-status">
+            {error && <span className="healer-error">{error}</span>}
+          </div>
+          <Link
+            className="healer-ghost-button"
+            href={isEdit ? `/applications/${applicationId}` : "/applications"}
+          >
+            Cancel
+          </Link>
+          <button
+            type="submit"
+            className="healer-primary-button"
+            disabled={submitting || (needsAcknowledgement && !acknowledgeNoAgent)}
+          >
+            {submitting ? "Saving…" : isEdit ? "Save changes" : "Save application"}
+          </button>
+        </div>
       </form>
     </div>
   );

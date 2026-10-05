@@ -1,7 +1,7 @@
 """The versioned healer.yaml schema (v1).
 
 `adapter` uses the same vocabulary as `AdapterType`
-(`windows-waitress-service` / `linux-docker`) and the Agent's own reported
+(`windows-waitress-service` / `linux-docker` / `linux-systemd`) and the Agent's own reported
 capabilities (`agent/cmd/healer-agent/main.go:adaptersForOS`) — one naming
 scheme throughout the system rather than a separate one just for this file.
 """
@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, model_validator
 
 HEALER_YAML_VERSION = 1
 
-AdapterName = Literal["windows-waitress-service", "linux-docker"]
+AdapterName = Literal["windows-waitress-service", "linux-docker", "linux-systemd"]
 SourceTypeName = Literal["folder", "git", "dockerfile", "image"]
 IMMUTABLE_IMAGE_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._:/-]*@sha256:[a-fA-F0-9]{64}$")
 
@@ -49,6 +49,15 @@ class WindowsAdapterConfig(BaseModel):
     # Extra directory/file basenames to exclude from the release snapshot,
     # beyond the Agent's built-in defaults (.git, venv, __pycache__, etc.).
     exclude: list[str] = Field(default_factory=list)
+
+
+class LinuxSystemdAdapterConfig(WindowsAdapterConfig):
+    """Native Linux adapter: the app runs from a source folder/Git checkout
+    in its own virtualenv as a systemd service (waitress serving the WSGI
+    app) — the same shape and pipeline as the Windows adapter, without
+    Docker. `python_executable` is the system interpreter used to create
+    the release's virtualenv (e.g. /usr/bin/python3).
+    """
 
 
 class LinuxAdapterConfig(BaseModel):
@@ -125,6 +134,7 @@ class HealerYamlV1(BaseModel):
     source: SourceConfig
     windows: WindowsAdapterConfig | None = None
     linux: LinuxAdapterConfig | None = None
+    linux_systemd: LinuxSystemdAdapterConfig | None = None
     health: HealthConfig
     ports: PortRangeConfig
     replicas: ReplicaConfig = Field(default_factory=ReplicaConfig)
@@ -152,6 +162,11 @@ class HealerYamlV1(BaseModel):
                 raise ValueError(
                     "adapter windows-waitress-service requires source.type 'folder' or 'git'"
                 )
+        elif self.adapter == "linux-systemd":
+            if self.linux_systemd is None:
+                raise ValueError("adapter linux-systemd requires a `linux_systemd:` section")
+            if self.source.type not in ("folder", "git"):
+                raise ValueError("adapter linux-systemd requires source.type 'folder' or 'git'")
         elif self.adapter == "linux-docker":
             if self.linux is None:
                 raise ValueError("adapter linux-docker requires a `linux:` section")

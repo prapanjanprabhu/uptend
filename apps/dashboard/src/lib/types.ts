@@ -24,7 +24,7 @@ export interface EnrollmentToken {
   created_at: string;
 }
 
-export type AdapterName = "windows-waitress-service" | "linux-docker";
+export type AdapterName = "windows-waitress-service" | "linux-docker" | "linux-systemd";
 
 export interface HealerYamlConfig {
   version: 1;
@@ -35,8 +35,21 @@ export interface HealerYamlConfig {
   // `{}` for a row whose stored config is missing/corrupted (see
   // ApplicationOut.from_model, `config=application.config or {}`), so a
   // real API response can omit every field below this line.
-  source?: { type: "folder" | "git" | "dockerfile" | "image"; location: string; ref?: string | null };
+  source?: {
+    type: "folder" | "git" | "dockerfile" | "image";
+    location: string;
+    ref?: string | null;
+  };
   windows?: {
+    python_executable: string;
+    requirements_file: string;
+    manage_py: string;
+    wsgi_module: string;
+    settings_module: string;
+  } | null;
+  // Native Linux adapter (no Docker): same shape as `windows`, run as a
+  // systemd service.
+  linux_systemd?: {
     python_executable: string;
     requirements_file: string;
     manage_py: string;

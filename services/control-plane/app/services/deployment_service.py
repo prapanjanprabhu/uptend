@@ -1,6 +1,7 @@
+import re
 import uuid
 from datetime import UTC, datetime
-from pathlib import PureWindowsPath
+from pathlib import PurePath, PurePosixPath, PureWindowsPath
 from typing import Any
 
 from sqlalchemy import select
@@ -98,7 +99,9 @@ def start_deployment(
         raise DeploymentSetupError("adapter windows-waitress-service requires a windows: section")
     if config.adapter == "linux-docker" and config.linux is None:
         raise DeploymentSetupError("adapter linux-docker requires a linux: section")
-    if config.adapter not in ("windows-waitress-service", "linux-docker"):
+    if config.adapter == "linux-systemd" and config.linux_systemd is None:
+        raise DeploymentSetupError("adapter linux-systemd requires a linux_systemd: section")
+    if config.adapter not in ("windows-waitress-service", "linux-docker", "linux-systemd"):
         raise DeploymentSetupError(f"adapter {config.adapter!r} is not implemented")
     if config.server_id is None:
         raise DeploymentSetupError("no target server selected")
@@ -268,9 +271,19 @@ def _build_deploy_release_payload(
         # equivalent of this.
         windows_payload["env"] = secret_service.get_secret_dict(session, application.id)
         payload["windows"] = windows_payload
+    elif config.adapter == "linux-systemd" and config.linux_systemd is not None:
+        # Same pipeline as the Windows adapter (snapshot, venv, pip,
+        # check/migrate/collectstatic) — only the section's key differs.
+        native_payload = config.linux_systemd.model_dump()
+        native_payload["env"] = secret_service.get_secret_dict(session, application.id)
+        payload["native"] = native_payload
     elif config.adapter == "linux-docker" and config.linux is not None:
         payload["linux"] = config.linux.model_dump()
     return payload
+
+
+def _is_windows_path(path: str) -> bool:
+    return bool(re.match(r"^[A-Za-z]:", path)) or "\\" in path
 
 
 def _shared_log_dir(release_dir: str) -> str:
@@ -283,7 +296,10 @@ def _shared_log_dir(release_dir: str) -> str:
     (see log_service.py, which reads container logs through the Agent's
     `docker logs` path instead of a shared log file for linux-docker).
     """
-    release_path = PureWindowsPath(release_dir)
+    # A Linux agent (linux-systemd adapter) reports POSIX paths; building
+    # those with PureWindowsPath would turn every "/" into "\\".
+    path_type = PureWindowsPath if _is_windows_path(release_dir) else PurePosixPath
+    release_path: PurePath = path_type(release_dir)
     app_dir = release_path.parent.parent
     return str(app_dir / "shared" / "logs")
 
@@ -296,8 +312,12 @@ def _build_start_instance_payload(
         "service_name": instance.service_name,
         "port": instance.port,
     }
-    if config.adapter == "windows-waitress-service" and config.windows is not None:
-        windows = config.windows
+    native_section = {
+        "windows-waitress-service": config.windows,
+        "linux-systemd": config.linux_systemd,
+    }.get(config.adapter)
+    if native_section is not None:
+        windows = native_section
         release_dir = release.release_dir or ""
         payload.update(
             {
