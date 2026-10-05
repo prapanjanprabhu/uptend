@@ -276,6 +276,7 @@ def _build_deploy_release_payload(
         # check/migrate/collectstatic) — only the section's key differs.
         native_payload = config.linux_systemd.model_dump()
         native_payload["env"] = secret_service.get_secret_dict(session, application.id)
+        native_payload["env"]["DJANGO_SETTINGS_MODULE"] = config.linux_systemd.settings_module
         payload["native"] = native_payload
     elif config.adapter == "linux-docker" and config.linux is not None:
         payload["linux"] = config.linux.model_dump()
@@ -336,6 +337,8 @@ def _build_start_instance_payload(
                 "env": secret_service.get_secret_dict(session, instance.application_id),
             }
         )
+        if config.adapter == "linux-systemd":
+            payload["env"]["DJANGO_SETTINGS_MODULE"] = native_section.settings_module
     elif config.adapter == "linux-docker" and config.linux is not None:
         linux = config.linux
         env = dict(linux.env)

@@ -101,7 +101,10 @@ def test_deploy_payload_uses_the_native_key_and_carries_secrets(monkeypatch):
     assert "windows" not in payload and "linux" not in payload
     assert payload["native"]["python_executable"] == "/usr/bin/python3"
     assert payload["native"]["wsgi_module"] == "erp.wsgi"
-    assert payload["native"]["env"] == {"DB_PASSWORD": "s3cret"}
+    assert payload["native"]["env"] == {
+        "DB_PASSWORD": "s3cret",
+        "DJANGO_SETTINGS_MODULE": "erp.settings.production",
+    }
     assert payload["source"] == {"type": "folder", "location": "/srv/erp", "ref": None}
 
 
@@ -123,5 +126,5 @@ def test_start_payload_targets_the_posix_log_dir_and_binds_all_interfaces(monkey
     assert payload["venv_python"].endswith("/.venv/bin/python")
     assert payload["host"] == "0.0.0.0"
     assert payload["log_dir"] == "/var/lib/healer/apps/erp/shared/logs"
-    assert payload["env"] == {"K": "v"}
+    assert payload["env"] == {"K": "v", "DJANGO_SETTINGS_MODULE": "erp.settings.production"}
     assert payload["port"] == 9300

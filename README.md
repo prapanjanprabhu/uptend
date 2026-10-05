@@ -15,9 +15,9 @@ application request path.**
   (PostgreSQL, Celery worker, Agents over WebSocket, Gateway Manager).
   This is where deploys, health checks, restarts and rollbacks are decided.
 - **User-traffic path** — End user → Nginx (one central gateway) → application
-  instance (Waitress on Windows, Docker container on Linux). Healer's own
-  services are never in this path; if the control plane is offline, already
-  deployed applications keep serving traffic unaffected.
+  instance (Waitress on Windows or native Linux, or a Docker container on
+  Linux). Healer's own services are never in this path; if the control plane
+  is offline, already deployed applications keep serving traffic unaffected.
 
 See [`docs/architecture.md`](docs/architecture.md) for the full breakdown and
 [`docs/security-boundaries.md`](docs/security-boundaries.md) for why the Gateway
@@ -42,9 +42,10 @@ Dashboard: Next.js/React/TypeScript · Control Plane: FastAPI · Persistence:
 PostgreSQL + migrations · Job queue: Postgres + Celery · Agent: Go (Windows +
 Linux) over outbound secure WebSocket · Public gateway: one central Nginx
 behind a restricted Gateway Manager · Windows adapter: Django/Waitress as a
-Windows Service · Linux adapter: Dockerfile-based containers · Metrics: agent
-snapshots pushed to the Control Plane · Logs: local files + live/recent view in
-the dashboard · Certificates: existing CRT/KEY filesystem paths only.
+Windows Service · Linux adapters: Docker containers or Django/Waitress as a
+systemd service · Metrics: agent snapshots pushed to the Control Plane · Logs:
+local files + live/recent view in the dashboard · Certificates: existing
+CRT/KEY filesystem paths only.
 
 Not in V1: Prometheus, Loki, Grafana, ACME, Kubernetes, remote shell.
 
@@ -174,6 +175,16 @@ Full instructions: [`docs/development.md`](docs/development.md).
   Unix socket — fixed, structured Engine API calls, never a shelled-out
   `docker` command. See
   [`docs/linux-docker-adapter.md`](docs/linux-docker-adapter.md).
+- **Linux native adapter — available:** `linux-systemd` deploys a Django app
+  from a local folder into a release-specific Python virtual environment and
+  runs each instance as an unprivileged systemd service. It supports the same
+  scaling, health checks, blue-green releases and rollback flow. Each replica
+  keeps its own port and log configuration, and the configured settings module
+  is used during deployment and at runtime. The Agent does not yet check out
+  Git sources: use `source.type: folder` with a checkout on the server. After
+  upgrading an existing native installation, recreate its instances so their
+  units use the per-instance launch files. See
+  [`docs/linux-native-adapter.md`](docs/linux-native-adapter.md).
 - **Phase 14 — done:** the dashboard, complete. Every implemented workflow
   is reachable without a direct API call: a real Overview, Deployments list
   and Deployment Details timeline, Certificates, Audit Log, and a new
