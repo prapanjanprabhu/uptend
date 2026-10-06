@@ -37,6 +37,7 @@ agent/dist/
 agent/cmd/healer-platform-setup/embedded/services/
 agent/cmd/healer-platform-setup/embedded/apps/
 agent/cmd/healer-platform-setup/embedded/agents/
+agent/cmd/healer-platform-setup/embedded/SOURCE_HASH
 
 # healer-platform-setup's Windows manifest resource (asInvoker for normal
 # dashboard launches, Common Controls v6 for lxn/walk tooltips). Generated
