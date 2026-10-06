@@ -36,10 +36,19 @@ export function EnrollmentTokenPanel({
   // swapped for the address this dashboard was opened with.
   const [cpUrl, setCpUrl] = useState(CONTROL_PLANE_URL);
   useEffect(() => {
-    const host = window.location.hostname;
-    if (/^(https?:\/\/)?(localhost|127\.0\.0\.1)([:/]|$)/i.test(CONTROL_PLANE_URL) && host) {
-      setCpUrl(CONTROL_PLANE_URL.replace(/localhost|127\.0\.0\.1/i, host));
+    const isLocal = (u: string) => /^(https?:\/\/)?(localhost|127\.0\.0\.1)([:/]|$)/i.test(u);
+    if (!isLocal(CONTROL_PLANE_URL)) return;
+    const browserHost = window.location.hostname;
+    if (browserHost && !isLocal(browserHost)) {
+      setCpUrl(CONTROL_PLANE_URL.replace(/localhost|127\.0\.0\.1/i, browserHost));
+      return;
     }
+    // Opened as localhost: ask the Control Plane for its LAN address instead.
+    void apiFetch("/servers/control-plane-address").then(async (response) => {
+      if (!response.ok) return;
+      const { host } = await response.json();
+      if (host) setCpUrl(CONTROL_PLANE_URL.replace(/localhost|127\.0\.0\.1/i, host));
+    });
   }, []);
   const installCommand = issuedToken
     ? os === "windows"
@@ -146,6 +155,18 @@ export function EnrollmentTokenPanel({
               the server. It downloads the Agent, enrolls it and starts the service � nothing else
               to do.
             </p>
+            <label
+              className="healer-card-description"
+              style={{ display: "block", marginBottom: 8 }}
+            >
+              Control Plane address the server will use:{" "}
+              <input
+                value={cpUrl}
+                onChange={(event) => setCpUrl(event.target.value.trim())}
+                style={{ width: 260 }}
+                aria-label="Control Plane address"
+              />
+            </label>
             {issuedToken ? (
               <>
                 <div className="healer-code-block-row">

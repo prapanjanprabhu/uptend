@@ -65,3 +65,26 @@ def test_missing_binary_is_a_clear_503(client, db_session, tmp_path, monkeypatch
     monkeypatch.setattr(agent_install, "_REPO_DIST", tmp_path / "none")
     token = _token(db_session, ServerOS.LINUX)
     assert client.get(f"/install/agent.sh?token={token}").status_code == 503
+
+
+def test_enroll_replaces_a_localhost_ws_url_with_the_address_the_agent_used(
+    client, db_session, monkeypatch
+):
+    monkeypatch.setattr(
+        "app.api.routes.agents.settings.agent_ws_public_url", "ws://localhost:8000/ws/agent"
+    )
+    token = _token(db_session, ServerOS.LINUX)
+    response = client.post(
+        "/agents/enroll", json={"token": token}, headers={"host": "10.1.2.3:8000"}
+    )
+    assert response.status_code == 200
+    assert response.json()["control_plane_ws_url"] == "ws://10.1.2.3:8000/ws/agent"
+
+
+def test_enroll_keeps_a_non_local_configured_ws_url(client, db_session, monkeypatch):
+    monkeypatch.setattr(
+        "app.api.routes.agents.settings.agent_ws_public_url", "wss://cp.example.com/ws/agent"
+    )
+    token = _token(db_session, ServerOS.LINUX)
+    response = client.post("/agents/enroll", json={"token": token})
+    assert response.json()["control_plane_ws_url"] == "wss://cp.example.com/ws/agent"

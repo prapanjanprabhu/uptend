@@ -117,7 +117,7 @@ elevated PowerShell; Linux: `curl -fsSL "<cp>/install/agent.sh?token=T" | sudo s
 - `GET /install/agent.ps1?token=` / `GET /install/agent.sh?token=` — the install script, carrying the
   Control Plane URL and the binary's SHA-256. It downloads, verifies, enrolls and starts the service.
 - `GET /install/agent-binary/{windows|linux}?token=` — the Agent binary, from `AGENT_BINARY_DIR` (set by the
-  native installer, which bundles both binaries) or the repo's `agent/dist`.
+  native installer, which bundles both binaries) or the repo's `agent/bin`.
 
 The token is only checked here, never consumed; enrollment consumes it. A token for a Linux server is
 rejected by the Windows endpoints (409).

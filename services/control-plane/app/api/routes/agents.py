@@ -1,7 +1,8 @@
+import re
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_current_user, require_permission, verify_csrf
@@ -17,9 +18,26 @@ from app.services import agent_service, audit_service, command_service
 
 router = APIRouter(prefix="/agents", tags=["agents"])
 
+_LOOPBACK_WS = re.compile(r"^(wss?://)(localhost|127\.0\.0\.1)(?=[:/]|$)", re.IGNORECASE)
+
+
+def _agent_ws_url(request: Request) -> str:
+    """The configured public WS URL — unless it points at localhost, which a
+    different machine would resolve to itself. Then use the host the Agent
+    just used to reach us (it is reachable by definition)."""
+    configured = settings.agent_ws_public_url
+    if not _LOOPBACK_WS.match(configured) or not request.url.hostname:
+        return configured
+    host = request.url.hostname
+    if ":" in host:  # IPv6 literal
+        host = f"[{host}]"
+    return _LOOPBACK_WS.sub(lambda m: f"{m.group(1)}{host}", configured, count=1)
+
 
 @router.post("/enroll", response_model=AgentEnrollResponse)
-def enroll(payload: AgentEnrollRequest, db: Session = Depends(get_db)) -> AgentEnrollResponse:
+def enroll(
+    payload: AgentEnrollRequest, request: Request, db: Session = Depends(get_db)
+) -> AgentEnrollResponse:
     """No human auth here — the single-use enrollment token itself is the
     credential authorizing this call, the same way a password authorizes
     /auth/login. See docs/agent-protocol.md.
@@ -52,7 +70,7 @@ def enroll(payload: AgentEnrollRequest, db: Session = Depends(get_db)) -> AgentE
         agent_id=agent.id,
         server_id=agent.server_id,
         credential=raw_credential,
-        control_plane_ws_url=settings.agent_ws_public_url,
+        control_plane_ws_url=_agent_ws_url(request),
     )
 
 

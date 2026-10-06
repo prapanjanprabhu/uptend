@@ -135,13 +135,13 @@ agent-version: build-agent
 # signing (Authenticode/GPG) needs a certificate/key this repo doesn't
 # have; the checksum is what an operator verifies a download against.
 release-agent:
-	@mkdir -p agent/dist
+	@mkdir -p agent/bin
 	$(eval VERSION := $(shell cat VERSION))
-	cd agent && GOOS=windows GOARCH=amd64 go build -ldflags "-X github.com/healer-platform/agent/internal/version.Version=$(VERSION)" -o dist/healer-agent-windows-amd64.exe ./cmd/healer-agent
-	cd agent && GOOS=linux GOARCH=amd64 go build -ldflags "-X github.com/healer-platform/agent/internal/version.Version=$(VERSION)" -o dist/healer-agent-linux-amd64 ./cmd/healer-agent
-	cd agent/dist && shasum -a 256 healer-agent-windows-amd64.exe > healer-agent-windows-amd64.exe.sha256 2>/dev/null || sha256sum healer-agent-windows-amd64.exe > healer-agent-windows-amd64.exe.sha256
-	cd agent/dist && shasum -a 256 healer-agent-linux-amd64 > healer-agent-linux-amd64.sha256 2>/dev/null || sha256sum healer-agent-linux-amd64 > healer-agent-linux-amd64.sha256
-	@echo "release $(VERSION) built in agent/dist/"
+	cd agent && GOOS=windows GOARCH=amd64 go build -ldflags "-X github.com/healer-platform/agent/internal/version.Version=$(VERSION)" -o bin/healer-agent-windows-amd64.exe ./cmd/healer-agent
+	cd agent && GOOS=linux GOARCH=amd64 go build -ldflags "-X github.com/healer-platform/agent/internal/version.Version=$(VERSION)" -o bin/healer-agent-linux-amd64 ./cmd/healer-agent
+	cd agent/bin && shasum -a 256 healer-agent-windows-amd64.exe > healer-agent-windows-amd64.exe.sha256 2>/dev/null || sha256sum healer-agent-windows-amd64.exe > healer-agent-windows-amd64.exe.sha256
+	cd agent/bin && shasum -a 256 healer-agent-linux-amd64 > healer-agent-linux-amd64.sha256 2>/dev/null || sha256sum healer-agent-linux-amd64 > healer-agent-linux-amd64.sha256
+	@echo "release $(VERSION) built in agent/bin/"
 
 ## --- database backup/restore (docs/backup-and-restore.md) -------------------
 

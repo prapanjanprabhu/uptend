@@ -35,7 +35,7 @@ _BINARIES = {
     "linux": "healer-agent-linux-amd64",
 }
 _SAFE_BASE_URL = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d{1,5})?$")
-_REPO_DIST = Path(__file__).resolve().parents[5] / "agent" / "dist"
+_REPO_DIST = Path(__file__).resolve().parents[5] / "agent" / "bin"
 
 
 def _binary_path(os_name: str) -> Path | None:
@@ -97,7 +97,7 @@ def _binary_info(os_name: str) -> str:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="the Agent binary is not available on this Control Plane "
-            "(set AGENT_BINARY_DIR or build agent/dist)",
+            "(set AGENT_BINARY_DIR or build agent/bin)",
         )
     return _sha256(path)
 

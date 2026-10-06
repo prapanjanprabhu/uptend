@@ -1,3 +1,4 @@
+import socket
 import uuid
 from datetime import UTC, datetime
 
@@ -43,6 +44,22 @@ def list_servers(
     _current_user: CurrentUser = Depends(require_permission("view")),
 ) -> list[ServerOut]:
     return [_server_out(db, server) for server in ServerRepository(db).list(limit=500)]
+
+
+@router.get("/control-plane-address")
+def control_plane_address(
+    _current_user: CurrentUser = Depends(require_permission("view")),
+) -> dict:
+    """This machine's primary LAN IPv4 — what another server should use to
+    reach the Control Plane (localhost only works on this same machine)."""
+    host = None
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("8.8.8.8", 80))  # UDP connect: sends no packets
+            host = probe.getsockname()[0]
+    except OSError:
+        pass
+    return {"host": host}
 
 
 @router.get("/{server_id}", response_model=ServerOut)
