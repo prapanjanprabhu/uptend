@@ -50,7 +50,10 @@ def _docker_config(server_id, **overrides) -> dict:
         "name": "Phase13 Docker App",
         "adapter": "linux-docker",
         "server_id": str(server_id),
-        "source": {"type": "image", "location": "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+        "source": {
+            "type": "image",
+            "location": "nginx@sha256:" + "a" * 64,
+        },
         "linux": {"internal_port": 8000, "env": {"MODE": "prod"}},
         "health": {"path": "/health/"},
         "ports": {"start": 9200, "end": 9205},
@@ -74,7 +77,10 @@ def test_build_deploy_release_payload_for_linux_docker_has_no_windows_key(db_ses
     assert payload["adapter"] == "linux-docker"
     assert "windows" not in payload
     assert payload["linux"]["internal_port"] == 8000
-    assert payload["source"]["location"] == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    assert (
+        payload["source"]["location"]
+        == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    )
 
 
 def test_build_start_instance_payload_injects_secrets_as_env_vars(db_session):
@@ -83,7 +89,12 @@ def test_build_start_instance_payload_injects_secrets_as_env_vars(db_session):
     application = make_application(
         db_session, server_id=server.id, config=_docker_config(server.id)
     )
-    release = make_release(db_session, application=application, ref="v1", image_ref="nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    release = make_release(
+        db_session,
+        application=application,
+        ref="v1",
+        image_ref="nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    )
     instance = Instance(
         application_id=application.id,
         server_id=server.id,
@@ -100,7 +111,10 @@ def test_build_start_instance_payload_injects_secrets_as_env_vars(db_session):
 
     assert payload["adapter"] == "linux-docker"
     assert payload["port"] == 9200
-    assert payload["linux"]["image_ref"] == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    assert (
+        payload["linux"]["image_ref"]
+        == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    )
     assert payload["linux"]["env"]["MODE"] == "prod"  # literal env from config
     assert payload["linux"]["env"]["API_KEY"] == "super-secret-value"  # injected secret
 
@@ -166,10 +180,19 @@ def test_run_deployment_sets_image_ref_and_starts_a_container(db_session, monkey
         if command_type == AgentCommandType.DEPLOY_RELEASE:
             sent["deploy_release"] += 1
             assert payload["adapter"] == "linux-docker"
-            return _succeeded({"ok": True, "steps": [], "image_ref": "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
+            return _succeeded(
+                {
+                    "ok": True,
+                    "steps": [],
+                    "image_ref": "nginx@sha256:" + "a" * 64,
+                }
+            )
         if command_type == AgentCommandType.START_INSTANCE:
             sent["start_instance"] += 1
-            assert payload["linux"]["image_ref"] == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            assert (
+                payload["linux"]["image_ref"]
+                == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            )
             return _succeeded({"ok": True, "steps": [], "container_id": "abc123"})
         raise AssertionError(f"unexpected command type {command_type}")
 
@@ -181,7 +204,10 @@ def test_run_deployment_sets_image_ref_and_starts_a_container(db_session, monkey
     db_session.refresh(application)
     instance = db_session.scalars(select(Instance).where(Instance.release_id == release.id)).first()
 
-    assert release.image_ref == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    assert (
+        release.image_ref
+        == "nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    )
     assert release.status == ReleaseStatus.READY
     assert application.active_release_id == release.id
     assert instance.status == InstanceStatus.RUNNING
@@ -251,7 +277,10 @@ def test_retention_removes_only_unused_built_image_after_agent_success(db_sessio
         db_session, application=application, ref="old", image_ref=f"healer-{application.slug}:old"
     )
     active = make_release(
-        db_session, application=application, ref="active", image_ref=f"healer-{application.slug}:active"
+        db_session,
+        application=application,
+        ref="active",
+        image_ref=f"healer-{application.slug}:active",
     )
     old.created_at = active.created_at - timedelta(days=1)
     application.active_release_id = active.id
@@ -265,12 +294,18 @@ def test_retention_removes_only_unused_built_image_after_agent_success(db_sessio
         return _succeeded({"ok": True})
 
     monkeypatch.setattr(release_service.command_service, "submit_command_and_wait", fake_submit)
-    asyncio.run(release_service._prune_old_releases(db_session, application, deployment, agent, config))
+    asyncio.run(
+        release_service._prune_old_releases(db_session, application, deployment, agent, config)
+    )
 
-    assert sent == [{
-        "operation": "cleanup_image", "adapter": "linux-docker",
-        "app_slug": application.slug, "release_version": "old",
-    }]
+    assert sent == [
+        {
+            "operation": "cleanup_image",
+            "adapter": "linux-docker",
+            "app_slug": application.slug,
+            "release_version": "old",
+        }
+    ]
     assert db_session.get(Release, old.id) is None
     assert db_session.get(Release, active.id) is not None
 
@@ -284,7 +319,9 @@ def test_retention_keeps_release_when_image_cleanup_fails(db_session, monkeypatc
     old = make_release(
         db_session, application=application, ref="old", image_ref=f"healer-{application.slug}:old"
     )
-    active = make_release(db_session, application=application, ref="active", image_ref="another@sha256:" + "a" * 64)
+    active = make_release(
+        db_session, application=application, ref="active", image_ref="another@sha256:" + "a" * 64
+    )
     old.created_at = active.created_at - timedelta(days=1)
     application.active_release_id = active.id
     deployment = Deployment(application_id=application.id, release_id=active.id, instance_count=1)
@@ -295,5 +332,7 @@ def test_retention_keeps_release_when_image_cleanup_fails(db_session, monkeypatc
         return _succeeded({"ok": False})
 
     monkeypatch.setattr(release_service.command_service, "submit_command_and_wait", fake_submit)
-    asyncio.run(release_service._prune_old_releases(db_session, application, deployment, agent, config))
+    asyncio.run(
+        release_service._prune_old_releases(db_session, application, deployment, agent, config)
+    )
     assert db_session.get(Release, old.id) is not None

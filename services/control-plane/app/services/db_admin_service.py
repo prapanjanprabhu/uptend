@@ -290,7 +290,7 @@ def _coerce_value(col: sa.Column, col_spec: EditableColumn, raw_value: Any) -> A
     if raw_value is None:
         return None
     if col_spec.kind == "json":
-        if isinstance(raw_value, (dict, list)):
+        if isinstance(raw_value, dict | list):
             return raw_value
         try:
             return json.loads(raw_value)
@@ -356,7 +356,11 @@ def update_row(
                 value = col_spec.validator(value)
             except ValueError as exc:
                 raise DBAdminError(f"{key}: {exc}") from exc
-        if col_spec.kind == "select" and col_spec.choices is not None and value not in col_spec.choices:
+        if (
+            col_spec.kind == "select"
+            and col_spec.choices is not None
+            and value not in col_spec.choices
+        ):
             raise DBAdminError(f"{key}: must be one of {list(col_spec.choices)}")
         if value is not None:
             try:

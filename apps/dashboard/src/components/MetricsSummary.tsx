@@ -76,7 +76,8 @@ export function MetricsSummary() {
   }, []);
 
   if (servers === null) return <p className="healer-card-description">Loading servers…</p>;
-  if (servers.length === 0) return <p className="healer-card-description">No servers registered yet.</p>;
+  if (servers.length === 0)
+    return <p className="healer-card-description">No servers registered yet.</p>;
 
   return (
     <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>

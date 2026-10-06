@@ -23,7 +23,8 @@ export default async function DeploymentDetailPage({ params }: { params: { id: s
     <div>
       <h1 className="healer-page-title">Deployment</h1>
       <p className="healer-page-description">
-        {detail.kind} for application <code>{detail.application_id}</code>, release {detail.release_version}.
+        {detail.kind} for application <code>{detail.application_id}</code>, release{" "}
+        {detail.release_version}.
       </p>
       <div className="healer-card" style={{ maxWidth: 720, marginTop: 20 }}>
         <DeploymentDetailView initialDetail={detail} />

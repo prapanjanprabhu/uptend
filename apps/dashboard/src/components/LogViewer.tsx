@@ -54,7 +54,7 @@ export function LogViewer({ applicationId }: { applicationId: string }) {
     if (!source || source.type === "deployment") return;
     setError(null);
     const response = await apiFetch(
-      `/applications/${applicationId}/instances/${source.instance_id}/logs?stream=${source.type}`
+      `/applications/${applicationId}/instances/${source.instance_id}/logs?stream=${source.type}`,
     );
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
@@ -168,7 +168,9 @@ export function LogViewer({ applicationId }: { applicationId: string }) {
 
       {source && source.type === "deployment" ? (
         <ul className="healer-issue-list" style={{ marginTop: 12 }}>
-          {deployments.length === 0 && <p className="healer-card-description">No deployments yet.</p>}
+          {deployments.length === 0 && (
+            <p className="healer-card-description">No deployments yet.</p>
+          )}
           {deployments.map((d) => (
             <li key={d.id} className="healer-issue healer-issue-info">
               <span className="healer-issue-field">{d.status}</span>

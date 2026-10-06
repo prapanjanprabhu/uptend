@@ -70,13 +70,18 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
     if (!confirm(`${verb} the instance on port ${instance.port}?`)) return;
     setBusyId(instance.id);
     setError(null);
-    const response = await apiFetch(`/applications/${applicationId}/instances/${instance.id}/${action}`, {
-      method: "POST",
-    });
+    const response = await apiFetch(
+      `/applications/${applicationId}/instances/${instance.id}/${action}`,
+      {
+        method: "POST",
+      },
+    );
     setBusyId(null);
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      setError(typeof body.detail === "string" ? body.detail : `Could not ${action} that instance.`);
+      setError(
+        typeof body.detail === "string" ? body.detail : `Could not ${action} that instance.`,
+      );
     }
     load();
   }
@@ -95,7 +100,9 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
         <p className="healer-card-description">No instances yet.</p>
       ) : (
         <table className="healer-table">
-          <caption className="healer-visually-hidden">Application instances and their health</caption>
+          <caption className="healer-visually-hidden">
+            Application instances and their health
+          </caption>
           <thead>
             <tr>
               <th>Port</th>
@@ -121,7 +128,9 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
                   <td>
                     <StatusBadge state={probeHealthState(instance)} label={healthLabel(instance)} />
                   </td>
-                  <td>{instance.response_time_ms !== null ? `${instance.response_time_ms} ms` : "—"}</td>
+                  <td>
+                    {instance.response_time_ms !== null ? `${instance.response_time_ms} ms` : "—"}
+                  </td>
                   <td>{instance.release_version || "—"}</td>
                   <td>
                     {instance.failure_reason

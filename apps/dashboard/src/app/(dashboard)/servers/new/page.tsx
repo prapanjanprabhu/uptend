@@ -25,7 +25,11 @@ export default function NewServerPage() {
     setSubmitting(false);
 
     if (!response.ok) {
-      setError(response.status === 409 ? "That hostname is already registered." : "Could not register the server.");
+      setError(
+        response.status === 409
+          ? "That hostname is already registered."
+          : "Could not register the server.",
+      );
       return;
     }
 
@@ -38,7 +42,8 @@ export default function NewServerPage() {
     <div>
       <h1 className="healer-page-title">Add Server</h1>
       <p className="healer-page-description">
-        Register a Windows or Linux server, then issue an enrollment token to install the Agent on it.
+        Register a Windows or Linux server, then issue an enrollment token to install the Agent on
+        it.
       </p>
 
       <form className="healer-card" style={{ maxWidth: 420 }} onSubmit={handleSubmit}>

@@ -33,19 +33,20 @@ export default function DatabaseTablesPage() {
     );
   }
 
-  const visible = tables?.filter((t) => t.name.toLowerCase().includes(filter.trim().toLowerCase())) ?? null;
+  const visible =
+    tables?.filter((t) => t.name.toLowerCase().includes(filter.trim().toLowerCase())) ?? null;
 
   return (
     <div className="healer-wide-page">
       <h1 className="healer-page-title">Database</h1>
       <p className="healer-page-description">
         Every table is fully browsable, editable and deletable — including users, deployments,
-        secrets and the audit log itself. Two narrow exceptions: the primary key column of every
-        row is never editable (it would break every foreign-key reference to that row), and four
-        columns (password hashes, credential/token hashes, encrypted secret values) are always
-        redacted and can&apos;t be edited, since there&apos;s no legitimate value to type into a
-        password hash. Every edit and delete is recorded in the audit log — including edits to
-        the audit log&apos;s own rows.
+        secrets and the audit log itself. Two narrow exceptions: the primary key column of every row
+        is never editable (it would break every foreign-key reference to that row), and four columns
+        (password hashes, credential/token hashes, encrypted secret values) are always redacted and
+        can&apos;t be edited, since there&apos;s no legitimate value to type into a password hash.
+        Every edit and delete is recorded in the audit log — including edits to the audit log&apos;s
+        own rows.
       </p>
 
       <div className="healer-card" style={{ maxWidth: 320, marginTop: 16, marginBottom: 16 }}>

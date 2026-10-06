@@ -49,8 +49,11 @@ export function ValidatePanel({
   }
 
   async function deleteSecret(key: string) {
-    if (!confirm(`Delete the stored value for "${key}"? The application will read it as unset.`)) return;
-    const response = await apiFetch(`/applications/${applicationId}/secrets/${key}`, { method: "DELETE" });
+    if (!confirm(`Delete the stored value for "${key}"? The application will read it as unset.`))
+      return;
+    const response = await apiFetch(`/applications/${applicationId}/secrets/${key}`, {
+      method: "DELETE",
+    });
     if (response.ok) {
       const listed = await apiFetch(`/applications/${applicationId}/secrets`);
       if (listed.ok) setSecrets(await listed.json());
@@ -92,7 +95,9 @@ export function ValidatePanel({
           <div className="healer-card-title">Secrets</div>
           <div style={{ maxHeight: 360, overflowY: "auto", marginBottom: 12 }}>
             <table className="healer-table">
-              <caption className="healer-visually-hidden">Secret keys and whether a value is stored</caption>
+              <caption className="healer-visually-hidden">
+                Secret keys and whether a value is stored
+              </caption>
               <thead>
                 <tr>
                   <th>Key</th>
@@ -107,12 +112,19 @@ export function ValidatePanel({
                     <tr key={name}>
                       <td className="healer-mono">{name}</td>
                       <td>
-                        <StatusBadge state={isSet ? "healthy" : "unknown"} label={isSet ? "set" : "not set"} />
+                        <StatusBadge
+                          state={isSet ? "healthy" : "unknown"}
+                          label={isSet ? "set" : "not set"}
+                        />
                       </td>
                       {canManageSecrets && (
                         <td>
                           {isSet && (
-                            <button type="button" className="healer-btn-danger" onClick={() => deleteSecret(name)}>
+                            <button
+                              type="button"
+                              className="healer-btn-danger"
+                              onClick={() => deleteSecret(name)}
+                            >
                               Delete
                             </button>
                           )}

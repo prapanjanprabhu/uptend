@@ -323,7 +323,9 @@ def test_rollback_reuses_the_existing_release_without_rebuilding(db_session, mon
         db_session, application, release_a.id, actor_id=None
     )
     assert rollback_deployment.kind == "rollback"
-    asyncio.run(release_service.run_release_switch(db_session, rollback_deployment.id, datetime.now(UTC)))
+    asyncio.run(
+        release_service.run_release_switch(db_session, rollback_deployment.id, datetime.now(UTC))
+    )
 
     assert sent["deploy_release"] == 0  # rollback never rebuilds
 
@@ -378,7 +380,9 @@ def test_retention_prunes_old_releases_beyond_the_configured_count(db_session, m
         new_release = db_session.get(Release, deployment.release_id)
         new_release.created_at = release_1.created_at + timedelta(minutes=i + 1)
         db_session.commit()
-        asyncio.run(release_service.run_release_switch(db_session, deployment.id, datetime.now(UTC)))
+        asyncio.run(
+            release_service.run_release_switch(db_session, deployment.id, datetime.now(UTC))
+        )
 
     remaining = (
         db_session.query(Release)

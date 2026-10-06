@@ -57,13 +57,19 @@ export default function UsersPage() {
 
   async function setUserRoles(userId: string, newRoles: string[]) {
     if (newRoles.length === 0) return;
-    await apiFetch(`/users/${userId}/roles`, { method: "PATCH", body: JSON.stringify({ roles: newRoles }) });
+    await apiFetch(`/users/${userId}/roles`, {
+      method: "PATCH",
+      body: JSON.stringify({ roles: newRoles }),
+    });
     load();
   }
 
   async function toggleActive(user: UserSummary) {
     const action = user.is_active ? "deactivate" : "activate";
-    if (user.is_active && !confirm(`Deactivate ${user.username}? They will no longer be able to log in.`)) {
+    if (
+      user.is_active &&
+      !confirm(`Deactivate ${user.username}? They will no longer be able to log in.`)
+    ) {
       return;
     }
     await apiFetch(`/users/${user.id}/${action}`, { method: "POST" });
@@ -92,7 +98,12 @@ export default function UsersPage() {
         <form onSubmit={createUser}>
           <label className="healer-field">
             Username
-            <input required type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
+            <input
+              required
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
           </label>
           <label className="healer-field">
             Password
@@ -108,8 +119,15 @@ export default function UsersPage() {
           <fieldset style={{ border: "none", padding: 0, margin: "8px 0" }}>
             <legend className="healer-field-label">Roles</legend>
             {ALL_ROLES.map((role) => (
-              <label key={role} style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 12 }}>
-                <input type="checkbox" checked={roles.includes(role)} onChange={() => toggleRole(role)} />
+              <label
+                key={role}
+                style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 12 }}
+              >
+                <input
+                  type="checkbox"
+                  checked={roles.includes(role)}
+                  onChange={() => toggleRole(role)}
+                />
                 {role}
               </label>
             ))}
@@ -140,7 +158,15 @@ export default function UsersPage() {
                   <td>{u.username}</td>
                   <td>
                     {ALL_ROLES.map((role) => (
-                      <label key={role} style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 10 }}>
+                      <label
+                        key={role}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          marginRight: 10,
+                        }}
+                      >
                         <input
                           type="checkbox"
                           checked={u.roles.includes(role)}
@@ -148,7 +174,9 @@ export default function UsersPage() {
                           onChange={() =>
                             setUserRoles(
                               u.id,
-                              u.roles.includes(role) ? u.roles.filter((r) => r !== role) : [...u.roles, role]
+                              u.roles.includes(role)
+                                ? u.roles.filter((r) => r !== role)
+                                : [...u.roles, role],
                             )
                           }
                         />

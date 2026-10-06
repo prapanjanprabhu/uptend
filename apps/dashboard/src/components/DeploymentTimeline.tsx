@@ -25,7 +25,8 @@ export function DeploymentTimeline({ detail }: { detail: DeploymentDetail }) {
   return (
     <div>
       <p className="healer-card-description">
-        <span className="healer-badge">{detail.kind}</span> — status: <strong>{detail.status}</strong>
+        <span className="healer-badge">{detail.kind}</span> — status:{" "}
+        <strong>{detail.status}</strong>
       </p>
       {detail.failure_reason && (
         <div className="healer-error" style={{ marginTop: 8 }}>

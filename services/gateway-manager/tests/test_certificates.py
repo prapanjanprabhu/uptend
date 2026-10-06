@@ -14,7 +14,9 @@ client = TestClient(app)
 AUTH_HEADERS = {"X-Gateway-Secret": settings.gateway_manager_shared_secret}
 
 
-def _write_self_signed_pair(tmp_path: Path, *, common_name: str, days_valid: int, key: rsa.RSAPrivateKey | None = None):
+def _write_self_signed_pair(
+    tmp_path: Path, *, common_name: str, days_valid: int, key: rsa.RSAPrivateKey | None = None
+):
     key = key or rsa.generate_private_key(public_exponent=65537, key_size=2048)
     subject = issuer = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
     now = datetime.datetime.now(datetime.UTC)
@@ -44,15 +46,23 @@ def _write_self_signed_pair(tmp_path: Path, *, common_name: str, days_valid: int
 
 
 def test_validate_requires_shared_secret(tmp_path):
-    cert_path, key_path = _write_self_signed_pair(tmp_path, common_name="example.test", days_valid=365)
-    response = client.post("/certificates/validate", json={"cert_path": cert_path, "key_path": key_path})
+    cert_path, key_path = _write_self_signed_pair(
+        tmp_path, common_name="example.test", days_valid=365
+    )
+    response = client.post(
+        "/certificates/validate", json={"cert_path": cert_path, "key_path": key_path}
+    )
     assert response.status_code == 401
 
 
 def test_valid_matching_pair_passes(tmp_path):
-    cert_path, key_path = _write_self_signed_pair(tmp_path, common_name="erp.ritrjpm.edu.in", days_valid=365)
+    cert_path, key_path = _write_self_signed_pair(
+        tmp_path, common_name="erp.ritrjpm.edu.in", days_valid=365
+    )
     response = client.post(
-        "/certificates/validate", json={"cert_path": cert_path, "key_path": key_path}, headers=AUTH_HEADERS
+        "/certificates/validate",
+        json={"cert_path": cert_path, "key_path": key_path},
+        headers=AUTH_HEADERS,
     )
     assert response.status_code == 200
     body = response.json()
@@ -65,11 +75,17 @@ def test_valid_matching_pair_passes(tmp_path):
 def test_mismatched_key_is_rejected(tmp_path):
     (tmp_path / "a").mkdir()
     (tmp_path / "b").mkdir()
-    cert_path, _unused_key = _write_self_signed_pair(tmp_path / "a", common_name="a.test", days_valid=365)
-    _unused_cert, key_path = _write_self_signed_pair(tmp_path / "b", common_name="b.test", days_valid=365)
+    cert_path, _unused_key = _write_self_signed_pair(
+        tmp_path / "a", common_name="a.test", days_valid=365
+    )
+    _unused_cert, key_path = _write_self_signed_pair(
+        tmp_path / "b", common_name="b.test", days_valid=365
+    )
 
     response = client.post(
-        "/certificates/validate", json={"cert_path": cert_path, "key_path": key_path}, headers=AUTH_HEADERS
+        "/certificates/validate",
+        json={"cert_path": cert_path, "key_path": key_path},
+        headers=AUTH_HEADERS,
     )
     assert response.status_code == 200
     body = response.json()
@@ -79,9 +95,13 @@ def test_mismatched_key_is_rejected(tmp_path):
 
 
 def test_expired_certificate_is_flagged(tmp_path):
-    cert_path, key_path = _write_self_signed_pair(tmp_path, common_name="expired.test", days_valid=-30)
+    cert_path, key_path = _write_self_signed_pair(
+        tmp_path, common_name="expired.test", days_valid=-30
+    )
     response = client.post(
-        "/certificates/validate", json={"cert_path": cert_path, "key_path": key_path}, headers=AUTH_HEADERS
+        "/certificates/validate",
+        json={"cert_path": cert_path, "key_path": key_path},
+        headers=AUTH_HEADERS,
     )
     assert response.status_code == 200
     body = response.json()

@@ -57,9 +57,7 @@ def _validate_optional_unix_path(value: str) -> str:
     if value == "":
         return value
     if not _UNIX_PATH_RE.match(value):
-        raise ValueError(
-            "must be an absolute path using only letters, digits, '.', '_', '-', '/'"
-        )
+        raise ValueError("must be an absolute path using only letters, digits, '.', '_', '-', '/'")
     if ".." in value.split("/"):
         raise ValueError("must not contain '..' segments")
     return value

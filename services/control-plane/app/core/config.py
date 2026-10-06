@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     # flag — both are V1 single-process background maintenance loops).
     metrics_retention_days: int = 7
 
+    # Directory holding the Agent binaries served by /install/* (the native
+    # installer sets it; empty falls back to the repo's agent/dist).
+    agent_binary_dir: str = ""
+
     service_name: str = "control-plane"
     service_version: str = "0.1.0"
 

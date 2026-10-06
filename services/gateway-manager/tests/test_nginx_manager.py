@@ -10,7 +10,13 @@ from app.services.nginx_manager import InvalidAppSlug
 
 
 def _domain(hostname: str = "erp.ritrjpm.edu.in") -> list[dict]:
-    return [{"hostname": hostname, "cert_path": "/etc/healer/certs/a.crt", "key_path": "/etc/healer/certs/a.key"}]
+    return [
+        {
+            "hostname": hostname,
+            "cert_path": "/etc/healer/certs/a.crt",
+            "key_path": "/etc/healer/certs/a.key",
+        }
+    ]
 
 
 def _upstream(host: str = "10.0.0.5", port: int = 9034) -> list[dict]:
@@ -57,7 +63,9 @@ def test_render_is_deterministic_for_the_same_input():
 # --- apply: slug/path safety -------------------------------------------------------
 
 
-@pytest.mark.parametrize("bad_slug", ["../evil", "Has Spaces", "UPPER", "-leading-dash", "", "a" * 100])
+@pytest.mark.parametrize(
+    "bad_slug", ["../evil", "Has Spaces", "UPPER", "-leading-dash", "", "a" * 100]
+)
 def test_apply_rejects_slugs_that_are_not_a_safe_filesystem_name(bad_slug, managed_dir):
     with pytest.raises(InvalidAppSlug):
         nginx_manager.apply(bad_slug, _domain(), _upstream())
@@ -74,7 +82,9 @@ def test_apply_writes_and_reports_success_when_nginx_accepts_it(monkeypatch, man
 
     assert outcome.ok is True
     assert (managed_dir / "acme.conf").read_text().count("least_conn;") == 1
-    assert not (managed_dir / "acme.conf.tmp").exists(), "the atomic temp file must never be left behind"
+    assert not (
+        managed_dir / "acme.conf.tmp"
+    ).exists(), "the atomic temp file must never be left behind"
 
 
 def test_apply_never_touches_another_applications_managed_file(monkeypatch, managed_dir):
@@ -87,7 +97,9 @@ def test_apply_never_touches_another_applications_managed_file(monkeypatch, mana
     assert (managed_dir / "other-app.conf").read_text() == "# other app's working config\n"
 
 
-def test_apply_restores_the_previous_file_when_nginx_t_rejects_the_new_config(monkeypatch, managed_dir):
+def test_apply_restores_the_previous_file_when_nginx_t_rejects_the_new_config(
+    monkeypatch, managed_dir
+):
     """The exact scenario the phase spec asks for a test to prove: an invalid
     generated configuration must never replace the working configuration.
     """
@@ -135,7 +147,9 @@ def test_apply_restores_the_previous_file_when_reload_fails(monkeypatch, managed
     assert path.read_text() == "# previous known-good config\n"
 
 
-def test_apply_removes_a_previously_active_file_once_no_healthy_upstream_remains(monkeypatch, managed_dir):
+def test_apply_removes_a_previously_active_file_once_no_healthy_upstream_remains(
+    monkeypatch, managed_dir
+):
     path = managed_dir / "acme.conf"
     path.write_text("# previously active\n")
     monkeypatch.setattr(nginx_manager, "validate", lambda: (True, "syntax is ok"))
@@ -168,7 +182,13 @@ def test_apply_against_a_real_nginx_rejects_a_missing_certificate_and_restores()
     try:
         outcome = nginx_manager.apply(
             slug,
-            [{"hostname": f"{slug}.healer.test", "cert_path": "/nonexistent/a.crt", "key_path": "/nonexistent/a.key"}],
+            [
+                {
+                    "hostname": f"{slug}.healer.test",
+                    "cert_path": "/nonexistent/a.crt",
+                    "key_path": "/nonexistent/a.key",
+                }
+            ],
             [{"host": "127.0.0.1", "port": 65500}],
         )
         assert outcome.ok is False

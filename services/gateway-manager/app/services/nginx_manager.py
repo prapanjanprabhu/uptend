@@ -138,7 +138,10 @@ def apply(app_slug: str, domains: list[dict], upstreams: list[dict]) -> ReloadOu
             _write_or_remove(path, previous_content if existed_before else None)
             return ReloadOutcome(
                 ok=False,
-                message=f"nginx -t rejected the new configuration, restored the previous one: {detail}",
+                message=(
+                    "nginx -t rejected the new configuration, restored the previous one: "
+                    f"{detail}"
+                ),
             )
 
         reload_ok, reload_detail = reload_nginx()
@@ -147,9 +150,14 @@ def apply(app_slug: str, domains: list[dict], upstreams: list[dict]) -> ReloadOu
             validate()  # best-effort: keep the on-disk config in sync with what's actually loaded
             return ReloadOutcome(
                 ok=False,
-                message=f"nginx -s reload failed, restored the previous configuration: {reload_detail}",
+                message=(
+                    "nginx -s reload failed, restored the previous configuration: "
+                    f"{reload_detail}"
+                ),
             )
 
         if new_content is None:
-            return ReloadOutcome(ok=True, message="no active domain/healthy upstream — routing removed")
+            return ReloadOutcome(
+                ok=True, message="no active domain/healthy upstream — routing removed"
+            )
         return ReloadOutcome(ok=True, message="activated and reloaded")

@@ -19,7 +19,15 @@ const DEPLOYMENT_STATUS_CLASS: Record<string, string> = {
   rolled_back: "healer-issue-warning",
 };
 
-function Card({ label, value, tone }: { label: string; value: string | number; tone?: "warning" | "error" }) {
+function Card({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string | number;
+  tone?: "warning" | "error";
+}) {
   return (
     <div className="healer-card" style={{ minWidth: 160, flex: "1 1 160px" }}>
       <div className="healer-card-title">{label}</div>
@@ -27,7 +35,12 @@ function Card({ label, value, tone }: { label: string; value: string | number; t
         style={{
           fontSize: 32,
           fontWeight: 600,
-          color: tone === "error" ? "var(--healer-danger)" : tone === "warning" ? "var(--healer-warning)" : undefined,
+          color:
+            tone === "error"
+              ? "var(--healer-danger)"
+              : tone === "warning"
+                ? "var(--healer-warning)"
+                : undefined,
         }}
       >
         {value}
@@ -64,7 +77,10 @@ export default async function OverviewPage() {
       )}
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 20 }}>
-        <Card label="Servers online" value={servers ? `${onlineServers} / ${servers.length}` : "—"} />
+        <Card
+          label="Servers online"
+          value={servers ? `${onlineServers} / ${servers.length}` : "—"}
+        />
         <Card label="Applications" value={applications?.length ?? "—"} />
         <Card
           label="Deployments in progress"
@@ -90,7 +106,10 @@ export default async function OverviewPage() {
         ) : (
           <ul className="healer-issue-list">
             {deployments.slice(0, 8).map((d) => (
-              <li key={d.id} className={`healer-issue ${DEPLOYMENT_STATUS_CLASS[d.status] ?? "healer-issue-info"}`}>
+              <li
+                key={d.id}
+                className={`healer-issue ${DEPLOYMENT_STATUS_CLASS[d.status] ?? "healer-issue-info"}`}
+              >
                 <span className="healer-issue-field">{d.application_name}</span>
                 {d.kind} — {d.status}
               </li>

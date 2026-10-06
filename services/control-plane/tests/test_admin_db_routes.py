@@ -169,7 +169,9 @@ def test_servers_table_is_deletable(client, db_session):
     login_as(client, db_session, role="Administrator", username="admin-db-8")
     server = make_server(db_session)
 
-    response = client.delete(f"/admin/db/tables/servers/rows/{server.id}", headers=csrf_headers(client))
+    response = client.delete(
+        f"/admin/db/tables/servers/rows/{server.id}", headers=csrf_headers(client)
+    )
     assert response.status_code == 204
 
     listing = client.get("/admin/db/tables/servers/rows")
@@ -249,7 +251,9 @@ def test_sort_by_orders_rows(client, db_session):
 
     response_desc = client.get("/admin/db/tables/servers/rows?sort_by=name&sort_dir=desc&limit=200")
     names_desc = [row["name"] for row in response_desc.json()["rows"]]
-    assert names_desc.index("zzz-last-alphabetically") < names_desc.index("aaa-first-alphabetically")
+    assert names_desc.index("zzz-last-alphabetically") < names_desc.index(
+        "aaa-first-alphabetically"
+    )
 
 
 def test_cannot_edit_the_primary_key_column(client, db_session):

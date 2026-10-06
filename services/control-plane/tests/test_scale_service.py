@@ -36,9 +36,7 @@ def _config_for(server_id: str, **overrides) -> dict:
 
 
 def _register_server(client, db_session, *, os: str = "windows") -> str:
-    login_as(
-        client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}"
-    )
+    login_as(client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}")
     response = client.post(
         "/servers",
         json={"name": "target", "hostname": f"srv-{uuid.uuid4().hex[:8]}.internal", "os": os},
@@ -101,7 +99,7 @@ def test_start_scale_rejects_a_disconnected_agent(db_session):
         scale_service.start_scale(db_session, application, 2, actor_id=None)
         assert False, "expected ScaleSetupError"
     except ScaleSetupError as exc:
-        assert "not currently connected" in str(exc)
+        assert "is not connected" in str(exc)
 
 
 def test_start_scale_rejects_an_application_with_no_ready_release(db_session):

@@ -64,7 +64,9 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
     setBusy(false);
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      setError(typeof body.detail === "string" ? body.detail : "Could not start the release switch.");
+      setError(
+        typeof body.detail === "string" ? body.detail : "Could not start the release switch.",
+      );
       return;
     }
     const body = await response.json();
@@ -136,11 +138,14 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
               disabled={rollbackCandidates.length === 0 || confirming === "rollback"}
             >
               <option value="">
-                {rollbackCandidates.length === 0 ? "No previous release available" : "Roll back to…"}
+                {rollbackCandidates.length === 0
+                  ? "No previous release available"
+                  : "Roll back to…"}
               </option>
               {rollbackCandidates.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.ref} ({new Date(r.created_at).toLocaleString("en-US", { timeZone: "UTC" })} UTC)
+                  {r.ref} ({new Date(r.created_at).toLocaleString("en-US", { timeZone: "UTC" })}{" "}
+                  UTC)
                 </option>
               ))}
             </select>

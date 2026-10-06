@@ -121,7 +121,9 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)) 
 
 @router.get("/me", response_model=UserOut)
 def me(current_user: CurrentUser = Depends(get_current_user)) -> UserOut:
-    return UserOut(id=current_user.id, username=current_user.username, roles=sorted(current_user.roles))
+    return UserOut(
+        id=current_user.id, username=current_user.username, roles=sorted(current_user.roles)
+    )
 
 
 @router.post(

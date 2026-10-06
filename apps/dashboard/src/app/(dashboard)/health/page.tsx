@@ -28,8 +28,8 @@ export default function HealthPage() {
     <div>
       <h1 className="healer-page-title">Health</h1>
       <p className="healer-page-description">
-        Self-healing alerts — instances Healer could not automatically recover. Per-instance
-        health, state, and failure reason are on each application&apos;s own page.
+        Self-healing alerts — instances Healer could not automatically recover. Per-instance health,
+        state, and failure reason are on each application&apos;s own page.
       </p>
 
       <div style={{ marginTop: 20 }}>

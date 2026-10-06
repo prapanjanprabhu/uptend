@@ -62,7 +62,9 @@ export default async function DeploymentsPage() {
                     {d.status}
                   </span>
                 </td>
-                <td><LocalDateTime value={d.created_at} /></td>
+                <td>
+                  <LocalDateTime value={d.created_at} />
+                </td>
                 <td>
                   <Link href={`/deployments/${d.id}`} className="healer-btn-secondary">
                     <EyeOpenIcon width={14} height={14} />

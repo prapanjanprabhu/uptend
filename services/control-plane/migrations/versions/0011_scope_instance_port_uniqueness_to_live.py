@@ -38,12 +38,12 @@ def upgrade() -> None:
         # The Postgres enum's stored labels are the Python enum members'
         # *names* (SQLAlchemy's Enum default), i.e. uppercase 'STOPPED'/
         # 'FAILED' — not InstanceStatus.STOPPED.value ("stopped").
-        postgresql_where=sa.text("status NOT IN ('STOPPED'::instance_status, 'FAILED'::instance_status)"),
+        postgresql_where=sa.text(
+            "status NOT IN ('STOPPED'::instance_status, 'FAILED'::instance_status)"
+        ),
     )
 
 
 def downgrade() -> None:
     op.drop_index("uq_instances_server_id_port_live", table_name="instances")
-    op.create_unique_constraint(
-        "uq_instances_server_id_port", "instances", ["server_id", "port"]
-    )
+    op.create_unique_constraint("uq_instances_server_id_port", "instances", ["server_id", "port"])

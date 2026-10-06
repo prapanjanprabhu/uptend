@@ -35,7 +35,9 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> Current
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid or expired session")
 
-    return CurrentUser(id=user.id, username=user.username, roles=frozenset(payload.get("roles", [])))
+    return CurrentUser(
+        id=user.id, username=user.username, roles=frozenset(payload.get("roles", []))
+    )
 
 
 def require_permission(permission: str):

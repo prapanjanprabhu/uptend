@@ -35,9 +35,7 @@ def _config_for(server_id: str, **overrides) -> dict:
 
 
 def _register_server(client, db_session, *, os: str = "windows") -> str:
-    login_as(
-        client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}"
-    )
+    login_as(client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}")
     response = client.post(
         "/servers",
         json={"name": "target", "hostname": f"srv-{uuid.uuid4().hex[:8]}.internal", "os": os},
@@ -60,7 +58,7 @@ def test_start_deployment_rejects_a_disconnected_agent(db_session):
         deployment_service.start_deployment(db_session, application, config, actor_id=None)
         assert False, "expected DeploymentSetupError"
     except DeploymentSetupError as exc:
-        assert "not currently connected" in str(exc)
+        assert "is not connected" in str(exc)
 
 
 def test_start_deployment_allocates_the_next_free_port(db_session):
@@ -472,4 +470,4 @@ def test_deploy_returns_409_when_no_agent_is_connected(client, db_session):
 
     response = client.post(f"/applications/{application_id}/deploy", headers=csrf_headers(client))
     assert response.status_code == 409
-    assert "not currently connected" in response.json()["detail"]
+    assert "is not connected" in response.json()["detail"]

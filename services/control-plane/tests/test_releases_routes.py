@@ -28,9 +28,7 @@ def _config_for(server_id: str, **overrides) -> dict:
 
 
 def _register_server(client, db_session) -> str:
-    login_as(
-        client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}"
-    )
+    login_as(client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}")
     response = client.post(
         "/servers",
         json={

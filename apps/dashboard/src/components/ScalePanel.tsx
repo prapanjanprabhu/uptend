@@ -73,11 +73,13 @@ export function ScalePanel({
     <div className="healer-card" style={{ maxWidth: 640, marginTop: 20 }}>
       <div className="healer-card-title">Scale</div>
       <p className="healer-card-description" style={{ marginBottom: 12 }}>
-        Reserves ports, starts and health-checks new instances before adding them to the gateway,
-        or safely drains and stops excess ones. Allowed range: {minReplicas}–{maxReplicas} replicas.
+        Reserves ports, starts and health-checks new instances before adding them to the gateway, or
+        safely drains and stops excess ones. Allowed range: {minReplicas}–{maxReplicas} replicas.
       </p>
       {!canScale ? (
-        <p className="healer-card-description">Scaling requires the Operator or Administrator role.</p>
+        <p className="healer-card-description">
+          Scaling requires the Operator or Administrator role.
+        </p>
       ) : (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <div className="healer-stepper" role="group" aria-label="Desired replica count">
@@ -92,7 +94,10 @@ export function ScalePanel({
             >
               −
             </button>
-            <span aria-live="polite" style={{ minWidth: 32, textAlign: "center", display: "inline-block" }}>
+            <span
+              aria-live="polite"
+              style={{ minWidth: 32, textAlign: "center", display: "inline-block" }}
+            >
               {target}
             </span>
             <button

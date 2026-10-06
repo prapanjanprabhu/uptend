@@ -60,7 +60,9 @@ export default async function ServerDetailPage({ params }: { params: { id: strin
           <dt>Agent version</dt>
           <dd>{server.agent_version ?? "not enrolled yet"}</dd>
           <dt>Last heartbeat</dt>
-          <dd><LocalDateTime value={server.last_seen_at} fallback="never" /></dd>
+          <dd>
+            <LocalDateTime value={server.last_seen_at} fallback="never" />
+          </dd>
         </dl>
         {server.agent_version && <RevokeAgentButton serverId={server.id} />}
       </div>

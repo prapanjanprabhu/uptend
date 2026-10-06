@@ -83,26 +83,24 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
           <dl className="healer-definition-list">
             <dt>Target servers</dt>
             <dd>
-              {servers.length ? (
-                servers.map((server) => {
-                  const status = agentStatus(server.agent_version, server.online);
-                  return (
-                    <div key={server.id}>
-                      <a href={`/servers/${server.id}`}>
-                        {server.name} ({server.hostname})
-                      </a>{" "}
-                      <span
-                        className={`healer-badge ${status === "connected" ? "healer-badge-ok" : "healer-badge-warning"}`}
-                        style={{ marginBottom: 0 }}
-                      >
-                        {AGENT_STATUS_LABEL[status]}
-                      </span>
-                    </div>
-                  );
-                })
-              ) : (
-                "none selected"
-              )}
+              {servers.length
+                ? servers.map((server) => {
+                    const status = agentStatus(server.agent_version, server.online);
+                    return (
+                      <div key={server.id}>
+                        <a href={`/servers/${server.id}`}>
+                          {server.name} ({server.hostname})
+                        </a>{" "}
+                        <span
+                          className={`healer-badge ${status === "connected" ? "healer-badge-ok" : "healer-badge-warning"}`}
+                          style={{ marginBottom: 0 }}
+                        >
+                          {AGENT_STATUS_LABEL[status]}
+                        </span>
+                      </div>
+                    );
+                  })
+                : "none selected"}
             </dd>
             <dt>Source</dt>
             <dd>

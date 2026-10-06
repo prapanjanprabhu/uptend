@@ -98,7 +98,11 @@ function NavList({
               >
                 <Icon width={16} height={16} />
                 {!collapsed && (
-                  <Text size="2" weight={active ? "bold" : "medium"} className="healer-rail-link-label">
+                  <Text
+                    size="2"
+                    weight={active ? "bold" : "medium"}
+                    className="healer-rail-link-label"
+                  >
                     {item.label}
                   </Text>
                 )}

@@ -21,8 +21,8 @@ export default async function CertificatesPage() {
     <div>
       <h1 className="healer-page-title">Certificates</h1>
       <p className="healer-page-description">
-        Existing CRT/KEY filesystem paths referenced by each application&apos;s domain — Healer never
-        generates or uploads certificate material (no ACME). See docs/security-boundaries.md.
+        Existing CRT/KEY filesystem paths referenced by each application&apos;s domain — Healer
+        never generates or uploads certificate material (no ACME). See docs/security-boundaries.md.
       </p>
 
       {applications === null ? (

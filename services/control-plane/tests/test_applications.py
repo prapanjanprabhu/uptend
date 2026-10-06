@@ -30,9 +30,7 @@ def _register_server(client, db_session, *, os: str = "windows") -> str:
     server, and returns its id. The caller must log in again afterward as
     whatever role it actually wants to test with.
     """
-    login_as(
-        client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}"
-    )
+    login_as(client, db_session, role="Administrator", username=f"admin-{uuid.uuid4().hex[:6]}")
     response = client.post(
         "/servers",
         json={"name": "target", "hostname": f"srv-{uuid.uuid4().hex[:8]}.internal", "os": os},
@@ -121,7 +119,7 @@ def test_parse_yaml_endpoint_accepts_a_valid_config(client, db_session):
     login_as(client, db_session, role="Viewer")
     yaml_text = (
         "version: 1\nname: x\nadapter: linux-docker\n"
-        "source:\n  type: image\n  location: myrepo/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+        "source:\n  type: image\n  location: myrepo/x@sha256:" + "a" * 64 + "\n"
         "linux:\n  internal_port: 8000\n"
         "health:\n  path: /healthz\n"
         "ports:\n  start: 9100\n  end: 9101\n"

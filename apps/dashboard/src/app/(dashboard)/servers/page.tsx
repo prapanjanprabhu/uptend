@@ -59,7 +59,9 @@ export default async function ServersPage() {
                 <td>
                   <span
                     className={
-                      server.online ? "healer-badge healer-badge-ok" : "healer-badge healer-badge-off"
+                      server.online
+                        ? "healer-badge healer-badge-ok"
+                        : "healer-badge healer-badge-off"
                     }
                   >
                     {server.online ? "Online" : "Offline"}

@@ -138,9 +138,10 @@ export function ApplicationForm({
     if (!needle) return matchingServers;
     return matchingServers.filter((s) => `${s.name} ${s.hostname}`.toLowerCase().includes(needle));
   }, [matchingServers, serverFilter]);
-  const selectedServer = servers.find(
-    (s) => serverIds.includes(s.id) && agentStatus(s.agent_version, s.online) !== "connected",
-  ) ?? null;
+  const selectedServer =
+    servers.find(
+      (s) => serverIds.includes(s.id) && agentStatus(s.agent_version, s.online) !== "connected",
+    ) ?? null;
   const selectedServerAgentStatus = selectedServer
     ? agentStatus(selectedServer.agent_version, selectedServer.online)
     : null;
@@ -351,8 +352,8 @@ export function ApplicationForm({
 
         {serverIds.length > 1 && (
           <p className="span-2" style={{ margin: 0, opacity: 0.8 }}>
-            Replicas are spread across selected servers. Use the same source path and code on
-            each server, or a pinned image for Docker. Each server needs a connected Agent.
+            Replicas are spread across selected servers. Use the same source path and code on each
+            server, or a pinned image for Docker. Each server needs a connected Agent.
           </p>
         )}
 

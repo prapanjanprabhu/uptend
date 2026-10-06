@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
     admin_db,
+    agent_install,
     agents,
     applications,
     audit,
@@ -73,6 +74,7 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(deployments.router)
 app.include_router(servers.router)
+app.include_router(agent_install.router)
 app.include_router(agents.router)
 app.include_router(applications.router)
 app.include_router(notifications.router)

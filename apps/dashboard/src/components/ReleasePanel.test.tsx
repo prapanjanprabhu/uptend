@@ -4,20 +4,35 @@ import { CurrentUserProvider } from "./CurrentUserProvider";
 import { ReleasePanel } from "./ReleasePanel";
 
 const RELEASES = [
-  { id: "r-active", ref: "v2", status: "ready", is_active: true, created_at: "2026-01-01T00:00:00Z" },
-  { id: "r-prior", ref: "v1", status: "ready", is_active: false, created_at: "2025-12-01T00:00:00Z" },
+  {
+    id: "r-active",
+    ref: "v2",
+    status: "ready",
+    is_active: true,
+    created_at: "2026-01-01T00:00:00Z",
+  },
+  {
+    id: "r-prior",
+    ref: "v1",
+    status: "ready",
+    is_active: false,
+    created_at: "2025-12-01T00:00:00Z",
+  },
 ];
 
 function jsonResponse(body: unknown) {
   return { ok: true, json: async () => body };
 }
 
-function renderWithRole(role: string, fetchMock = vi.fn().mockResolvedValue(jsonResponse(RELEASES))) {
+function renderWithRole(
+  role: string,
+  fetchMock = vi.fn().mockResolvedValue(jsonResponse(RELEASES)),
+) {
   vi.stubGlobal("fetch", fetchMock);
   const utils = render(
     <CurrentUserProvider user={{ id: "u1", username: "test-user", roles: [role] }}>
       <ReleasePanel applicationId="app-1" />
-    </CurrentUserProvider>
+    </CurrentUserProvider>,
   );
   return { ...utils, fetchMock };
 }
@@ -29,7 +44,9 @@ afterEach(() => {
 describe("ReleasePanel", () => {
   it("hides deploy and rollback controls for a Viewer", async () => {
     renderWithRole("Viewer");
-    await waitFor(() => expect(screen.getByText(/require the Operator or Administrator role/i)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/require the Operator or Administrator role/i)).toBeInTheDocument(),
+    );
     expect(screen.queryByRole("button", { name: /deploy new release/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /roll back/i })).not.toBeInTheDocument();
   });

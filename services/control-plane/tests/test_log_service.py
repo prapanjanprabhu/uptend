@@ -50,7 +50,9 @@ def _setup(
 ):
     server = make_server(session)
     make_agent(session, server=server, status=agent_status)
-    application = make_application(session, server_id=server.id, adapter_type=AdapterType.WINDOWS_WAITRESS_SERVICE)
+    application = make_application(
+        session, server_id=server.id, adapter_type=AdapterType.WINDOWS_WAITRESS_SERVICE
+    )
     release = release_dir and make_release(
         session, application=application, release_dir=release_dir
     )

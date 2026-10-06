@@ -32,7 +32,9 @@ def test_reload_requires_a_well_formed_payload() -> None:
 
 def test_reload_rejects_a_port_out_of_range() -> None:
     response = client.post(
-        "/reload", json=_payload(upstreams=[{"host": "127.0.0.1", "port": 70000}]), headers=AUTH_HEADERS
+        "/reload",
+        json=_payload(upstreams=[{"host": "127.0.0.1", "port": 70000}]),
+        headers=AUTH_HEADERS,
     )
     assert response.status_code == 422
 

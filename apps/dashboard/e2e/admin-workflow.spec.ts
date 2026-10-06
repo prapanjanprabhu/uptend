@@ -17,7 +17,9 @@ const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "Phase12Verify!2026";
 
 test.describe.configure({ mode: "serial" });
 
-test("an administrator can sign in, see the overview, and reach every main screen", async ({ page }) => {
+test("an administrator can sign in, see the overview, and reach every main screen", async ({
+  page,
+}) => {
   await page.goto("/login");
   await page.getByLabel(/username/i).fill(ADMIN_USERNAME);
   await page.getByLabel(/password/i).fill(ADMIN_PASSWORD);
@@ -46,23 +48,35 @@ test("an administrator can register a server", async ({ page }) => {
   const hostname = `e2e-${Date.now()}.internal`;
   await page.getByLabel("Name", { exact: true }).fill("E2E Test Server");
   await page.getByLabel(/hostname/i).fill(hostname);
+  // The application test below uses the default (Windows) adapter, which only
+  // lists Windows servers — so register one explicitly instead of relying on
+  // whatever servers happen to already exist.
+  await page.getByLabel(/operating system/i).selectOption("windows");
   await page.getByRole("button", { name: /register server/i }).click();
 
   await expect(page).toHaveURL(/\/servers\/[0-9a-f-]+$/);
   await expect(page.getByText(hostname)).toBeVisible();
 });
 
-test("an administrator can describe a new application and see its detail page", async ({ page }) => {
+test("an administrator can describe a new application and see its detail page", async ({
+  page,
+}) => {
   await login(page);
 
   await page.goto("/applications/new");
   const name = `E2E App ${Date.now()}`;
   await page.getByLabel(/^name$/i).fill(name);
-  await page.getByRole("radio", { name: /target server/i }).first().check();
+  await page
+    .getByRole("checkbox", { name: /target server/i })
+    .first()
+    .check();
   await page.getByLabel(/python executable/i).fill("C:\\Python\\python.exe");
   await page.getByLabel(/folder path|git url/i).fill("C:\\HealerTest\\e2e");
   await page.getByLabel(/wsgi module/i).fill("erp.wsgi");
   await page.getByLabel(/settings module/i).fill("erp.settings");
+  // The server registered above has no Agent yet, so saving needs the explicit
+  // "save anyway" acknowledgement.
+  await page.getByLabel(/save this application anyway/i).check();
   await page.getByRole("button", { name: /save application/i }).click();
 
   await expect(page).toHaveURL(/\/applications\/[0-9a-f-]+$/);

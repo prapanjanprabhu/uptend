@@ -6,8 +6,13 @@ import { ScalePanel } from "./ScalePanel";
 function renderWithRole(role: string) {
   return render(
     <CurrentUserProvider user={{ id: "u1", username: "test-user", roles: [role] }}>
-      <ScalePanel applicationId="app-1" minReplicas={1} maxReplicas={5} initialDesiredReplicas={2} />
-    </CurrentUserProvider>
+      <ScalePanel
+        applicationId="app-1"
+        minReplicas={1}
+        maxReplicas={5}
+        initialDesiredReplicas={2}
+      />
+    </CurrentUserProvider>,
   );
 }
 

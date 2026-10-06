@@ -19,4 +19,6 @@ def require_shared_secret(x_gateway_secret: str = Header(default="")) -> None:
     # would leak a timing side-channel an attacker could use to recover the
     # shared secret byte-by-byte.
     if not hmac.compare_digest(x_gateway_secret, settings.gateway_manager_shared_secret):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid or missing gateway secret")
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, detail="invalid or missing gateway secret"
+        )

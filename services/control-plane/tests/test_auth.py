@@ -54,9 +54,7 @@ def test_login_failure_wrong_password(client, db_session):
 
 
 def test_login_failure_unknown_username(client):
-    response = client.post(
-        "/auth/login", json={"username": "nobody", "password": PASSWORD}
-    )
+    response = client.post("/auth/login", json={"username": "nobody", "password": PASSWORD})
     assert response.status_code == 401
 
 

@@ -21,7 +21,7 @@ export function RevokeAgentButton({ serverId }: { serverId: string }) {
   async function revoke() {
     if (
       !confirm(
-        "Revoke this server's Agent credential? It will be disconnected immediately and must be re-enrolled with a new token before it can reconnect."
+        "Revoke this server's Agent credential? It will be disconnected immediately and must be re-enrolled with a new token before it can reconnect.",
       )
     ) {
       return;

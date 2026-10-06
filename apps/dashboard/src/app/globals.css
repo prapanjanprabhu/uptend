@@ -424,8 +424,7 @@ html[data-healer-desktop] .healer-brand-block > :first-child {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background:
-    radial-gradient(circle at 20% 20%, var(--healer-accent-a3), transparent 45%),
+  background: radial-gradient(circle at 20% 20%, var(--healer-accent-a3), transparent 45%),
     radial-gradient(circle at 80% 0%, var(--healer-accent-a2), transparent 40%);
 }
 
@@ -891,12 +890,7 @@ button {
 
 /* Monospace utility — IDs, ports, log lines, code/diff content. */
 .healer-mono {
-  font-family:
-    var(--font-mono),
-    "JetBrains Mono",
-    "IBM Plex Mono",
-    ui-monospace,
-    monospace;
+  font-family: var(--font-mono), "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
 }
 
 /* ---------------------------------------------------------------------
@@ -946,8 +940,7 @@ button {
   padding: 7px 10px 7px 30px;
   border-radius: var(--radius-3);
   border: 1px solid var(--healer-border);
-  background:
-    var(--healer-input-bg)
+  background: var(--healer-input-bg)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239a9aa5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")
     no-repeat 10px center;
   color: var(--healer-text);
@@ -1184,12 +1177,7 @@ button {
   font-size: 0.8rem;
   overflow-x: auto;
   margin: 0 0 12px;
-  font-family:
-    var(--font-mono),
-    "JetBrains Mono",
-    "IBM Plex Mono",
-    ui-monospace,
-    monospace;
+  font-family: var(--font-mono), "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
 }
 
 .healer-token-reveal {

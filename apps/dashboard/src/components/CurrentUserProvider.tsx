@@ -11,7 +11,13 @@ const CurrentUserContext = createContext<CurrentUser | null>(null);
  * can hide destructive or administrative actions from users who don't hold
  * the relevant permission — see src/lib/permissions.ts.
  */
-export function CurrentUserProvider({ user, children }: { user: CurrentUser; children: ReactNode }) {
+export function CurrentUserProvider({
+  user,
+  children,
+}: {
+  user: CurrentUser;
+  children: ReactNode;
+}) {
   return <CurrentUserContext.Provider value={user}>{children}</CurrentUserContext.Provider>;
 }
 

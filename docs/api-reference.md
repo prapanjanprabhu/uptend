@@ -107,3 +107,17 @@ every permission.
 No endpoint accepts a shell command, a raw file path outside a
 validated/structured field, or arbitrary SQL. No endpoint returns a
 secret's decrypted value. See `docs/security-boundaries.md`.
+
+## One-command Agent install
+
+A server's enrollment token also authorizes three unauthenticated GETs, so the dashboard shows a single
+command to paste on the target machine (Windows: `irm "<cp>/install/agent.ps1?token=T" | iex` in an
+elevated PowerShell; Linux: `curl -fsSL "<cp>/install/agent.sh?token=T" | sudo sh`):
+
+- `GET /install/agent.ps1?token=` / `GET /install/agent.sh?token=` — the install script, carrying the
+  Control Plane URL and the binary's SHA-256. It downloads, verifies, enrolls and starts the service.
+- `GET /install/agent-binary/{windows|linux}?token=` — the Agent binary, from `AGENT_BINARY_DIR` (set by the
+  native installer, which bundles both binaries) or the repo's `agent/dist`.
+
+The token is only checked here, never consumed; enrollment consumes it. A token for a Linux server is
+rejected by the Windows endpoints (409).

@@ -7,7 +7,7 @@ function renderWithRole(role: string) {
   return render(
     <CurrentUserProvider user={{ id: "u1", username: "test-user", roles: [role] }}>
       <DeployPanel applicationId="app-1" />
-    </CurrentUserProvider>
+    </CurrentUserProvider>,
   );
 }
 

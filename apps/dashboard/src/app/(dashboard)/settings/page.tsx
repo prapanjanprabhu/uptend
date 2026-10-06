@@ -34,7 +34,9 @@ export default function SettingsPage() {
   return (
     <div>
       <h1 className="healer-page-title">Settings</h1>
-      <p className="healer-page-description">Your account and this deployment&apos;s operational defaults.</p>
+      <p className="healer-page-description">
+        Your account and this deployment&apos;s operational defaults.
+      </p>
 
       <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>
         <div className="healer-card-title">Account</div>
@@ -83,8 +85,8 @@ export default function SettingsPage() {
       <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>
         <div className="healer-card-title">Operational defaults</div>
         <p className="healer-card-description">
-          These are set for the whole deployment via environment configuration, not per-user —
-          see docs/metrics-and-logs.md and docs/self-healing.md.
+          These are set for the whole deployment via environment configuration, not per-user — see
+          docs/metrics-and-logs.md and docs/self-healing.md.
         </p>
         <dl className="healer-definition-list">
           <dt>Metrics retention</dt>

@@ -28,7 +28,11 @@ def _redact(value):
     """
     if isinstance(value, dict):
         return {
-            k: ({inner_k: "[REDACTED]" for inner_k in v} if k == "env" and isinstance(v, dict) else _redact(v))
+            k: (
+                {inner_k: "[REDACTED]" for inner_k in v}
+                if k == "env" and isinstance(v, dict)
+                else _redact(v)
+            )
             for k, v in value.items()
         }
     if isinstance(value, list):

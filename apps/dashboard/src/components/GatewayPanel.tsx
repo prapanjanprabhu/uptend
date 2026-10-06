@@ -26,7 +26,9 @@ export function GatewayPanel({
     setSyncing(false);
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      setError(typeof body.detail === "string" ? body.detail : "Could not reach the Control Plane.");
+      setError(
+        typeof body.detail === "string" ? body.detail : "Could not reach the Control Plane.",
+      );
       return;
     }
     setResult(await response.json());
@@ -36,16 +38,18 @@ export function GatewayPanel({
     <div className="healer-card" style={{ maxWidth: 640, marginTop: 20 }}>
       <div className="healer-card-title">Gateway routing</div>
       <p className="healer-card-description" style={{ marginBottom: 12 }}>
-        Routes <code>{hostname}</code> through the central Nginx gateway to this
-        application&apos;s currently healthy instance. Runs automatically after each
-        successful deploy — use this to re-sync without deploying again.
+        Routes <code>{hostname}</code> through the central Nginx gateway to this application&apos;s
+        currently healthy instance. Runs automatically after each successful deploy — use this to
+        re-sync without deploying again.
       </p>
       {canSync ? (
         <button onClick={sync} disabled={syncing}>
           {syncing ? "Syncing…" : "Sync gateway"}
         </button>
       ) : (
-        <p className="healer-card-description">Syncing requires the Operator or Administrator role.</p>
+        <p className="healer-card-description">
+          Syncing requires the Operator or Administrator role.
+        </p>
       )}
 
       {error && (

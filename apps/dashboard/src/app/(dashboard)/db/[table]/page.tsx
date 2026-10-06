@@ -222,11 +222,15 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
         {tableInfo.editable
           ? "Every column is editable except the primary key (id) and any redacted column below."
           : "This table has a composite primary key, so individual rows can't be addressed for edit/delete here — browse only."}
-        {tableInfo.deletable && " Rows can be deleted."} Changes and deletions are recorded in
-        the audit log.
+        {tableInfo.deletable && " Rows can be deleted."} Changes and deletions are recorded in the
+        audit log.
       </p>
 
-      {error && <div className="healer-error" style={{ marginBottom: 12 }}>{error}</div>}
+      {error && (
+        <div className="healer-error" style={{ marginBottom: 12 }}>
+          {error}
+        </div>
+      )}
 
       <div className="healer-dt-toolbar">
         <label className="healer-dt-length">
@@ -273,7 +277,9 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                         key={col.name}
                         className="healer-dt-sortable"
                         onClick={() => toggleSort(col.name)}
-                        aria-sort={active ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
+                        aria-sort={
+                          active ? (sortDir === "asc" ? "ascending" : "descending") : "none"
+                        }
                       >
                         {col.name}
                         {col.primary_key && " (pk)"}
@@ -304,7 +310,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                       <tr key={rowId || JSON.stringify(row)}>
                         {tableInfo.columns.map((col) => {
                           const editSpec = tableInfo.editable_columns.find(
-                            (c) => c.name === col.name
+                            (c) => c.name === col.name,
                           );
                           if (isEditing && editSpec) {
                             if (editSpec.kind === "select" && editSpec.choices) {
@@ -379,7 +385,10 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                               {tableInfo.editable &&
                                 (isEditing ? (
                                   <>
-                                    <button onClick={() => saveEdit(row)} disabled={savingId === rowId}>
+                                    <button
+                                      onClick={() => saveEdit(row)}
+                                      disabled={savingId === rowId}
+                                    >
                                       <CheckIcon width={14} height={14} />
                                       {savingId === rowId ? "Saving…" : "Save"}
                                     </button>
@@ -433,11 +442,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                   : `Showing ${rangeStart} to ${rangeEnd} of ${total} entries`}
             </span>
             <nav className="healer-dt-pager" aria-label="Table pages">
-              <button
-                type="button"
-                onClick={() => setOffset(0)}
-                disabled={currentPage === 1}
-              >
+              <button type="button" onClick={() => setOffset(0)} disabled={currentPage === 1}>
                 « First
               </button>
               <button
@@ -461,7 +466,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                   >
                     {p}
                   </button>
-                )
+                ),
               )}
               <button
                 type="button"
