@@ -31,6 +31,7 @@ services:
       # POSTGRES_PASSWORD, forget DATABASE_URL, get a password-auth failure
       # after the next container recreation). One source of truth instead.
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-healer}
+      AGENT_BINARY_DIR: /agent-bin
     ports:
       - "${CONTROL_PLANE_PORT:-8000}:8000"
     depends_on:
@@ -38,6 +39,9 @@ services:
         condition: service_healthy
     volumes:
       - ../services/control-plane:/app
+      # Agent binaries served by the one-command install (/install/agent.*).
+      # Build them first with `make release-agent`.
+      - ../agent/bin:/agent-bin:ro
     networks:
       - healer-net
 

@@ -26,8 +26,13 @@ services:
     env_file: ../.env
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-healer}
+      AGENT_BINARY_DIR: /agent-bin
     ports:
       - "${CONTROL_PLANE_PORT:-8000}:8000"
+    volumes:
+      # Agent binaries served by the one-command install (/install/agent.*).
+      # Build them first with `make release-agent`.
+      - ../agent/bin:/agent-bin:ro
     depends_on:
       postgres: {condition: service_healthy}
     networks: [healer-net]

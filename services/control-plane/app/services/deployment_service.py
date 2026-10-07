@@ -389,8 +389,8 @@ async def ensure_release_artifact(
         AgentCommandType.DEPLOY_RELEASE,
         _build_deploy_release_payload(session, application, release, config),
         idempotency_key=f"deploy-release:{deployment.id}:{server_id}",
-        ttl_seconds=600,
-        wait_seconds=480.0,
+        ttl_seconds=2400,
+        wait_seconds=2100.0,
     )
     if not _persist_agent_outcome(session, deployment, command):
         return False

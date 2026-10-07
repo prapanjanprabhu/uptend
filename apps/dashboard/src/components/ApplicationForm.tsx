@@ -483,22 +483,29 @@ export function ApplicationForm({
             onChange={(e) => setSourceLocation(e.target.value)}
           />
         </label>
-        {isNativePython && sourceType === "folder" && (
-          <FolderAnalysis
-            serverId={serverId}
-            path={sourceLocation}
-            analysis={analysis}
-            plan={envPlan}
-            onAnalysis={setAnalysis}
-            onPlan={setEnvPlan}
-            onApply={(settings) => setWindows((current) => ({ ...current, ...settings }))}
-            onUsePath={setSourceLocation}
-            editing={Boolean(applicationId)}
-          />
-        )}
       </div>
     </section>
   );
+
+  // Full width under both columns: the analysis and its environment variables
+  // need more room than the narrow Source box.
+  const analysisCard =
+    isNativePython && sourceType === "folder" ? (
+      <section className="healer-form-card healer-form-wide" aria-labelledby="sec-analysis">
+        <h2 id="sec-analysis">Folder analysis &amp; environment</h2>
+        <FolderAnalysis
+          serverId={serverId}
+          path={sourceLocation}
+          analysis={analysis}
+          plan={envPlan}
+          onAnalysis={setAnalysis}
+          onPlan={setEnvPlan}
+          onApply={(settings) => setWindows((current) => ({ ...current, ...settings }))}
+          onUsePath={setSourceLocation}
+          editing={Boolean(applicationId)}
+        />
+      </section>
+    ) : null;
 
   const runtimeCard = isNativePython ? (
     <section className="healer-form-card" aria-labelledby="sec-runtime">
@@ -753,6 +760,7 @@ export function ApplicationForm({
             {healthCard}
             {accessCard}
           </div>
+          {analysisCard}
         </div>
 
         <div className="healer-form-actions">

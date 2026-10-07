@@ -1334,6 +1334,10 @@ button {
   max-width: 1180px;
 }
 
+.healer-form-wide {
+  grid-column: 1 / -1;
+}
+
 .healer-form-col {
   display: flex;
   flex-direction: column;
@@ -1570,8 +1574,14 @@ button {
 
 .healer-env-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .healer-env-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .healer-env-row {
@@ -1768,4 +1778,44 @@ button {
   .healer-modal-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------------------------------------------------------------------
+   One button colour: every normal action (View, Edit, Analyze, Cancel,
+   table and toolbar buttons) uses the wine-red accent, the same as
+   Restart. Only destructive buttons (.healer-btn-danger) stay a separate
+   red. Placed last so it wins over the earlier blue "info" and outlined
+   "ghost" styles. Pager page numbers keep their neutral look.
+   --------------------------------------------------------------------- */
+.healer-btn-secondary,
+.healer-ghost-button,
+.healer-table button:not(.healer-btn-danger),
+.healer-table a.healer-btn-secondary,
+.healer-dt-actions-inner button:not(.healer-btn-danger),
+.healer-dt-selection button,
+.healer-env-bulk button,
+.healer-modal-presets button {
+  background: var(--healer-accent);
+  border: 1px solid var(--healer-accent-pressed);
+  color: var(--healer-text);
+  cursor: pointer;
+}
+
+.healer-btn-secondary:hover:not(:disabled),
+.healer-ghost-button:hover:not(:disabled),
+.healer-table button:not(.healer-btn-danger):hover:not(:disabled),
+.healer-table a.healer-btn-secondary:hover,
+.healer-dt-actions-inner button:not(.healer-btn-danger):hover:not(:disabled),
+.healer-dt-selection button:hover:not(:disabled),
+.healer-env-bulk button:hover:not(:disabled),
+.healer-modal-presets button:hover:not(:disabled) {
+  background: var(--healer-accent-hover);
+  border-color: var(--healer-accent-pressed);
+  color: var(--healer-text);
+}
+
+.healer-ghost-button:disabled,
+.healer-modal-presets button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
