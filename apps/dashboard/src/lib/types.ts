@@ -47,6 +47,9 @@ export interface HealerYamlConfig {
     manage_py: string;
     wsgi_module: string;
     settings_module: string;
+    static_dir?: string;
+    media_dir?: string;
+    log_dir?: string;
   } | null;
   // Native Linux adapter (no Docker): same shape as `windows`, run as a
   // systemd service.
@@ -56,6 +59,9 @@ export interface HealerYamlConfig {
     manage_py: string;
     wsgi_module: string;
     settings_module: string;
+    static_dir?: string;
+    media_dir?: string;
+    log_dir?: string;
   } | null;
   linux?: {
     internal_port: number;

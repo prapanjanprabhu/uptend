@@ -121,3 +121,16 @@ elevated PowerShell; Linux: `curl -fsSL "<cp>/install/agent.sh?token=T" | sudo s
 
 The token is only checked here, never consumed; enrollment consumes it. A token for a Linux server is
 rejected by the Windows endpoints (409).
+
+## Analyze a project folder (application form)
+
+- `POST /applications/analyze` `{server_id, path}` - the target server's Agent inspects the folder
+  (`analyze_app` command, read-only) and returns the detected `manage.py`, settings/WSGI modules, requirements
+  file, static/media/log folders, installed Python interpreters and the environment variables the settings read
+  (names and whether each is required, never `.env` values). Needs the `deploy` permission and a connected,
+  current Agent (an older one answers with a "too old" hint).
+- `POST /applications/{id}/secrets/generate` `{key}` - stores a fresh random value (e.g. `DJANGO_SECRET_KEY`)
+  as an encrypted secret; the value is never returned.
+- `POST /applications/{id}/secrets/import-env` `{keys}` - the Agent reads exactly those keys from the project's
+  `.env` and they are stored encrypted. Values are not returned to the browser and are wiped from the stored
+  command result. Returns `{imported, missing}`.

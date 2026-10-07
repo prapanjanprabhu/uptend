@@ -27,6 +27,7 @@ class AgentCommandType(str, enum.Enum):
 
     INSPECT_HOST = "inspect_host"
     VALIDATE_APP = "validate_app"
+    ANALYZE_APP = "analyze_app"
     DEPLOY_RELEASE = "deploy_release"
     START_INSTANCE = "start_instance"
     STOP_INSTANCE = "stop_instance"

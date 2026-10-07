@@ -4,38 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckIcon, Cross2Icon, Pencil2Icon, TrashIcon } from "@radix-ui/react-icons";
 import { apiFetch } from "@/lib/api";
+import { pageWindow } from "@/lib/pagination";
 import type { DBRowsResponse, DBTableInfo } from "@/lib/types";
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 const SEARCH_DEBOUNCE_MS = 300;
-const PAGER_WINDOW = 2; // page buttons shown on each side of the current page
-
 function formatCell(value: unknown): string {
   if (value === null || value === undefined) return "NULL";
   if (typeof value === "object") return JSON.stringify(value);
   if (typeof value === "boolean") return value ? "true" : "false";
   return String(value);
-}
-
-/** Page numbers to render, with `null` standing in for an ellipsis gap —
- * always shows the first/last page and a window around the current one,
- * the same shape DataTables.net's own pagination uses.
- */
-function pageWindow(current: number, totalPages: number): (number | null)[] {
-  if (totalPages <= 1) return [1];
-  const pages = new Set<number>([1, totalPages]);
-  for (let p = current - PAGER_WINDOW; p <= current + PAGER_WINDOW; p++) {
-    if (p >= 1 && p <= totalPages) pages.add(p);
-  }
-  const sorted = [...pages].sort((a, b) => a - b);
-  const result: (number | null)[] = [];
-  let previous: number | null = null;
-  for (const page of sorted) {
-    if (previous !== null && page - previous > 1) result.push(null);
-    result.push(page);
-    previous = page;
-  }
-  return result;
 }
 
 export default function DatabaseTableRowsPage({ params }: { params: { table: string } }) {

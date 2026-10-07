@@ -1,0 +1,351 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { TrashIcon } from "@radix-ui/react-icons";
+import { apiFetch } from "@/lib/api";
+import type { AuditLogEntry } from "@/lib/types";
+import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
+import { LocalDateTime } from "@/components/LocalDateTime";
+
+type Selection =
+  | { ids: string[] }
+  | { date_from?: string; date_to?: string }
+  | { all: true; confirm: true };
+
+type Dialog = { kind: "ids"; ids: string[] } | { kind: "range" } | { kind: "all" } | null;
+
+const PRESETS: { label: string; days: number }[] = [
+  { label: "Older than 7 days", days: 7 },
+  { label: "Older than 30 days", days: 30 },
+  { label: "Older than 90 days", days: 90 },
+];
+
+function toIso(local: string): string | undefined {
+  if (!local) return undefined;
+  const date = new Date(local);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+function toLocalInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+async function errorText(response: Response, fallback: string): Promise<string> {
+  const body = await response.json().catch(() => ({}));
+  return typeof body.detail === "string" ? body.detail : fallback;
+}
+
+export function AuditLogView() {
+  const [entries, setEntries] = useState<AuditLogEntry[] | null>(null);
+  const [forbidden, setForbidden] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const response = await apiFetch("/audit-log?limit=500");
+    if (response.status === 403) {
+      setForbidden(true);
+      return;
+    }
+    if (!response.ok) {
+      setLoadError(true);
+      return;
+    }
+    setLoadError(false);
+    setEntries(await response.json());
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const columns = useMemo<DataGridColumn<AuditLogEntry>[]>(
+    () => [
+      {
+        key: "when",
+        header: "When",
+        value: (e) => e.occurred_at,
+        render: (e) => <LocalDateTime value={e.occurred_at} />,
+      },
+      { key: "actor", header: "Actor", value: (e) => e.actor_username ?? "system" },
+      { key: "action", header: "Action", value: (e) => e.action },
+      { key: "target", header: "Target", value: (e) => `${e.target_type}:${e.target_id}` },
+      {
+        key: "delete",
+        header: "",
+        sortable: false,
+        value: () => "",
+        render: (e) => (
+          <button
+            type="button"
+            className="healer-btn-danger healer-icon-button"
+            aria-label={`Delete entry ${e.action}`}
+            title="Delete this entry"
+            onClick={() => setDialog({ kind: "ids", ids: [e.id] })}
+          >
+            <TrashIcon />
+          </button>
+        ),
+      },
+    ],
+    [],
+  );
+
+  async function afterDelete(deleted: number) {
+    setDialog(null);
+    setSelected(new Set());
+    setNotice(`Deleted ${deleted} audit ${deleted === 1 ? "entry" : "entries"}.`);
+    await load();
+  }
+
+  if (forbidden) {
+    return (
+      <p className="healer-card-description" style={{ marginTop: 20 }}>
+        Viewing the audit log requires the Administrator role.
+      </p>
+    );
+  }
+  if (loadError) {
+    return (
+      <div className="healer-error" style={{ marginTop: 20 }}>
+        Could not reach the Control Plane — the audit log is unavailable right now.
+      </div>
+    );
+  }
+  if (entries === null) {
+    return <p className="healer-card-description">Loading…</p>;
+  }
+
+  return (
+    <div style={{ marginTop: 20 }}>
+      {notice && (
+        <div
+          className="healer-issue healer-issue-success"
+          role="status"
+          style={{ marginBottom: 12 }}
+        >
+          {notice}
+        </div>
+      )}
+      <DataGrid
+        rows={entries}
+        columns={columns}
+        rowKey={(e) => e.id}
+        label="Audit log"
+        searchPlaceholder="Search the audit log…"
+        initialPageSize={25}
+        exportName="healer-audit-log"
+        emptyText="No audit entries yet."
+        selection={{ selected, onChange: setSelected }}
+        toolbarExtra={
+          <>
+            <button
+              type="button"
+              className="healer-btn-danger"
+              disabled={selected.size === 0}
+              onClick={() => setDialog({ kind: "ids", ids: [...selected] })}
+            >
+              Delete selected{selected.size > 0 ? ` (${selected.size})` : ""}
+            </button>
+            <button
+              type="button"
+              className="healer-ghost-button"
+              onClick={() => setDialog({ kind: "range" })}
+            >
+              Delete by date…
+            </button>
+            <button
+              type="button"
+              className="healer-btn-danger"
+              onClick={() => setDialog({ kind: "all" })}
+            >
+              Delete all
+            </button>
+          </>
+        }
+      />
+      <p className="healer-card-description" style={{ marginTop: 10, fontSize: 12 }}>
+        Showing the latest {entries.length} entries. Deleting is permanent, and each deletion is
+        itself recorded as an <code>audit.deleted</code> entry.
+      </p>
+
+      {dialog && (
+        <DeleteDialog dialog={dialog} onCancel={() => setDialog(null)} onDeleted={afterDelete} />
+      )}
+    </div>
+  );
+}
+
+function DeleteDialog({
+  dialog,
+  onCancel,
+  onDeleted,
+}: {
+  dialog: NonNullable<Dialog>;
+  onCancel: () => void;
+  onDeleted: (deleted: number) => void | Promise<void>;
+}) {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [typed, setTyped] = useState("");
+  const [count, setCount] = useState<number | null>(
+    dialog.kind === "ids" ? dialog.ids.length : null,
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const selection = useMemo<Selection | null>(() => {
+    if (dialog.kind === "ids") return { ids: dialog.ids };
+    if (dialog.kind === "all") return { all: true, confirm: true };
+    const date_from = toIso(from);
+    const date_to = toIso(to);
+    return date_from || date_to ? { date_from, date_to } : null;
+  }, [dialog, from, to]);
+
+  // Ask the server how many entries this selection would remove.
+  useEffect(() => {
+    if (dialog.kind === "ids") return;
+    if (!selection) {
+      setCount(null);
+      return;
+    }
+    let cancelled = false;
+    setError(null);
+    void apiFetch("/audit-log/count", { method: "POST", body: JSON.stringify(selection) }).then(
+      async (response) => {
+        if (cancelled) return;
+        if (response.ok) setCount((await response.json()).count);
+        else {
+          setCount(null);
+          setError(await errorText(response, "Could not count the matching entries."));
+        }
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [dialog.kind, selection]);
+
+  function applyPreset(days: number) {
+    setFrom("");
+    setTo(toLocalInput(new Date(Date.now() - days * 86_400_000)));
+  }
+
+  async function submit() {
+    if (!selection) return;
+    setBusy(true);
+    setError(null);
+    const response = await apiFetch("/audit-log/delete", {
+      method: "POST",
+      body: JSON.stringify(selection),
+    });
+    setBusy(false);
+    if (!response.ok) {
+      setError(await errorText(response, "Could not delete the entries."));
+      return;
+    }
+    await onDeleted((await response.json()).deleted);
+  }
+
+  const needsTyping = dialog.kind === "all";
+  const canDelete =
+    !busy && selection !== null && (count ?? 0) > 0 && (!needsTyping || typed === "DELETE");
+
+  const title =
+    dialog.kind === "ids"
+      ? dialog.ids.length === 1
+        ? "Delete this audit entry?"
+        : `Delete ${dialog.ids.length} audit entries?`
+      : dialog.kind === "range"
+        ? "Delete audit entries by date"
+        : "Delete the entire audit log?";
+
+  return (
+    <div className="healer-modal-overlay" role="presentation" onClick={onCancel}>
+      <div
+        className="healer-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="audit-delete-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 id="audit-delete-title">{title}</h3>
+
+        {dialog.kind === "range" && (
+          <>
+            <p className="healer-card-description">
+              Pick a range (either end can be left empty), or use a shortcut.
+            </p>
+            <div className="healer-modal-presets">
+              {PRESETS.map((p) => (
+                <button key={p.days} type="button" onClick={() => applyPreset(p.days)}>
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div className="healer-modal-grid">
+              <label className="healer-field">
+                From
+                <input
+                  type="datetime-local"
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+              </label>
+              <label className="healer-field">
+                To
+                <input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} />
+              </label>
+            </div>
+          </>
+        )}
+
+        {dialog.kind === "all" && (
+          <p className="healer-card-description">
+            This removes every entry in the audit log. One new entry will remain, recording who
+            cleared it.
+          </p>
+        )}
+
+        <p className="healer-modal-count" aria-live="polite">
+          {count === null
+            ? dialog.kind === "range"
+              ? "Choose at least one date to see how many entries match."
+              : ""
+            : `${count} ${count === 1 ? "entry" : "entries"} will be permanently deleted.`}
+        </p>
+
+        {needsTyping && (
+          <label className="healer-field">
+            Type <strong>DELETE</strong> to confirm
+            <input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoComplete="off"
+              aria-label="Type DELETE to confirm"
+            />
+          </label>
+        )}
+
+        {error && <div className="healer-error">{error}</div>}
+
+        <div className="healer-modal-actions">
+          <button type="button" className="healer-ghost-button" onClick={onCancel} disabled={busy}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="healer-btn-danger"
+            onClick={submit}
+            disabled={!canDelete}
+          >
+            {busy ? "Deleting…" : "Delete"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -10,7 +10,7 @@ import re
 import uuid
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 HEALER_YAML_VERSION = 1
 
@@ -49,6 +49,22 @@ class WindowsAdapterConfig(BaseModel):
     # Extra directory/file basenames to exclude from the release snapshot,
     # beyond the Agent's built-in defaults (.git, venv, __pycache__, etc.).
     exclude: list[str] = Field(default_factory=list)
+
+    @field_validator("python_executable", "requirements_file", "manage_py", mode="before")
+    @classmethod
+    def _strip_quotes(cls, value):
+        # A path pasted with surrounding quotes ("C:\Program Files\...") is
+        # not a valid path on Windows; the quotes are never part of it.
+        return value.strip().strip("\"'").strip() if isinstance(value, str) else value
+
+    @field_validator("wsgi_module", mode="before")
+    @classmethod
+    def _wsgi_module_without_callable(cls, value):
+        # "pkg.wsgi:application" is how WSGI servers spell it, but this field
+        # names the module only; Healer appends ":application" itself.
+        if isinstance(value, str):
+            return value.strip().strip("\"'").split(":", 1)[0].strip()
+        return value
 
 
 class LinuxSystemdAdapterConfig(WindowsAdapterConfig):

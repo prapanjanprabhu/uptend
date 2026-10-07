@@ -18,7 +18,7 @@ from app.services import agent_service, audit_service, command_service
 
 router = APIRouter(prefix="/agents", tags=["agents"])
 
-_LOOPBACK_WS = re.compile(r"^(wss?://)(localhost|127\.0\.0\.1)(?=[:/]|$)", re.IGNORECASE)
+_LOOPBACK_WS = re.compile(r"^(wss?://)(localhost|127\.0\.0\.1)(:\d+)?(?=/|$)", re.IGNORECASE)
 
 
 def _agent_ws_url(request: Request) -> str:
@@ -26,12 +26,12 @@ def _agent_ws_url(request: Request) -> str:
     different machine would resolve to itself. Then use the host the Agent
     just used to reach us (it is reachable by definition)."""
     configured = settings.agent_ws_public_url
-    if not _LOOPBACK_WS.match(configured) or not request.url.hostname:
+    if not _LOOPBACK_WS.match(configured) or not request.url.netloc:
         return configured
-    host = request.url.hostname
-    if ":" in host:  # IPv6 literal
-        host = f"[{host}]"
-    return _LOOPBACK_WS.sub(lambda m: f"{m.group(1)}{host}", configured, count=1)
+    # The host:port the Agent just used to reach us (it is reachable by
+    # definition), replacing the configured loopback host:port.
+    netloc = request.url.netloc
+    return _LOOPBACK_WS.sub(lambda m: f"{m.group(1)}{netloc}", configured, count=1)
 
 
 @router.post("/enroll", response_model=AgentEnrollResponse)

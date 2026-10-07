@@ -1541,3 +1541,231 @@ button {
   border-color: var(--healer-text-secondary);
   color: var(--healer-text);
 }
+
+/* ---------------------------------------------------------------------
+   Folder analysis (application form): compact, card-contained list of
+   environment variables instead of a wide table.
+   --------------------------------------------------------------------- */
+
+.healer-analysis {
+  min-width: 0;
+}
+
+.healer-analysis table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.healer-env-title {
+  margin: 18px 0 4px;
+  font-size: 0.95rem;
+}
+
+.healer-env-hint {
+  margin: 0 0 10px;
+  opacity: 0.75;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.healer-env-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
+
+.healer-env-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  align-content: start;
+  padding: 10px 12px;
+  border: 1px solid var(--healer-border-soft);
+  border-radius: var(--radius-3);
+  background: var(--healer-surface-hover);
+}
+
+.healer-env-name {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.healer-env-name code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+
+.healer-env-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.healer-env-tag {
+  font-size: 0.7rem;
+  opacity: 0.75;
+  padding: 1px 8px;
+  border: 1px solid var(--healer-border);
+  border-radius: 999px;
+}
+
+.healer-env-action {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.healer-env-action select,
+.healer-env-action input {
+  width: 100%;
+  min-width: 0;
+}
+
+.healer-env-more {
+  margin-top: 12px;
+  border: 1px solid var(--healer-border);
+  border-radius: var(--radius-3);
+}
+
+.healer-env-more > summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.healer-env-more > summary small {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.healer-env-more > .healer-env-bulk,
+.healer-env-more > .healer-env-list {
+  margin: 0 10px 10px;
+}
+
+.healer-env-bulk {
+  display: flex;
+  gap: 8px;
+}
+
+/* DataGrid row selection bar + selected-row highlight */
+.healer-dt-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--healer-border);
+  border-radius: var(--radius-3);
+  background: var(--healer-accent-a2);
+  font-size: 0.85rem;
+}
+
+.healer-dt-selection button {
+  padding: 3px 10px;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--healer-border);
+  background: transparent;
+  color: var(--healer-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.healer-dt-wrap tbody tr[data-selected="true"] td {
+  background: var(--healer-accent-a2);
+}
+
+.healer-dt-wrap input[type="checkbox"] {
+  accent-color: var(--healer-accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Confirm / delete dialogs (audit log) */
+.healer-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 8, 12, 0.72);
+}
+
+.healer-modal {
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  padding: 22px 24px;
+  border: 1px solid var(--healer-border);
+  border-radius: var(--radius-4);
+  background: var(--healer-card-bg);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.healer-modal h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.healer-modal-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.healer-modal-presets button {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--healer-border);
+  background: transparent;
+  color: var(--healer-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.healer-modal-presets button:hover {
+  border-color: var(--healer-accent);
+}
+
+.healer-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.healer-modal-count {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.healer-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.healer-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+}
+
+@media (max-width: 520px) {
+  .healer-modal-grid {
+    grid-template-columns: 1fr;
+  }
+}

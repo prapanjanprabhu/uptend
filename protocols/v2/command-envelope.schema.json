@@ -20,6 +20,7 @@
       "enum": [
         "inspect_host",
         "validate_app",
+        "analyze_app",
         "deploy_release",
         "start_instance",
         "stop_instance",

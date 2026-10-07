@@ -15,11 +15,14 @@ from app.domain.app_validation import validate_application
 from app.domain.healer_yaml import HealerYamlParseError, parse_healer_yaml
 from app.repositories.application_repository import ApplicationRepository
 from app.schemas.applications import (
+    AnalyzeRequest,
     ApplicationOut,
     ParseErrorOut,
     ParseYamlRequest,
     ParseYamlResponse,
+    SecretGenerateRequest,
     SecretKeyOut,
+    SecretNamesRequest,
     SecretSetRequest,
     ValidationIssueOut,
     ValidationResponse,
@@ -30,6 +33,7 @@ from app.schemas.healer_yaml import HealerYamlV1
 from app.schemas.releases import ReleaseOut, ReleaseTriggerResponse, RollbackRequest
 from app.schemas.scale import InstanceOut, ScaleTriggerRequest, ScaleTriggerResponse
 from app.services import (
+    analyze_service,
     application_service,
     audit_service,
     deployment_service,
@@ -582,6 +586,82 @@ async def stop_instance(
     )
     view = next(v for v in scale_service.list_instances(db, application_id) if v.id == instance.id)
     return InstanceOut(**vars(view))
+
+
+@router.post("/analyze")
+async def analyze_application_folder(
+    payload: AnalyzeRequest,
+    db: Session = Depends(get_db),
+    _current_user: CurrentUser = Depends(require_permission("deploy")),
+    _csrf: None = Depends(verify_csrf),
+) -> dict:
+    """Asks the target server's Agent to inspect a project folder and report
+    the settings/WSGI modules, requirements file, Python interpreters and the
+    environment variables the project reads. Read-only; never returns .env
+    values — see app/services/analyze_service.py.
+    """
+    server = db.get(Server, payload.server_id)
+    if server is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="server not found")
+    try:
+        return await analyze_service.analyze_folder(db, server.id, payload.path)
+    except analyze_service.AnalyzeError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+
+
+@router.post("/{application_id}/secrets/generate", status_code=status.HTTP_204_NO_CONTENT)
+def generate_secret(
+    application_id: uuid.UUID,
+    payload: SecretGenerateRequest,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(require_permission("deploy")),
+    _csrf: None = Depends(verify_csrf),
+) -> None:
+    """Stores a freshly generated random value (e.g. a Django SECRET_KEY) as
+    the secret `key`. The value is never returned — it goes straight into the
+    encrypted secret store."""
+    if ApplicationRepository(db).get(application_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
+    secret_service.set_secret(
+        db, application_id, payload.key, analyze_service.generate_secret_value()
+    )
+    audit_service.record(
+        db,
+        actor_id=current_user.id,
+        action="application.secret_generated",
+        target_type="application",
+        target_id=str(application_id),
+        detail={"key": payload.key},
+    )
+
+
+@router.post("/{application_id}/secrets/import-env")
+async def import_env_secrets(
+    application_id: uuid.UUID,
+    payload: SecretNamesRequest,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(require_permission("deploy")),
+    _csrf: None = Depends(verify_csrf),
+) -> dict:
+    """Reads the chosen keys from the project's .env on the server (via its
+    Agent) and stores them encrypted as this application's secrets. Values are
+    never returned to the browser."""
+    application = ApplicationRepository(db).get(application_id)
+    if application is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
+    try:
+        imported, missing = await analyze_service.import_env_values(db, application, payload.keys)
+    except analyze_service.AnalyzeError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    audit_service.record(
+        db,
+        actor_id=current_user.id,
+        action="application.secrets_imported",
+        target_type="application",
+        target_id=str(application_id),
+        detail={"keys": imported},
+    )
+    return {"imported": imported, "missing": missing}
 
 
 @router.post("/{application_id}/secrets", status_code=status.HTTP_204_NO_CONTENT)

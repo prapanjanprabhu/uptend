@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.healer_yaml import HealerYamlV1
 
@@ -73,6 +74,24 @@ class ValidationResponse(BaseModel):
 class SecretSetRequest(BaseModel):
     key: str
     value: str
+
+
+_ENV_NAME = r"^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+
+
+class AnalyzeRequest(BaseModel):
+    server_id: uuid.UUID
+    path: str = Field(min_length=1, max_length=1000)
+
+
+class SecretNamesRequest(BaseModel):
+    keys: list[Annotated[str, StringConstraints(pattern=_ENV_NAME)]] = Field(
+        min_length=1, max_length=200
+    )
+
+
+class SecretGenerateRequest(BaseModel):
+    key: Annotated[str, StringConstraints(pattern=_ENV_NAME)]
 
 
 class SecretKeyOut(BaseModel):

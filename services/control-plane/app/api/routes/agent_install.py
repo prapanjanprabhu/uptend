@@ -136,10 +136,14 @@ Write-Host 'Enrolling with the Control Plane...'
 & $exe enroll --control-plane $cp --token $token
 if ($LASTEXITCODE -ne 0) {{ throw 'Enrollment failed.' }}
 
-if (-not (Get-Service HealerAgent -ErrorAction SilentlyContinue)) {{
-  & $exe service install
-  if ($LASTEXITCODE -ne 0) {{ throw 'Service install failed.' }}
+# Always (re)register the service so it points at THIS executable - an older
+# install may have registered it against a different, possibly moved, file.
+if (Get-Service HealerAgent -ErrorAction SilentlyContinue) {{
+  & $exe service uninstall | Out-Null
+  Start-Sleep -Seconds 1
 }}
+& $exe service install
+if ($LASTEXITCODE -ne 0) {{ throw 'Service install failed.' }}
 & $exe service start
 Write-Host 'Healer Agent installed and running. This server will show as connected in the dashboard.'
 """  # noqa: E501

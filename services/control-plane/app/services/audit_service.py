@@ -2,7 +2,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.db.models.audit import AuditLog
@@ -57,6 +57,8 @@ def list_entries(
     action: str | None = None,
     target_type: str | None = None,
     limit: int | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
 ) -> list[AuditEntryView]:
     limit = limit or DEFAULT_LIMIT
     if limit <= 0 or limit > MAX_LIMIT:
@@ -67,6 +69,10 @@ def list_entries(
         stmt = stmt.where(AuditLog.action == action)
     if target_type:
         stmt = stmt.where(AuditLog.target_type == target_type)
+    if date_from:
+        stmt = stmt.where(AuditLog.occurred_at >= date_from)
+    if date_to:
+        stmt = stmt.where(AuditLog.occurred_at <= date_to)
     stmt = stmt.order_by(AuditLog.occurred_at.desc()).limit(limit)
 
     return [
@@ -82,3 +88,62 @@ def list_entries(
         )
         for entry, actor_username in session.execute(stmt).all()
     ]
+
+
+class AuditDeleteError(Exception):
+    """The delete request was not a valid, unambiguous selection."""
+
+
+def _selection(
+    *,
+    ids: list[uuid.UUID] | None,
+    date_from: datetime | None,
+    date_to: datetime | None,
+    delete_all: bool,
+    confirm: bool,
+):
+    """The WHERE clause for exactly one selection mode, or AuditDeleteError."""
+    modes = sum([bool(ids), date_from is not None or date_to is not None, delete_all])
+    if modes != 1:
+        raise AuditDeleteError("choose exactly one of: specific entries, a date range, or all")
+    if delete_all:
+        if not confirm:
+            raise AuditDeleteError("deleting everything needs confirm=true")
+        return None
+    if ids:
+        return AuditLog.id.in_(ids)
+    if date_from is not None and date_to is not None and date_to < date_from:
+        raise AuditDeleteError("the end of the date range is before its start")
+    conditions = []
+    if date_from is not None:
+        conditions.append(AuditLog.occurred_at >= date_from)
+    if date_to is not None:
+        conditions.append(AuditLog.occurred_at <= date_to)
+    return conditions[0] if len(conditions) == 1 else conditions[0] & conditions[1]
+
+
+def count_matching(session: Session, **selection) -> int:
+    where = _selection(**selection)
+    stmt = select(func.count()).select_from(AuditLog)
+    if where is not None:
+        stmt = stmt.where(where)
+    return int(session.scalar(stmt) or 0)
+
+
+def delete_matching(session: Session, **selection) -> int:
+    where = _selection(**selection)
+    stmt = delete(AuditLog)
+    if where is not None:
+        stmt = stmt.where(where)
+    deleted = session.execute(stmt).rowcount or 0
+    session.flush()
+    return int(deleted)
+
+
+def delete_one(session: Session, entry_id: uuid.UUID) -> bool:
+    return (
+        delete_matching(
+            session, ids=[entry_id], date_from=None, date_to=None, delete_all=False, confirm=False
+        )
+        > 0
+    )

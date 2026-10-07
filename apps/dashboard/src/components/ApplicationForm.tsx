@@ -7,6 +7,13 @@ import { apiFetch } from "@/lib/api";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
 import type { AdapterName, HealerYamlConfig, Server } from "@/lib/types";
 import { StatusBadge, type HealthState } from "@/components/StatusBadge";
+import {
+  FolderAnalysis,
+  applyEnvPlan,
+  plannedSecretNames,
+  type EnvPlan,
+  type FolderAnalysisResult,
+} from "@/components/FolderAnalysis";
 
 const DEFAULT_WINDOWS: NonNullable<HealerYamlConfig["windows"]> = {
   python_executable: "",
@@ -108,6 +115,15 @@ export function ApplicationForm({
   const [secretsText, setSecretsText] = useState((initialConfig?.secrets ?? []).join("\n"));
   const [acknowledgeNoAgent, setAcknowledgeNoAgent] = useState(false);
   const [serverFilter, setServerFilter] = useState("");
+  // Result of "Analyze folder" and the user's choice for each environment
+  // variable it found. Typed values live only in this component's memory
+  // until the application is saved, then go straight to the secret store.
+  const [analysis, setAnalysis] = useState<FolderAnalysisResult | null>(null);
+  const [envPlan, setEnvPlan] = useState<EnvPlan>({});
+  // Set once the application exists, so a retry after a secret failed PATCHes
+  // it instead of creating a duplicate.
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const savedId = applicationId ?? createdId;
 
   useEffect(() => {
     apiFetch("/servers").then(async (response) => {
@@ -199,14 +215,19 @@ export function ApplicationForm({
       domain: hostname
         ? { hostname, cert_path: certPath || null, key_path: keyPath || null }
         : null,
-      secrets: secretsText
-        .split(/[\n,]/)
-        .map((s) => s.trim())
-        .filter(Boolean),
+      secrets: Array.from(
+        new Set([
+          ...secretsText
+            .split(/[\n,]/)
+            .map((s) => s.trim())
+            .filter(Boolean),
+          ...plannedSecretNames(envPlan),
+        ]),
+      ),
     };
 
-    const response = isEdit
-      ? await apiFetch(`/applications/${applicationId}`, {
+    const response = savedId
+      ? await apiFetch(`/applications/${savedId}`, {
           method: "PATCH",
           body: JSON.stringify(config),
         })
@@ -224,6 +245,14 @@ export function ApplicationForm({
     }
 
     const application = await response.json();
+    setCreatedId(application.id);
+    const failures = await applyEnvPlan(application.id, envPlan);
+    if (failures.length) {
+      // The application is saved; keep the form open so the secrets can be
+      // fixed and saved again (the retry updates, it does not duplicate).
+      setError(`Application saved, but some secrets need attention — ${failures.join("; ")}.`);
+      return;
+    }
     router.push(`/applications/${application.id}`);
     router.refresh();
   }
@@ -454,6 +483,19 @@ export function ApplicationForm({
             onChange={(e) => setSourceLocation(e.target.value)}
           />
         </label>
+        {isNativePython && sourceType === "folder" && (
+          <FolderAnalysis
+            serverId={serverId}
+            path={sourceLocation}
+            analysis={analysis}
+            plan={envPlan}
+            onAnalysis={setAnalysis}
+            onPlan={setEnvPlan}
+            onApply={(settings) => setWindows((current) => ({ ...current, ...settings }))}
+            onUsePath={setSourceLocation}
+            editing={Boolean(applicationId)}
+          />
+        )}
       </div>
     </section>
   );
