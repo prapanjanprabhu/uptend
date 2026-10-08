@@ -16,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 from app.core.config import settings
 from app.db.models.metrics import MetricsSnapshot
 from app.db.session import SessionLocal
+from app.services import reports_service
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,12 @@ async def run_forever() -> None:
 def cleanup_once() -> int:
     session = SessionLocal()
     try:
+        # Summarise finished days first, so pruning never loses history the
+        # reports need.
+        reports_service.rollup(session)
+        session.commit()
+        reports_service.prune_health_results(session)
+        session.commit()
         return cleanup_old_metrics(session, settings.metrics_retention_days)
     finally:
         session.close()

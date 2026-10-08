@@ -50,3 +50,27 @@ def decode_access_token(token: str) -> dict:
     if payload.get("type") != ACCESS_TOKEN_TYPE:
         raise jwt.InvalidTokenError("unexpected token type")
     return payload
+
+
+MFA_TOKEN_TYPE = "mfa"
+MFA_TOKEN_MINUTES = 5
+
+
+def create_mfa_token(user_id: str) -> str:
+    """Short-lived proof that the password step succeeded, exchanged for a
+    session once the second factor is verified. Grants nothing by itself."""
+    now = datetime.now(UTC)
+    payload = {
+        "sub": user_id,
+        "type": MFA_TOKEN_TYPE,
+        "iat": now,
+        "exp": now + timedelta(minutes=MFA_TOKEN_MINUTES),
+    }
+    return jwt.encode(payload, settings.control_plane_secret_key, algorithm="HS256")
+
+
+def decode_mfa_token(token: str) -> dict:
+    payload = jwt.decode(token, settings.control_plane_secret_key, algorithms=["HS256"])
+    if payload.get("type") != MFA_TOKEN_TYPE:
+        raise jwt.InvalidTokenError("unexpected token type")
+    return payload

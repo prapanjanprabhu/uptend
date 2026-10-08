@@ -95,6 +95,10 @@ def _sync_related_rows(session: Session, application: Application, config: Heale
     health_check.timeout_seconds = config.health.timeout_seconds
     health_check.healthy_threshold = config.health.healthy_threshold
     health_check.unhealthy_threshold = config.health.unhealthy_threshold
+    health_check.max_restart_attempts = config.recovery.max_restart_attempts
+    health_check.restart_cooldown_seconds = config.recovery.restart_cooldown_seconds
+    health_check.replace_enabled = config.recovery.replace_failed_instances
+    health_check.rollback_mode = config.recovery.rollback
 
     if config.domain is not None:
         domain = session.scalars(

@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # refresh sessions are DB-backed and revocable — see docs/auth.md.
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 14
+    # Multi-factor login (TOTP). Roles listed here (comma-separated, e.g.
+    # "Administrator,Operator") must enrol a second factor before they can use
+    # anything but the account-security pages. Empty = optional for everyone.
+    mfa_required_roles: str = ""
+    mfa_issuer: str = "Healer"
     # Cookies must be Secure in any real deployment; defaults to False only
     # so local http://localhost dev works without TLS. Set true in prod.
     cookie_secure: bool = False

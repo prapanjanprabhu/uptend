@@ -93,3 +93,29 @@ describe("ReleasePanel", () => {
     expect(JSON.parse(init.body)).toEqual({ release_id: "r-prior" });
   });
 });
+
+describe("ReleasePanel approval gating", () => {
+  it("shows the approval notice when the release switch needs approval", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(RELEASES))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          approval_required: true,
+          approval_id: "appr-3",
+          message: "Release needs approval.",
+        }),
+      );
+    renderWithRole("Operator", fetchMock);
+
+    fireEvent.click(screen.getByRole("button", { name: /deploy new release/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm$/i }));
+
+    expect(await screen.findByText(/waiting for approval/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /view request/i })).toHaveAttribute(
+      "href",
+      "/approvals?id=appr-3",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

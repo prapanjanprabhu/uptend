@@ -1,0 +1,151 @@
+.page {
+  display: grid;
+  gap: 20px;
+  max-width: 640px;
+  min-width: 0;
+}
+
+.wide {
+  max-width: 960px;
+}
+
+.banner {
+  border: 1px solid var(--healer-warning, #b7791f);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: rgba(183, 121, 31, 0.12);
+  overflow-wrap: anywhere;
+}
+
+.bannerTitle {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.on {
+  color: #2f855a;
+}
+
+.off {
+  color: #a0aec0;
+}
+
+.copyBox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.copyBox code,
+.mono {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  background: rgba(128, 128, 128, 0.1);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.qr {
+  width: 200px;
+  max-width: 100%;
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.codes {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.codes li {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  background: rgba(128, 128, 128, 0.1);
+  text-align: center;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  border: none;
+  padding: 0;
+  margin: 8px 0;
+  min-width: 0;
+}
+
+.scopes label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hint {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-top: 6px;
+}
+
+.linkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  max-width: 720px;
+}
+
+.linkCard {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.linkCard:hover,
+.linkCard:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

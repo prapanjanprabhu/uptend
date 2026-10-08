@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from app.db import audit_chain
 from app.db.models.audit import AuditLog
 from app.db.models.user import User
 
@@ -132,11 +133,18 @@ def count_matching(session: Session, **selection) -> int:
 
 def delete_matching(session: Session, **selection) -> int:
     where = _selection(**selection)
+    seq_query = select(func.min(AuditLog.seq))
     stmt = delete(AuditLog)
     if where is not None:
+        seq_query = seq_query.where(where)
         stmt = stmt.where(where)
+    first_removed = session.scalar(seq_query)
     deleted = session.execute(stmt).rowcount or 0
     session.flush()
+    if deleted:
+        # Close the gap so verification does not read an authorized deletion as
+        # tampering; the deletion itself is recorded right after, by the caller.
+        audit_chain.rechain_from(session, first_removed)
     return int(deleted)
 
 

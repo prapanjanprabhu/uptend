@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
+import { ActiveIncidentsCard } from "@/components/ActiveIncidentsCard";
+import { PendingApprovalsBadge } from "@/components/PendingApprovalsBadge";
 import type { Application, DeploymentSummary, Notification, Server } from "@/lib/types";
 
 async function getJson<T>(path: string): Promise<T | null> {
@@ -75,6 +78,13 @@ export default async function OverviewPage() {
           Could not reach the Control Plane — the numbers below may be incomplete.
         </div>
       )}
+
+      <div style={{ marginTop: 20 }}>
+        <ActiveIncidentsCard />
+        <p className="healer-card-description" style={{ marginTop: 8 }}>
+          <Link href="/approvals">Review pending approvals</Link> <PendingApprovalsBadge />
+        </p>
+      </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 20 }}>
         <Card

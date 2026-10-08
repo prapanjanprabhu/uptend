@@ -6,6 +6,8 @@ import { apiFetch } from "@/lib/api";
 import type { AuditLogEntry } from "@/lib/types";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
 import { LocalDateTime } from "@/components/LocalDateTime";
+import { CopyButton } from "@/components/CopyButton";
+import { errorDetail, shortHash, type AuditVerifyResult } from "@/lib/security";
 
 type Selection =
   | { ids: string[] }
@@ -43,6 +45,23 @@ export function AuditLogView() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyResult, setVerifyResult] = useState<AuditVerifyResult | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
+  async function verifyIntegrity() {
+    setVerifying(true);
+    setVerifyError(null);
+    setVerifyResult(null);
+    try {
+      const response = await apiFetch("/audit-log/verify");
+      if (response.ok) setVerifyResult(await response.json());
+      else setVerifyError(await errorDetail(response, "Could not verify the audit log."));
+    } catch {
+      setVerifyError("Could not reach the Control Plane.");
+    }
+    setVerifying(false);
+  }
 
   const load = useCallback(async () => {
     const response = await apiFetch("/audit-log?limit=500");
@@ -130,6 +149,47 @@ export function AuditLogView() {
           {notice}
         </div>
       )}
+      <div aria-live="polite">
+        {verifyError && (
+          <div className="healer-error" style={{ marginBottom: 12 }}>
+            {verifyError}
+          </div>
+        )}
+        {verifyResult?.ok && (
+          <div
+            className="healer-issue healer-issue-success"
+            style={{ marginBottom: 12, overflowWrap: "anywhere" }}
+          >
+            <div>
+              ✓ {verifyResult.checked} {verifyResult.checked === 1 ? "entry" : "entries"} verified
+              {verifyResult.head_hash && <> — head {shortHash(verifyResult.head_hash)}</>}
+            </div>
+            {verifyResult.head_hash && (
+              <>
+                <div style={{ margin: "6px 0" }}>
+                  <CopyButton text={verifyResult.head_hash} label="Copy full hash" />
+                </div>
+                <div style={{ fontSize: 12 }}>
+                  Copy this hash somewhere the database administrator cannot change, to compare
+                  later.
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        {verifyResult && !verifyResult.ok && (
+          <div className="healer-error" style={{ marginBottom: 12, overflowWrap: "anywhere" }}>
+            Integrity problem after {verifyResult.checked} verified{" "}
+            {verifyResult.checked === 1 ? "entry" : "entries"}
+            {verifyResult.problem && (
+              <>
+                : entry #{verifyResult.problem.seq} (id {verifyResult.problem.id}) —{" "}
+                {verifyResult.problem.reason}
+              </>
+            )}
+          </div>
+        )}
+      </div>
       <DataGrid
         rows={entries}
         columns={columns}
@@ -142,6 +202,14 @@ export function AuditLogView() {
         selection={{ selected, onChange: setSelected }}
         toolbarExtra={
           <>
+            <button
+              type="button"
+              className="healer-ghost-button"
+              onClick={verifyIntegrity}
+              disabled={verifying}
+            >
+              {verifying ? "Verifying…" : "Verify integrity"}
+            </button>
             <button
               type="button"
               className="healer-btn-danger"

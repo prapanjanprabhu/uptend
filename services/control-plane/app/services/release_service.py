@@ -136,6 +136,42 @@ def start_new_release(
     return deployment
 
 
+def _is_built(release: Release, adapter: str) -> bool:
+    """Whether the release's code is still on a server, ready to switch to."""
+    return any(
+        placement_service.artifact_ready(artifact, adapter)
+        for artifact in (release.server_artifacts or {}).values()
+    ) or placement_service.artifact_ready(
+        {
+            "release_dir": release.release_dir,
+            "venv_python": release.venv_python,
+            "image_ref": release.image_ref,
+        },
+        adapter,
+    )
+
+
+def find_rollback_target(
+    session: Session, application: Application, failing_release_id: uuid.UUID | None
+) -> Release | None:
+    """The newest earlier release that finished building and is still on disk,
+    i.e. what a rollback would go back to; None when there is nothing safe to
+    return to."""
+    config = application_service.config_from_application(application)
+    failing = session.get(Release, failing_release_id) if failing_release_id else None
+    query = select(Release).where(
+        Release.application_id == application.id, Release.status == ReleaseStatus.READY
+    )
+    if failing is not None:
+        query = query.where(Release.id != failing.id, Release.created_at < failing.created_at)
+    elif application.active_release_id is not None:
+        query = query.where(Release.id != application.active_release_id)
+    for candidate in session.scalars(query.order_by(Release.created_at.desc())).all():
+        if _is_built(candidate, config.adapter):
+            return candidate
+    return None
+
+
 def start_rollback(
     session: Session,
     application: Application,
@@ -153,18 +189,7 @@ def start_rollback(
     if target.id == application.active_release_id:
         raise ReleaseSetupError("that release is already active")
     config = application_service.config_from_application(application)
-    built = any(
-        placement_service.artifact_ready(artifact, config.adapter)
-        for artifact in (target.server_artifacts or {}).values()
-    ) or placement_service.artifact_ready(
-        {
-            "release_dir": target.release_dir,
-            "venv_python": target.venv_python,
-            "image_ref": target.image_ref,
-        },
-        config.adapter,
-    )
-    if target.status != ReleaseStatus.READY or not built:
+    if target.status != ReleaseStatus.READY or not _is_built(target, config.adapter):
         raise ReleaseSetupError(
             "release is not available to roll back to "
             "(never finished building, or has since been pruned)"

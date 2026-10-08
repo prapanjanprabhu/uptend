@@ -33,3 +33,13 @@ class AuditCountOut(BaseModel):
 
 class AuditDeleteOut(BaseModel):
     deleted: int
+
+
+class AuditVerifyOut(BaseModel):
+    """Result of walking the audit hash chain. `head_hash` is worth copying
+    somewhere the database administrator cannot write, to compare later."""
+
+    ok: bool
+    checked: int
+    head_hash: str | None
+    problem: dict | None = None

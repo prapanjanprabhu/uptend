@@ -134,3 +134,22 @@ rejected by the Windows endpoints (409).
 - `POST /applications/{id}/secrets/import-env` `{keys}` - the Agent reads exactly those keys from the project's
   `.env` and they are stored encrypted. Values are not returned to the browser and are wiped from the stored
   command result. Returns `{imported, missing}`.
+
+## Incidents, approvals, security, automation, reports and AI
+
+These endpoints are documented with their feature:
+
+- Incidents: `docs/incidents.md` (`/incidents`)
+- Approvals and policies: `docs/approvals.md` (`/approvals`; the deploy, release,
+  rollback, scale, restart and stop endpoints answer `202 {approval_required: true,
+  approval_id, message}` when a policy applies)
+- Two-step sign-in, API tokens, audit integrity, sign-in lock-out:
+  `docs/security.md` (`/auth/mfa/*`, `/api-tokens`, `/audit-log/verify`)
+- Scheduled jobs and notification channels: `docs/automation.md`
+  (`/automation/*`, `/notification-channels/*`)
+- Reports: `docs/operations-reports.md` (`/reports/*`)
+- AI assistant: `docs/ai-assistant.md` (`/ai/settings`, `/incidents/{id}/ai-analyses`)
+
+Authentication: a browser session cookie (mutating requests also send the CSRF
+header) or `Authorization: Bearer hlr_...` with an API token, which is limited to
+its scopes and cannot manage accounts, second factors or tokens.

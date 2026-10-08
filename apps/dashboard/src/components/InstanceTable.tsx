@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { ApprovalNotice } from "@/components/ApprovalNotice";
+import { isApprovalPending, type ApprovalRequiredBody } from "@/lib/approvals";
 import { useHasPermission } from "@/components/CurrentUserProvider";
 import { StatusBadge, type HealthState } from "@/components/StatusBadge";
 import type { Instance } from "@/lib/types";
@@ -44,6 +46,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
   const [instances, setInstances] = useState<Instance[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [approval, setApproval] = useState<ApprovalRequiredBody | null>(null);
 
   async function load() {
     const response = await apiFetch(`/applications/${applicationId}/instances`);
@@ -70,6 +73,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
     if (!confirm(`${verb} the instance on port ${instance.port}?`)) return;
     setBusyId(instance.id);
     setError(null);
+    setApproval(null);
     const response = await apiFetch(
       `/applications/${applicationId}/instances/${instance.id}/${action}`,
       {
@@ -82,6 +86,9 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
       setError(
         typeof body.detail === "string" ? body.detail : `Could not ${action} that instance.`,
       );
+    } else {
+      const body = await response.json().catch(() => null);
+      if (isApprovalPending(body)) setApproval(body);
     }
     load();
   }
@@ -91,6 +98,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
   return (
     <div className="healer-card" style={{ maxWidth: 900, marginTop: 20 }}>
       <div className="healer-card-title">Instances</div>
+      {approval && <ApprovalNotice body={approval} />}
       {error && (
         <div className="healer-error" style={{ marginBottom: 12 }}>
           {error}

@@ -1,6 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -27,6 +28,7 @@ from app.schemas.applications import (
     ValidationIssueOut,
     ValidationResponse,
 )
+from app.schemas.approvals import ApprovalPendingResponse
 from app.schemas.deployments import DeployTriggerResponse
 from app.schemas.gateway import GatewaySyncResponse
 from app.schemas.healer_yaml import HealerYamlV1
@@ -35,23 +37,51 @@ from app.schemas.scale import InstanceOut, ScaleTriggerRequest, ScaleTriggerResp
 from app.services import (
     analyze_service,
     application_service,
+    approval_service,
     audit_service,
-    deployment_service,
     gateway_service,
-    instance_service,
-    lock_service,
-    release_service,
+    operations,
     scale_service,
     secret_service,
 )
-from app.services.deployment_service import DeploymentSetupError
-from app.services.instance_service import InstanceActionError
-from app.services.lock_service import OperationLockHeldError
+from app.services.operations import OperationError
 from app.services.placement_service import target_server_ids
-from app.services.release_service import MIGRATION_WARNING, ReleaseSetupError
-from app.services.scale_service import ScaleSetupError
 
 router = APIRouter(prefix="/applications", tags=["applications"])
+
+
+def _application_or_404(db: Session, application_id: uuid.UUID):
+    application = ApplicationRepository(db).get(application_id)
+    if application is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
+    return application
+
+
+def _gate(
+    db: Session,
+    action: str,
+    application,
+    current_user: CurrentUser,
+    payload: dict | None = None,
+) -> JSONResponse | None:
+    """If an approval policy covers this action, file the request and return the
+    202 body that tells the caller nothing has run yet; otherwise None."""
+    request = approval_service.gate(
+        db,
+        action=action,
+        application=application,
+        requested_by=current_user.id,
+        payload=payload,
+    )
+    if request is None:
+        return None
+    return JSONResponse(
+        status_code=status.HTTP_202_ACCEPTED,
+        content=ApprovalPendingResponse(
+            approval_id=request.id,
+            message=(f"{approval_service.describe(db, request)} needs approval before it runs."),
+        ).model_dump(mode="json"),
+    )
 
 
 def _check_target_servers(db: Session, config: HealerYamlV1) -> None:
@@ -219,6 +249,7 @@ async def validate_application_endpoint(
     "/{application_id}/deploy",
     response_model=DeployTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def deploy_application(
     application_id: uuid.UUID,
@@ -226,61 +257,26 @@ async def deploy_application(
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("deploy")),
     _csrf: None = Depends(verify_csrf),
-) -> DeployTriggerResponse:
+):
     """Snapshots a release, runs it through venv/pip/check/migrate/
     collectstatic, and starts one Waitress instance on an automatically
     allocated port. Returns immediately (202) with the created ids — the
     actual Agent work continues in the background; poll
-    `GET /deployments/{deployment_id}` for progress. See
-    docs/app-deployment.md.
+    `GET /deployments/{deployment_id}` for progress. If an approval policy
+    covers deploys, nothing runs and an approval request is returned instead.
+    See docs/app-deployment.md and docs/approvals.md.
     """
-    application = ApplicationRepository(db).get(application_id)
-    if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
-
+    application = _application_or_404(db, application_id)
+    pending = _gate(db, "deploy", application, current_user)
+    if pending is not None:
+        return pending
     try:
-        config = application_service.config_from_application(application)
-    except ValidationError as exc:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"stored config no longer matches the current schema: {exc}",
-        ) from exc
-
-    try:
-        lock_token = lock_service.acquire(db, application.id, "deploy")
-    except OperationLockHeldError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    try:
-        deployment = deployment_service.start_deployment(
-            db, application, config, actor_id=current_user.id
+        result = operations.deploy(
+            db, application, actor_id=current_user.id, spawn=background_tasks.add_task
         )
-    except DeploymentSetupError as exc:
-        lock_service.release(db, application.id, lock_token)
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    instance = db.scalars(
-        select(Instance).where(Instance.release_id == deployment.release_id)
-    ).first()
-
-    audit_service.record(
-        db,
-        actor_id=current_user.id,
-        action="application.deploy_triggered",
-        target_type="application",
-        target_id=str(application.id),
-        detail={"deployment_id": str(deployment.id), "port": instance.port},
-    )
-
-    background_tasks.add_task(deployment_service.run_deployment, db, deployment.id, lock_token)
-
-    return DeployTriggerResponse(
-        deployment_id=deployment.id,
-        release_id=deployment.release_id,
-        instance_id=instance.id,
-        port=instance.port,
-        service_name=instance.service_name,
-    )
+    except OperationError as exc:
+        raise HTTPException(exc.status_code, detail=exc.detail) from exc
+    return DeployTriggerResponse(**result)
 
 
 @router.post("/{application_id}/gateway/sync", response_model=GatewaySyncResponse)
@@ -307,6 +303,7 @@ async def sync_gateway_endpoint(
     "/{application_id}/scale",
     response_model=ScaleTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def scale_application(
     application_id: uuid.UUID,
@@ -315,7 +312,7 @@ async def scale_application(
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("scale")),
     _csrf: None = Depends(verify_csrf),
-) -> ScaleTriggerResponse:
+):
     """Reconciles the running instance count to `desired_replicas` (within
     [min_replicas, max_replicas]): starts new, health-checked instances and
     adds them to the gateway, or safely drains and stops excess ones. Returns
@@ -323,43 +320,30 @@ async def scale_application(
     and `GET /applications/{id}/instances` for live per-instance state. See
     docs/scaling.md.
     """
-    application = ApplicationRepository(db).get(application_id)
-    if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
-
+    application = _application_or_404(db, application_id)
+    pending = _gate(
+        db, "scale", application, current_user, {"desired_replicas": payload.desired_replicas}
+    )
+    if pending is not None:
+        return pending
     try:
-        lock_token = lock_service.acquire(db, application.id, "scale")
-    except OperationLockHeldError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    try:
-        deployment = scale_service.start_scale(
-            db, application, payload.desired_replicas, actor_id=current_user.id
+        result = operations.scale(
+            db,
+            application,
+            payload.desired_replicas,
+            actor_id=current_user.id,
+            spawn=background_tasks.add_task,
         )
-    except ScaleSetupError as exc:
-        lock_service.release(db, application.id, lock_token)
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    audit_service.record(
-        db,
-        actor_id=current_user.id,
-        action="application.scale_triggered",
-        target_type="application",
-        target_id=str(application.id),
-        detail={"deployment_id": str(deployment.id), "desired_replicas": payload.desired_replicas},
-    )
-
-    background_tasks.add_task(scale_service.run_scale, db, deployment.id, lock_token)
-
-    return ScaleTriggerResponse(
-        deployment_id=deployment.id, desired_replicas=payload.desired_replicas
-    )
+    except OperationError as exc:
+        raise HTTPException(exc.status_code, detail=exc.detail) from exc
+    return ScaleTriggerResponse(**result)
 
 
 @router.post(
     "/{application_id}/releases",
     response_model=ReleaseTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def deploy_new_release(
     application_id: uuid.UUID,
@@ -367,7 +351,7 @@ async def deploy_new_release(
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("deploy")),
     _csrf: None = Depends(verify_csrf),
-) -> ReleaseTriggerResponse:
+):
     """Blue-green update: builds a brand-new release, starts and
     health-gates `desired_replicas` instances of it on freshly reserved
     ports, and only then atomically switches Nginx and drains the previous
@@ -376,49 +360,24 @@ async def deploy_new_release(
     successful deploy (`POST /applications/{id}/deploy`). See
     docs/blue-green-deployment.md.
     """
-    application = ApplicationRepository(db).get(application_id)
-    if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
-
+    application = _application_or_404(db, application_id)
+    pending = _gate(db, "release", application, current_user)
+    if pending is not None:
+        return pending
     try:
-        config = application_service.config_from_application(application)
-    except ValidationError as exc:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"stored config no longer matches the current schema: {exc}",
-        ) from exc
-
-    try:
-        lock_token = lock_service.acquire(db, application.id, "deploy")
-    except OperationLockHeldError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    try:
-        deployment = release_service.start_new_release(
-            db, application, config, actor_id=current_user.id
+        result = operations.new_release(
+            db, application, actor_id=current_user.id, spawn=background_tasks.add_task
         )
-    except ReleaseSetupError as exc:
-        lock_service.release(db, application.id, lock_token)
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    audit_service.record(
-        db,
-        actor_id=current_user.id,
-        action="application.release_triggered",
-        target_type="application",
-        target_id=str(application.id),
-        detail={"deployment_id": str(deployment.id), "release_id": str(deployment.release_id)},
-    )
-
-    background_tasks.add_task(release_service.run_release_switch, db, deployment.id, lock_token)
-
-    return ReleaseTriggerResponse(deployment_id=deployment.id, warnings=[MIGRATION_WARNING])
+    except OperationError as exc:
+        raise HTTPException(exc.status_code, detail=exc.detail) from exc
+    return ReleaseTriggerResponse(**result)
 
 
 @router.post(
     "/{application_id}/rollback",
     response_model=ReleaseTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def rollback_application(
     application_id: uuid.UUID,
@@ -427,40 +386,28 @@ async def rollback_application(
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("rollback")),
     _csrf: None = Depends(verify_csrf),
-) -> ReleaseTriggerResponse:
+):
     """Restores a previous successful release through the same health-gated
     switch `POST /releases` uses — no rebuild, since the target release's
     code is already on disk from when it was originally deployed.
     """
-    application = ApplicationRepository(db).get(application_id)
-    if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
-
-    try:
-        lock_token = lock_service.acquire(db, application.id, "deploy")
-    except OperationLockHeldError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    try:
-        deployment = release_service.start_rollback(
-            db, application, payload.release_id, actor_id=current_user.id
-        )
-    except ReleaseSetupError as exc:
-        lock_service.release(db, application.id, lock_token)
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    audit_service.record(
-        db,
-        actor_id=current_user.id,
-        action="application.rollback_triggered",
-        target_type="application",
-        target_id=str(application.id),
-        detail={"deployment_id": str(deployment.id), "release_id": str(payload.release_id)},
+    application = _application_or_404(db, application_id)
+    pending = _gate(
+        db, "rollback", application, current_user, {"release_id": str(payload.release_id)}
     )
-
-    background_tasks.add_task(release_service.run_release_switch, db, deployment.id, lock_token)
-
-    return ReleaseTriggerResponse(deployment_id=deployment.id, warnings=[])
+    if pending is not None:
+        return pending
+    try:
+        result = operations.rollback(
+            db,
+            application,
+            payload.release_id,
+            actor_id=current_user.id,
+            spawn=background_tasks.add_task,
+        )
+    except OperationError as exc:
+        raise HTTPException(exc.status_code, detail=exc.detail) from exc
+    return ReleaseTriggerResponse(**result)
 
 
 @router.get("/{application_id}/releases", response_model=list[ReleaseOut])
@@ -520,70 +467,60 @@ def _get_instance_or_404(
     return instance
 
 
-@router.post("/{application_id}/instances/{instance_id}/restart", response_model=InstanceOut)
+@router.post(
+    "/{application_id}/instances/{instance_id}/restart",
+    response_model=InstanceOut,
+    responses={202: {"model": ApprovalPendingResponse}},
+)
 async def restart_instance(
     application_id: uuid.UUID,
     instance_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("restart")),
     _csrf: None = Depends(verify_csrf),
-) -> InstanceOut:
+):
     """A manual, single-instance restart — administrator troubleshooting,
     distinct from scaling or self-healing's automatic recovery. See
     app/services/instance_service.py.
     """
-    application = ApplicationRepository(db).get(application_id)
-    if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
+    application = _application_or_404(db, application_id)
     instance = _get_instance_or_404(db, application_id, instance_id)
-
+    pending = _gate(db, "restart", application, current_user, {"instance_id": str(instance.id)})
+    if pending is not None:
+        return pending
     try:
-        await instance_service.restart_instance(db, application, instance)
-    except InstanceActionError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    audit_service.record(
-        db,
-        actor_id=current_user.id,
-        action="instance.restart",
-        target_type="instance",
-        target_id=str(instance.id),
-        detail={"port": instance.port},
-    )
+        await operations.restart_instance(db, application, instance.id, actor_id=current_user.id)
+    except OperationError as exc:
+        raise HTTPException(exc.status_code, detail=exc.detail) from exc
     view = next(v for v in scale_service.list_instances(db, application_id) if v.id == instance.id)
     return InstanceOut(**vars(view))
 
 
-@router.post("/{application_id}/instances/{instance_id}/stop", response_model=InstanceOut)
+@router.post(
+    "/{application_id}/instances/{instance_id}/stop",
+    response_model=InstanceOut,
+    responses={202: {"model": ApprovalPendingResponse}},
+)
 async def stop_instance(
     application_id: uuid.UUID,
     instance_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("stop")),
     _csrf: None = Depends(verify_csrf),
-) -> InstanceOut:
+):
     """A manual, single-instance stop. Does not adjust
     `Application.desired_replicas` — use the scale control afterward to
     formally reduce capacity, or redeploy/rescale to restore it.
     """
-    application = ApplicationRepository(db).get(application_id)
-    if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
+    application = _application_or_404(db, application_id)
     instance = _get_instance_or_404(db, application_id, instance_id)
-
+    pending = _gate(db, "stop", application, current_user, {"instance_id": str(instance.id)})
+    if pending is not None:
+        return pending
     try:
-        await instance_service.stop_instance(db, application, instance)
-    except InstanceActionError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-
-    audit_service.record(
-        db,
-        actor_id=current_user.id,
-        action="instance.stop",
-        target_type="instance",
-        target_id=str(instance.id),
-        detail={"port": instance.port},
-    )
+        await operations.stop_instance(db, application, instance.id, actor_id=current_user.id)
+    except OperationError as exc:
+        raise HTTPException(exc.status_code, detail=exc.detail) from exc
     view = next(v for v in scale_service.list_instances(db, application_id) if v.id == instance.id)
     return InstanceOut(**vars(view))
 

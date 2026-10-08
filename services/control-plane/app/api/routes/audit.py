@@ -5,8 +5,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, require_permission, verify_csrf
+from app.db import audit_chain
 from app.db.session import get_db
-from app.schemas.audit import AuditCountOut, AuditDeleteOut, AuditDeleteRequest, AuditLogEntryOut
+from app.schemas.audit import (
+    AuditCountOut,
+    AuditDeleteOut,
+    AuditDeleteRequest,
+    AuditLogEntryOut,
+    AuditVerifyOut,
+)
 from app.services import audit_service
 
 router = APIRouter(prefix="/audit-log", tags=["audit"])
@@ -45,6 +52,19 @@ def list_audit_log(
         )
         for e in entries
     ]
+
+
+@router.get("/verify", response_model=AuditVerifyOut)
+def verify_audit_log(
+    db: Session = Depends(get_db),
+    _current_user: CurrentUser = Depends(require_permission("view_audit")),
+) -> AuditVerifyOut:
+    """Recompute the whole hash chain and report the first entry that does not
+    match, if any. Read-only."""
+    report = audit_chain.verify_chain(db)
+    return AuditVerifyOut(
+        ok=report.ok, checked=report.checked, head_hash=report.head_hash, problem=report.problem
+    )
 
 
 def _selection_args(payload: AuditDeleteRequest) -> dict:

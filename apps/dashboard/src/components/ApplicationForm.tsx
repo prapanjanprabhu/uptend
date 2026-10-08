@@ -105,6 +105,18 @@ export function ApplicationForm({
   const [unhealthyThreshold, setUnhealthyThreshold] = useState(
     initialConfig?.health?.unhealthy_threshold ?? 3,
   );
+  const [maxRestartAttempts, setMaxRestartAttempts] = useState(
+    initialConfig?.recovery?.max_restart_attempts ?? 3,
+  );
+  const [restartCooldown, setRestartCooldown] = useState(
+    initialConfig?.recovery?.restart_cooldown_seconds ?? 30,
+  );
+  const [replaceFailed, setReplaceFailed] = useState(
+    initialConfig?.recovery?.replace_failed_instances ?? true,
+  );
+  const [rollbackMode, setRollbackMode] = useState<"off" | "propose">(
+    initialConfig?.recovery?.rollback ?? "off",
+  );
   const [portStart, setPortStart] = useState(initialConfig?.ports?.start ?? 9034);
   const [portEnd, setPortEnd] = useState(initialConfig?.ports?.end ?? 9039);
   const [minReplicas, setMinReplicas] = useState(initialConfig?.replicas?.min ?? 1);
@@ -209,6 +221,12 @@ export function ApplicationForm({
         timeout_seconds: healthTimeoutSeconds,
         healthy_threshold: healthyThreshold,
         unhealthy_threshold: unhealthyThreshold,
+      },
+      recovery: {
+        max_restart_attempts: maxRestartAttempts,
+        restart_cooldown_seconds: restartCooldown,
+        replace_failed_instances: replaceFailed,
+        rollback: rollbackMode,
       },
       ports: { start: portStart, end: portEnd },
       replicas: { min: minReplicas, max: maxReplicas },
@@ -656,6 +674,63 @@ export function ApplicationForm({
     </section>
   );
 
+  const recoveryCard = (
+    <section className="healer-form-card" aria-labelledby="sec-recovery">
+      <h2 id="sec-recovery">Automatic recovery</h2>
+      <p className="healer-card-description">
+        What Healer does by itself when an instance stops passing its health check.
+      </p>
+      <div className="healer-form-grid">
+        <label className="healer-field">
+          Restart attempts (0–10)
+          <input
+            type="number"
+            min={0}
+            max={10}
+            required
+            value={maxRestartAttempts}
+            onChange={(e) => setMaxRestartAttempts(Number(e.target.value))}
+          />
+        </label>
+        <label className="healer-field">
+          Cooldown between restarts (seconds, 0–3600)
+          <input
+            type="number"
+            min={0}
+            max={3600}
+            required
+            value={restartCooldown}
+            onChange={(e) => setRestartCooldown(Number(e.target.value))}
+          />
+        </label>
+        <label className="span-2" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+          <input
+            type="checkbox"
+            checked={replaceFailed}
+            onChange={(e) => setReplaceFailed(e.target.checked)}
+            style={{ marginTop: 3 }}
+          />
+          <span>
+            Replace an instance that cannot be restarted (starts a new one on another port)
+          </span>
+        </label>
+        <label className="healer-field span-2">
+          If recovery gives up
+          <select
+            value={rollbackMode}
+            onChange={(e) => setRollbackMode(e.target.value === "propose" ? "propose" : "off")}
+          >
+            <option value="off">Do nothing — alert me</option>
+            <option value="propose">Propose a rollback to the previous release for approval</option>
+          </select>
+        </label>
+        <p className="healer-card-description span-2" style={{ margin: 0 }}>
+          A rollback never happens without a person approving it first.
+        </p>
+      </div>
+    </section>
+  );
+
   const scalingCard = (
     <section className="healer-form-card" aria-labelledby="sec-scaling">
       <h2 id="sec-scaling">Ports &amp; replicas</h2>
@@ -758,6 +833,7 @@ export function ApplicationForm({
           <div className="healer-form-col">
             {runtimeCard}
             {healthCard}
+            {recoveryCard}
             {accessCard}
           </div>
           {analysisCard}

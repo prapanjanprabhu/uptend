@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import CurrentUser, require_permission, verify_csrf
 from app.db.session import get_db
 from app.schemas.users import CreateUserRequest, SetUserRolesRequest, UserSummaryOut
-from app.services import audit_service, auth_service, user_service
+from app.services import audit_service, auth_service, mfa_service, user_service
 from app.services.user_service import UserServiceError
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -19,6 +19,7 @@ def _summary(user) -> UserSummaryOut:
         roles=auth_service.get_role_names(user),
         is_active=user.is_active,
         created_at=user.created_at,
+        mfa_enabled=mfa_service.is_enabled(user),
     )
 
 
@@ -136,6 +137,29 @@ def activate_user(
         db,
         actor_id=current_user.id,
         action="user.activated",
+        target_type="user",
+        target_id=str(user.id),
+    )
+    return _summary(user)
+
+
+@router.post("/{user_id}/mfa/reset", response_model=UserSummaryOut)
+def reset_user_mfa(
+    user_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(require_permission("manage_users")),
+    _csrf: None = Depends(verify_csrf),
+) -> UserSummaryOut:
+    """For a user who lost their phone and recovery codes: removes their second
+    factor so they can sign in with their password and enrol again."""
+    user = user_service.get_user(db, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user not found")
+    mfa_service.disable(db, user)
+    audit_service.record(
+        db,
+        actor_id=current_user.id,
+        action="user.mfa_reset",
         target_type="user",
         target_id=str(user.id),
     )

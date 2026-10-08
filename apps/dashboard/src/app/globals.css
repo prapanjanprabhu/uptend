@@ -1819,3 +1819,27 @@ button {
   opacity: 0.5;
   cursor: default;
 }
+
+/* A plain <button> with no class anywhere on the page gets the same wine-red look
+   as every other action, so a new view can never fall back to the browser's grey.
+   :where() keeps this at zero specificity: anything that styles a button itself wins. */
+:where(button:not([class])) {
+  padding: 7px 14px;
+  border-radius: var(--radius-3);
+  border: 1px solid var(--healer-accent-pressed);
+  background: var(--healer-accent);
+  color: var(--healer-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:where(button:not([class]):hover:not(:disabled)) {
+  background: var(--healer-accent-hover);
+}
+
+:where(button:not([class]):disabled) {
+  opacity: 0.5;
+  cursor: default;
+}

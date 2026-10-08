@@ -10,6 +10,7 @@ class UserSummaryOut(BaseModel):
     roles: list[str]
     is_active: bool
     created_at: datetime
+    mfa_enabled: bool = False
 
 
 class CreateUserRequest(BaseModel):

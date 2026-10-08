@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { useCurrentUser } from "@/components/CurrentUserProvider";
+import { useCurrentUser, useHasPermission } from "@/components/CurrentUserProvider";
 import type { UserSummary } from "@/lib/types";
 
 const ALL_ROLES = ["Administrator", "Operator", "Viewer"];
 
 export default function UsersPage() {
   const currentUser = useCurrentUser();
-  const [users, setUsers] = useState<UserSummary[] | null>(null);
+  const canManageUsers = useHasPermission("manage_users");
+  const [users, setUsers] = useState<(UserSummary & { mfa_enabled?: boolean })[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,6 +74,24 @@ export default function UsersPage() {
       return;
     }
     await apiFetch(`/users/${user.id}/${action}`, { method: "POST" });
+    load();
+  }
+
+  async function resetMfa(user: UserSummary) {
+    if (
+      !confirm(
+        `Reset two-step sign-in for ${user.username}? They will sign in with a password only until they set it up again.`,
+      )
+    ) {
+      return;
+    }
+    const response = await apiFetch(`/users/${user.id}/mfa/reset`, { method: "POST" });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      setError(typeof body.detail === "string" ? body.detail : "Could not reset two-step sign-in.");
+      return;
+    }
+    setError(null);
     load();
   }
 
@@ -149,6 +168,7 @@ export default function UsersPage() {
                 <th>Username</th>
                 <th>Roles</th>
                 <th>Status</th>
+                <th>2-step</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -185,6 +205,7 @@ export default function UsersPage() {
                     ))}
                   </td>
                   <td>{u.is_active ? "active" : "deactivated"}</td>
+                  <td>{u.mfa_enabled ? "On" : "Off"}</td>
                   <td>
                     <button
                       className={u.is_active ? "healer-btn-danger" : undefined}
@@ -193,6 +214,16 @@ export default function UsersPage() {
                     >
                       {u.is_active ? "Deactivate" : "Activate"}
                     </button>
+                    {canManageUsers && u.mfa_enabled && (
+                      <button
+                        className="healer-btn-danger"
+                        style={{ marginLeft: 8 }}
+                        onClick={() => resetMfa(u)}
+                        aria-label={`Reset 2-step for ${u.username}`}
+                      >
+                        Reset 2-step
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -141,4 +141,42 @@ describe("AuditLogView", () => {
       confirm: true,
     });
   });
+
+  it("shows a successful integrity check with a copyable head hash", async () => {
+    const hash = "0123456789abcdef".repeat(4);
+    const calls = mockApi({
+      "GET /audit-log/verify": () =>
+        new Response(JSON.stringify({ ok: true, checked: 42, head_hash: hash, problem: null })),
+    });
+    await renderLoaded();
+    fireEvent.click(screen.getByRole("button", { name: "Verify integrity" }));
+    expect(await screen.findByText(/42 entries verified/)).toHaveTextContent(
+      "head 0123456789abcdef…",
+    );
+    expect(screen.getByRole("button", { name: "Copy full hash" })).toBeInTheDocument();
+    expect(
+      screen.getByText(/somewhere the database administrator cannot change/),
+    ).toBeInTheDocument();
+    expect(calls.some((c) => c.url === "/audit-log/verify")).toBe(true);
+  });
+
+  it("shows the problem when the chain is broken", async () => {
+    mockApi({
+      "GET /audit-log/verify": () =>
+        new Response(
+          JSON.stringify({
+            ok: false,
+            checked: 7,
+            head_hash: null,
+            problem: { seq: 8, id: "abc-123", reason: "hash mismatch" },
+          }),
+        ),
+    });
+    await renderLoaded();
+    fireEvent.click(screen.getByRole("button", { name: "Verify integrity" }));
+    const msg = await screen.findByText(/Integrity problem/);
+    expect(msg).toHaveTextContent("#8");
+    expect(msg).toHaveTextContent("abc-123");
+    expect(msg).toHaveTextContent("hash mismatch");
+  });
 });

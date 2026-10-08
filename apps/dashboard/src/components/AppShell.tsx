@@ -32,6 +32,7 @@ import {
 } from "@radix-ui/react-icons";
 import { Logo } from "@/components/Logo";
 import { LogoutButton } from "@/components/LogoutButton";
+import { PendingApprovalsBadge } from "@/components/PendingApprovalsBadge";
 import { NAV_ITEMS } from "@/lib/nav";
 import { hasPermission } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/types";
@@ -106,6 +107,7 @@ function NavList({
                     {item.label}
                   </Text>
                 )}
+                {item.href === "/approvals" && <PendingApprovalsBadge />}
               </Link>
             </Tooltip>
           );

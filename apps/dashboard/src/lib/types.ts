@@ -80,6 +80,15 @@ export interface HealerYamlConfig {
   replicas?: { min: number; max: number };
   domain?: { hostname: string; cert_path?: string | null; key_path?: string | null } | null;
   secrets?: string[];
+  // Automatic recovery policy; the Control Plane applies defaults when absent.
+  recovery?: RecoveryConfig;
+}
+
+export interface RecoveryConfig {
+  max_restart_attempts: number;
+  restart_cooldown_seconds: number;
+  replace_failed_instances: boolean;
+  rollback: "off" | "propose";
 }
 
 export interface Application {

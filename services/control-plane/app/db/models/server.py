@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, String, UniqueConstraint
+from sqlalchemy import DateTime, Enum, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +22,9 @@ class Server(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         default=ServerStatus.PENDING,
         index=True,
     )
+    # What this server costs per month, for the cost report (optional).
+    monthly_cost: Mapped[float | None] = mapped_column(Numeric(12, 2), nullable=True)
+    cost_currency: Mapped[str] = mapped_column(String(3), nullable=False, default="USD")
 
 
 class EnrollmentToken(UUIDPrimaryKeyMixin, TimestampMixin, Base):

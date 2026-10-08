@@ -61,5 +61,27 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     }
   }
 
+  if (response.status === 403 && !path.startsWith("/auth/")) {
+    await redirectIfMfaSetupRequired(response);
+  }
+
   return response;
+}
+
+let redirectingToSecurity = false;
+
+// A role that must have a second factor gets a 403 "mfa_setup_required" from
+// every protected endpoint until it enrols. Send the user to the enrolment
+// page (once) instead of letting each screen show a bare "forbidden".
+async function redirectIfMfaSetupRequired(response: Response): Promise<void> {
+  if (typeof window === "undefined" || redirectingToSecurity) return;
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  if (body && body.detail === "mfa_setup_required") {
+    if (window.location.pathname === "/settings/security") return;
+    redirectingToSecurity = true;
+    window.location.href = "/settings/security";
+  }
 }
