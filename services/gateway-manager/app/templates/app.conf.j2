@@ -8,13 +8,13 @@ upstream {{ upstream_name }} {
 
 {% for d in domains %}
 server {
-    listen 80;
+    listen {{ http_port }};
     server_name {{ d.hostname }};
-    return 301 https://$host$request_uri;
+    return 301 https://$host{{ https_suffix }}$request_uri;
 }
 
 server {
-    listen 443 ssl;
+    listen {{ https_port }} ssl;
     server_name {{ d.hostname }};
 
     ssl_certificate     {{ d.cert_path }};

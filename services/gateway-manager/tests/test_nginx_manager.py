@@ -196,3 +196,48 @@ def test_apply_against_a_real_nginx_rejects_a_missing_certificate_and_restores()
         assert not path.exists()
     finally:
         path.unlink(missing_ok=True)
+
+
+def test_nginx_is_started_with_the_configured_prefix(monkeypatch):
+    seen = []
+
+    class Done:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    monkeypatch.setattr(
+        nginx_manager.subprocess, "run", lambda cmd, **kw: seen.append(cmd) or Done()
+    )
+    monkeypatch.setattr(settings, "nginx_binary", "C:/nginx/nginx.exe")
+    monkeypatch.setattr(settings, "nginx_prefix", "C:/nginx/")
+    nginx_manager.validate()
+    monkeypatch.setattr(settings, "nginx_prefix", "")
+    nginx_manager.reload_nginx()
+    assert seen == [
+        ["C:/nginx/nginx.exe", "-p", "C:/nginx/", "-t"],
+        ["C:/nginx/nginx.exe", "-s", "reload"],
+    ]
+
+
+def test_render_uses_the_configured_ports_and_keeps_them_in_the_redirect(monkeypatch):
+    monkeypatch.setattr(settings, "nginx_http_port", 8080)
+    monkeypatch.setattr(settings, "nginx_https_port", 8443)
+    text = nginx_manager.render(
+        "acme",
+        [{"hostname": "erp.example.edu", "cert_path": "C:/c/a.crt", "key_path": "C:/c/a.key"}],
+        [{"host": "127.0.0.1", "port": 9044}],
+    )
+    assert "listen 8080;" in text
+    assert "listen 8443 ssl;" in text
+    assert "return 301 https://$host:8443$request_uri;" in text
+
+
+def test_render_defaults_to_80_and_443_without_a_port_in_the_redirect():
+    text = nginx_manager.render(
+        "acme",
+        [{"hostname": "erp.example.edu", "cert_path": "/c/a.crt", "key_path": "/c/a.key"}],
+        [{"host": "127.0.0.1", "port": 9044}],
+    )
+    assert "listen 80;" in text and "listen 443 ssl;" in text
+    assert "return 301 https://$host$request_uri;" in text

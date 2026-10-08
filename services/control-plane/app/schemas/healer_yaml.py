@@ -25,7 +25,9 @@ IMMUTABLE_IMAGE_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._:/-]*@sha256:[a-fA-F0-
 # enforces this too (its own last line of defense), but healer.yaml is
 # where the value is first accepted, so reject it here as well.
 _HOSTNAME_RE = re.compile(r"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$")
-_UNIX_PATH_RE = re.compile(r"^/[A-Za-z0-9_./-]+$")
+# A Linux path (/etc/ssl/site.crt) or a Windows drive path written with forward
+# slashes (C:/healer-certs/site.crt); backslashes are converted below.
+_UNIX_PATH_RE = re.compile(r"^([A-Za-z]:)?/[A-Za-z0-9_./-]+$")
 
 
 class SourceConfig(BaseModel):
@@ -117,6 +119,11 @@ class DomainConfig(BaseModel):
     hostname: str = Field(min_length=1, max_length=255, pattern=_HOSTNAME_RE.pattern)
     cert_path: str | None = Field(default=None, max_length=1000, pattern=_UNIX_PATH_RE.pattern)
     key_path: str | None = Field(default=None, max_length=1000, pattern=_UNIX_PATH_RE.pattern)
+
+    @field_validator("cert_path", "key_path", mode="before")
+    @classmethod
+    def _forward_slashes(cls, value):
+        return value.replace("\\", "/") if isinstance(value, str) else value
 
     @model_validator(mode="after")
     def _no_traversal(self) -> "DomainConfig":

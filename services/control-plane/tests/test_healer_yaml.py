@@ -137,3 +137,15 @@ def test_port_range_end_must_be_gte_start():
     yaml_text = LINUX_YAML.replace("start: 9100\n  end: 9104", "start: 9104\n  end: 9100")
     with pytest.raises(HealerYamlParseError):
         parse_healer_yaml(yaml_text)
+
+
+def test_domain_accepts_windows_certificate_paths():
+    from app.schemas.healer_yaml import DomainConfig
+
+    domain = DomainConfig(
+        hostname="erp.ritrjpm.edu.in",
+        cert_path="C:\healer-certs\site.crt",
+        key_path="C:/healer-certs/site.key",
+    )
+    assert domain.cert_path == "C:/healer-certs/site.crt"
+    assert domain.key_path == "C:/healer-certs/site.key"

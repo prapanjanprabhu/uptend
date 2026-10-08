@@ -19,6 +19,14 @@ class Settings(BaseSettings):
     # exclusively permitted to manage — see app/services/nginx_manager.py.
     nginx_binary: str = "nginx"
     nginx_managed_dir: str = "/etc/nginx/conf.d/healer"
+    # Where nginx keeps its conf/, logs/ and temp/ when it is not installed in
+    # the system's default location (the native Windows install). Empty means
+    # "nginx's own default", as in the Docker image.
+    nginx_prefix: str = ""
+    # The ports nginx answers domain traffic on. 80/443 unless another program
+    # (XAMPP's Apache, IIS) already owns them on this machine.
+    nginx_http_port: int = 80
+    nginx_https_port: int = 443
     nginx_reload_timeout_seconds: float = 10.0
 
     service_name: str = "gateway-manager"

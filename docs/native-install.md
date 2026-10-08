@@ -198,7 +198,7 @@ the run.
 | Managed state | `C:\ProgramData\Healer\platform\` | `/var/lib/healer/platform/` |
 | Generated config | `...\platform\platform.env` | `.../platform/platform.env` |
 | What's provisioned | `...\platform\state.json` | `.../platform/state.json` |
-| Services | Windows Services (`Healer-control-plane`, `Healer-worker`, `Healer-dashboard`) | systemd units of the same names |
+| Services | Windows Services (`Healer-control-plane`, `Healer-worker`, `Healer-dashboard`, plus `Healer-nginx` and `Healer-gateway` — see [gateway routing](gateway-routing.md#native-windows-install-no-docker)) | systemd units of the first three names |
 
 `state.json` records only what this tool itself installed. If it finds
 something already listening on Postgres's port that it didn't provision,

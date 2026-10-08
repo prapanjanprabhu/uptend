@@ -90,3 +90,40 @@ generated config never replaces a working one.
   `UpstreamInstance` bookkeeping tables exist in the schema but aren't
   populated; upstream membership is computed directly from `Instance` rows
   at sync time, since V1 only ever deploys one instance per application.
+
+## Native Windows install (no Docker)
+
+On Windows, `healer-platform-setup` installs the gateway itself, as two more
+services next to the control plane, worker and dashboard:
+
+- `Healer-nginx` — nginx 1.28.0 (the official Windows build from nginx.org,
+  SHA-256 checked) in `C:\ProgramData\Healer\platform\nginx`. Its
+  `nginx.conf` is written by the installer and includes only
+  `C:\ProgramData\Healer\platform\nginx-managed\*.conf`.
+- `Healer-gateway` — the Gateway Manager, on `127.0.0.1:8100` only. It gets
+  its own small environment (shared secret, nginx paths, ports); it never
+  sees the database or the platform's keys. The control plane is pointed at it
+  through `GATEWAY_MANAGER_INTERNAL_URL` in `platform.env`.
+
+Details:
+
+- **Optional.** If nginx cannot be downloaded (no internet, a blocking proxy),
+  the gateway steps are reported as skipped with the reason and the rest of
+  Healer is installed as normal. Re-running the installer retries them.
+- **Ports.** 80/443 when nothing else uses them; otherwise 8080/8443 (then
+  8081/8444 as a last resort). XAMPP's Apache, IIS and Skype commonly own 80/443. The
+  choice is stored in `platform.env` (`GATEWAY_HTTP_PORT`,
+  `GATEWAY_HTTPS_PORT`) and kept on later runs. The HTTP-to-HTTPS redirect
+  includes the HTTPS port when it is not 443. Both ports are opened in Windows
+  Firewall.
+- **Certificate paths** may be Windows paths. `C:\healer-certs\site.crt` is
+  stored as `C:/healer-certs/site.crt` (nginx wants forward slashes). Spaces
+  are not allowed because the path is written into nginx's config unquoted;
+  use a folder such as `C:\healer-certs`.
+- **Stopping.** The nginx service is stopped with `nginx -s quit`. Killing only
+  the first nginx process on Windows leaves a worker running that keeps the
+  port.
+- **Routing still needs a domain.** An application is routed only when it has a
+  domain with both a certificate and a key. Reaching an instance by
+  `server-ip:port` does not involve the gateway.
+- **Linux** installs do not set up nginx or the Gateway Manager yet.

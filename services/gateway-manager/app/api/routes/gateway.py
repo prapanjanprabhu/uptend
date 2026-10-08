@@ -19,7 +19,10 @@ router = APIRouter(dependencies=[Depends(require_shared_secret)])
 # restricted, no arbitrary config" design this service documents is meant
 # to prevent. See docs/security-boundaries.md.
 _HOSTNAME_RE = re.compile(r"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$")
-_UNIX_PATH_RE = re.compile(r"^/[A-Za-z0-9_./-]+$")
+# A Linux path (/etc/ssl/site.crt) or a Windows drive path written with forward
+# slashes (C:/healer-certs/site.crt). Spaces are not allowed: the path is
+# written into nginx's config unquoted.
+_UNIX_PATH_RE = re.compile(r"^([A-Za-z]:)?/[A-Za-z0-9_./-]+$")
 _HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]*$")
 
 
@@ -33,6 +36,12 @@ class DomainSpec(BaseModel):
     hostname: str = Field(min_length=1, max_length=255, pattern=_HOSTNAME_RE.pattern)
     cert_path: str = Field(min_length=1, max_length=1000, pattern=_UNIX_PATH_RE.pattern)
     key_path: str = Field(min_length=1, max_length=1000, pattern=_UNIX_PATH_RE.pattern)
+
+    @field_validator("cert_path", "key_path", mode="before")
+    @classmethod
+    def _forward_slashes(cls, value):
+        # nginx on Windows wants C:/dir/file, so a backslash path is converted.
+        return value.replace("\\", "/") if isinstance(value, str) else value
 
     @field_validator("cert_path", "key_path")
     @classmethod

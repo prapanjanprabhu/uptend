@@ -7,6 +7,7 @@ managed server*, via the existing `validate_app` structured command (never
 a shell command) sent to that server's Agent.
 """
 
+import re
 import uuid
 from dataclasses import dataclass
 from typing import Literal
@@ -23,7 +24,7 @@ from app.db.models.secret import SecretRecord
 from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
 from app.schemas.healer_yaml import HealerYamlV1
-from app.services import command_service
+from app.services import command_service, secret_service
 from app.services.placement_service import target_server_ids
 
 Severity = Literal["error", "warning", "info"]
@@ -46,6 +47,7 @@ async def validate_application(
     issues: list[ValidationIssue] = []
     issues += _validate_domain_uniqueness(session, application, config)
     issues += _validate_secrets(session, application, config)
+    issues += _validate_database_hosts(session, application, config)
     issues += _validate_port_range_bookkeeping(session, application, config)
     issues += await _validate_certificate_pair(config)
     issues += await _validate_on_agent(session, application, config)
@@ -85,6 +87,47 @@ def _validate_secrets(
             # existence is all this checks.
             issues.append(_issue(f"secrets.{name}", "error", f"secret {name!r} has not been set"))
     return issues
+
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "0.0.0.0"}  # noqa: S104 - compared, not bound
+_DB_HOST_KEY = re.compile(r"(^|_)(DB|DATABASE|MYSQL|POSTGRES|PG)([A-Z0-9]*)_HOST$|_DB_HOST$")
+
+
+def loopback_database_host_issues(
+    secrets: dict[str, str], server_count: int
+) -> list[ValidationIssue]:
+    """With more than one target server, a database host of 127.0.0.1 /
+    localhost means "the database on this very server" — which only exists on
+    one of them. Warns (never errors: a database per server is legitimate) and
+    never echoes a value.
+    """
+    if server_count < 2:
+        return []
+    issues = []
+    for name, value in sorted(secrets.items()):
+        if _DB_HOST_KEY.search(name.upper()) and value.strip().lower() in _LOOPBACK_HOSTS:
+            issues.append(
+                _issue(
+                    f"secrets.{name}",
+                    "warning",
+                    f"{name} points at this machine (localhost) but the application runs on "
+                    f"{server_count} servers — each server would look for its own database. "
+                    "Use the address of the machine that runs the database, unless every "
+                    "server really has its own copy.",
+                )
+            )
+    return issues
+
+
+def _validate_database_hosts(
+    session: Session, application: Application, config: HealerYamlV1
+) -> list[ValidationIssue]:
+    targets = target_server_ids(config)
+    if len(targets) < 2:
+        return []
+    return loopback_database_host_issues(
+        secret_service.get_secret_dict(session, application.id), len(targets)
+    )
 
 
 def _validate_port_range_bookkeeping(

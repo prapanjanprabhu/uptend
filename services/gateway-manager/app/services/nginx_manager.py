@@ -84,7 +84,17 @@ def render(app_slug: str, domains: list[dict], upstreams: list[dict]) -> str | N
     if not domains or not upstreams:
         return None
     upstream_name = f"healer_{app_slug.replace('-', '_')}"
-    return _TEMPLATE.render(upstream_name=upstream_name, domains=domains, upstreams=upstreams)
+    https_port = settings.nginx_https_port
+    return _TEMPLATE.render(
+        upstream_name=upstream_name,
+        domains=domains,
+        upstreams=upstreams,
+        http_port=settings.nginx_http_port,
+        https_port=https_port,
+        # $host drops the port, so a redirect to a non-standard HTTPS port has
+        # to spell it out.
+        https_suffix="" if https_port == 443 else f":{https_port}",
+    )
 
 
 def _write_or_remove(path: Path, content: str | None) -> None:
@@ -97,9 +107,12 @@ def _write_or_remove(path: Path, content: str | None) -> None:
 
 
 def _run_nginx(*args: str) -> tuple[bool, str]:
+    command = [settings.nginx_binary]
+    if settings.nginx_prefix:
+        command += ["-p", settings.nginx_prefix]
     try:
         proc = subprocess.run(
-            [settings.nginx_binary, *args],
+            [*command, *args],
             capture_output=True,
             text=True,
             timeout=settings.nginx_reload_timeout_seconds,

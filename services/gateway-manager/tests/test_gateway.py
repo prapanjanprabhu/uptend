@@ -83,3 +83,37 @@ def test_reload_reports_a_failed_activation_without_raising(monkeypatch) -> None
 def test_reload_rejects_an_invalid_app_slug_as_a_bad_request() -> None:
     response = client.post("/reload", json=_payload(app_slug="../etc"), headers=AUTH_HEADERS)
     assert response.status_code == 400
+
+
+def test_reload_accepts_windows_certificate_paths_and_converts_backslashes(monkeypatch) -> None:
+    captured = {}
+
+    def fake_apply(app_slug, domains, upstreams):
+        captured["domains"] = domains
+        return ReloadOutcome(ok=True, message="activated and reloaded")
+
+    monkeypatch.setattr(nginx_manager, "apply", fake_apply)
+    domains = [
+        {
+            "hostname": "erp.ritrjpm.edu.in",
+            "cert_path": "C:\healer-certs\site.crt",
+            "key_path": "C:/healer-certs/site.key",
+        }
+    ]
+    response = client.post("/reload", json=_payload(domains=domains), headers=AUTH_HEADERS)
+
+    assert response.status_code == 200
+    assert captured["domains"][0]["cert_path"] == "C:/healer-certs/site.crt"
+    assert captured["domains"][0]["key_path"] == "C:/healer-certs/site.key"
+
+
+def test_reload_still_rejects_a_certificate_path_with_nginx_metacharacters() -> None:
+    domains = [
+        {
+            "hostname": "erp.ritrjpm.edu.in",
+            "cert_path": "C:/certs/a.crt; include /etc/passwd",
+            "key_path": "C:/certs/a.key",
+        }
+    ]
+    response = client.post("/reload", json=_payload(domains=domains), headers=AUTH_HEADERS)
+    assert response.status_code == 422
