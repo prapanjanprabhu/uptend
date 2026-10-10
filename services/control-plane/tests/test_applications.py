@@ -183,6 +183,28 @@ def test_validate_reports_missing_secret(client, db_session):
     assert any(i["field"] == "secrets.DB_PASSWORD" for i in body["issues"])
 
 
+def test_a_secret_key_must_be_a_valid_environment_variable_name(client, db_session):
+    server_id = _register_server(client, db_session)
+    login_as(client, db_session, role="Operator", username="operator-secret-name")
+    create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
+    application_id = create.json()["id"]
+
+    for bad_key in ("bad key!", "1STARTS_WITH_DIGIT", "has-dash", ""):
+        response = client.post(
+            f"/applications/{application_id}/secrets",
+            json={"key": bad_key, "value": "x"},
+            headers=csrf_headers(client),
+        )
+        assert response.status_code == 422, bad_key
+
+    ok = client.post(
+        f"/applications/{application_id}/secrets",
+        json={"key": "GOOD_KEY_1", "value": "x"},
+        headers=csrf_headers(client),
+    )
+    assert ok.status_code == 204
+
+
 def test_setting_a_secret_clears_the_missing_secret_issue(client, db_session):
     server_id = _register_server(client, db_session)
     login_as(client, db_session, role="Operator", username="operator-secret2")

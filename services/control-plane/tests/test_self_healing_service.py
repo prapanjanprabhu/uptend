@@ -201,13 +201,48 @@ def test_restart_command_failure_creates_a_healthy_replacement(db_session, monke
         .filter(Instance.application_id == application.id, Instance.id != instance.id)
         .one()
     )
-    # The failed original's port is free to reuse once it's terminal (see
-    # migration 0011 / Instance.__table_args__'s partial unique index) — a
-    # replacement legitimately landing on the *same* port as the instance it
-    # replaces is expected, not a collision.
-    assert replacement.port == original_port
+    # A failed instance's port is free again once it's terminal (migration 0011 /
+    # Instance.__table_args__'s partial unique index), but the replacement is
+    # steered to a *different* port: the old one may be the very thing that is broken.
+    assert replacement.port != original_port
     assert replacement.status == InstanceStatus.RUNNING
     assert replacement.healing_attempts == instance.healing_attempts == 1
+
+
+def test_replacement_reuses_the_old_port_only_when_the_range_has_nothing_else(
+    db_session, monkeypatch
+):
+    application, instance, health_check = _setup(db_session)
+    application.port_range_start = application.port_range_end = instance.port
+    db_session.commit()
+    _gateway_mock(monkeypatch)
+
+    async def fake_submit(*a, **k):
+        return _succeeded({"ok": True, "steps": []})
+
+    monkeypatch.setattr(
+        self_healing_service.command_service, "submit_command_and_wait", fake_submit
+    )
+    health_results = iter([False, True])
+    monkeypatch.setattr(
+        self_healing_service.health_check_service,
+        "wait_until_healthy",
+        lambda *a, **k: next(health_results),
+    )
+
+    asyncio.run(
+        self_healing_service.handle_unhealthy_instance(
+            db_session, application, instance, health_check
+        )
+    )
+
+    replacement = (
+        db_session.query(Instance)
+        .filter(Instance.application_id == application.id, Instance.id != instance.id)
+        .one()
+    )
+    assert replacement.port == instance.port
+    assert replacement.status == InstanceStatus.RUNNING
 
 
 def test_replacement_start_failure_gives_up_and_notifies(db_session, monkeypatch):

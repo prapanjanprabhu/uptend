@@ -153,6 +153,8 @@
 }
 .form {
   display: grid;
+  /* minmax(0, …) lets long help text wrap instead of widening the page on a phone */
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 .check {

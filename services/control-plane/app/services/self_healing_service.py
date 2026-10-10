@@ -335,6 +335,7 @@ async def _replace(
             server_id=failed_instance.server_id,
             port_start=application.port_range_start,
             port_end=application.port_range_end,
+            avoid_ports=frozenset({failed_instance.port}),
         )
     except DeploymentSetupError as exc:
         _give_up(

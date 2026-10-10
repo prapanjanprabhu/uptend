@@ -175,7 +175,7 @@ export function DataGrid<T>({
           </select>
           entries
         </label>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           {toolbarExtra}
           <button type="button" className="healer-ghost-button" onClick={exportCsv}>
             Export CSV

@@ -1843,3 +1843,23 @@ button {
   opacity: 0.5;
   cursor: default;
 }
+
+/* --- Narrow screens ----------------------------------------------------------
+   A visually-hidden label (e.g. the "Actions" column header) is absolutely
+   positioned. Inside a horizontally scrolling table wrapper it is only clipped
+   by that wrapper if something between them is positioned, otherwise it sits at
+   the far end of the table and makes the whole page scroll sideways on a phone.
+   Zero specificity so rules that already position a cell (sticky headers) win. */
+:where(th, td) {
+  position: relative;
+}
+
+/* Form controls and cards never grow wider than the column they sit in. */
+.healer-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+select {
+  max-width: 100%;
+}

@@ -209,14 +209,22 @@ def _allocate_instance(
     server_id: uuid.UUID,
     port_start: int,
     port_end: int,
+    avoid_ports: frozenset[int] = frozenset(),
 ) -> Instance:
     """Transactional port allocation: try each port in the configured range,
     relying on the `uq_instances_server_id_port` unique constraint to catch
     a concurrent deploy racing for the same port. Each attempt runs in its
     own SAVEPOINT so a collision only unwinds that one attempt, not the
     Release row already created in this same transaction.
+
+    `avoid_ports` are tried last, not never: a replacement for a failed
+    instance should land on a different port when one exists (the old port may
+    be the very thing that is broken), but the old port is still better than
+    giving up when the range has nothing else free.
     """
-    for port in range(port_start, port_end + 1):
+    ports = list(range(port_start, port_end + 1))
+    ports.sort(key=lambda candidate: candidate in avoid_ports)
+    for port in ports:
         savepoint = session.begin_nested()
         try:
             instance = Instance(

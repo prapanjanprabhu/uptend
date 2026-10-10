@@ -71,12 +71,14 @@ class ValidationResponse(BaseModel):
     issues: list[ValidationIssueOut]
 
 
-class SecretSetRequest(BaseModel):
-    key: str
-    value: str
-
-
 _ENV_NAME = r"^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+
+
+class SecretSetRequest(BaseModel):
+    # Secrets become process environment variables, so the key must be a valid
+    # variable name — the same rule the generate/import endpoints already use.
+    key: Annotated[str, StringConstraints(pattern=_ENV_NAME)]
+    value: str
 
 
 class AnalyzeRequest(BaseModel):

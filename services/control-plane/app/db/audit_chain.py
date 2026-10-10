@@ -35,6 +35,16 @@ _ADVISORY_LOCK_KEY = 7_420_017_001
 _BATCH = 1000
 
 
+def _take_chain_lock(session: Session) -> None:
+    """Serialise audit writers. The wait is bounded: a request that stalls while
+    holding this lock (a dropped client, a stuck handler) must make later writers
+    fail with an error after a few seconds rather than freeze every request that
+    records an audit entry, sign-in included, for as long as the holder lives."""
+    session.execute(text("SET LOCAL lock_timeout = '10s'"))
+    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _ADVISORY_LOCK_KEY})
+    session.execute(text("SET LOCAL lock_timeout = 0"))
+
+
 def compute_entry_hash(
     prev_hash: str | None,
     *,
@@ -94,7 +104,7 @@ def _chain_new_entries(session: Session, _flush_context, _instances) -> None:
         return
     # Held until this transaction ends, so the order in which writers take the
     # lock is the order their entries are appended to the chain.
-    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _ADVISORY_LOCK_KEY})
+    _take_chain_lock(session)
     previous = head_hash(session)
     for entry in sorted(new_entries, key=lambda e: inspect(e).insert_order or 0):
         if entry.id is None:
@@ -163,7 +173,7 @@ def rechain_from(session: Session, from_seq: int | None) -> int:
     which would otherwise leave a hole the verifier reports as tampering. The
     deletion itself is written to the log afterwards, so it stays on record.
     """
-    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _ADVISORY_LOCK_KEY})
+    _take_chain_lock(session)
     previous = None
     if from_seq is not None:
         previous = session.scalar(
