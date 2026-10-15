@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { Api, makeIncident, ports, state, uiLogin } from "./helpers";
+import { Api, makeFailedApp, ports, state, uiLogin } from "./helpers";
 
 // Every route in the dashboard, as a signed-in administrator: it must render,
 // make no failing requests, print no console errors, and not scroll sideways
@@ -10,7 +10,7 @@ let routes: [string, string][] = [];
 
 test.beforeAll(async () => {
   const api = await Api.login();
-  const { app, incident } = await makeIncident(api, state().serverId, "Smoke App", ports(0, 2));
+  const { app } = await makeFailedApp(api, state().serverId, "Smoke App", ports(0, 2));
   const deployments = await api.json(await api.get(`/deployments`));
   routes = [
     ["overview", "/"],
@@ -25,13 +25,6 @@ test.beforeAll(async () => {
     ["deployment-detail", `/deployments/${deployments[0].id}`],
     ["health", "/health"],
     ["certificates", "/certificates"],
-    ["incidents", "/incidents"],
-    ["incident-detail", `/incidents/${incident.id}`],
-    ["approvals", "/approvals"],
-    ["approvals-policies", "/approvals?tab=policies"],
-    ["automation", "/automation"],
-    ["automation-channels", "/automation?tab=channels"],
-    ["automation-deliveries", "/automation?tab=deliveries"],
     ["reports", "/reports"],
     ["reports-availability", "/reports?tab=availability"],
     ["reports-capacity", "/reports?tab=capacity"],
@@ -41,8 +34,6 @@ test.beforeAll(async () => {
     ["users", "/users"],
     ["settings", "/settings"],
     ["settings-security", "/settings/security"],
-    ["settings-tokens", "/settings/tokens"],
-    ["settings-ai", "/settings/ai"],
     ["audit-log", "/audit-log"],
   ];
 });

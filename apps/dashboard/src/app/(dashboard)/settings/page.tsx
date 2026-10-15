@@ -57,18 +57,6 @@ export default function SettingsPage() {
             Add an authenticator-app code to your password and manage recovery codes.
           </p>
         </Link>
-        <Link href="/settings/tokens" className={`healer-card ${styles.linkCard}`}>
-          <div className="healer-card-title">API tokens</div>
-          <p className="healer-card-description">
-            Create and revoke credentials for scripts and CI.
-          </p>
-        </Link>
-        <Link href="/settings/ai" className={`healer-card ${styles.linkCard}`}>
-          <div className="healer-card-title">AI assistant</div>
-          <p className="healer-card-description">
-            Optional incident analysis from Claude or an OpenAI-compatible model.
-          </p>
-        </Link>
       </div>
 
       <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>

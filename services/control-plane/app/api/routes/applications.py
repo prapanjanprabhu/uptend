@@ -1,7 +1,6 @@
 import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
-from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -28,7 +27,6 @@ from app.schemas.applications import (
     ValidationIssueOut,
     ValidationResponse,
 )
-from app.schemas.approvals import ApprovalPendingResponse
 from app.schemas.deployments import DeployTriggerResponse
 from app.schemas.gateway import GatewaySyncResponse
 from app.schemas.healer_yaml import HealerYamlV1
@@ -37,7 +35,6 @@ from app.schemas.scale import InstanceOut, ScaleTriggerRequest, ScaleTriggerResp
 from app.services import (
     analyze_service,
     application_service,
-    approval_service,
     audit_service,
     gateway_service,
     operations,
@@ -55,33 +52,6 @@ def _application_or_404(db: Session, application_id: uuid.UUID):
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
     return application
-
-
-def _gate(
-    db: Session,
-    action: str,
-    application,
-    current_user: CurrentUser,
-    payload: dict | None = None,
-) -> JSONResponse | None:
-    """If an approval policy covers this action, file the request and return the
-    202 body that tells the caller nothing has run yet; otherwise None."""
-    request = approval_service.gate(
-        db,
-        action=action,
-        application=application,
-        requested_by=current_user.id,
-        payload=payload,
-    )
-    if request is None:
-        return None
-    return JSONResponse(
-        status_code=status.HTTP_202_ACCEPTED,
-        content=ApprovalPendingResponse(
-            approval_id=request.id,
-            message=(f"{approval_service.describe(db, request)} needs approval before it runs."),
-        ).model_dump(mode="json"),
-    )
 
 
 def _check_target_servers(db: Session, config: HealerYamlV1) -> None:
@@ -249,7 +219,6 @@ async def validate_application_endpoint(
     "/{application_id}/deploy",
     response_model=DeployTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
-    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def deploy_application(
     application_id: uuid.UUID,
@@ -262,14 +231,9 @@ async def deploy_application(
     collectstatic, and starts one Waitress instance on an automatically
     allocated port. Returns immediately (202) with the created ids — the
     actual Agent work continues in the background; poll
-    `GET /deployments/{deployment_id}` for progress. If an approval policy
-    covers deploys, nothing runs and an approval request is returned instead.
-    See docs/app-deployment.md and docs/approvals.md.
+    `GET /deployments/{deployment_id}` for progress. See docs/app-deployment.md.
     """
     application = _application_or_404(db, application_id)
-    pending = _gate(db, "deploy", application, current_user)
-    if pending is not None:
-        return pending
     try:
         result = operations.deploy(
             db, application, actor_id=current_user.id, spawn=background_tasks.add_task
@@ -303,7 +267,6 @@ async def sync_gateway_endpoint(
     "/{application_id}/scale",
     response_model=ScaleTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
-    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def scale_application(
     application_id: uuid.UUID,
@@ -321,11 +284,6 @@ async def scale_application(
     docs/scaling.md.
     """
     application = _application_or_404(db, application_id)
-    pending = _gate(
-        db, "scale", application, current_user, {"desired_replicas": payload.desired_replicas}
-    )
-    if pending is not None:
-        return pending
     try:
         result = operations.scale(
             db,
@@ -343,7 +301,6 @@ async def scale_application(
     "/{application_id}/releases",
     response_model=ReleaseTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
-    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def deploy_new_release(
     application_id: uuid.UUID,
@@ -361,9 +318,6 @@ async def deploy_new_release(
     docs/blue-green-deployment.md.
     """
     application = _application_or_404(db, application_id)
-    pending = _gate(db, "release", application, current_user)
-    if pending is not None:
-        return pending
     try:
         result = operations.new_release(
             db, application, actor_id=current_user.id, spawn=background_tasks.add_task
@@ -377,7 +331,6 @@ async def deploy_new_release(
     "/{application_id}/rollback",
     response_model=ReleaseTriggerResponse,
     status_code=status.HTTP_202_ACCEPTED,
-    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def rollback_application(
     application_id: uuid.UUID,
@@ -392,11 +345,6 @@ async def rollback_application(
     code is already on disk from when it was originally deployed.
     """
     application = _application_or_404(db, application_id)
-    pending = _gate(
-        db, "rollback", application, current_user, {"release_id": str(payload.release_id)}
-    )
-    if pending is not None:
-        return pending
     try:
         result = operations.rollback(
             db,
@@ -470,7 +418,6 @@ def _get_instance_or_404(
 @router.post(
     "/{application_id}/instances/{instance_id}/restart",
     response_model=InstanceOut,
-    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def restart_instance(
     application_id: uuid.UUID,
@@ -485,9 +432,6 @@ async def restart_instance(
     """
     application = _application_or_404(db, application_id)
     instance = _get_instance_or_404(db, application_id, instance_id)
-    pending = _gate(db, "restart", application, current_user, {"instance_id": str(instance.id)})
-    if pending is not None:
-        return pending
     try:
         await operations.restart_instance(db, application, instance.id, actor_id=current_user.id)
     except OperationError as exc:
@@ -499,7 +443,6 @@ async def restart_instance(
 @router.post(
     "/{application_id}/instances/{instance_id}/stop",
     response_model=InstanceOut,
-    responses={202: {"model": ApprovalPendingResponse}},
 )
 async def stop_instance(
     application_id: uuid.UUID,
@@ -514,9 +457,6 @@ async def stop_instance(
     """
     application = _application_or_404(db, application_id)
     instance = _get_instance_or_404(db, application_id, instance_id)
-    pending = _gate(db, "stop", application, current_user, {"instance_id": str(instance.id)})
-    if pending is not None:
-        return pending
     try:
         await operations.stop_instance(db, application, instance.id, actor_id=current_user.id)
     except OperationError as exc:

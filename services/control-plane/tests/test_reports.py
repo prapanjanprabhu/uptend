@@ -1,4 +1,4 @@
-"""Operations reports: availability, incidents, deployments, capacity, cost, roll-ups."""
+"""Operations reports: availability, deployments, capacity, cost, roll-ups."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -9,10 +9,9 @@ from app.db.models.application import Instance
 from app.db.models.deployment import Deployment
 from app.db.models.enums import DeploymentStatus, InstanceStatus
 from app.db.models.health import HealthCheck, HealthCheckResult
-from app.db.models.incident import Incident
 from app.db.models.metrics import MetricsSnapshot
 from app.db.models.rollups import HealthDaily, MetricsDaily
-from app.services import incident_service, reports_service
+from app.services import reports_service
 from tests.factories import make_application, make_release, make_server
 from tests.support.auth import login_as
 from tests.support.csrf import csrf_headers
@@ -57,41 +56,6 @@ def _health(db_session, application, instance, results):
             )
         )
     db_session.flush()
-
-
-# --- incidents ---------------------------------------------------------------------------
-
-
-def test_incident_statistics(db_session):
-    application = make_application(db_session)
-    a, _ = incident_service.open_incident(
-        db_session, application, kind="a", title="a", severity="critical"
-    )
-    b, _ = incident_service.open_incident(
-        db_session, application, kind="b", title="b", severity="warning"
-    )
-    c, _ = incident_service.open_incident(db_session, application, kind="c", title="c")
-    a.opened_at = _hours_ago(3)
-    b.opened_at = _hours_ago(2)
-    incident_service.resolve(db_session, a, "auto_recovered", message="ok")
-    a.resolved_at = a.opened_at + timedelta(minutes=10)
-    incident_service.resolve(db_session, b, "manual", message="ok", actor_id=None)
-    b.resolved_at = b.opened_at + timedelta(minutes=30)
-    db_session.flush()
-
-    stats = reports_service.incident_stats(db_session, 30, application.id)
-    assert stats["total"] == 3 and stats["open"] == 1 and stats["resolved"] == 2
-    assert stats["by_severity"] == {"info": 0, "warning": 2, "critical": 1}
-    assert stats["auto_recovered"] == 1 and stats["auto_recovery_rate_pct"] == 50.0
-    assert stats["mttr_seconds"] == 20 * 60  # mean of 10 and 30 minutes
-    assert stats["longest_seconds"] == 30 * 60
-    assert c.status == "open"
-
-
-def test_incident_statistics_with_nothing_to_report(db_session):
-    stats = reports_service.incident_stats(db_session, 30, make_application(db_session).id)
-    assert stats["total"] == 0 and stats["mttr_seconds"] is None
-    assert stats["auto_recovery_rate_pct"] is None and stats["mtbf_seconds"] is None
 
 
 # --- deployments --------------------------------------------------------------------------
@@ -256,20 +220,17 @@ def test_an_idle_server_is_flagged_and_servers_without_a_cost_are_ignored(db_ses
     assert rows[str(free.id)]["monthly_cost"] is None and rows[str(free.id)]["idle"] is False
 
 
-# --- summary, digest and the API ----------------------------------------------------------------------  # noqa: E501
+# --- summary and the API ----------------------------------------------------------------------  # noqa: E501
 
 
-def test_summary_and_digest_describe_the_period(db_session):
+def test_summary_describes_the_period(db_session):
     application, server = make_application(db_session, name="Student ERP"), make_server(db_session)
     instance = _instance(db_session, application, server)
     _health(db_session, application, instance, [(1, True, 100), (2, False, None)])
-    incident_service.open_incident(db_session, application, kind="x", title="down")
 
     data = reports_service.summary(db_session, 7)
     row = next(a for a in data["applications"] if a["name"] == "Student ERP")
-    assert row["availability_pct"] == 50.0 and row["incidents"] == 1 and row["open_incidents"] == 1
-    subject, text = reports_service.digest_text(db_session, 7)
-    assert "7 days" in subject and "Student ERP" in text and "50.0%" in text
+    assert row["availability_pct"] == 50.0
 
 
 def test_report_endpoints_need_login_and_cost_needs_server_rights(client, db_session):
@@ -305,6 +266,3 @@ def test_report_endpoints_need_login_and_cost_needs_server_rights(client, db_ses
         == 422
     )
 
-
-def test_unused_import_guard():
-    assert Incident is not None

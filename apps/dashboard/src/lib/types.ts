@@ -88,7 +88,6 @@ export interface RecoveryConfig {
   max_restart_attempts: number;
   restart_cooldown_seconds: number;
   replace_failed_instances: boolean;
-  rollback: "off" | "propose";
 }
 
 export interface Application {

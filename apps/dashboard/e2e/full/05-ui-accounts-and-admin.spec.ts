@@ -10,7 +10,7 @@ import fs from "node:fs";
 import { API, Api, BASE, RUN, appConfig, ports, state, totp, waitFor } from "./helpers";
 
 // Real-browser tests for the account and administration screens: login, shell,
-// users, settings (password / two-step / API tokens / AI), audit log, database
+// users, settings (password / two-step), audit log, database
 // browser and role-based visibility.
 
 test.describe.configure({ mode: "serial" });
@@ -155,21 +155,6 @@ test.beforeAll(async () => {
   admin = await Api.login();
   await makeUser("viewer", ["Viewer"]);
   await makeUser("operator", ["Operator"]);
-});
-
-test.afterAll(async () => {
-  test.setTimeout(180_000);
-  // Leave the shared AI settings the way the rest of the suite expects them.
-  const api = await Api.login();
-  await api.put("/ai/settings", {
-    enabled: true,
-    provider: "openai_compatible",
-    base_url: "http://127.0.0.1:8031/v1",
-    model: "local-test-model",
-    api_key: "sk-test-very-secret",
-    include_logs: false,
-    max_log_lines: 50,
-  });
 });
 
 // ===========================================================================
@@ -513,9 +498,6 @@ test.describe("2. sidebar and app shell", () => {
     ["Servers", "/servers", "Servers"],
     ["Applications", "/applications", "Applications"],
     ["Deployments", "/deployments", "Deployments"],
-    ["Incidents", "/incidents", "Incidents"],
-    ["Approvals", "/approvals", "Approvals"],
-    ["Automation", "/automation", "Automation"],
     ["Health", "/health", "Health"],
     ["Reports", "/reports", "Reports"],
     ["Certificates", "/certificates", "Certificates"],
@@ -538,8 +520,7 @@ test.describe("2. sidebar and app shell", () => {
       await page.waitForLoadState("networkidle");
     }
     // sub-pages keep their parent highlighted
-    await page.goto("/settings/tokens");
-    await expect(heading(page, "API tokens")).toBeVisible();
+    await page.goto("/settings/security");
     await expect(nav.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -899,14 +880,8 @@ test.describe("4. settings", () => {
     await expect(heading(page, "Settings")).toBeVisible();
     await expect(page.locator("dl").first()).toContainText("admin");
     await expect(page.locator("dl").first()).toContainText("Administrator");
-    await page
-      .getByRole("link", { name: /API tokens/ })
-      .first()
-      .click();
-    await expect(heading(page, "API tokens")).toBeVisible();
-    await page.goBack();
-    await page.getByRole("link", { name: /AI assistant/ }).click();
-    await expect(heading(page, "AI assistant")).toBeVisible();
+    await page.getByRole("link", { name: /Security/ }).first().click();
+    await expect(heading(page, "Security")).toBeVisible();
   });
 
   test("change password: wrong current password, too short, then success logs everyone out and the old password stops working", async ({
@@ -983,226 +958,6 @@ test.describe("4. settings", () => {
     }
   });
 
-  test("API tokens: create with scopes, raw token shown once, works as Bearer, revoke -> 401", async ({
-    page,
-  }) => {
-    await signIn(page, "admin", "E2e-Password-123");
-    await page.goto("/settings/tokens");
-    await expect(heading(page, "API tokens")).toBeVisible();
-    const tokenName = name("token");
-    const create = page.getByRole("button", { name: "Create token" });
-    await expect(create).toBeDisabled();
-    await page.getByLabel("Name", { exact: true }).fill(tokenName);
-    await expect(create).toBeDisabled(); // no permission chosen yet
-    const perms = page.getByRole("group", { name: "Permissions" });
-    await expect(perms.getByLabel("view", { exact: true })).toBeVisible();
-    await expect(perms.getByLabel("manage_users")).toBeVisible();
-    await perms.getByLabel("view", { exact: true }).check();
-    await page.getByLabel("Expires").selectOption("30");
-    await create.click();
-
-    await expect(page.getByText(`Token created: ${tokenName}`)).toBeVisible();
-    await expect(page.getByText("It is shown only once")).toBeVisible();
-    const raw = (await page.getByLabel("New API token").innerText()).trim();
-    expect(raw).toMatch(/^hlr_/);
-    // the form was reset and the table lists the token by prefix only
-    await expect(page.getByLabel("Name", { exact: true })).toHaveValue("");
-    const row = page.getByRole("row").filter({ hasText: tokenName });
-    await expect(row).toContainText(raw.slice(0, 8));
-    await expect(row).toContainText("view");
-    await expect(row).toContainText("Never"); // last used
-    await expect(row.getByRole("cell").nth(4)).toContainText(/\d{4}-\d{2}-\d{2}/); // expires in 30 days
-    expect(await page.locator("table").innerText()).not.toContain(raw);
-
-    // dismissing hides the secret; a reload never shows it again
-    await page.getByRole("button", { name: "I have copied it" }).click();
-    await expect(page.getByLabel("New API token")).toHaveCount(0);
-    await page.reload();
-    expect(await page.locator("body").innerText()).not.toContain(raw);
-
-    // it works as a Bearer credential, limited to its scope
-    const bearer = await bearerApi(raw);
-    expect((await bearer.get("/servers")).status()).toBe(200);
-    expect((await bearer.get("/users")).status()).toBe(403);
-    await expect(page.getByRole("row").filter({ hasText: tokenName })).toBeVisible();
-    await page.reload();
-    await expect(
-      page.getByRole("row").filter({ hasText: tokenName }).getByRole("cell").nth(5),
-    ).not.toHaveText("Never"); // used just now
-
-    // revoke: Cancel first, then confirm
-    const revokeBtn = page.getByRole("button", { name: `Revoke token ${tokenName}` });
-    await revokeBtn.click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("heading", { name: "Revoke this token?" })).toBeVisible();
-    await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(dialog).toHaveCount(0);
-    expect((await bearer.get("/servers")).status()).toBe(200);
-    await revokeBtn.click();
-    await dialog.getByRole("button", { name: "Revoke", exact: true }).click();
-    await expect(
-      page.getByRole("status").filter({ hasText: `Revoked token "${tokenName}".` }),
-    ).toBeVisible();
-    await expect(page.getByRole("row").filter({ hasText: tokenName })).toContainText("Revoked");
-    await expect(revokeBtn).toHaveCount(0);
-    expect((await bearer.get("/servers")).status()).toBe(401);
-  });
-
-  test("API tokens: 'No expiry' option and a token can never exceed its owner's role", async ({
-    page,
-    browser,
-  }) => {
-    allow(/POST \S+\/api-tokens -> 4\d\d/, /-> (401|403)/);
-    await signIn(page, "admin", "E2e-Password-123");
-    await page.goto("/settings/tokens");
-    const tokenName = name("noexp");
-    await page.getByLabel("Name", { exact: true }).fill(tokenName);
-    await page
-      .getByRole("group", { name: "Permissions" })
-      .getByLabel("view", { exact: true })
-      .check();
-    await page.getByLabel("Expires").selectOption("never");
-    await page.getByRole("button", { name: "Create token" }).click();
-    await expect(page.getByText(`Token created: ${tokenName}`)).toBeVisible();
-    const tokens = await admin.json(await admin.get("/api-tokens"));
-    expect(tokens.find((t: any) => t.name === tokenName).expires_at).toBeNull();
-    await page.getByRole("button", { name: "I have copied it" }).click();
-    await expect(
-      page.getByRole("row").filter({ hasText: tokenName }).getByRole("cell").nth(4),
-    ).toHaveText("Never");
-    await page.getByRole("button", { name: `Revoke token ${tokenName}` }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Revoke", exact: true }).click();
-    await expect(page.getByRole("row").filter({ hasText: tokenName })).toContainText("Revoked");
-
-    // a Viewer cannot mint a token with an Administrator scope
-    const v = accounts.viewer!;
-    const { ctx, page: p2 } = await otherContext(browser);
-    try {
-      await signIn(p2, v.username, v.password);
-      await p2.goto("/settings/tokens");
-      const perms = p2.getByRole("group", { name: "Permissions" });
-      await expect(perms.getByLabel("view", { exact: true })).toBeVisible();
-      await expect(perms.getByLabel("manage_users")).toHaveCount(0); // only offers what you hold
-      const viewerApi = await Api.login(v.username, v.password);
-      expect(
-        (
-          await viewerApi.post("/api-tokens", { name: name("escalate"), scopes: ["manage_users"] })
-        ).status(),
-      ).toBe(422);
-    } finally {
-      await ctx.close();
-    }
-  });
-
-  test("AI assistant: save against the mock LLM, key is write-only, Test connection, disable", async ({
-    page,
-  }) => {
-    await signIn(page, "admin", "E2e-Password-123");
-    await page.goto("/settings/ai");
-    await expect(heading(page, "AI assistant")).toBeVisible();
-    const form = page.getByRole("form", { name: "AI assistant settings" });
-    const secret = "sk-ui1-never-show-" + RUN;
-    await form.getByLabel("Enable the AI assistant on incidents").check();
-    await form
-      .getByLabel("Provider")
-      .selectOption({ label: "OpenAI-compatible (OpenAI, Ollama, local models)" });
-    await form.getByLabel("Base URL (optional)").fill("http://127.0.0.1:8031/v1");
-    await form.getByLabel("Model", { exact: true }).fill("local-test-model");
-    await form.getByLabel("API key", { exact: true }).fill(secret);
-    await form.getByLabel("Include recent log lines (redacted) in what is sent").uncheck();
-    await expect(form.getByLabel("Maximum log lines (10–500)")).toBeDisabled();
-    await form.getByLabel("Include recent log lines (redacted) in what is sent").check();
-    await form.getByLabel("Maximum log lines (10–500)").fill("50");
-    await form.getByRole("button", { name: "Save" }).click();
-    await expect(form.getByRole("status")).toHaveText("Settings saved.");
-    // write-only: the field is emptied and the key appears nowhere
-    await expect(form.getByLabel("API key", { exact: true })).toHaveValue("");
-    await expect(form.getByText("A key is stored")).toBeVisible();
-    await expect(form.getByLabel("API key", { exact: true })).toHaveAttribute(
-      "placeholder",
-      "Leave blank to keep the stored key",
-    );
-    expect(await page.content()).not.toContain(secret);
-    let saved = await admin.json(await admin.get("/ai/settings"));
-    expect(saved).toMatchObject({
-      enabled: true,
-      provider: "openai_compatible",
-      base_url: "http://127.0.0.1:8031/v1",
-      model: "local-test-model",
-      has_api_key: true,
-      max_log_lines: 50,
-      include_logs: true,
-    });
-    expect(JSON.stringify(saved)).not.toContain(secret);
-    await page.reload();
-    expect(await page.content()).not.toContain(secret);
-    await expect(form.getByLabel("Model", { exact: true })).toHaveValue("local-test-model");
-    await expect(form.getByLabel("API key", { exact: true })).toHaveValue("");
-
-    // Test connection talks to the mock LLM
-    await form.getByRole("button", { name: "Test connection" }).click();
-    await expect(form.getByRole("status").filter({ hasText: /^Connected\. Reply:/ })).toBeVisible();
-
-    // disable and save
-    await form.getByLabel("Enable the AI assistant on incidents").uncheck();
-    await form.getByRole("button", { name: "Save" }).click();
-    await expect(form.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
-    saved = await admin.json(await admin.get("/ai/settings"));
-    expect(saved.enabled).toBe(false);
-    expect(saved.has_api_key).toBe(true); // blank key field keeps the stored key
-    await page.reload();
-    await expect(form.getByLabel("Enable the AI assistant on incidents")).not.toBeChecked();
-
-    // a model is required
-    await form.getByLabel("Model", { exact: true }).fill("");
-    const posts: string[] = [];
-    page.on(
-      "request",
-      (r) => r.method() === "PUT" && r.url().includes("/ai/settings") && posts.push(r.url()),
-    );
-    await form.getByRole("button", { name: "Save" }).click();
-    expect(posts).toHaveLength(0);
-    await form.getByLabel("Model", { exact: true }).fill("local-test-model");
-
-    // put it back (the rest of the suite relies on the assistant being on)
-    await form.getByLabel("Enable the AI assistant on incidents").check();
-    await form.getByLabel("API key", { exact: true }).fill("sk-test-very-secret");
-    await form.getByRole("button", { name: "Save" }).click();
-    await expect(form.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
-    expect((await admin.json(await admin.get("/ai/settings"))).enabled).toBe(true);
-  });
-
-  test("AI assistant: Test connection reports a failing provider; Remove key works", async ({
-    page,
-  }) => {
-    await signIn(page, "admin", "E2e-Password-123");
-    await page.goto("/settings/ai");
-    const form = page.getByRole("form", { name: "AI assistant settings" });
-    // point it at a dead port, save, test, then restore
-    await form.getByLabel("Base URL (optional)").fill("http://127.0.0.1:9/v1");
-    await form.getByRole("button", { name: "Save" }).click();
-    await expect(form.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
-    await form.getByRole("button", { name: "Test connection" }).click();
-    await expect(form.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible({
-      timeout: 30_000,
-    });
-    await expect(form.getByText(/^Connected/)).toHaveCount(0);
-    await form.getByLabel("Base URL (optional)").fill("http://127.0.0.1:8031/v1");
-    await form.getByRole("button", { name: "Save" }).click();
-    await expect(form.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
-    await form.getByRole("button", { name: "Test connection" }).click();
-    await expect(form.getByRole("status").filter({ hasText: /^Connected\./ })).toBeVisible();
-
-    await form.getByRole("button", { name: "Remove key" }).click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "The stored API key was removed." }),
-    ).toBeVisible();
-    await expect(form.getByText("A key is stored")).toHaveCount(0);
-    expect((await admin.json(await admin.get("/ai/settings"))).has_api_key).toBe(false);
-    await form.getByLabel("API key", { exact: true }).fill("sk-test-very-secret");
-    await form.getByRole("button", { name: "Save" }).click();
-    await expect(form.getByText("A key is stored")).toBeVisible();
-  });
 });
 
 // ===========================================================================
@@ -1426,9 +1181,9 @@ test.describe("6. database browser", () => {
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
 
     const search = page.getByRole("searchbox", { name: "Search Database tables" });
-    await search.fill("incident");
+    await search.fill("audit");
     await expect(grid.locator("tbody tr")).toHaveCount(
-      tables.filter((t: any) => t.name.includes("incident")).length,
+      tables.filter((t: any) => t.name.includes("audit")).length,
     );
     await search.fill("view only");
     await expect(grid.locator("tbody tr")).toHaveCount(
@@ -1624,7 +1379,6 @@ test.describe("6. database browser", () => {
     await tableRows(page).first().getByRole("button", { name: "Cancel" }).click();
 
     for (const [table, column] of [
-      ["api_tokens", "token_hash"],
       ["secret_records", "encrypted_value"],
       ["agents", "credential_hash"],
       ["refresh_sessions", "token_hash"],
@@ -1650,19 +1404,17 @@ test.describe("6. database browser", () => {
     }
   });
 
-  test("other stored secrets (MFA secret, AI key, channel config) are redacted too", async ({
+  test("other stored secrets (MFA secret) are redacted too", async ({
     page,
   }) => {
     test.fixme(
       true,
-      "PRODUCT (to confirm): db_admin_registry.GLOBAL_SENSITIVE_COLUMNS only covers password_hash, credential_hash, token_hash, encrypted_value; users.mfa_secret_encrypted / mfa_recovery_hashes, ai_settings.api_key_encrypted and notification_channels.config_encrypted are not in it",
+      "PRODUCT (to confirm): db_admin_registry.GLOBAL_SENSITIVE_COLUMNS only covers password_hash, credential_hash, token_hash, encrypted_value; users.mfa_secret_encrypted / mfa_recovery_hashes are not in it",
     );
     await signIn(page, "admin", "E2e-Password-123");
     for (const [table, column] of [
       ["users", "mfa_secret_encrypted"],
       ["users", "mfa_recovery_hashes"],
-      ["ai_settings", "api_key_encrypted"],
-      ["notification_channels", "config_encrypted"],
     ]) {
       const api = await admin.json(await admin.get(`/admin/db/tables/${table}/rows?limit=100`));
       for (const row of api.rows) {
@@ -1698,9 +1450,6 @@ test.describe("7. role-based UI", () => {
     "Servers",
     "Applications",
     "Deployments",
-    "Incidents",
-    "Approvals",
-    "Automation",
     "Health",
     "Reports",
     "Certificates",
@@ -1731,7 +1480,7 @@ test.describe("7. role-based UI", () => {
         await signIn(page, u.username, u.password);
         const nav = mainNav(page);
         for (const l of COMMON)
-          await expect(nav.getByRole("link", { name: l, exact: l !== "Approvals" })).toBeVisible();
+          await expect(nav.getByRole("link", { name: l, exact: true })).toBeVisible();
         for (const l of ADMIN_ONLY)
           await expect(nav.getByRole("link", { name: l, exact: true })).toHaveCount(0);
         await expect(
@@ -1783,21 +1532,12 @@ test.describe("7. role-based UI", () => {
         expect(
           (await api.patch(`/users/${u.id}/roles`, { roles: ["Administrator"] })).status(),
         ).toBe(403);
-        expect(
-          (
-            await api.put("/ai/settings", {
-              enabled: false,
-              provider: "openai_compatible",
-              model: "x",
-            })
-          ).status(),
-        ).toBe(403);
       } finally {
         await ctx.close();
       }
     });
 
-    test(`${tag}: settings pages - AI settings are read-only, tokens page and security work`, async ({
+    test(`${tag}: settings page and security work`, async ({
       browser,
     }) => {
       allow(/-> 403/);
@@ -1810,17 +1550,6 @@ test.describe("7. role-based UI", () => {
         await expect(page.locator("dl").first()).toContainText(
           tag === "viewer" ? "Viewer" : "Operator",
         );
-        await page.goto("/settings/ai");
-        await expect(
-          page.getByText("You can view these settings, but only an administrator can change them."),
-        ).toBeVisible();
-        await expect(page.getByRole("button", { name: "Save" })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Test connection" })).toHaveCount(0);
-        await expect(page.getByLabel("Enable the AI assistant on incidents")).toBeDisabled();
-        await page.goto("/settings/tokens");
-        await expect(heading(page, "API tokens")).toBeVisible();
-        const perms = page.getByRole("group", { name: "Permissions" });
-        await expect(perms.getByLabel("view", { exact: true })).toBeVisible();
         await page.goto("/settings/security");
         await expect(page.getByRole("button", { name: "Set up two-step sign-in" })).toBeVisible();
       } finally {

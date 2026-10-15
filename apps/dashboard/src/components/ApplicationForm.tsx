@@ -114,9 +114,6 @@ export function ApplicationForm({
   const [replaceFailed, setReplaceFailed] = useState(
     initialConfig?.recovery?.replace_failed_instances ?? true,
   );
-  const [rollbackMode, setRollbackMode] = useState<"off" | "propose">(
-    initialConfig?.recovery?.rollback ?? "off",
-  );
   const [portStart, setPortStart] = useState(initialConfig?.ports?.start ?? 9034);
   const [portEnd, setPortEnd] = useState(initialConfig?.ports?.end ?? 9039);
   const [minReplicas, setMinReplicas] = useState(initialConfig?.replicas?.min ?? 1);
@@ -226,7 +223,6 @@ export function ApplicationForm({
         max_restart_attempts: maxRestartAttempts,
         restart_cooldown_seconds: restartCooldown,
         replace_failed_instances: replaceFailed,
-        rollback: rollbackMode,
       },
       ports: { start: portStart, end: portEnd },
       replicas: { min: minReplicas, max: maxReplicas },
@@ -714,19 +710,6 @@ export function ApplicationForm({
             Replace an instance that cannot be restarted (starts a new one on another port)
           </span>
         </label>
-        <label className="healer-field span-2">
-          If recovery gives up
-          <select
-            value={rollbackMode}
-            onChange={(e) => setRollbackMode(e.target.value === "propose" ? "propose" : "off")}
-          >
-            <option value="off">Do nothing — alert me</option>
-            <option value="propose">Propose a rollback to the previous release for approval</option>
-          </select>
-        </label>
-        <p className="healer-card-description span-2" style={{ margin: 0 }}>
-          A rollback never happens without a person approving it first.
-        </p>
       </div>
     </section>
   );

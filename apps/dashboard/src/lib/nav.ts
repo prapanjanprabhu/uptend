@@ -24,21 +24,6 @@ export const NAV_ITEMS: NavItem[] = [
     description: "Deploy releases, choose instance counts, roll back.",
   },
   {
-    href: "/incidents",
-    label: "Incidents",
-    description: "Service problems, what the platform tried, and how each ended.",
-  },
-  {
-    href: "/approvals",
-    label: "Approvals",
-    description: "Risky actions waiting for a second person to approve them.",
-  },
-  {
-    href: "/automation",
-    label: "Automation",
-    description: "Scheduled jobs, notification channels and alert rules.",
-  },
-  {
     href: "/health",
     label: "Health",
     description: "Instance health, CPU/RAM/disk, and live/recent logs.",
@@ -46,7 +31,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: "/reports",
     label: "Reports",
-    description: "Uptime, incidents, deployments, capacity and cost.",
+    description: "Uptime, deployments, capacity and cost.",
   },
   {
     href: "/certificates",

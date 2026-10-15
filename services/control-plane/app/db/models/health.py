@@ -43,9 +43,8 @@ class HealthCheck(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Bounds for Phase 10's self-healing — see app/services/self_healing_service.py.
     max_restart_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
     restart_cooldown_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
-    # Recovery playbook steps beyond restarting — see RecoveryConfig.
+    # Recovery playbook step beyond restarting — see RecoveryConfig.
     replace_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    rollback_mode: Mapped[str] = mapped_column(String(10), nullable=False, default="off")
 
 
 class HealthCheckResult(UUIDPrimaryKeyMixin, Base):

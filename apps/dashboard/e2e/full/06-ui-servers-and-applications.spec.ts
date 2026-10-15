@@ -5,7 +5,9 @@ import {
   BASE,
   RUN,
   appConfig,
+  hostFor,
   instanceControl,
+  makeFailedApp,
   ports,
   state,
   uiLogin,
@@ -919,7 +921,6 @@ test.describe("2. add / edit application", () => {
     await page.getByLabel("Restart attempts (0–10)").fill("5");
     await page.getByLabel("Cooldown between restarts (seconds, 0–3600)").fill("12");
     await page.getByLabel("Replace an instance that cannot be restarted").uncheck();
-    await page.getByLabel("If recovery gives up").selectOption("propose");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL(new RegExp(`/applications/${ui.app.id}$`), { timeout: 30_000 });
     const app = await api.json(await api.get(`/applications/${ui.app.id}`));
@@ -938,7 +939,6 @@ test.describe("2. add / edit application", () => {
       max_restart_attempts: 5,
       restart_cooldown_seconds: 12,
       replace_failed_instances: false,
-      rollback: "propose",
     });
     await page.goto(`/applications/${ui.app.id}/edit`);
     await expect(page.getByLabel("Maximum replicas")).toHaveValue("3");
@@ -948,7 +948,6 @@ test.describe("2. add / edit application", () => {
     await expect(page.getByLabel("Restart attempts (0–10)")).toHaveValue("5");
     await expect(page.getByLabel("Cooldown between restarts (seconds, 0–3600)")).toHaveValue("12");
     await expect(page.getByLabel("Replace an instance that cannot be restarted")).not.toBeChecked();
-    await expect(page.getByLabel("If recovery gives up")).toHaveValue("propose");
     expectNoProblems();
   });
 
@@ -1600,7 +1599,7 @@ test.describe("5. health, certificates and overview", () => {
   });
 
   test("Health page: an unrecoverable instance raises a notification that can be marked read", async () => {
-    const { app: incApp } = await makeIncident(
+    const { app: incApp } = await makeFailedApp(
       api,
       state().serverId,
       name("notify app"),

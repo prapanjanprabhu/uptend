@@ -8,17 +8,6 @@ function summary(over: Partial<ReportSummary> = {}): ReportSummary {
   return {
     period: { days: 30, from: "2026-01-01", to: "2026-01-31" },
     overall_availability_pct: 99.95,
-    incidents: {
-      total: 7,
-      open: 2,
-      by_severity: { info: 1, warning: 4, critical: 2 },
-      resolved: 5,
-      auto_recovered: 3,
-      auto_recovery_rate_pct: 60,
-      mttr_seconds: 240,
-      longest_seconds: 9000,
-      mtbf_seconds: 5000,
-    },
     deployments: {
       total: 12,
       succeeded: 11,
@@ -27,7 +16,6 @@ function summary(over: Partial<ReportSummary> = {}): ReportSummary {
       avg_duration_seconds: 90,
       by_kind: {},
     },
-    approvals: { total: 3, by_status: {}, avg_wait_seconds: 9000 },
     applications: [
       {
         id: "app-1",
@@ -35,9 +23,6 @@ function summary(over: Partial<ReportSummary> = {}): ReportSummary {
         availability_pct: 99.95,
         checks: 100,
         avg_response_ms: 120,
-        incidents: 3,
-        open_incidents: 1,
-        mttr_seconds: 240,
         deployments: 5,
         failed_deployments: 1,
       },
@@ -47,9 +32,6 @@ function summary(over: Partial<ReportSummary> = {}): ReportSummary {
         availability_pct: 97,
         checks: 100,
         avg_response_ms: 80,
-        incidents: 1,
-        open_incidents: 0,
-        mttr_seconds: null,
         deployments: 2,
         failed_deployments: 0,
       },
@@ -117,17 +99,8 @@ describe("ReportsView", () => {
     renderView();
     const avail = await screen.findByRole("group", { name: "Availability" });
     expect(within(avail).getByText(/99\.95%/)).toBeInTheDocument();
-    const incidents = screen.getByRole("group", { name: "Incidents" });
-    expect(within(incidents).getByText("7")).toBeInTheDocument();
-    expect(within(incidents).getByText(/2 open/)).toBeInTheDocument();
     expect(
-      within(screen.getByRole("group", { name: "Avg time to recover" })).getByText("4 min"),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("group", { name: "Auto-recovery rate" })).getByText("60%"),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("group", { name: "Approval wait" })).getByText("2.5 h"),
+      within(screen.getByRole("group", { name: "Deployments" })).getByText("12"),
     ).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /shop/ })).toBeInTheDocument();
   });
@@ -165,9 +138,6 @@ describe("ReportsView", () => {
             availability_pct: null,
             checks: 0,
             avg_response_ms: null,
-            incidents: 0,
-            open_incidents: 0,
-            mttr_seconds: null,
             deployments: 0,
             failed_deployments: 0,
           },
@@ -342,6 +312,6 @@ describe("CSV helpers", () => {
     expect(toCsv(["a", "b"], [["x,y", 1]])).toBe('a,b\r\n"x,y",1\r\n');
     const csv = summaryCsv(summary());
     expect(csv.split("\r\n")[0]).toMatch(/^application,availability_pct/);
-    expect(csv).toContain("shop,99.95,100,120,3,1,240,5,1");
+    expect(csv).toContain("shop,99.95,100,120,5,1");
   });
 });

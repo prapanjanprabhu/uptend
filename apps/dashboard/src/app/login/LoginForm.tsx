@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CONTROL_PLANE_URL } from "@/lib/config";
+import { ActivityLogIcon, LockClosedIcon, StackIcon } from "@radix-ui/react-icons";
 import { Logo } from "@/components/Logo";
 import { isAcceptableCode, normalizeCode, safeNext, type LoginOut } from "@/lib/security";
 
@@ -13,6 +14,60 @@ async function post(path: string, body: unknown): Promise<Response> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+const HERO_POINTS = [
+  {
+    icon: StackIcon,
+    title: "Every server, one console",
+    text: "Register Windows and Linux hosts and deploy to any of them.",
+  },
+  {
+    icon: ActivityLogIcon,
+    title: "Applications that heal themselves",
+    text: "Failed instances are restarted or replaced automatically.",
+  },
+  {
+    icon: LockClosedIcon,
+    title: "Secure by default",
+    text: "Role-based access, two-step sign-in and a tamper-evident audit log.",
+  },
+];
+
+/** The sign-in screen frame shared by both steps: a brand panel on the left
+ * (hidden on phones) and the form card on the right. */
+function LoginShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="healer-login">
+      <aside className="healer-login-hero" aria-hidden="true">
+        <Logo iconSize={40} textClassName="healer-login-hero-brand" />
+        <div>
+          <h2>Deploy, scale and heal your applications from one place.</h2>
+          <ul className="healer-login-points">
+            {HERO_POINTS.map(({ icon: Icon, title, text }) => (
+              <li key={title}>
+                <span className="healer-login-point-icon">
+                  <Icon width={16} height={16} />
+                </span>
+                <span>
+                  <strong>{title}</strong>
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="healer-login-hero-foot">Self-hosted deployment &amp; application management</p>
+      </aside>
+      <div className="healer-login-panel">
+        {children}
+        <p className="healer-login-legal">
+          Authorised use only. Sign-in attempts and administrative actions are recorded in the audit
+          log.
+        </p>
+      </div>
+    </div>
+  );
 }
 
 export function LoginForm() {
@@ -113,11 +168,12 @@ export function LoginForm() {
 
   if (mfaToken) {
     return (
-      <div className="healer-login">
+      <LoginShell>
         <form className="healer-login-card" onSubmit={handleCode}>
-          <div style={{ marginBottom: 12 }}>
-            <Logo iconSize={34} textClassName="healer-login-brand-text" />
+          <div className="healer-login-card-logo">
+            <Logo iconSize={44} />
           </div>
+          <h1 className="healer-login-title">Two-step verification</h1>
           <p className="healer-page-description">
             Two-step sign-in. Enter the 6-digit code from your authenticator app, or one of your
             recovery codes.
@@ -154,16 +210,17 @@ export function LoginForm() {
             Back to password
           </button>
         </form>
-      </div>
+      </LoginShell>
     );
   }
 
   return (
-    <div className="healer-login">
+    <LoginShell>
       <form className="healer-login-card" onSubmit={handlePassword}>
-        <div style={{ marginBottom: 12 }}>
-          <Logo iconSize={34} textClassName="healer-login-brand-text" />
+        <div className="healer-login-card-logo">
+          <Logo iconSize={44} />
         </div>
+        <h1 className="healer-login-title">Sign in</h1>
         <p className="healer-page-description">Sign in to manage servers and deployments.</p>
 
         <label className="healer-field">
@@ -196,6 +253,6 @@ export function LoginForm() {
           {submitting ? "Signing in…" : "Sign in"}
         </button>
       </form>
-    </div>
+    </LoginShell>
   );
 }

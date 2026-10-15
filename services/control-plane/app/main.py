@@ -9,19 +9,13 @@ from app.api.routes import (
     admin_db,
     agent_install,
     agents,
-    ai,
-    api_tokens,
     applications,
-    approvals,
     audit,
     auth,
-    automation,
     deployments,
     health,
-    incidents,
     logs,
     metrics,
-    notification_channels,
     notifications,
     reports,
     servers,
@@ -32,9 +26,7 @@ from app.core.config import settings
 from app.services import (
     health_monitor,
     metrics_retention,
-    notification_service,
     reconcile_service,
-    scheduler_service,
 )
 
 logger = logging.getLogger(__name__)
@@ -46,13 +38,10 @@ async def lifespan(_app: FastAPI):
     if reconciled:
         logger.warning("startup recovery: reconciled %d stuck deployment(s)", reconciled)
 
-    notification_service.subscribe_to_events()
     tasks = []
     if settings.health_monitor_enabled:
         tasks.append(asyncio.create_task(health_monitor.run_forever()))
         tasks.append(asyncio.create_task(metrics_retention.run_forever()))
-        tasks.append(asyncio.create_task(notification_service.run_forever()))
-        tasks.append(asyncio.create_task(scheduler_service.run_forever()))
         logger.info("health monitor and metrics retention loops started")
     yield
     for task in tasks:
@@ -98,13 +87,7 @@ app.include_router(metrics.router)
 app.include_router(logs.router)
 app.include_router(users.router)
 app.include_router(audit.router)
-app.include_router(incidents.router)
-app.include_router(approvals.router)
-app.include_router(notification_channels.router)
-app.include_router(automation.router)
-app.include_router(ai.router)
 app.include_router(reports.router)
-app.include_router(api_tokens.router)
 app.include_router(admin_db.router)
 app.include_router(ws.router)
 

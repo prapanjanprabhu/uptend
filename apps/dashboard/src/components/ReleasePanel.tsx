@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { ApprovalNotice } from "@/components/ApprovalNotice";
-import { isApprovalPending, type ApprovalRequiredBody } from "@/lib/approvals";
 import { useHasPermission } from "@/components/CurrentUserProvider";
 import { DeploymentTimeline } from "@/components/DeploymentTimeline";
 import type { DeploymentDetail, Release } from "@/lib/types";
@@ -21,7 +19,6 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [detail, setDetail] = useState<DeploymentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [approval, setApproval] = useState<ApprovalRequiredBody | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   async function loadReleases() {
@@ -63,7 +60,6 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
     setConfirming(null);
     setError(null);
     setWarnings([]);
-    setApproval(null);
     const response = await apiFetch(`/applications/${applicationId}/releases`, { method: "POST" });
     setBusy(false);
     if (!response.ok) {
@@ -74,10 +70,6 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
       return;
     }
     const body = await response.json();
-    if (isApprovalPending(body)) {
-      setApproval(body);
-      return;
-    }
     setWarnings(body.warnings ?? []);
     startPolling(body.deployment_id);
   }
@@ -88,7 +80,6 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
     setConfirming(null);
     setError(null);
     setWarnings([]);
-    setApproval(null);
     const response = await apiFetch(`/applications/${applicationId}/rollback`, {
       method: "POST",
       body: JSON.stringify({ release_id: selectedRelease }),
@@ -100,10 +91,6 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
       return;
     }
     const body = await response.json();
-    if (isApprovalPending(body)) {
-      setApproval(body);
-      return;
-    }
     startPolling(body.deployment_id);
   }
 
@@ -190,7 +177,6 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
         )}
       </div>
 
-      {approval && <ApprovalNotice body={approval} />}
 
       {error && (
         <div className="healer-error" style={{ marginTop: 12 }}>

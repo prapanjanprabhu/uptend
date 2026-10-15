@@ -3,17 +3,6 @@
 export interface ReportSummary {
   period: { days: number; from: string; to: string };
   overall_availability_pct: number | null;
-  incidents: {
-    total: number;
-    open: number;
-    by_severity: { info: number; warning: number; critical: number };
-    resolved: number;
-    auto_recovered: number;
-    auto_recovery_rate_pct: number | null;
-    mttr_seconds: number | null;
-    longest_seconds: number | null;
-    mtbf_seconds: number | null;
-  };
   deployments: {
     total: number;
     succeeded: number;
@@ -21,11 +10,6 @@ export interface ReportSummary {
     failure_rate_pct: number | null;
     avg_duration_seconds: number | null;
     by_kind: Record<string, { succeeded: number; failed: number }>;
-  };
-  approvals: {
-    total: number;
-    by_status: Record<string, number>;
-    avg_wait_seconds: number | null;
   };
   applications: ApplicationReport[];
 }
@@ -36,9 +20,6 @@ export interface ApplicationReport {
   availability_pct: number | null;
   checks: number;
   avg_response_ms: number | null;
-  incidents: number;
-  open_incidents: number;
-  mttr_seconds: number | null;
   deployments: number;
   failed_deployments: number;
 }
@@ -188,9 +169,6 @@ export function summaryCsv(summary: ReportSummary): string {
       "availability_pct",
       "checks",
       "avg_response_ms",
-      "incidents",
-      "open_incidents",
-      "mttr_seconds",
       "deployments",
       "failed_deployments",
     ],
@@ -199,9 +177,6 @@ export function summaryCsv(summary: ReportSummary): string {
       a.availability_pct,
       a.checks,
       a.avg_response_ms,
-      a.incidents,
-      a.open_incidents,
-      a.mttr_seconds,
       a.deployments,
       a.failed_deployments,
     ]),

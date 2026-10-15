@@ -4,13 +4,12 @@
 // the actual enforcement point; every mutating request is re-checked there
 // regardless of what this file decides to show or hide.
 //
-// Permission names: view, deploy, scale, restart, stop, rollback, incidents
-// (Operator) plus the administrator-only approve, manage_approvals,
-// manage_notifications, manage_automation, manage_ai, manage_users,
-// manage_db and view_audit — all covered by Administrator's "*".
+// Permission names: view, deploy, scale, restart, stop, rollback (Operator)
+// plus the administrator-only manage_users, manage_servers, manage_db and
+// view_audit — all covered by Administrator's "*".
 const ROLE_PERMISSIONS: Record<string, Set<string> | "*"> = {
   Administrator: "*",
-  Operator: new Set(["view", "deploy", "scale", "restart", "stop", "rollback", "incidents"]),
+  Operator: new Set(["view", "deploy", "scale", "restart", "stop", "rollback"]),
   Viewer: new Set(["view"]),
 };
 

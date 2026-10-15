@@ -8,13 +8,12 @@ account layer is deliberately stricter than "username and password".
 | Role | Can |
 | --- | --- |
 | Administrator | everything (`*`) |
-| Operator | `view`, `deploy`, `scale`, `restart`, `stop`, `rollback`, `incidents` |
+| Operator | `view`, `deploy`, `scale`, `restart`, `stop`, `rollback` |
 | Viewer | `view` |
 
 Permission names used by routes: `view`, `deploy`, `scale`, `restart`, `stop`,
-`rollback`, `incidents`, `approve`, `manage_approvals`, `view_audit`,
-`manage_audit`, `manage_users`, `manage_servers`, `manage_db`,
-`manage_notifications`, `manage_automation`, `manage_ai`.
+`rollback`, `view_audit`, `manage_audit`, `manage_users`, `manage_servers`,
+`manage_db`.
 
 ## Two-step sign-in (TOTP)
 
@@ -51,20 +50,6 @@ which usernames are real. A correct password clears it.
 
 Failed attempts are committed deliberately, outside the request's own
 transaction, so the audit entry and the counter survive the 401.
-
-## API tokens for automation
-
-A token acts as its owner but only within its scopes, so a CI job that deploys
-cannot also stop servers or read the audit log.
-
-- `POST /api-tokens {name, scopes[], expires_in_days}` — the raw token
-  (`hlr_…`) is shown once; only its SHA-256 is stored.
-- A scope must be a real permission **and** one the creator holds.
-- Used as `Authorization: Bearer hlr_…`. Tokens cannot touch the account pages
-  (passwords, second factor, tokens themselves) — those need a browser session.
-- Revoke with `DELETE /api-tokens/{id}`; administrators see and revoke everyone's.
-- CSRF checks do not apply to token requests: they carry no ambient browser
-  credentials for a cross-site page to abuse.
 
 ## Tamper-evident audit log
 

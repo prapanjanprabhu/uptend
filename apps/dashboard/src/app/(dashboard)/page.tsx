@@ -1,8 +1,5 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
-import { ActiveIncidentsCard } from "@/components/ActiveIncidentsCard";
-import { PendingApprovalsBadge } from "@/components/PendingApprovalsBadge";
 import type { Application, DeploymentSummary, Notification, Server } from "@/lib/types";
 
 async function getJson<T>(path: string): Promise<T | null> {
@@ -32,22 +29,9 @@ function Card({
   tone?: "warning" | "error";
 }) {
   return (
-    <div className="healer-card" style={{ minWidth: 160, flex: "1 1 160px" }}>
+    <div className="healer-card healer-metric" data-tone={tone}>
       <div className="healer-card-title">{label}</div>
-      <div
-        style={{
-          fontSize: 32,
-          fontWeight: 600,
-          color:
-            tone === "error"
-              ? "var(--healer-danger)"
-              : tone === "warning"
-                ? "var(--healer-warning)"
-                : undefined,
-        }}
-      >
-        {value}
-      </div>
+      <div className="healer-metric-value">{value}</div>
     </div>
   );
 }
@@ -79,14 +63,7 @@ export default async function OverviewPage() {
         </div>
       )}
 
-      <div style={{ marginTop: 20 }}>
-        <ActiveIncidentsCard />
-        <p className="healer-card-description" style={{ marginTop: 8 }}>
-          <Link href="/approvals">Review pending approvals</Link> <PendingApprovalsBadge />
-        </p>
-      </div>
-
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 20 }}>
+      <div className="healer-metric-grid">
         <Card
           label="Servers online"
           value={servers ? `${onlineServers} / ${servers.length}` : "—"}
@@ -109,7 +86,7 @@ export default async function OverviewPage() {
         />
       </div>
 
-      <div className="healer-card" style={{ marginTop: 20 }}>
+      <div className="healer-card" style={{ marginTop: 24 }}>
         <div className="healer-card-title">Recent deployments</div>
         {!deployments || deployments.length === 0 ? (
           <p className="healer-card-description">No deployments yet.</p>

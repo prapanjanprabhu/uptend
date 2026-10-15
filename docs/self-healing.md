@@ -107,7 +107,7 @@ broadcast one.
 - No cross-instance correlation ("3 instances failed within a minute, this
   might be a bad release") — each instance heals independently.
 
-## Recovery playbook, incidents and approvals
+## Recovery playbook
 
 The ladder is now configurable per application (`recovery` in the application
 settings, "Automatic recovery" in the form):
@@ -117,13 +117,10 @@ settings, "Automatic recovery" in the form):
 | `max_restart_attempts` | 3 | Restarts before giving up on an instance (0 = never restart) |
 | `restart_cooldown_seconds` | 30 | Minimum wait between attempts |
 | `replace_failed_instances` | true | Start a new instance on another port when a restart fails |
-| `rollback` | `off` | `propose`: when recovery gives up, ask a person to approve a rollback |
 
-Every step is also written to an **incident** (`docs/incidents.md`): taken out of
-routing, each restart attempt, replacement, and how it ended. Giving up raises the
-incident to `critical`; with `rollback: propose` it also files an **approval
-request** for the newest earlier release that is still built on disk
-(`docs/approvals.md`). The platform never rolls a release back by itself.
+Every step is written to the audit log: taken out of routing, each restart attempt,
+replacement and recovery. When recovery gives up, administrators get a notification.
+The platform never rolls a release back by itself.
 
 > **Important:** the monitor loop only runs when `HEALTH_MONITOR_ENABLED=true`.
 > The native installer now sets it. Installs made by an earlier installer version

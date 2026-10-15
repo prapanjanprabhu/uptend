@@ -53,31 +53,3 @@ describe("DeployPanel", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
-
-describe("DeployPanel approval gating", () => {
-  it("shows the approval notice instead of progress when the deploy needs approval", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 202,
-      json: async () => ({
-        approval_required: true,
-        approval_id: "appr-1",
-        message: "Deploy of shop needs approval.",
-      }),
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    renderWithRole("Operator");
-    fireEvent.click(screen.getByRole("button", { name: /^deploy$/i }));
-    fireEvent.click(screen.getByRole("button", { name: /^confirm$/i }));
-
-    expect(await screen.findByText(/waiting for approval/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /view request/i })).toHaveAttribute(
-      "href",
-      "/approvals?id=appr-1",
-    );
-    expect(screen.queryByText(/status:/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^deploy$/i })).toBeEnabled();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-});

@@ -53,8 +53,6 @@ describe("ApplicationForm recovery section", () => {
     expect(screen.getByLabelText(/Restart attempts/)).toHaveValue(3);
     expect(screen.getByLabelText(/Cooldown between restarts/)).toHaveValue(30);
     expect(screen.getByRole("checkbox", { name: /Replace an instance/ })).toBeChecked();
-    expect(screen.getByLabelText("If recovery gives up")).toHaveValue("off");
-    expect(screen.getByText(/never happens without a person approving/)).toBeInTheDocument();
   });
 
   it("loads existing values and saves edited recovery settings", async () => {
@@ -68,13 +66,11 @@ describe("ApplicationForm recovery section", () => {
             max_restart_attempts: 5,
             restart_cooldown_seconds: 60,
             replace_failed_instances: false,
-            rollback: "propose",
           },
         }}
       />,
     );
     expect(screen.getByLabelText(/Restart attempts/)).toHaveValue(5);
-    expect(screen.getByLabelText("If recovery gives up")).toHaveValue("propose");
     expect(screen.getByRole("checkbox", { name: /Replace an instance/ })).not.toBeChecked();
 
     fireEvent.change(screen.getByLabelText(/Restart attempts/), { target: { value: "2" } });
@@ -82,7 +78,6 @@ describe("ApplicationForm recovery section", () => {
       target: { value: "10" },
     });
     fireEvent.click(screen.getByRole("checkbox", { name: /Replace an instance/ }));
-    fireEvent.change(screen.getByLabelText("If recovery gives up"), { target: { value: "off" } });
 
     // Other required fields are blank in this fixture; submit bypassing browser validation.
     fireEvent.submit(container.querySelector("form")!);
@@ -91,7 +86,6 @@ describe("ApplicationForm recovery section", () => {
       max_restart_attempts: 2,
       restart_cooldown_seconds: 10,
       replace_failed_instances: true,
-      rollback: "off",
     });
   });
 });

@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { ApprovalNotice } from "@/components/ApprovalNotice";
-import { isApprovalPending, type ApprovalRequiredBody } from "@/lib/approvals";
 import { useHasPermission } from "@/components/CurrentUserProvider";
 import type { DeploymentDetail } from "@/lib/types";
 
@@ -27,7 +25,6 @@ export function ScalePanel({
   const [deploymentId, setDeploymentId] = useState<string | null>(null);
   const [detail, setDetail] = useState<DeploymentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [approval, setApproval] = useState<ApprovalRequiredBody | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -54,7 +51,6 @@ export function ScalePanel({
     setScaling(true);
     setConfirming(false);
     setError(null);
-    setApproval(null);
     const response = await apiFetch(`/applications/${applicationId}/scale`, {
       method: "POST",
       body: JSON.stringify({ desired_replicas: target }),
@@ -66,10 +62,6 @@ export function ScalePanel({
       return;
     }
     const body = await response.json();
-    if (isApprovalPending(body)) {
-      setApproval(body);
-      return;
-    }
     setDeploymentId(body.deployment_id);
     startPolling(body.deployment_id);
   }
@@ -142,7 +134,6 @@ export function ScalePanel({
         </div>
       )}
 
-      {approval && <ApprovalNotice body={approval} />}
 
       {error && (
         <div className="healer-error" style={{ marginTop: 12 }}>

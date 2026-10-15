@@ -30,9 +30,11 @@ import {
   RocketIcon,
   StackIcon,
 } from "@radix-ui/react-icons";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { CommandPalette } from "@/components/CommandPalette";
 import { Logo } from "@/components/Logo";
 import { LogoutButton } from "@/components/LogoutButton";
-import { PendingApprovalsBadge } from "@/components/PendingApprovalsBadge";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { NAV_ITEMS } from "@/lib/nav";
 import { hasPermission } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/types";
@@ -63,6 +65,22 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// The navigation is grouped the way an admin console is: what you run, how it
+// is doing, and who may do what. A group with no visible items is dropped, so a
+// Viewer never sees an empty "Administration" heading.
+const NAV_GROUPS: { label: string; hrefs: string[] }[] = [
+  { label: "Platform", hrefs: ["/", "/servers", "/applications", "/deployments"] },
+  { label: "Operate", hrefs: ["/health", "/reports", "/certificates"] },
+  { label: "Administration", hrefs: ["/audit-log", "/users", "/db", "/settings"] },
+];
+
+function visibleItems(user: CurrentUser) {
+  return [
+    OVERVIEW_ITEM,
+    ...NAV_ITEMS.filter((item) => !item.permission || hasPermission(user.roles, item.permission)),
+  ];
+}
+
 function NavList({
   user,
   onNavigate,
@@ -73,47 +91,58 @@ function NavList({
   collapsed?: boolean;
 }) {
   const pathname = usePathname();
-  const items = [
-    OVERVIEW_ITEM,
-    ...NAV_ITEMS.filter((item) => !item.permission || hasPermission(user.roles, item.permission)),
-  ];
+  const items = visibleItems(user);
+  const groups = NAV_GROUPS.map((group) => ({
+    label: group.label,
+    items: group.hrefs
+      .map((href) => items.find((item) => item.href === href))
+      .filter((item): item is (typeof items)[number] => item !== undefined),
+  })).filter((group) => group.items.length > 0);
 
   return (
-    <Flex direction="column" gap="1" aria-label="Main navigation" asChild>
-      <nav>
-        {items.map((item) => {
-          const active = isActive(pathname ?? "", item.href);
-          const Icon = NAV_ICONS[item.href] ?? DashboardIcon;
-          // Collapsed: the tooltip carries the name itself, since the label
-          // text is hidden. Expanded: the label is already visible, so the
-          // tooltip instead adds the longer description on hover.
-          const tooltipContent = collapsed ? item.label : item.description;
-          return (
-            <Tooltip key={item.href} content={tooltipContent} side="right" delayDuration={400}>
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                className="healer-rail-link"
-                data-active={active || undefined}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon width={16} height={16} />
-                {!collapsed && (
-                  <Text
-                    size="2"
-                    weight={active ? "bold" : "medium"}
-                    className="healer-rail-link-label"
+    <nav aria-label="Main navigation">
+      {groups.map((group, index) => (
+        <div key={group.label} className="healer-nav-group">
+          {collapsed ? (
+            index > 0 && <div className="healer-nav-group-divider" role="presentation" />
+          ) : (
+            <p className="healer-nav-group-label">{group.label}</p>
+          )}
+          <Flex direction="column" gap="1">
+            {group.items.map((item) => {
+              const active = isActive(pathname ?? "", item.href);
+              const Icon = NAV_ICONS[item.href] ?? DashboardIcon;
+              // Collapsed: the tooltip carries the name itself, since the label
+              // text is hidden. Expanded: the label is already visible, so the
+              // tooltip instead adds the longer description on hover.
+              const tooltipContent = collapsed ? item.label : item.description;
+              return (
+                <Tooltip key={item.href} content={tooltipContent} side="right" delayDuration={400}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    className="healer-rail-link"
+                    data-active={active || undefined}
+                    aria-current={active ? "page" : undefined}
                   >
-                    {item.label}
-                  </Text>
-                )}
-                {item.href === "/approvals" && <PendingApprovalsBadge />}
-              </Link>
-            </Tooltip>
-          );
-        })}
-      </nav>
-    </Flex>
+                    <Icon width={16} height={16} />
+                    {!collapsed && (
+                      <Text
+                        size="2"
+                        weight={active ? "bold" : "regular"}
+                        className="healer-rail-link-label"
+                      >
+                        {item.label}
+                      </Text>
+                    )}
+                  </Link>
+                </Tooltip>
+              );
+            })}
+          </Flex>
+        </div>
+      ))}
+    </nav>
   );
 }
 
@@ -158,10 +187,10 @@ function UserCard({ user, collapsed }: { user: CurrentUser; collapsed?: boolean 
   );
 }
 
-/** The Healer app shell: a persistent icon-accented rail on md+ viewports,
- * collapsing to a sticky top bar with a slide-in Radix Dialog drawer below
- * that — one structure, two responsive presentations, rather than the same
- * nav simply reflowing horizontally at the old single breakpoint.
+/** The Healer app shell: a command bar across the top (brand, page search,
+ * theme, account), a grouped navigation rail on md+ viewports, and the page
+ * canvas. Below 1024px the rail becomes a slide-in Radix Dialog drawer opened
+ * from the command bar — one structure, two responsive presentations.
  */
 const RAIL_COLLAPSE_KEY = "healer.rail.collapsed";
 
@@ -189,91 +218,110 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
     });
   }
 
+  const initial = user.username.charAt(0).toUpperCase();
+
   return (
     <div className="healer-shell">
-      <Box className="healer-rail" data-collapsed={collapsed || undefined} asChild>
-        <aside aria-label="Sidebar">
-          <Flex direction="column" style={{ height: "100%" }}>
-            <Flex align="center" justify="between" className="healer-brand-block">
-              {!collapsed ? (
-                <Box>
-                  <Logo iconSize={24} />
-                  <Text as="div" size="1" color="gray" mt="1">
-                    V1 — deployment &amp; app management
-                  </Text>
-                </Box>
-              ) : (
-                <Logo iconOnly iconSize={24} />
-              )}
-              <Tooltip content={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="right">
-                <IconButton
-                  variant="ghost"
-                  color="gray"
-                  size="1"
-                  onClick={toggleCollapsed}
-                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                  {collapsed ? (
-                    <DoubleArrowRightIcon width={14} height={14} />
-                  ) : (
-                    <DoubleArrowLeftIcon width={14} height={14} />
-                  )}
-                </IconButton>
-              </Tooltip>
-            </Flex>
-            <ScrollArea type="auto" scrollbars="vertical" style={{ flex: 1 }}>
-              <Box px="2" py="2">
-                <NavList user={user} collapsed={collapsed} />
-              </Box>
-            </ScrollArea>
-            <Box className="healer-rail-footer">
-              <UserCard user={user} collapsed={collapsed} />
-            </Box>
-          </Flex>
-        </aside>
-      </Box>
-
-      <Flex direction="column" className="healer-content-column">
-        <Flex asChild align="center" justify="between" className="healer-topbar">
-          <header>
-            <Flex align="center" gap="2">
-              <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
-                <Dialog.Trigger>
-                  <IconButton
-                    variant="soft"
-                    color="gray"
-                    className="healer-hamburger"
-                    aria-label="Open navigation menu"
-                  >
-                    <HamburgerMenuIcon width="18" height="18" />
+      <Flex asChild align="center" className="healer-commandbar">
+        <header>
+          <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
+            <Dialog.Trigger>
+              <button
+                type="button"
+                className="healer-commandbar-icon healer-hamburger"
+                aria-label="Open navigation menu"
+              >
+                <HamburgerMenuIcon width="18" height="18" />
+              </button>
+            </Dialog.Trigger>
+            <Dialog.Content className="healer-drawer" aria-describedby={undefined}>
+              <Flex justify="between" align="center" mb="4">
+                <Dialog.Title size="4" mb="0">
+                  <Logo iconSize={22} />
+                </Dialog.Title>
+                <Dialog.Close>
+                  <IconButton variant="soft" color="gray" aria-label="Close navigation menu">
+                    <Cross1Icon />
                   </IconButton>
-                </Dialog.Trigger>
-                <Dialog.Content className="healer-drawer" aria-describedby={undefined}>
-                  <Flex justify="between" align="center" mb="4">
-                    <Dialog.Title size="4" mb="0">
-                      <Logo iconSize={22} />
-                    </Dialog.Title>
-                    <Dialog.Close>
-                      <IconButton variant="soft" color="gray" aria-label="Close navigation menu">
-                        <Cross1Icon />
-                      </IconButton>
-                    </Dialog.Close>
-                  </Flex>
-                  <NavList user={user} onNavigate={() => setDrawerOpen(false)} />
-                  <Box mt="5">
-                    <UserCard user={user} />
-                  </Box>
-                </Dialog.Content>
-              </Dialog.Root>
-              <Logo iconSize={22} />
-            </Flex>
-          </header>
-        </Flex>
+                </Dialog.Close>
+              </Flex>
+              <ScrollArea type="auto" scrollbars="vertical" style={{ flex: 1 }}>
+                <NavList user={user} onNavigate={() => setDrawerOpen(false)} />
+              </ScrollArea>
+              <Box mt="4">
+                <UserCard user={user} />
+              </Box>
+            </Dialog.Content>
+          </Dialog.Root>
 
-        <main id="main-content" className="healer-main">
-          {children}
-        </main>
+          <Link href="/" className="healer-commandbar-brand" aria-label="Healer home">
+            <Logo iconSize={26} />
+            <span className="healer-commandbar-divider" aria-hidden="true" />
+            <span className="healer-commandbar-product">Console</span>
+          </Link>
+
+          <CommandPalette
+            items={visibleItems(user).map(({ href, label, description }) => ({
+              href,
+              label,
+              description,
+            }))}
+          />
+
+          <div className="healer-commandbar-actions">
+            <ThemeToggle />
+            <Tooltip content={user.username}>
+              <span className="healer-commandbar-avatar" aria-hidden="true">
+                {initial}
+              </span>
+            </Tooltip>
+          </div>
+        </header>
       </Flex>
+
+      <div className="healer-body">
+        <Box className="healer-rail" data-collapsed={collapsed || undefined} asChild>
+          <aside aria-label="Sidebar">
+            <Flex direction="column" style={{ height: "100%" }}>
+              <Flex align="center" justify="between" className="healer-brand-block">
+                {!collapsed && (
+                  <span className="healer-rail-caption">V1 — deployment &amp; app management</span>
+                )}
+                <Tooltip content={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="right">
+                  <IconButton
+                    variant="ghost"
+                    color="gray"
+                    size="1"
+                    onClick={toggleCollapsed}
+                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  >
+                    {collapsed ? (
+                      <DoubleArrowRightIcon width={14} height={14} />
+                    ) : (
+                      <DoubleArrowLeftIcon width={14} height={14} />
+                    )}
+                  </IconButton>
+                </Tooltip>
+              </Flex>
+              <ScrollArea type="auto" scrollbars="vertical" style={{ flex: 1 }}>
+                <Box px="2" pb="2">
+                  <NavList user={user} collapsed={collapsed} />
+                </Box>
+              </ScrollArea>
+              <Box className="healer-rail-footer">
+                <UserCard user={user} collapsed={collapsed} />
+              </Box>
+            </Flex>
+          </aside>
+        </Box>
+
+        <div className="healer-content-column">
+          <main id="main-content" className="healer-main">
+            <Breadcrumbs />
+            {children}
+          </main>
+        </div>
+      </div>
     </div>
   );
 }

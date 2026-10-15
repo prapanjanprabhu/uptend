@@ -24,7 +24,7 @@ test.describe("platform basics", () => {
 
   test("protected endpoints refuse anonymous callers", async () => {
     const ctx = await pwRequest.newContext({ baseURL: API });
-    for (const url of ["/servers", "/applications", "/users", "/deployments", "/audit-log", "/incidents", "/approvals", "/reports/summary"]) {
+    for (const url of ["/servers", "/applications", "/users", "/deployments", "/audit-log", "/reports/summary"]) {
       const res = await ctx.get(url);
       expect([401, 403], `${url} -> ${res.status()}`).toContain(res.status());
     }

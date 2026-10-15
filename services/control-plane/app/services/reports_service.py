@@ -1,7 +1,7 @@
 """Operations reports — see docs/operations-reports.md.
 
-Everything here is read from data Healer already records: incidents, deployments,
-health-check results, server metrics and approvals. Raw health results and
+Everything here is read from data Healer already records: deployments,
+health-check results and server metrics. Raw health results and
 metrics are pruned after days, so a daily roll-up keeps the history that uptime
 and capacity trends need. Availability is "the share of health checks that
 passed" — a measurement of what Healer could see, not of what users experienced.
@@ -16,11 +16,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models.application import Application, Instance
-from app.db.models.approval import ApprovalRequest
 from app.db.models.deployment import Deployment
 from app.db.models.enums import DeploymentStatus, InstanceStatus
 from app.db.models.health import HealthCheck, HealthCheckResult
-from app.db.models.incident import Incident
 from app.db.models.metrics import MetricsSnapshot
 from app.db.models.rollups import HealthDaily, MetricsDaily
 from app.db.models.server import Server
@@ -208,36 +206,7 @@ def _pct(part: int, whole: int) -> float | None:
     return round(100.0 * part / whole, 2) if whole else None
 
 
-# --- incidents, deployments, approvals -----------------------------------------------
-
-
-def incident_stats(session: Session, days: int, application_id: uuid.UUID | None = None) -> dict:
-    start, end = _window(days)
-    query = select(Incident).where(Incident.opened_at >= start)
-    if application_id:
-        query = query.where(Incident.application_id == application_id)
-    incidents = session.scalars(query).all()
-    resolved = [i for i in incidents if i.resolved_at is not None]
-    durations = [(i.resolved_at - i.opened_at).total_seconds() for i in resolved]
-    auto = [i for i in resolved if i.auto_recovered]
-    by_severity = {"info": 0, "warning": 0, "critical": 0}
-    for incident in incidents:
-        by_severity[incident.severity] = by_severity.get(incident.severity, 0) + 1
-    return {
-        "total": len(incidents),
-        "open": sum(1 for i in incidents if i.status != "resolved"),
-        "by_severity": by_severity,
-        "resolved": len(resolved),
-        "auto_recovered": len(auto),
-        "auto_recovery_rate_pct": _pct(len(auto), len(resolved)),
-        "mttr_seconds": round(mean(durations)) if durations else None,
-        "longest_seconds": round(max(durations)) if durations else None,
-        # Mean time between failures: how long, on average, between one incident
-        # opening and the next, across the whole window.
-        "mtbf_seconds": round((end - start).total_seconds() / len(incidents))
-        if incidents
-        else None,
-    }
+# --- deployments -----------------------------------------------
 
 
 def deployment_stats(session: Session, days: int, application_id: uuid.UUID | None = None) -> dict:
@@ -266,27 +235,6 @@ def deployment_stats(session: Session, days: int, application_id: uuid.UUID | No
     }
 
 
-def approval_stats(session: Session, days: int) -> dict:
-    start, _ = _window(days)
-    requests = session.scalars(
-        select(ApprovalRequest).where(ApprovalRequest.requested_at >= start)
-    ).all()
-    decided = [
-        r
-        for r in requests
-        if r.decided_at is not None and r.status in ("approved", "failed", "rejected")
-    ]
-    waits = [(r.decided_at - r.requested_at).total_seconds() for r in decided]
-    counts: dict[str, int] = {}
-    for request in requests:
-        counts[request.status] = counts.get(request.status, 0) + 1
-    return {
-        "total": len(requests),
-        "by_status": counts,
-        "avg_wait_seconds": round(mean(waits)) if waits else None,
-    }
-
-
 # --- summary ---------------------------------------------------------------------------
 
 
@@ -295,7 +243,6 @@ def summary(session: Session, days: int) -> dict:
     avail = availability(session, days)
     applications = []
     for application in session.scalars(select(Application).order_by(Application.name)).all():
-        incidents = incident_stats(session, days, application.id)
         deployments = deployment_stats(session, days, application.id)
         a = avail.get(application.id, {})
         applications.append(
@@ -305,9 +252,6 @@ def summary(session: Session, days: int) -> dict:
                 "availability_pct": a.get("availability_pct"),
                 "checks": a.get("checks", 0),
                 "avg_response_ms": a.get("avg_response_ms"),
-                "incidents": incidents["total"],
-                "open_incidents": incidents["open"],
-                "mttr_seconds": incidents["mttr_seconds"],
                 "deployments": deployments["total"],
                 "failed_deployments": deployments["failed"],
             }
@@ -316,9 +260,7 @@ def summary(session: Session, days: int) -> dict:
     return {
         "period": {"days": days, "from": start.isoformat(), "to": end.isoformat()},
         "overall_availability_pct": round(mean(totals), 2) if totals else None,
-        "incidents": incident_stats(session, days),
         "deployments": deployment_stats(session, days),
-        "approvals": approval_stats(session, days),
         "applications": applications,
     }
 
@@ -479,46 +421,3 @@ def set_server_cost(
     server.cost_currency = currency.upper()
     session.flush()
     return server
-
-
-# --- digest ---------------------------------------------------------------------------------
-
-
-def _human(seconds: int | None) -> str:
-    if seconds is None:
-        return "n/a"
-    if seconds < 90:
-        return f"{seconds}s"
-    if seconds < 5400:
-        return f"{round(seconds / 60)} min"
-    return f"{seconds / 3600:.1f} h"
-
-
-def digest_text(session: Session, days: int) -> tuple[str, str]:
-    data = summary(session, days)
-    inc, dep = data["incidents"], data["deployments"]
-    overall = data["overall_availability_pct"]
-    overall_text = f"{overall}%" if overall is not None else "n/a"
-    lines = [
-        f"Healer operations summary — last {days} days",
-        "",
-        f"Availability (health checks passed): {overall_text}",
-        f"Incidents: {inc['total']} ({inc['open']} still open, {inc['auto_recovered']} fixed "
-        f"automatically). Average time to recover: {_human(inc['mttr_seconds'])}.",
-        f"Deployments: {dep['total']} ({dep['failed']} failed).",
-    ]
-    worst = [a for a in data["applications"] if a["availability_pct"] is not None]
-    worst.sort(key=lambda a: a["availability_pct"])
-    if worst:
-        lines.append("")
-        lines.append("Lowest availability:")
-        lines += [
-            f"  {a['name']}: {a['availability_pct']}%  ({a['incidents']} incidents)"
-            for a in worst[:3]
-        ]
-    pending = session.scalar(
-        select(func.count()).select_from(ApprovalRequest).where(ApprovalRequest.status == "pending")
-    )
-    if pending:
-        lines += ["", f"{pending} approval request(s) are waiting for a decision."]
-    return f"Healer operations summary ({days} days)", "\n".join(lines)

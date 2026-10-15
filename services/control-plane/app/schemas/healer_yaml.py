@@ -106,17 +106,13 @@ class HealthConfig(BaseModel):
 
 class RecoveryConfig(BaseModel):
     """What the platform does on its own when an instance stops being healthy,
-    in order: restart it, replace it on a new port, and — only if you opt in —
-    propose rolling back to the previous release for a person to approve.
+    in order: restart it, then replace it on a new port.
     See docs/self-healing.md.
     """
 
     max_restart_attempts: int = Field(default=3, ge=0, le=10)
     restart_cooldown_seconds: int = Field(default=30, ge=0, le=3600)
     replace_failed_instances: bool = True
-    # "propose" files a rollback approval request when recovery has given up;
-    # a rollback never runs without a person approving it.
-    rollback: Literal["off", "propose"] = "off"
 
 
 class PortRangeConfig(BaseModel):

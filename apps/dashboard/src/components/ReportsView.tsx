@@ -140,11 +140,11 @@ function Stat({
 
 // --- Overview -------------------------------------------------------------
 
-type SortKey = "name" | "availability_pct" | "incidents" | "mttr_seconds" | "failed_deployments";
+type SortKey = "name" | "availability_pct" | "failed_deployments";
 
 function Overview({ summary }: { summary: ReportSummary }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "name", dir: 1 });
-  const { incidents: inc, deployments: dep, approvals: apr } = summary;
+  const { deployments: dep } = summary;
 
   const rows = useMemo(() => {
     const list = [...summary.applications];
@@ -193,29 +193,9 @@ function Overview({ summary }: { summary: ReportSummary }) {
           note="Share of health checks that passed"
         />
         <Stat
-          label="Incidents"
-          value={String(inc.total)}
-          note={`${inc.open} open · ${inc.by_severity.critical} critical`}
-        />
-        <Stat
-          label="Avg time to recover"
-          value={formatDurationShort(inc.mttr_seconds)}
-          note={`Longest ${formatDurationShort(inc.longest_seconds)}`}
-        />
-        <Stat
-          label="Auto-recovery rate"
-          value={formatPct(inc.auto_recovery_rate_pct, 0)}
-          note={`${inc.auto_recovered} of ${inc.resolved} resolved`}
-        />
-        <Stat
           label="Deployments"
           value={String(dep.total)}
           note={`${formatPct(dep.failure_rate_pct, 1)} failed · avg ${formatDurationShort(dep.avg_duration_seconds)}`}
-        />
-        <Stat
-          label="Approval wait"
-          value={formatDurationShort(apr.avg_wait_seconds)}
-          note={`${apr.total} requests`}
         />
       </div>
 
@@ -240,14 +220,12 @@ function Overview({ summary }: { summary: ReportSummary }) {
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <caption className="healer-visually-hidden">
-                Per-application availability, incidents and deployments
+                Per-application availability and deployments
               </caption>
               <thead>
                 <tr>
                   {header("name", "Application")}
                   {header("availability_pct", "Availability")}
-                  {header("incidents", "Incidents", true)}
-                  {header("mttr_seconds", "Avg recovery", true)}
                   {header("failed_deployments", "Failed deploys", true)}
                 </tr>
               </thead>
@@ -281,11 +259,6 @@ function ApplicationRow({ app }: { app: ApplicationReport }) {
           )}
         </div>
       </td>
-      <td className={styles.num}>
-        {app.incidents}
-        {app.open_incidents > 0 ? ` (${app.open_incidents} open)` : ""}
-      </td>
-      <td className={styles.num}>{formatDurationShort(app.mttr_seconds)}</td>
       <td className={styles.num}>
         {app.failed_deployments} / {app.deployments}
       </td>

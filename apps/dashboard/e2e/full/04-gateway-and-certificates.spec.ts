@@ -117,7 +117,7 @@ test("an instance that crashes is routed around: the domain keeps answering from
     ports: { start: 9180, end: 9184 },
     replicas: { min: 1, max: 2 },
     health: { interval_seconds: 2, timeout_seconds: 2 },
-    recovery: { max_restart_attempts: 0, restart_cooldown_seconds: 0, replace_failed_instances: false, rollback: "off" },
+    recovery: { max_restart_attempts: 0, restart_cooldown_seconds: 0, replace_failed_instances: false },
   });
   const up = await api.json(await api.postWhenIdle(`/applications/${app.id}/scale`, { desired_replicas: 2 }), 202);
   await waitFor(async () => terminal(await api.json(await api.get(`/deployments/${up.deployment_id}`))) || null);

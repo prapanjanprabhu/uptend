@@ -1,4 +1,4 @@
-// Types and helpers for two-step sign-in, API tokens and audit integrity.
+// Types and helpers for two-step sign-in and audit integrity.
 
 export interface LoginOut {
   id: string | null;
@@ -18,22 +18,6 @@ export interface MfaStatus {
 export interface MfaSetup {
   secret: string;
   otpauth_uri: string;
-}
-
-export interface ApiToken {
-  id: string;
-  name: string;
-  prefix: string;
-  scopes: string[];
-  owner_username: string | null;
-  created_at: string;
-  expires_at: string | null;
-  last_used_at: string | null;
-  revoked_at: string | null;
-}
-
-export interface CreatedApiToken extends ApiToken {
-  token: string;
 }
 
 export interface AuditVerifyResult {

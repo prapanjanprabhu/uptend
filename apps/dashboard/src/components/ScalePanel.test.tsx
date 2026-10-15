@@ -77,31 +77,3 @@ describe("ScalePanel", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
-
-describe("ScalePanel approval gating", () => {
-  it("shows the approval notice when scaling needs approval", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 202,
-      json: async () => ({
-        approval_required: true,
-        approval_id: "appr-2",
-        message: "Scaling shop to 3 needs approval.",
-      }),
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    renderWithRole("Operator");
-    fireEvent.click(screen.getByLabelText(/increase desired replica count/i));
-    fireEvent.click(screen.getByRole("button", { name: /change to 3/i }));
-    fireEvent.click(screen.getByRole("button", { name: /^confirm$/i }));
-
-    expect(await screen.findByText(/waiting for approval/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /view request/i })).toHaveAttribute(
-      "href",
-      "/approvals?id=appr-2",
-    );
-    expect(screen.queryByText(/Scale operation/)).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-});

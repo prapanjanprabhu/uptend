@@ -112,7 +112,7 @@ export function appConfig(serverId: string, over: Record<string, any> = {}) {
     },
     linux: null,
     health: { path: "/", interval_seconds: 10, timeout_seconds: 5, healthy_threshold: 1, unhealthy_threshold: 2, ...(over.health ?? {}) },
-    recovery: over.recovery ?? { max_restart_attempts: 3, restart_cooldown_seconds: 0, replace_failed_instances: true, rollback: "off" },
+    recovery: over.recovery ?? { max_restart_attempts: 3, restart_cooldown_seconds: 0, replace_failed_instances: true },
     ports: over.ports ?? ports(0, 6),
     replicas: over.replicas ?? { min: 1, max: Math.min(4, (over.ports ?? ports(0, 6)).end - (over.ports ?? ports(0, 6)).start + 1) },
     domain: {
@@ -160,11 +160,6 @@ export async function createAndDeploy(api: Api, serverId: string, over: Record<s
   return { app, instance: instances[0] };
 }
 
-export async function incidentsFor(api: Api, appId: string) {
-  const res = await api.json(await api.get(`/incidents?application_id=${appId}`));
-  return (res.items ?? res) as any[];
-}
-
 // ---- two-step sign-in helpers (RFC 6238 TOTP, SHA-1, 6 digits, 30 s) ----
 function b32decode(s: string): Buffer {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -182,17 +177,20 @@ export function totp(secret: string, stepOffset = 0): string {
   return (((h.readUInt32BE(o) & 0x7fffffff) % 1000000)).toString().padStart(6, "0");
 }
 
-/** Crashes a fresh app on purpose and returns the critical incident it raises. */
-export async function makeIncident(api: Api, serverId: string, name: string, ports: { start: number; end: number }) {
+/** Crashes a fresh app on purpose and waits until recovery has given up on its instance. */
+export async function makeFailedApp(api: Api, serverId: string, name: string, ports: { start: number; end: number }) {
   const { app, instance } = await createAndDeploy(api, serverId, {
     name,
     ports,
     health: { interval_seconds: 2, timeout_seconds: 2 },
-    recovery: { max_restart_attempts: 0, restart_cooldown_seconds: 0, replace_failed_instances: false, rollback: "off" },
+    recovery: { max_restart_attempts: 0, restart_cooldown_seconds: 0, replace_failed_instances: false },
   });
   instanceControl("poison", instance.port);
-  const incident = await waitFor(async () => (await incidentsFor(api, app.id))[0], 90_000);
-  return { app, instance, incident };
+  await waitFor(async () => {
+    const entries = await api.json(await api.get("/audit-log?action=instance.recovery_failed&limit=200"));
+    return entries.find((e: any) => e.target_id === instance.id) ?? null;
+  }, 90_000);
+  return { app, instance };
 }
 
 export function psql(sql: string): string {

@@ -33,47 +33,6 @@ from app.services import (
 )
 
 
-def _record_incident_for_deployment(
-    session: Session, deployment: Deployment, target: DeploymentStatus
-) -> None:
-    """A failed deployment opens an incident; a successful deploy, blue-green
-    switch or rollback closes the application's open incidents, because the
-    broken release is no longer what is serving.
-    """
-    from app.services import incident_service
-
-    application = session.get(Application, deployment.application_id)
-    if application is None:
-        return
-    if target == DeploymentStatus.FAILED:
-        incident, _ = incident_service.open_incident(
-            session,
-            application,
-            kind="deployment_failed",
-            title=f"{application.name}: {deployment.kind} failed",
-            severity="warning",
-            summary=deployment.failure_reason,
-        )
-        incident_service.add_event(
-            session,
-            incident,
-            "deployment_failed",
-            f"{deployment.kind} {deployment.id} failed",
-            detail={"deployment_id": str(deployment.id), "kind": deployment.kind},
-        )
-    elif target == DeploymentStatus.SUCCEEDED and deployment.kind in (
-        "deploy",
-        "blue_green",
-        "rollback",
-    ):
-        incident_service.resolve_open_for_application(
-            session,
-            application.id,
-            "redeployed",
-            f"A successful {deployment.kind} ({deployment.id}) replaced the affected release",
-        )
-
-
 def transition_deployment(
     session: Session,
     deployment: Deployment,
@@ -90,7 +49,6 @@ def transition_deployment(
     repo = DeploymentRepository(session)
     previous = deployment.status
     repo.transition(deployment, target)
-    _record_incident_for_deployment(session, deployment, target)
     session.add(
         AuditLog(
             actor_id=actor_id,

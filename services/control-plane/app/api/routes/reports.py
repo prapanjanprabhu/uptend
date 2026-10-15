@@ -26,7 +26,7 @@ def summary(
     db: Session = Depends(get_db),
     _user: CurrentUser = Depends(require_permission("view")),
 ) -> dict:
-    """Uptime, incidents, deployment failures and approvals for the last `days`."""
+    """Uptime and deployment failures for the last `days`."""
     return reports_service.summary(db, days)
 
 

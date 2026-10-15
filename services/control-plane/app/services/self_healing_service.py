@@ -25,7 +25,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models.application import Application, Instance, Release
-from app.db.models.approval import APPROVAL_PENDING, ApprovalRequest
 from app.db.models.enums import AgentCommandType, AgentStatus, InstanceStatus
 from app.db.models.health import HealthCheck
 from app.db.models.notification import Notification
@@ -34,13 +33,10 @@ from app.repositories.agent_repository import AgentRepository
 from app.repositories.instance_repository import InstanceRepository
 from app.services import (
     application_service,
-    approval_service,
     audit_service,
     command_service,
     gateway_service,
     health_check_service,
-    incident_service,
-    release_service,
 )
 from app.services.deployment_service import (
     DeploymentSetupError,
@@ -90,78 +86,6 @@ def _give_up(
     session.commit()
     _log_audit(session, "instance.recovery_failed", instance, {"reason": reason})
     _notify_administrators(session, application, instance, reason)
-    incident = incident_service.open_incident_for_instance(
-        session, application, instance, reason=reason
-    )
-    incident_service.escalate(
-        session, incident, "critical", f"Automatic recovery gave up: {reason}"
-    )
-    session.commit()
-    if health_check is not None and health_check.rollback_mode == "propose":
-        _propose_rollback(session, application, instance, incident, reason)
-
-
-def _propose_rollback(
-    session: Session,
-    application: Application,
-    instance: Instance,
-    incident,
-    reason: str,
-) -> None:
-    """Last rung of the playbook: ask a person to roll back to the previous
-    release. Never rolls back by itself — a release switch changes what every
-    user sees, so it waits for approval."""
-    already_waiting = session.scalars(
-        select(ApprovalRequest).where(
-            ApprovalRequest.application_id == application.id,
-            ApprovalRequest.action == "rollback",
-            ApprovalRequest.status == APPROVAL_PENDING,
-        )
-    ).first()
-    if already_waiting is not None:
-        return
-    target = release_service.find_rollback_target(session, application, instance.release_id)
-    if target is None:
-        incident_service.add_event(
-            session,
-            incident,
-            "rollback_unavailable",
-            "No earlier release is available to roll back to",
-        )
-        session.commit()
-        return
-    approval_service.propose(
-        session,
-        action="rollback",
-        application=application,
-        payload={"release_id": str(target.id)},
-        origin="self_healing",
-        reason=(
-            f"Automatic recovery gave up ({reason}). Release {target.ref} was the last "
-            "one that built successfully."
-        ),
-        incident_id=incident.id,
-    )
-    session.commit()
-
-
-def _incident_event(
-    session: Session, application: Application, instance: Instance, event_type: str, message: str
-) -> None:
-    incident = incident_service.open_incident_for_instance(
-        session, application, instance, reason="The instance failed its health checks."
-    )
-    incident_service.add_event(session, incident, event_type, message)
-    session.commit()
-
-
-def _resolve_incident(
-    session: Session, application: Application, instance: Instance, resolution: str, message: str
-) -> None:
-    incident = incident_service.find_open_for_instance(session, instance)
-    if incident is not None:
-        incident_service.resolve(session, incident, resolution, message=message)
-        session.commit()
 
 
 async def handle_unhealthy_instance(
@@ -178,16 +102,6 @@ async def handle_unhealthy_instance(
     #    filter, so transitioning the status *is* the removal.
     if instance.status == InstanceStatus.RUNNING:
         InstanceRepository(session).transition(instance, InstanceStatus.UNHEALTHY)
-        session.commit()
-        incident = incident_service.open_incident_for_instance(
-            session,
-            application,
-            instance,
-            reason="The instance failed its health checks and was taken out of routing.",
-        )
-        incident_service.add_event(
-            session, incident, "removed_from_routing", "Instance taken out of routing"
-        )
         session.commit()
     _log_audit(session, "instance.removed_unhealthy", instance, {})
     if config.domain is not None:
@@ -221,13 +135,6 @@ async def handle_unhealthy_instance(
     _log_audit(
         session, "instance.restart_attempted", instance, {"attempt": instance.healing_attempts}
     )
-    _incident_event(
-        session,
-        application,
-        instance,
-        "restart_attempted",
-        f"Restart attempt {instance.healing_attempts} of {health_check.max_restart_attempts}",
-    )
 
     restarted = await _restart(session, agent, release, instance, config)
     healthy = False
@@ -246,13 +153,6 @@ async def handle_unhealthy_instance(
         instance.failure_reason = None
         session.commit()
         _log_audit(session, "instance.recovered", instance, {"attempt": instance.healing_attempts})
-        _resolve_incident(
-            session,
-            application,
-            instance,
-            "auto_recovered",
-            f"Restarted and verified healthy on attempt {instance.healing_attempts}",
-        )
         if config.domain is not None:
             await gateway_service.sync_gateway(session, application)
         return
@@ -261,13 +161,6 @@ async def handle_unhealthy_instance(
     InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
     session.commit()
     _log_audit(session, "instance.restart_failed", instance, {"attempt": instance.healing_attempts})
-    _incident_event(
-        session,
-        application,
-        instance,
-        "restart_failed",
-        f"Restart attempt {instance.healing_attempts} did not restore a healthy instance",
-    )
 
     if not health_check.replace_enabled:
         _give_up(
@@ -351,19 +244,6 @@ async def _replace(
     replacement.deployment_id = failed_instance.deployment_id
     InstanceRepository(session).transition(replacement, InstanceStatus.STARTING)
     session.commit()
-    # The incident follows the lineage: it now tracks the replacement.
-    incident = incident_service.find_open_for_instance(session, failed_instance)
-    if incident is not None:
-        incident.instance_id = replacement.id
-        incident.fingerprint = f"instance_unhealthy:{replacement.id}"
-        incident_service.add_event(
-            session,
-            incident,
-            "replaced",
-            f"Starting a replacement instance on port {replacement.port}",
-            detail={"replacement_instance_id": str(replacement.id), "port": replacement.port},
-        )
-        session.commit()
     _log_audit(
         session,
         "instance.replaced",
@@ -420,12 +300,5 @@ async def _replace(
     InstanceRepository(session).transition(replacement, InstanceStatus.RUNNING)
     session.commit()
     _log_audit(session, "instance.recovered", replacement, {"via": "replacement"})
-    _resolve_incident(
-        session,
-        application,
-        replacement,
-        "replaced",
-        f"Replacement instance on port {replacement.port} is healthy",
-    )
     if config.domain is not None:
         await gateway_service.sync_gateway(session, application)

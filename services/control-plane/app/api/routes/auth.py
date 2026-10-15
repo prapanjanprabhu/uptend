@@ -4,7 +4,7 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUser, get_current_user, get_session_user, verify_csrf
+from app.api.deps import CurrentUser, get_current_user, verify_csrf
 from app.core.config import settings
 from app.core.cookies import ACCESS_COOKIE_NAME, CSRF_COOKIE_NAME, REFRESH_COOKIE_NAME
 from app.core.security import (
@@ -255,7 +255,7 @@ def me(
 def change_password(
     payload: ChangePasswordRequest,
     response: Response,
-    current_user: CurrentUser = Depends(get_session_user),
+    current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
     """Self-service password change — any authenticated user, their own
@@ -297,7 +297,7 @@ def _session_user_row(db: Session, current_user: CurrentUser) -> User:
 
 @router.get("/mfa/status", response_model=MfaStatusOut)
 def mfa_status(
-    current_user: CurrentUser = Depends(get_session_user), db: Session = Depends(get_db)
+    current_user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)
 ) -> MfaStatusOut:
     user = _session_user_row(db, current_user)
     return MfaStatusOut(
@@ -309,7 +309,7 @@ def mfa_status(
 
 @router.post("/mfa/setup", response_model=MfaSetupOut, dependencies=[Depends(verify_csrf)])
 def mfa_setup(
-    current_user: CurrentUser = Depends(get_session_user), db: Session = Depends(get_db)
+    current_user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)
 ) -> MfaSetupOut:
     """Start enrolment: returns the secret to scan or type into an authenticator app."""
     user = _session_user_row(db, current_user)
@@ -325,7 +325,7 @@ def mfa_setup(
 @router.post("/mfa/enable", response_model=MfaRecoveryCodesOut, dependencies=[Depends(verify_csrf)])
 def mfa_enable(
     payload: MfaCodeRequest,
-    current_user: CurrentUser = Depends(get_session_user),
+    current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MfaRecoveryCodesOut:
     """Finish enrolment with the first code from the app. The recovery codes are shown once."""
@@ -361,7 +361,7 @@ def _check_password_and_code(db: Session, user: User, payload: MfaPasswordCodeRe
 @router.post("/mfa/disable", response_model=MessageResponse, dependencies=[Depends(verify_csrf)])
 def mfa_disable(
     payload: MfaPasswordCodeRequest,
-    current_user: CurrentUser = Depends(get_session_user),
+    current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
     user = _session_user_row(db, current_user)
@@ -391,7 +391,7 @@ def mfa_disable(
 )
 def mfa_regenerate_recovery_codes(
     payload: MfaPasswordCodeRequest,
-    current_user: CurrentUser = Depends(get_session_user),
+    current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MfaRecoveryCodesOut:
     """Replace the recovery codes (the old ones stop working). Shown once."""

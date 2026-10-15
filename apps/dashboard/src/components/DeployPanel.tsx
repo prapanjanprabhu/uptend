@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { ApprovalNotice } from "@/components/ApprovalNotice";
-import { isApprovalPending, type ApprovalRequiredBody } from "@/lib/approvals";
 import { useHasPermission } from "@/components/CurrentUserProvider";
 import type { DeploymentDetail } from "@/lib/types";
 
@@ -16,7 +14,6 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
   const [deploymentId, setDeploymentId] = useState<string | null>(null);
   const [detail, setDetail] = useState<DeploymentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [approval, setApproval] = useState<ApprovalRequiredBody | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -43,7 +40,6 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
     setTriggering(true);
     setConfirming(false);
     setError(null);
-    setApproval(null);
     const response = await apiFetch(`/applications/${applicationId}/deploy`, { method: "POST" });
     setTriggering(false);
     if (!response.ok) {
@@ -52,10 +48,6 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
       return;
     }
     const body = await response.json();
-    if (isApprovalPending(body)) {
-      setApproval(body);
-      return;
-    }
     setDeploymentId(body.deployment_id);
     startPolling(body.deployment_id);
   }
@@ -90,7 +82,6 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
         </div>
       )}
 
-      {approval && <ApprovalNotice body={approval} />}
 
       {error && (
         <div className="healer-error" style={{ marginTop: 12 }}>
