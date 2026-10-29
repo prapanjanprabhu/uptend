@@ -16,6 +16,7 @@ import {
 import { ContinueCard } from "@/components/ContinueCard";
 import { ProductTabs } from "@/components/ProductTabs";
 import { Reveal } from "@/components/Reveal";
+import { WorkflowScroll } from "@/components/WorkflowScroll";
 import { SiteFooter, SiteNav } from "@/components/SiteChrome";
 import s from "@/components/site.module.css";
 import w from "@/components/welcome.module.css";
@@ -59,24 +60,6 @@ const FEATURES = [
     icon: LockClosedIcon,
     title: "Secure by default",
     text: "Role-based access, two-step sign-in, encrypted secrets and a tamper-evident audit log.",
-  },
-];
-
-const STEPS = [
-  {
-    title: "Enroll a server",
-    text: "Register a host and run the one-time command. The agent connects outward, so no inbound ports.",
-    code: "$ healer-agent enroll \\\n    --token ••••-••••",
-  },
-  {
-    title: "Connect your app",
-    text: "Describe it in a small healer.yaml. Healer validates it before anything ships.",
-    code: "name: erp-web\nadapter: linux-docker\nhealth: { path: /health }",
-  },
-  {
-    title: "Deploy and relax",
-    text: "Pick how many instances to run. Healer routes traffic, watches health and heals failures.",
-    code: "✓ release 2.4.1 live\n✓ 3/3 instances healthy",
   },
 ];
 
@@ -292,24 +275,7 @@ export default async function WelcomePage() {
       {/* How it works */}
       <section id="how-it-works" className={w.section}>
         <div className={s.wrap}>
-          <Reveal>
-            <div className={w.head}>
-              <span className={w.kicker}>How it works</span>
-              <h2>From a bare server to a running app in three steps</h2>
-            </div>
-          </Reveal>
-          <div className={w.steps}>
-            {STEPS.map((step, i) => (
-              <Reveal key={step.title} delay={i * 80}>
-                <article className={w.step}>
-                  <span className={w.stepNum}>{i + 1}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                  <pre className={w.snippet}>{step.code}</pre>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <WorkflowScroll />
         </div>
       </section>
 
