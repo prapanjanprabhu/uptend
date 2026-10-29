@@ -33,8 +33,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <Theme
           appearance="light"
-          accentColor="crimson"
-          grayColor="sand"
+          accentColor="blue"
+          grayColor="slate"
           radius="small"
           scaling="100%"
           panelBackground="solid"

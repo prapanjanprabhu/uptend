@@ -88,7 +88,7 @@
   border: 1px solid var(--healer-border);
   border-radius: 16px;
   background: #ffffff;
-  box-shadow: 0 10px 30px rgba(32, 31, 30, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 
 .continue h2 {
@@ -109,7 +109,7 @@
   border: 1px solid var(--healer-border);
   border-radius: 18px;
   background: #ffffff;
-  box-shadow: 0 24px 60px rgba(32, 31, 30, 0.12);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
   overflow: hidden;
 }
 
@@ -391,7 +391,7 @@
 
 .card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px rgba(32, 31, 30, 0.1);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
 }
 
 .cardIcon {
@@ -464,8 +464,8 @@
 
 .terminal {
   border-radius: 16px;
-  background: #1f1a1c;
-  box-shadow: 0 20px 50px rgba(32, 31, 30, 0.2);
+  background: #0f172a;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
   overflow: hidden;
 }
 
@@ -489,12 +489,12 @@
   font-family: var(--font-mono), monospace;
   font-size: 0.8125rem;
   line-height: 1.9;
-  color: #ffd9e1;
+  color: #dbeafe;
   overflow-x: auto;
 }
 
 .dim {
-  color: #b59aa3;
+  color: #94a3b8;
 }
 
 .good {
@@ -544,11 +544,11 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #1f1a1c;
+  background: #0f172a;
   font-family: var(--font-mono), monospace;
   font-size: 0.75rem;
   line-height: 1.7;
-  color: #ffd9e1;
+  color: #dbeafe;
   overflow-x: auto;
 }
 
@@ -711,7 +711,7 @@
   border-radius: 24px;
   text-align: center;
   color: #ffffff;
-  background: linear-gradient(135deg, #7f0f31, #9f1239 55%, #be123c);
+  background: linear-gradient(135deg, #1e3a8a, #1d4ed8 55%, #2563eb);
 }
 
 .cta h2 {

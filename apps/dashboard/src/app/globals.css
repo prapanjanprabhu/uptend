@@ -1,7 +1,7 @@
 /* Healer dashboard design system.
  *
  * An enterprise console in the Microsoft Fluent tradition: calm warm-neutral
- * surfaces, one brand colour used sparingly (Healer crimson), 4–8px radii,
+ * surfaces, one brand colour used sparingly (Healer blue), 4–8px radii,
  * hairline borders with soft elevation, and a clear type scale. One set of
  * semantic tokens; Healer ships a single light theme
  * (<html data-theme="light"> is fixed in app/layout.tsx).
@@ -54,32 +54,32 @@ body {
   color-scheme: light;
 
   /* Surfaces */
-  --healer-bg: #f3f2f1; /* app canvas */
-  --healer-sidebar-bg: #faf9f8; /* navigation rail */
+  --healer-bg: #f4f7fb; /* app canvas */
+  --healer-sidebar-bg: #f8fafc; /* navigation rail */
   --healer-card-bg: #ffffff; /* cards, command bar, tables */
   --healer-surface-raised: #ffffff; /* drawer, dialog, menus */
   --healer-input-bg: #ffffff;
-  --healer-border: #e1dfdd; /* hairline dividers, card outlines */
-  --healer-border-strong: #c8c6c4; /* input and button outlines */
+  --healer-border: #e2e8f0; /* hairline dividers, card outlines */
+  --healer-border-strong: #cbd5e1; /* input and button outlines */
 
   /* Text */
-  --healer-text: #201f1e;
-  --healer-text-secondary: #605e5c;
-  --healer-text-placeholder: #8a8886;
-  --healer-text-disabled: #a19f9d;
+  --healer-text: #0f172a;
+  --healer-text-secondary: #475569;
+  --healer-text-placeholder: #94a3b8;
+  --healer-text-disabled: #b6c0cf;
 
-  /* Brand — Healer crimson. --healer-accent is the solid fill behind white
+  /* Brand — Healer blue. --healer-accent is the solid fill behind white
      text (primary buttons, selected states); --healer-accent-text is the same
      hue tuned for text, icons and links on the page surface. */
-  --healer-accent: #9f1239;
-  --healer-accent-hover: #881337;
-  --healer-accent-pressed: #6f0f2e;
-  --healer-accent-text: #9f1239;
+  --healer-accent: #2563eb;
+  --healer-accent-hover: #1d4ed8;
+  --healer-accent-pressed: #1e40af;
+  --healer-accent-text: #1d4ed8;
   --healer-on-accent: #ffffff;
 
   /* Keyboard focus ring: a separate blue so "you are here" never looks like
      "click me". */
-  --healer-focus: #0f6cbd;
+  --healer-focus: #0ea5e9;
 
   /* Semantic health states. Violet "healing" sits outside the red/amber/green
      set so an auto-remediation in progress is never read as a warning. */
@@ -87,9 +87,9 @@ body {
   --healer-warning: #b45309;
   --healer-healing: #6b4fbb;
   --healer-danger: #c4314b;
-  --healer-offline: #6b6a69;
-  --healer-unknown: #8a8886;
-  --healer-info: #0f6cbd;
+  --healer-offline: #64748b;
+  --healer-unknown: #94a3b8;
+  --healer-info: #0369a1;
 
   /* Solid fill behind white text on destructive buttons (both themes). */
   --healer-danger-solid: #c4314b;
@@ -98,13 +98,13 @@ body {
   /* Environment strips — defined for future use. */
   --healer-env-prod: #c4314b;
   --healer-env-staging: #b45309;
-  --healer-env-dev: #0f6cbd;
+  --healer-env-dev: #0369a1;
 
   /* Elevation */
   --healer-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.08);
   --healer-shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 1px rgba(0, 0, 0, 0.12);
   --healer-shadow-popup: 0 16px 40px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.2);
-  --healer-scrim: rgba(32, 31, 30, 0.45);
+  --healer-scrim: rgba(15, 23, 42, 0.45);
 
   /* Derived translucent tints. */
   --healer-border-soft: color-mix(in srgb, var(--healer-border) 70%, transparent);
@@ -938,7 +938,7 @@ textarea:focus-visible,
 
 /* ---------------------------------------------------------------------
    Button system — the Fluent hierarchy, applied the same way everywhere:
-     • primary: solid crimson. The one main action of a panel or form —
+     • primary: solid blue. The one main action of a panel or form —
        Deploy, Save, Create, Sign in. Any <button> without a class is
        primary, as is .healer-primary-button.
      • secondary (.healer-btn-secondary, .healer-ghost-button, and every
