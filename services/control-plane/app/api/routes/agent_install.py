@@ -35,14 +35,19 @@ _BINARIES = {
     "linux": "healer-agent-linux-amd64",
 }
 _SAFE_BASE_URL = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d{1,5})?$")
-_REPO_DIST = Path(__file__).resolve().parents[5] / "agent" / "bin"
+# In a source checkout the agent binaries live in <repo>/agent/bin. Inside the
+# container image the app sits too shallow for that, so there is no repo
+# directory and only settings.agent_binary_dir applies.
+_PARENTS = Path(__file__).resolve().parents
+_REPO_DIST = _PARENTS[5] / "agent" / "bin" if len(_PARENTS) > 5 else None
 
 
 def _binary_path(os_name: str) -> Path | None:
     candidates = []
     if settings.agent_binary_dir:
         candidates.append(Path(settings.agent_binary_dir))
-    candidates.append(_REPO_DIST)
+    if _REPO_DIST is not None:
+        candidates.append(_REPO_DIST)
     for directory in candidates:
         path = directory / _BINARIES[os_name]
         if path.is_file():
