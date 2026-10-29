@@ -418,19 +418,6 @@
   color: var(--healer-text-secondary);
 }
 
-/* ---------- Code snippet ---------- */
-.snippet {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #0f172a;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.75rem;
-  line-height: 1.7;
-  color: #dbeafe;
-  overflow-x: auto;
-}
-
 /* ---------- Architecture ---------- */
 .lanes {
   display: grid;
@@ -1256,252 +1243,174 @@
   }
 }
 
-/* ---------- Sticky workflow ---------- */
-.wf {
+/* ---------- Stacking workflow cards ---------- */
+.stack {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 72px;
-  align-items: start;
+  gap: 56px;
+  padding-bottom: 24px;
 }
 
-.wfLeft {
-  align-self: stretch;
-}
-
-.wfSticky {
+.stackCard {
+  --offset: calc(104px + var(--i) * 22px);
   position: sticky;
-  top: 112px;
+  top: var(--offset);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  min-height: 340px;
+  padding: 44px;
+  overflow: hidden;
+  border: 1px solid var(--healer-border);
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.08);
 }
 
-.wfSticky h2 {
-  margin: 10px 0 14px;
-  font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+.stackCard[data-tone="0"] {
+  background: linear-gradient(135deg, #ffffff, #f1f6ff);
+}
+.stackCard[data-tone="1"] {
+  background: linear-gradient(135deg, #ffffff, #e8f1ff);
+}
+.stackCard[data-tone="2"] {
+  background: linear-gradient(135deg, #ffffff, #dfeaff);
+}
+.stackCard[data-tone="3"] {
+  background: linear-gradient(135deg, #ffffff, #d4e4ff);
+}
+
+.stackWatermark {
+  position: absolute;
+  right: 28px;
+  bottom: -64px;
+  font-size: 16rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: rgba(37, 99, 235, 0.07);
+  pointer-events: none;
+  user-select: none;
+}
+
+.stackText {
+  position: relative;
+  z-index: 1;
+}
+
+.stackPill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--healer-accent);
+  color: #ffffff;
+  font-size: 0.8125rem;
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.wfSticky > p {
-  max-width: 44ch;
-  margin: 0 0 32px;
+.stackPill i {
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.stackText h3 {
+  margin: 18px 0 10px;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.stackText p {
+  margin: 0 0 18px;
+  max-width: 48ch;
   font-size: 1.0625rem;
   line-height: 1.65;
   color: var(--healer-text-secondary);
 }
 
-.wfCounter {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-.wfRing {
-  width: 104px;
-  height: 104px;
-  flex-shrink: 0;
-  transform: rotate(-90deg);
-}
-
-.wfTrack {
-  fill: none;
-  stroke: var(--healer-border);
-  stroke-width: 7;
-}
-
-.wfBar {
-  fill: none;
-  stroke: var(--healer-accent);
-  stroke-width: 7;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 500ms ease;
-}
-
-.wfNumber {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 104px;
-  transform: translateY(-50%);
-  text-align: center;
-  font-size: 2.75rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--healer-accent);
-}
-
-.wfOf {
-  display: grid;
-  gap: 2px;
-  font-size: 0.9375rem;
-  color: var(--healer-text-secondary);
-}
-
-.wfOf b {
-  font-size: 1.25rem;
-  color: var(--healer-text);
-}
-
-.wfDots {
-  display: flex;
-  gap: 8px;
-}
-
-.wfDots button {
-  width: 34px;
-  height: 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--healer-border-strong);
-  cursor: pointer;
-  transition:
-    width 200ms ease,
-    background-color 200ms ease;
-}
-
-.wfDots button[data-active] {
-  width: 56px;
-  background: var(--healer-accent);
-}
-
-.wfSteps {
+.stackText ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0;
+  gap: 8px;
 }
 
-.wfStep {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 24px;
-  min-height: 58vh;
-  align-content: center;
-  opacity: 0.35;
-  transition: opacity 300ms ease;
+.stackText li {
+  display: flex;
+  gap: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
-.wfStep[data-active] {
-  opacity: 1;
+.stackText li svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--healer-success);
 }
 
-.wfStep::before {
-  /* connecting line between bubbles */
-  content: "";
-  position: absolute;
-  left: 27px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--healer-border);
-}
-
-.wfStep:first-child::before {
-  top: 50%;
-}
-
-.wfStep:last-child::before {
-  bottom: 50%;
-}
-
-.wfBubble {
+.stackVisual {
   position: relative;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border: 2px solid var(--healer-border-strong);
+  border-radius: 16px;
+  background: #0f172a;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+
+.stackChrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.stackChrome i {
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--healer-text-secondary);
-  font-size: 1.25rem;
-  font-weight: 800;
-  transition: all 300ms ease;
+  background: rgba(255, 255, 255, 0.25);
 }
 
-.wfStep[data-active] .wfBubble {
-  border-color: var(--healer-accent);
-  background: var(--healer-accent);
-  color: #ffffff;
-  box-shadow: 0 0 0 8px var(--healer-accent-a3);
+.stackChrome span {
+  margin-left: 8px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  color: #94a3b8;
 }
 
-.wfCard {
-  padding: 26px;
-  border: 1px solid var(--healer-border);
-  border-radius: 18px;
-  background: #ffffff;
-  transition:
-    box-shadow 300ms ease,
-    transform 300ms ease;
-}
-
-.wfStep[data-active] .wfCard {
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
-  transform: translateX(4px);
-}
-
-.wfCard h3 {
-  margin: 0 0 8px;
-  font-size: 1.375rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-}
-
-.wfCard p {
-  margin: 0 0 18px;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--healer-text-secondary);
+.stackVisual pre {
+  margin: 0;
+  padding: 20px;
+  min-height: 150px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.875rem;
+  line-height: 1.85;
+  color: #bfdbfe;
+  overflow-x: auto;
 }
 
 @media (max-width: 980px) {
-  .wf {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-  .wfSticky {
+  .stackCard {
     position: static;
-  }
-  .wfSticky > p {
-    margin-bottom: 0;
-  }
-  .wfCounter,
-  .wfDots {
-    display: none;
-  }
-  .wfStep {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
     min-height: 0;
-    opacity: 1;
-    padding-bottom: 28px;
+    padding: 28px;
+    border-radius: 22px;
   }
-  .wfStep::before {
-    left: 19px;
+  .stack {
+    gap: 20px;
   }
-  .wfBubble {
-    width: 40px;
-    height: 40px;
-    font-size: 1rem;
-  }
-  .wfStep:last-child::before {
-    bottom: calc(100% - 20px);
-  }
-  .wfStep[data-active] .wfCard {
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wfBar,
-  .wfStep,
-  .wfBubble,
-  .wfCard,
-  .wfDots button {
-    transition: none;
+  .stackWatermark {
+    font-size: 10rem;
+    bottom: -40px;
   }
 }

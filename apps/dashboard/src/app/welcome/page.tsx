@@ -16,7 +16,7 @@ import {
 import { ContinueCard } from "@/components/ContinueCard";
 import { ProductTabs } from "@/components/ProductTabs";
 import { Reveal } from "@/components/Reveal";
-import { WorkflowScroll } from "@/components/WorkflowScroll";
+import { WorkflowStack } from "@/components/WorkflowStack";
 import { SiteFooter, SiteNav } from "@/components/SiteChrome";
 import s from "@/components/site.module.css";
 import w from "@/components/welcome.module.css";
@@ -275,7 +275,14 @@ export default async function WelcomePage() {
       {/* How it works */}
       <section id="how-it-works" className={w.section}>
         <div className={s.wrap}>
-          <WorkflowScroll />
+          <Reveal>
+            <div className={w.head}>
+              <span className={w.kicker}>How it works</span>
+              <h2>From a bare server to a live app in four steps</h2>
+              <p>Three steps are one-time setup. After that, releasing again is just step three.</p>
+            </div>
+          </Reveal>
+          <WorkflowStack />
         </div>
       </section>
 
