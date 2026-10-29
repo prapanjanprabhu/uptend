@@ -2,10 +2,9 @@
  *
  * An enterprise console in the Microsoft Fluent tradition: calm warm-neutral
  * surfaces, one brand colour used sparingly (Healer crimson), 4–8px radii,
- * hairline borders with soft elevation, and a clear type scale. Light and dark
- * themes share one set of semantic tokens; <html data-theme="light|dark">
- * (set before first paint by the inline script in app/layout.tsx and switched by
- * components/ThemeToggle.tsx) selects the values.
+ * hairline borders with soft elevation, and a clear type scale. One set of
+ * semantic tokens; Healer ships a single light theme
+ * (<html data-theme="light"> is fixed in app/layout.tsx).
  *
  * Every colour a component uses is one of the --healer-* tokens below.
  * Translucent tints are derived with `color-mix()` from those tokens, so a tint
@@ -125,64 +124,6 @@ body {
   --healer-unknown-a3: color-mix(in srgb, var(--healer-unknown) 14%, transparent);
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  /* Near-black graphite with a faint cool cast, so the crimson brand reads as
-     the only warm colour on the screen. */
-  --healer-bg: #0a0b0e;
-  --healer-sidebar-bg: #0e1013;
-  --healer-card-bg: #14161b;
-  --healer-surface-raised: #1b1e25;
-  --healer-input-bg: #0e1013;
-  --healer-border: #23262e;
-  --healer-border-strong: #3a3f4b;
-
-  --healer-text: #eef0f4;
-  --healer-text-secondary: #a3a8b3;
-  --healer-text-placeholder: #6c727e;
-  --healer-text-disabled: #4f5560;
-
-  --healer-accent: #c4163f;
-  --healer-accent-hover: #d81e4a;
-  --healer-accent-pressed: #a3123a;
-  --healer-accent-text: #ff6f8e;
-  --healer-on-accent: #ffffff;
-
-  --healer-focus: #6cb2f0;
-
-  --healer-success: #4cd18a;
-  --healer-warning: #f5b042;
-  --healer-healing: #b79bf0;
-  --healer-danger: #ff6b7d;
-  --healer-offline: #8d93a0;
-  --healer-unknown: #8d93a0;
-  --healer-info: #6cb2f0;
-
-  --healer-env-prod: #ff6b7d;
-  --healer-env-staging: #f5b042;
-  --healer-env-dev: #6cb2f0;
-
-  --healer-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.02);
-  --healer-shadow-raised: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --healer-shadow-popup: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --healer-scrim: rgba(0, 0, 0, 0.7);
-
-  --healer-surface-hover: color-mix(in srgb, var(--healer-text) 7%, transparent);
-  --healer-accent-a3: color-mix(in srgb, var(--healer-accent) 24%, transparent);
-  --healer-accent-a4: color-mix(in srgb, var(--healer-accent) 38%, transparent);
-  --healer-accent-active-bg: color-mix(in srgb, var(--healer-accent) 18%, var(--healer-card-bg));
-}
-
-/* Dark canvas: a soft crimson glow from the top edge gives the console depth
-   and a brand signature without adding a single extra colour to the UI. */
-:root[data-theme="dark"] body {
-  background:
-    radial-gradient(1100px 420px at 50% -160px, rgba(196, 22, 63, 0.16), transparent 70%),
-    var(--healer-bg);
-  background-attachment: fixed;
-}
-
 /* Only the OUTERMOST Theme instance (app/layout.tsx), never a bare
    `.radix-themes` selector: Radix Themes components that portal content
    (Tooltip, Dialog, DropdownMenu, ...) wrap that content in their own
@@ -226,7 +167,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 30;
-  height: 48px;
+  height: 56px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -375,8 +316,8 @@ a {
   width: 248px;
   flex-shrink: 0;
   position: sticky;
-  top: 48px;
-  height: calc(100vh - 48px);
+  top: 56px;
+  height: calc(100vh - 56px);
   display: flex;
   flex-direction: column;
   background: var(--healer-sidebar-bg);
@@ -821,108 +762,12 @@ a.healer-card:hover {
    --------------------------------------------------------------------- */
 
 .healer-login {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr);
-  background: var(--healer-bg);
-}
-
-.healer-login-hero {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 48px 56px;
-  color: #ffffff;
-  background:
-    radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.14), transparent 38%),
-    radial-gradient(circle at 10% 95%, rgba(244, 63, 94, 0.35), transparent 45%),
-    linear-gradient(140deg, #2a0510 0%, #5c0c25 42%, #9f1239 100%);
-}
-
-:root[data-theme="dark"] .healer-login-hero {
-  background:
-    radial-gradient(circle at 85% 8%, rgba(255, 255, 255, 0.07), transparent 36%),
-    radial-gradient(circle at 12% 100%, rgba(196, 22, 63, 0.55), transparent 55%),
-    linear-gradient(150deg, #0a0b0e 0%, #1a0710 50%, #5a0a22 100%);
-  border-right: 1px solid var(--healer-border);
-}
-
-/* Faint oversized infinity mark, purely decorative. */
-.healer-login-hero::after {
-  content: "";
-  position: absolute;
-  right: -120px;
-  bottom: -60px;
-  width: 560px;
-  height: 280px;
-  background: url("/healer-infinity.png") no-repeat center / contain;
-  opacity: 0.08;
-  filter: grayscale(1) brightness(3) blur(0.6px);
-  pointer-events: none;
-}
-
-.healer-login-hero-brand {
-  color: #ffffff;
-  font-size: 1.25rem;
-}
-
-.healer-login-hero h2 {
-  position: relative;
-  z-index: 1;
-  margin: 0 0 24px;
-  max-width: 20ch;
-  font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-
-.healer-login-points {
-  position: relative;
-  z-index: 1;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 16px;
-  max-width: 46ch;
-}
-
-.healer-login-points li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.healer-login-points strong {
-  display: block;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.healer-login-point-icon {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  min-height: calc(100vh - 64px - 150px);
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-.healer-login-hero-foot {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.7);
+  background:
+    radial-gradient(800px 320px at 50% -80px, var(--healer-accent-a3), transparent 70%),
+    var(--healer-sidebar-bg);
 }
 
 .healer-login-panel {
@@ -981,28 +826,12 @@ a.healer-card:hover {
 }
 
 @media (max-width: 900px) {
-  .healer-login {
-    grid-template-columns: 1fr;
-  }
-
-  .healer-login-hero {
-    display: none;
-  }
-
   .healer-login-panel {
     padding: 24px 16px;
   }
 
   .healer-login-card {
     padding: 32px 24px 24px;
-  }
-}
-
-@media (min-width: 901px) {
-  /* The brand panel already carries the HEALER wordmark, so the card keeps
-     only the infinity mark. */
-  .healer-login-card-logo .healer-logo-text {
-    display: none;
   }
 }
 
@@ -2434,4 +2263,499 @@ select {
   text-align: center;
   font-size: 0.875rem;
   color: var(--healer-text-secondary);
+}
+
+/* ---------------------------------------------------------------------
+   Overview command center, plus global polish: entrance motion, richer
+   metric tiles, hero banner, activity feed and fleet list.
+   --------------------------------------------------------------------- */
+
+@keyframes healer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.healer-main > * {
+  animation: healer-rise 240ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .healer-main > *,
+  .healer-metric,
+  .healer-hero-action {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.healer-hero {
+  --hero-tone: var(--healer-success);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 22px 24px;
+  overflow: hidden;
+  border: 1px solid var(--healer-border);
+  border-radius: var(--radius-4);
+  background:
+    radial-gradient(520px 200px at 100% 0%, var(--healer-accent-a3), transparent 70%),
+    var(--healer-card-bg);
+  box-shadow: var(--healer-shadow-card);
+}
+
+.healer-hero[data-tone="danger"] {
+  --hero-tone: var(--healer-danger);
+}
+
+.healer-hero[data-tone="warning"] {
+  --hero-tone: var(--healer-warning);
+}
+
+.healer-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--hero-tone);
+}
+
+.healer-hero-eyebrow {
+  margin: 0 0 2px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--healer-text-secondary);
+}
+
+.healer-hero-title {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  margin-bottom: 8px;
+}
+
+.healer-hero-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--healer-text-secondary);
+}
+
+.healer-hero-status strong {
+  color: var(--healer-text);
+}
+
+.healer-hero-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--hero-tone);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hero-tone) 20%, transparent);
+}
+
+.healer-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.healer-hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--healer-border-strong);
+  border-radius: var(--radius-3);
+  background: var(--healer-card-bg);
+  color: var(--healer-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition:
+    background-color 120ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.healer-hero-action:hover {
+  background: var(--healer-surface-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--healer-shadow-raised);
+}
+
+.healer-hero-action-primary {
+  border-color: transparent;
+  background: var(--healer-accent);
+  color: var(--healer-on-accent);
+}
+
+.healer-hero-action-primary:hover {
+  background: var(--healer-accent-hover);
+}
+
+/* Metric tiles: lift on hover, success tone, icon chip and drill-in link. */
+.healer-metric {
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    border-color 140ms ease;
+}
+
+.healer-metric:hover {
+  transform: translateY(-2px);
+  border-color: var(--healer-border-strong);
+  box-shadow: var(--healer-shadow-raised);
+}
+
+.healer-metric[data-tone="success"]::before {
+  background: var(--healer-success);
+}
+
+.healer-metric[data-tone="success"] .healer-metric-value {
+  color: var(--healer-success);
+}
+
+.healer-metric .healer-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.healer-metric-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-2);
+  background: var(--healer-accent-a3);
+  color: var(--healer-accent-text);
+}
+
+.healer-metric-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--healer-text-secondary);
+}
+
+.healer-metric-hint:hover {
+  color: var(--healer-accent-text);
+}
+
+.healer-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+.healer-overview-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .healer-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.healer-feed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.healer-feed-item[data-tone="success"] {
+  border-left-color: var(--healer-success);
+  background: var(--healer-success-a3);
+}
+
+.healer-feed-item[data-tone="danger"] {
+  border-left-color: var(--healer-danger);
+  background: var(--healer-danger-a3);
+}
+
+.healer-feed-item[data-tone="warning"] {
+  border-left-color: var(--healer-warning);
+  background: var(--healer-warning-a3);
+}
+
+.healer-feed-item[data-tone="info"] {
+  border-left-color: var(--healer-info);
+  background: var(--healer-info-a3);
+}
+
+.healer-feed-link {
+  flex: 1;
+  min-width: 0;
+}
+
+.healer-feed-link:hover {
+  color: var(--healer-accent-text);
+}
+
+.healer-feed-time {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--healer-text-secondary);
+}
+
+.healer-fleet {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.healer-fleet-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-2);
+  font-size: 0.8125rem;
+}
+
+.healer-fleet-row:hover {
+  background: var(--healer-surface-hover);
+}
+
+.healer-fleet-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--healer-offline);
+}
+
+.healer-fleet-dot[data-online] {
+  background: var(--healer-success);
+  box-shadow: 0 0 0 3px var(--healer-success-a3);
+}
+
+.healer-fleet-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.healer-fleet-meta {
+  color: var(--healer-text-secondary);
+  font-size: 0.75rem;
+}
+
+.healer-alert-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px;
+  border-radius: var(--radius-2);
+  font-size: 0.8125rem;
+  border-left: 3px solid var(--healer-warning);
+  background: var(--healer-warning-a3);
+}
+
+.healer-card-title svg {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+/* ---------------------------------------------------------------------
+   Shared page chrome: PageHeader, StatStrip, EmptyState, segmented control.
+   --------------------------------------------------------------------- */
+
+.healer-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--healer-border);
+}
+
+.healer-page-header-text {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.healer-page-header-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.healer-page-header .healer-page-description {
+  margin: 4px 0 0;
+}
+
+.healer-page-header .healer-badge {
+  margin-bottom: 0;
+}
+
+.healer-page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.healer-primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.healer-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.healer-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  overflow: hidden;
+  border: 1px solid var(--healer-border);
+  border-radius: var(--radius-3);
+  background: var(--healer-card-bg);
+  box-shadow: var(--healer-shadow-card);
+}
+
+.healer-stat-value {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.healer-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--healer-text-secondary);
+}
+
+.healer-stat[data-tone]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+}
+
+.healer-stat[data-tone="success"]::before {
+  background: var(--healer-success);
+}
+.healer-stat[data-tone="warning"]::before {
+  background: var(--healer-warning);
+}
+.healer-stat[data-tone="error"]::before {
+  background: var(--healer-danger);
+}
+.healer-stat[data-tone="success"] .healer-stat-value {
+  color: var(--healer-success);
+}
+.healer-stat[data-tone="warning"] .healer-stat-value {
+  color: var(--healer-warning);
+}
+.healer-stat[data-tone="error"] .healer-stat-value {
+  color: var(--healer-danger);
+}
+
+.healer-empty-rich {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  border: 1px dashed var(--healer-border-strong);
+  border-radius: var(--radius-4);
+  background: var(--healer-surface-subtle);
+  color: var(--healer-text-secondary);
+}
+
+.healer-empty-rich strong {
+  font-size: 1rem;
+  color: var(--healer-text);
+}
+
+.healer-card-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.healer-card-toolbar > .healer-ghost-button {
+  margin-left: auto;
+}
+
+.healer-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--healer-border-strong);
+  border-radius: var(--radius-3);
+  background: var(--healer-surface-subtle);
+}
+
+.healer-segmented button {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: transparent;
+  color: var(--healer-text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.healer-segmented button[data-active] {
+  background: var(--healer-card-bg);
+  color: var(--healer-text);
+  box-shadow: var(--healer-shadow-card);
+}
+
+.healer-commandbar-link {
+  padding: 6px 12px;
+  border-radius: var(--radius-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--healer-text-secondary);
+}
+
+.healer-commandbar-link:hover {
+  background: var(--healer-surface-hover);
+  color: var(--healer-text);
 }

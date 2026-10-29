@@ -34,7 +34,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Logo } from "@/components/Logo";
 import { LogoutButton } from "@/components/LogoutButton";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { NAV_ITEMS } from "@/lib/nav";
 import { hasPermission } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/types";
@@ -269,7 +268,9 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
           />
 
           <div className="healer-commandbar-actions">
-            <ThemeToggle />
+            <Link href="/welcome" className="healer-commandbar-link">
+              Home
+            </Link>
             <Tooltip content={user.username}>
               <span className="healer-commandbar-avatar" aria-hidden="true">
                 {initial}
