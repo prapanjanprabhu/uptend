@@ -34,16 +34,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-family:
-    "Segoe UI Variable Text",
-    "Segoe UI",
-    var(--font-inter),
-    -apple-system,
-    BlinkMacSystemFont,
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif;
+  font-family: var(--font-body);
 }
 
 /* Defined on :root, not `.radix-themes`: the Theme provider's root element is
@@ -52,6 +43,11 @@ body {
    dialogs and tooltips. */
 :root {
   color-scheme: light;
+
+  /* Typography: one body face, one heading face, one mono face. */
+  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-heading: var(--font-serif), "Source Serif 4", Georgia, "Times New Roman", serif;
 
   /* Surfaces */
   --healer-bg: #f6f5fb; /* app canvas */
@@ -2804,4 +2800,36 @@ select {
 .healer-commandbar-link:hover {
   background: var(--healer-surface-hover);
   color: var(--healer-text);
+}
+
+/* ---------------------------------------------------------------------
+   Typography: serif headings, one sans for everything else. Radix Themes
+   components (dialogs, menus, tooltips) are pointed at the same faces so no
+   control falls back to a different font.
+   --------------------------------------------------------------------- */
+
+.radix-themes {
+  --default-font-family: var(--font-body);
+  --heading-font-family: var(--font-heading);
+  --code-font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.healer-page-title,
+.healer-login-title,
+.healer-hero-title,
+.healer-section-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.healer-logo-text {
+  font-family: var(--font-body);
 }
