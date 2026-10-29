@@ -120,8 +120,7 @@
   position: relative;
   overflow: hidden;
   padding: 88px 0 72px;
-  background:
-    radial-gradient(900px 380px at 85% -10%, var(--healer-accent-a3), transparent 70%),
+  background: radial-gradient(900px 380px at 85% -10%, var(--healer-accent-a3), transparent 70%),
     radial-gradient(700px 320px at 0% 0%, var(--healer-accent-a2), transparent 70%),
     var(--healer-card-bg);
 }
@@ -450,8 +449,7 @@
   border-radius: 20px;
   text-align: center;
   color: #ffffff;
-  background:
-    radial-gradient(500px 220px at 90% 0%, rgba(255, 255, 255, 0.16), transparent 70%),
+  background: radial-gradient(500px 220px at 90% 0%, rgba(255, 255, 255, 0.16), transparent 70%),
     linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #2563eb 100%);
 }
 
@@ -538,8 +536,7 @@
   display: grid;
   place-items: start center;
   padding: 56px 16px 24px;
-  background:
-    radial-gradient(800px 320px at 50% -80px, var(--healer-accent-a3), transparent 70%),
+  background: radial-gradient(800px 320px at 50% -80px, var(--healer-accent-a3), transparent 70%),
     var(--healer-sidebar-bg);
   min-height: calc(100vh - 64px - 150px);
 }
@@ -632,8 +629,7 @@
   text-align: center;
   border: 1px solid var(--healer-border);
   border-radius: 28px;
-  background:
-    radial-gradient(520px 200px at 100% 100%, var(--healer-accent-a2), transparent 70%),
+  background: radial-gradient(520px 200px at 100% 100%, var(--healer-accent-a2), transparent 70%),
     var(--healer-card-bg);
   box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
   animation: continueIn 260ms ease both;
@@ -682,5 +678,80 @@
   }
   .continueBtns .btn {
     width: 100%;
+  }
+}
+
+/* ---- Mobile menu ---- */
+.mobileMenu {
+  display: none;
+  position: relative;
+  order: 3;
+}
+
+.mobileMenu summary {
+  display: grid;
+  gap: 4px;
+  place-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--healer-border-strong);
+  border-radius: var(--radius-3);
+  list-style: none;
+  cursor: pointer;
+}
+
+.mobileMenu summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobileMenu summary span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--healer-text);
+}
+
+.mobileMenuPanel {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  min-width: 200px;
+  padding: 8px;
+  border: 1px solid var(--healer-border);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+}
+
+.mobileMenuPanel a {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.mobileMenuPanel a:hover {
+  background: var(--healer-surface-hover);
+}
+
+@media (max-width: 760px) {
+  .mobileMenu {
+    display: block;
+  }
+  .navActions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .navActions .btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+  .navInner {
+    gap: 8px;
   }
 }

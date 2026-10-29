@@ -18,6 +18,18 @@ export async function SiteNav() {
           <a href="/welcome#how-it-works">How it works</a>
           <a href="/welcome#security">Security</a>
         </nav>
+        <details className={styles.mobileMenu}>
+          <summary aria-label="Menu">
+            <span />
+            <span />
+            <span />
+          </summary>
+          <nav className={styles.mobileMenuPanel} aria-label="Website (mobile)">
+            <a href="/welcome#features">Features</a>
+            <a href="/welcome#how-it-works">How it works</a>
+            <a href="/welcome#security">Security</a>
+          </nav>
+        </details>
         <div className={styles.navActions}>
           {username ? (
             <>
