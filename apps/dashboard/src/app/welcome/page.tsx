@@ -15,6 +15,7 @@ import { ContinueCard } from "@/components/ContinueCard";
 import { SiteFooter, SiteNav } from "@/components/SiteChrome";
 import s from "@/components/site.module.css";
 import w from "@/components/welcome.module.css";
+import { currentUsername } from "@/lib/siteAuth";
 
 export const metadata: Metadata = {
   title: "Deploy, scale and heal your applications",
@@ -22,17 +23,37 @@ export const metadata: Metadata = {
     "Healer is a self-hosted platform to deploy, scale, monitor and automatically heal applications on Windows and Linux servers.",
 };
 
-const TECH = [
-  "Windows Server",
-  "Linux",
-  "Docker",
-  "Nginx",
-  "PostgreSQL",
-  "Django",
-  "Waitress",
-  "systemd",
-  "WebSocket",
-  "Go agent",
+const FEATURES = [
+  {
+    icon: StackIcon,
+    title: "Every server, one console",
+    text: "Register Windows and Linux hosts, enroll a lightweight agent and manage them all from one dashboard.",
+  },
+  {
+    icon: RocketIcon,
+    title: "One-click deployments",
+    text: "Connect a folder or Git repository, validate it, and deploy with blue-green release switching.",
+  },
+  {
+    icon: MixerHorizontalIcon,
+    title: "Scale on demand",
+    text: "Set the instance count within your minimum and maximum, and Healer converges to it.",
+  },
+  {
+    icon: CounterClockwiseClockIcon,
+    title: "Instant rollbacks",
+    text: "Return to the previous release in seconds, with every deploy and rollback on record.",
+  },
+  {
+    icon: ActivityLogIcon,
+    title: "Health, metrics and logs",
+    text: "Live CPU, memory and disk, per-instance health, and recent logs in the browser.",
+  },
+  {
+    icon: LockClosedIcon,
+    title: "Secure by default",
+    text: "Role-based access, two-step sign-in, encrypted secrets and a tamper-evident audit log.",
+  },
 ];
 
 const STEPS = [
@@ -47,7 +68,7 @@ const STEPS = [
     code: "name: erp-web\nadapter: linux-docker\nhealth: { path: /health }",
   },
   {
-    title: "Deploy & relax",
+    title: "Deploy and relax",
     text: "Pick how many instances to run. Healer routes traffic, watches health and heals failures.",
     code: "✓ release 2.4.1 live\n✓ 3/3 instances healthy",
   },
@@ -72,43 +93,69 @@ const FAQ = [
   },
 ];
 
-export default function WelcomePage() {
+function FleetRow({
+  name,
+  meta,
+  loop,
+}: {
+  name: string;
+  meta: string;
+  loop: "steady" | "loopA" | "loopB";
+}) {
+  return (
+    <div className={w.node}>
+      <span className={w.nodeIcon}>
+        <StackIcon width={18} height={18} />
+      </span>
+      <span>
+        <span className={w.nodeName}>{name}</span>
+        <span className={w.nodeMeta}>{meta}</span>
+      </span>
+      <span className={`${w.states} ${w[loop]}`}>
+        <span className={w.sOk}>Healthy</span>
+        {loop !== "steady" && (
+          <>
+            <span className={w.sFail}>Failed</span>
+            <span className={w.sHeal}>Healing</span>
+          </>
+        )}
+      </span>
+    </div>
+  );
+}
+
+export default async function WelcomePage() {
+  const username = await currentUsername();
+
   return (
     <div className={`${s.page} ${w.root}`}>
       <SiteNav />
-      <ContinueCard />
 
-      {/* ---------------- Hero ---------------- */}
+      {/* Hero */}
       <section className={w.hero}>
         <div className={`${s.wrap} ${w.heroGrid}`}>
           <div>
-            <span className={w.badge}>
-              <span className={w.badgeDot}>New</span> Self-healing deployments for Windows &amp;
-              Linux
-            </span>
+            <span className={w.badge}>Self-hosted · Windows &amp; Linux</span>
             <h1 className={w.title}>
-              Ship it. Scale it.
-              <br />
-              Let it{" "}
-              <span className={w.rotator} aria-label="heal">
-                <span>heal.</span>
-                <span>scale.</span>
-                <span>deploy.</span>
-              </span>
+              Deploy, scale and <em>heal</em> your applications from one place.
             </h1>
             <p className={w.lead}>
               Healer is the control room for your servers. Register hosts, release applications,
               control instance counts and recover from failures automatically, all outside your
               application&apos;s request path.
             </p>
-            <div className={w.ctas}>
-              <Link href="/signup" className={`${s.btn} ${s.btnPrimary} ${s.btnLg} ${w.btnFull}`}>
-                Get started <ArrowRightIcon aria-hidden="true" />
-              </Link>
-              <Link href="/login" className={`${s.btn} ${s.btnLg} ${w.btnFull}`}>
-                Log in
-              </Link>
-            </div>
+
+            <ContinueCard initialUsername={username}>
+              <div className={w.ctas}>
+                <Link href="/signup" className={`${s.btn} ${s.btnPrimary} ${s.btnLg} ${w.btnFull}`}>
+                  Get started <ArrowRightIcon aria-hidden="true" />
+                </Link>
+                <Link href="/login" className={`${s.btn} ${s.btnLg} ${w.btnFull}`}>
+                  Log in
+                </Link>
+              </div>
+            </ContinueCard>
+
             <ul className={w.proof}>
               <li>
                 <CheckCircledIcon /> Self-hosted
@@ -122,163 +169,81 @@ export default function WelcomePage() {
             </ul>
           </div>
 
-          <div className={w.stage} aria-hidden="true">
-            <div className={w.chip}>CPU 38% · RAM 52%</div>
-            <div className={w.panel}>
-              <div className={w.panelHead}>
-                Fleet status <span className={w.live}>Live</span>
-              </div>
-              <div className={w.fleet}>
-                <div className={w.node}>
-                  <span className={w.nodeIcon}>
-                    <StackIcon width={18} height={18} />
-                  </span>
-                  <span>
-                    <span className={w.nodeName}>billing-api</span>
-                    <span className={w.nodeMeta}>linux-docker · 3 instances</span>
-                  </span>
-                  <span className={`${w.states} ${w.steady}`}>
-                    <span className={w.sOk}>Healthy</span>
-                  </span>
-                </div>
-                <div className={w.node}>
-                  <span className={w.nodeIcon}>
-                    <StackIcon width={18} height={18} />
-                  </span>
-                  <span>
-                    <span className={w.nodeName}>erp-web</span>
-                    <span className={w.nodeMeta}>windows-service · 2 instances</span>
-                  </span>
-                  <span className={`${w.states} ${w.loopA}`}>
-                    <span className={w.sOk}>Healthy</span>
-                    <span className={w.sFail}>Failed</span>
-                    <span className={w.sHeal}>Healing</span>
-                  </span>
-                </div>
-                <div className={w.node}>
-                  <span className={w.nodeIcon}>
-                    <StackIcon width={18} height={18} />
-                  </span>
-                  <span>
-                    <span className={w.nodeName}>reports-worker</span>
-                    <span className={w.nodeMeta}>linux-systemd · 1 instance</span>
-                  </span>
-                  <span className={`${w.states} ${w.loopB}`}>
-                    <span className={w.sOk}>Healthy</span>
-                    <span className={w.sFail}>Failed</span>
-                    <span className={w.sHeal}>Healing</span>
-                  </span>
-                </div>
-              </div>
+          <div className={w.panel} aria-hidden="true">
+            <div className={w.panelHead}>
+              Fleet status <span className={w.live}>Live</span>
             </div>
-            <div className={w.toast}>
-              <span className={w.toastIcon}>
-                <UpdateIcon />
-              </span>
-              <span>
-                <b>Auto-recovered</b>
-                Instance restarted in 4s
-              </span>
+            <div className={w.fleet}>
+              <FleetRow name="billing-api" meta="linux-docker · 3 instances" loop="steady" />
+              <FleetRow name="erp-web" meta="windows-service · 2 instances" loop="loopA" />
+              <FleetRow name="reports-worker" meta="linux-systemd · 1 instance" loop="loopB" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ---------------- Marquee ---------------- */}
-      <section className={w.marqueeSection} aria-label="Supported platforms">
-        <p className={w.marqueeLabel}>Built for the stack you already run</p>
-        <div className={w.marquee}>
-          <div className={w.track}>
-            {[...TECH, ...TECH].map((name, i) => (
-              <span key={`${name}-${i}`} className={w.tech} aria-hidden={i >= TECH.length}>
-                {name}
-              </span>
+      {/* Features */}
+      <section id="features" className={w.section}>
+        <div className={s.wrap}>
+          <div className={w.head}>
+            <span className={w.kicker}>Features</span>
+            <h2>Everything you need to run applications reliably</h2>
+            <p>From the first deploy to automatic recovery, one console covers the lifecycle.</p>
+          </div>
+          <div className={w.cards}>
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <article key={title} className={w.card}>
+                <span className={w.cardIcon}>
+                  <Icon width={22} height={22} />
+                </span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ---------------- Features (bento) ---------------- */}
-      <section id="features" className={w.section}>
-        <div className={s.wrap}>
-          <div className={w.head}>
-            <span className={w.kicker}>Features</span>
-            <h2>Everything to run apps reliably, in one place</h2>
-            <p>From the first deploy to automatic recovery, one console covers the lifecycle.</p>
+      {/* Self-healing highlight */}
+      <section className={`${w.section} ${w.alt}`}>
+        <div className={`${s.wrap} ${w.highlight}`}>
+          <div>
+            <span className={w.kicker}>Self-healing</span>
+            <h2>When an instance fails, Healer fixes it before you notice</h2>
+            <p>
+              Failed instances are restarted or replaced automatically. You are alerted only when
+              recovery does not work.
+            </p>
+            <ul className={w.checks}>
+              {[
+                "Health checks run continuously on every instance",
+                "Automatic restart or replacement on failure",
+                "Alerts only when automatic recovery fails",
+              ].map((t) => (
+                <li key={t}>
+                  <CheckCircledIcon /> {t}
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <div className={w.bento}>
-            <article className={`${w.tile} ${w.t1}`}>
-              <span className={w.tileIcon}>
-                <ActivityLogIcon width={22} height={22} />
-              </span>
-              <h3>Health, metrics and logs, live</h3>
-              <p>
-                Watch CPU, memory and disk for every instance, see per-instance health, and read
-                recent logs right in the browser.
-              </p>
-              <div className={w.bars} aria-hidden="true">
-                {[55, 80, 45, 90, 62, 74, 50, 86, 66, 78].map((h, i) => (
-                  <i key={i} style={{ height: `${h}%`, animationDelay: `${(i % 5) * 0.35}s` }} />
-                ))}
-              </div>
-            </article>
-
-            <article className={`${w.tile} ${w.t2}`}>
-              <span className={w.tileIcon}>
-                <RocketIcon width={22} height={22} />
-              </span>
-              <h3>One-click deploys</h3>
-              <p>Validate, then release with blue-green switching.</p>
-            </article>
-
-            <article className={`${w.tile} ${w.t3}`}>
-              <span className={w.tileIcon}>
-                <CounterClockwiseClockIcon width={22} height={22} />
-              </span>
-              <h3>Instant rollback</h3>
-              <p>Return to the last good release in seconds.</p>
-            </article>
-
-            <article className={`${w.tile} ${w.t4}`}>
-              <span className={w.tileIcon}>
-                <MixerHorizontalIcon width={22} height={22} />
-              </span>
-              <h3>Scale on demand</h3>
-              <p>Set the instance count within your min and max, and Healer converges to it.</p>
-            </article>
-
-            <article className={`${w.tile} ${w.t5}`}>
-              <span className={w.tileIcon}>
-                <LockClosedIcon width={22} height={22} />
-              </span>
-              <h3>Secure by default</h3>
-              <p>Roles, two-step sign-in, encrypted secrets and a tamper-evident audit log.</p>
-            </article>
-
-            <article className={`${w.tile} ${w.t6}`}>
-              <div>
-                <span className={w.tileIcon}>
-                  <UpdateIcon width={22} height={22} />
-                </span>
-                <h3>Self-healing, no pager needed</h3>
-                <p>
-                  Failed instances are restarted or replaced automatically. You&apos;re only alerted
-                  when recovery doesn&apos;t work.
-                </p>
-              </div>
-              <pre className={w.code}>
-                <span className={w.dim}>09:41:02</span> erp-web#2 health check failed{"\n"}
-                <span className={w.dim}>09:41:03</span> restarting instance…{"\n"}
-                <span className={w.dim}>09:41:07</span> erp-web#2 healthy ✓
-              </pre>
-            </article>
+          <div className={w.terminal} aria-hidden="true">
+            <div className={w.terminalBar}>
+              <i />
+              <i />
+              <i />
+            </div>
+            <pre className={w.code}>
+              <span className={w.dim}>09:41:02</span> erp-web#2 health check failed{"\n"}
+              <span className={w.dim}>09:41:03</span> restarting instance…{"\n"}
+              <span className={w.dim}>09:41:07</span>{" "}
+              <span className={w.good}>erp-web#2 healthy ✓</span>
+            </pre>
           </div>
         </div>
       </section>
 
-      {/* ---------------- How it works ---------------- */}
-      <section id="how-it-works" className={`${w.section} ${w.tint}`}>
+      {/* How it works */}
+      <section id="how-it-works" className={w.section}>
         <div className={s.wrap}>
           <div className={w.head}>
             <span className={w.kicker}>How it works</span>
@@ -297,8 +262,8 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      {/* ---------------- Architecture ---------------- */}
-      <section id="security" className={w.section}>
+      {/* Architecture */}
+      <section id="security" className={`${w.section} ${w.alt}`}>
         <div className={s.wrap}>
           <div className={w.head}>
             <span className={w.kicker}>Security &amp; reliability</span>
@@ -314,13 +279,11 @@ export default function WelcomePage() {
                 <i style={{ background: "var(--healer-accent)" }} /> Management path
               </h3>
               <div className={w.flow}>
-                <span>Administrator</span>
-                <span className={w.arrow} />
-                <span>Dashboard</span>
+                <span>Administrator → Dashboard</span>
                 <span className={w.arrow} />
                 <span>Control plane</span>
                 <span className={w.arrow} />
-                <span>Agents on servers</span>
+                <span>Agents on your servers</span>
               </div>
               <p className={w.laneNote}>
                 Deploys, health checks, restarts and rollbacks are decided here. Agents connect
@@ -334,7 +297,7 @@ export default function WelcomePage() {
               <div className={w.flow}>
                 <span>End user</span>
                 <span className={w.arrow} />
-                <span>Central Nginx</span>
+                <span>Central Nginx gateway</span>
                 <span className={w.arrow} />
                 <span>Your application</span>
               </div>
@@ -347,30 +310,32 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      {/* ---------------- Stats ---------------- */}
-      <section className={s.wrap} aria-label="At a glance">
-        <div className={w.stats}>
-          <div className={w.stat}>
-            <b>0</b>
-            <span>inbound ports opened</span>
-          </div>
-          <div className={w.stat}>
-            <b>5s</b>
-            <span>health-check loop</span>
-          </div>
-          <div className={w.stat}>
-            <b>2</b>
-            <span>operating systems</span>
-          </div>
-          <div className={w.stat}>
-            <b>100%</b>
-            <span>actions audited</span>
+      {/* Stats */}
+      <section className={w.section} aria-label="At a glance">
+        <div className={s.wrap}>
+          <div className={w.stats}>
+            <div className={w.stat}>
+              <b>0</b>
+              <span>inbound ports opened</span>
+            </div>
+            <div className={w.stat}>
+              <b>5s</b>
+              <span>health-check loop</span>
+            </div>
+            <div className={w.stat}>
+              <b>2</b>
+              <span>operating systems</span>
+            </div>
+            <div className={w.stat}>
+              <b>100%</b>
+              <span>actions audited</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ---------------- FAQ ---------------- */}
-      <section className={w.section}>
+      {/* FAQ */}
+      <section className={`${w.section} ${w.alt}`}>
         <div className={s.wrap}>
           <div className={w.head}>
             <span className={w.kicker}>FAQ</span>
@@ -387,18 +352,23 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      {/* ---------------- CTA ---------------- */}
-      <section className={s.wrap}>
-        <div className={w.cta}>
-          <h2>Take control of your deployments</h2>
-          <p>Log in if you already have an account, or request access to get started.</p>
-          <div className={w.ctaRow}>
-            <Link href="/signup" className={`${s.btn} ${s.btnWhite} ${s.btnLg} ${w.btnFull}`}>
-              Sign up
-            </Link>
-            <Link href="/login" className={`${s.btn} ${s.btnOutlineWhite} ${s.btnLg} ${w.btnFull}`}>
-              Log in
-            </Link>
+      {/* CTA */}
+      <section className={w.ctaWrap}>
+        <div className={`${s.wrap}`}>
+          <div className={w.cta}>
+            <h2>Take control of your deployments</h2>
+            <p>Log in if you already have an account, or request access to get started.</p>
+            <div className={w.ctaRow}>
+              <Link href="/signup" className={`${s.btn} ${s.btnWhite} ${s.btnLg} ${w.btnFull}`}>
+                Sign up
+              </Link>
+              <Link
+                href="/login"
+                className={`${s.btn} ${s.btnOutlineWhite} ${s.btnLg} ${w.btnFull}`}
+              >
+                Log in
+              </Link>
+            </div>
           </div>
         </div>
       </section>

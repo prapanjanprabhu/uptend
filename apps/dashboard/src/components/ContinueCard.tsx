@@ -1,16 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { CONTROL_PLANE_URL } from "@/lib/config";
-import styles from "@/components/site.module.css";
+import s from "@/components/site.module.css";
+import w from "@/components/welcome.module.css";
 
-/** "Continue with Healer" card on the public website. It asks the Control Plane
- * from the browser (not the server) whether a session exists, and asks again
- * whenever the page is shown — so pressing Back from the dashboard, which can
- * restore a cached copy of this page, still shows it. */
-export function ContinueCard() {
-  const [username, setUsername] = useState<string | null>(null);
+/** Hero actions on the public website. Signed out, it renders `children` (the
+ * Get started / Log in buttons). Signed in, it swaps them for a "Continue with
+ * Healer" panel in the same spot, so nothing is added above the page.
+ *
+ * `initialUsername` comes from the server so there is no flash. The browser
+ * also re-checks the session whenever the page is shown, so pressing Back from
+ * the dashboard (which can restore a cached copy) still shows the right state. */
+export function ContinueCard({
+  initialUsername,
+  children,
+}: {
+  initialUsername: string | null;
+  children: ReactNode;
+}) {
+  const [username, setUsername] = useState<string | null>(initialUsername);
 
   useEffect(() => {
     let cancelled = false;
@@ -20,7 +30,7 @@ export function ContinueCard() {
         const body = response.ok ? await response.json() : null;
         if (!cancelled) setUsername(body?.username ?? null);
       } catch {
-        if (!cancelled) setUsername(null);
+        // Control Plane unreachable: keep whatever the server rendered.
       }
     }
     check();
@@ -33,28 +43,23 @@ export function ContinueCard() {
     };
   }, []);
 
-  if (!username) return null;
+  if (!username) return <>{children}</>;
 
   return (
-    <section className={styles.continueSection} aria-label="Continue to your dashboard">
-      <div className={styles.continueCard}>
-        <h2>Continue with Healer</h2>
-        <p>
-          You&apos;re already signed in as <strong>{username}</strong>. Open your dashboard to
-          manage servers, deploy applications and check health.
-        </p>
-        <div className={styles.continueBtns}>
-          <Link href="/" className={`${styles.btn} ${styles.btnPrimary} ${styles.btnLg}`}>
-            Open Dashboard
-          </Link>
-          <Link
-            href="/deployments"
-            className={`${styles.btn} ${styles.btnOutline} ${styles.btnLg}`}
-          >
-            View Deployments
-          </Link>
-        </div>
+    <div className={w.continue}>
+      <h2>Continue with Healer</h2>
+      <p>
+        You&apos;re signed in as <strong>{username}</strong>. Open your dashboard to manage servers,
+        deploy applications and check health.
+      </p>
+      <div className={w.ctas}>
+        <Link href="/" className={`${s.btn} ${s.btnPrimary} ${w.btnFull}`}>
+          Open Dashboard
+        </Link>
+        <Link href="/deployments" className={`${s.btn} ${s.btnOutline} ${w.btnFull}`}>
+          View Deployments
+        </Link>
       </div>
-    </section>
+    </div>
   );
 }
