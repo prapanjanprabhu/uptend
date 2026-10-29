@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeftIcon } from "@radix-ui/react-icons";
+import { PageHeader } from "@/components/PageHeader";
 import { cookies } from "next/headers";
 import { DeploymentDetailView } from "@/components/DeploymentDetailView";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
@@ -21,11 +24,20 @@ export default async function DeploymentDetailPage({ params }: { params: { id: s
 
   return (
     <div>
-      <h1 className="healer-page-title">Deployment</h1>
-      <p className="healer-page-description">
-        {detail.kind} for application <code>{detail.application_id}</code>, release{" "}
-        {detail.release_version}.
-      </p>
+      <PageHeader
+        title="Deployment"
+        description={
+          <>
+            {detail.kind} for application <code>{detail.application_id}</code>, release{" "}
+            {detail.release_version}.
+          </>
+        }
+        actions={
+          <Link href="/deployments" className="healer-btn-secondary">
+            <ArrowLeftIcon width={14} height={14} /> All deployments
+          </Link>
+        }
+      />
       <div className="healer-card" style={{ maxWidth: 720, marginTop: 20 }}>
         <DeploymentDetailView initialDetail={detail} />
       </div>

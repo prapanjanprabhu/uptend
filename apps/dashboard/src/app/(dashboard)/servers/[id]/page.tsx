@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { EnrollmentTokenPanel } from "@/components/EnrollmentTokenPanel";
 import { LocalDateTime } from "@/components/LocalDateTime";
+import { PageHeader } from "@/components/PageHeader";
 import { RevokeAgentButton } from "@/components/RevokeAgentButton";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import type { EnrollmentToken, Server } from "@/lib/types";
@@ -42,15 +43,24 @@ export default async function ServerDetailPage({ params }: { params: { id: strin
 
   return (
     <div>
-      <span
-        className={server.online ? "healer-badge healer-badge-ok" : "healer-badge healer-badge-off"}
-      >
-        {server.online ? "Online" : "Offline"}
-      </span>
-      <h1 className="healer-page-title">{server.name}</h1>
-      <p className="healer-page-description">
-        {server.hostname} · {server.os} · registered <LocalDateTime value={server.created_at} />
-      </p>
+      <PageHeader
+        title={server.name}
+        chip={
+          <span
+            className={
+              server.online ? "healer-badge healer-badge-ok" : "healer-badge healer-badge-off"
+            }
+          >
+            {server.online ? "Online" : "Offline"}
+          </span>
+        }
+        description={
+          <>
+            {server.hostname} · {server.os} · registered{" "}
+            <LocalDateTime value={server.created_at} />
+          </>
+        }
+      />
 
       <div className="healer-card" style={{ maxWidth: 480, marginBottom: 24 }}>
         <div className="healer-card-title">Connection</div>

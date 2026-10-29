@@ -4,6 +4,7 @@ import { DeployPanel } from "@/components/DeployPanel";
 import { GatewayPanel } from "@/components/GatewayPanel";
 import { InstanceTable } from "@/components/InstanceTable";
 import { LogViewer } from "@/components/LogViewer";
+import { PageHeader } from "@/components/PageHeader";
 import { ReleasePanel } from "@/components/ReleasePanel";
 import { ScalePanel } from "@/components/ScalePanel";
 import { ValidatePanel } from "@/components/ValidatePanel";
@@ -59,15 +60,15 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
 
   return (
     <div>
-      <span className="healer-badge">{application.adapter_type}</span>
-      <h1 className="healer-page-title">{application.name}</h1>
-      <p className="healer-page-description">
-        slug: {application.slug}
-        {config.domain?.hostname ? ` · ${config.domain.hostname}` : ""}
-        {application.port_range_start
-          ? ` · ports ${application.port_range_start}-${application.port_range_end}`
-          : ""}
-      </p>
+      <PageHeader
+        title={application.name}
+        chip={<span className="healer-badge">{application.adapter_type}</span>}
+        description={`slug: ${application.slug}${config.domain?.hostname ? ` · ${config.domain.hostname}` : ""}${
+          application.port_range_start
+            ? ` · ports ${application.port_range_start}-${application.port_range_end}`
+            : ""
+        }`}
+      />
 
       <div className="healer-card" style={{ maxWidth: 640, marginBottom: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { MetricsSummary } from "@/components/MetricsSummary";
+import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
 import type { Notification } from "@/lib/types";
+
+type Filter = "all" | "unread";
 
 export default function HealthPage() {
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
 
   async function load() {
     const response = await apiFetch("/notifications");
@@ -24,25 +28,66 @@ export default function HealthPage() {
     load();
   }
 
+  async function markAllRead() {
+    await Promise.all(
+      (notifications ?? [])
+        .filter((n) => !n.read_at)
+        .map((n) => apiFetch(`/notifications/${n.id}/read`, { method: "POST" })),
+    );
+    load();
+  }
+
+  const unread = notifications?.filter((n) => !n.read_at).length ?? 0;
+  const visible = (notifications ?? []).filter((n) => filter === "all" || !n.read_at);
+
   return (
     <div>
-      <h1 className="healer-page-title">Health</h1>
-      <p className="healer-page-description">
-        Self-healing alerts — instances Healer could not automatically recover. Per-instance health,
-        state, and failure reason are on each application&apos;s own page.
-      </p>
+      <PageHeader
+        title="Health"
+        description="Self-healing alerts — instances Healer could not automatically recover. Per-instance health, state, and failure reason are on each application's own page."
+      />
 
-      <div style={{ marginTop: 20 }}>
-        <MetricsSummary />
-      </div>
+      <StatStrip
+        stats={[
+          { label: "Notifications", value: notifications?.length ?? "—" },
+          { label: "Unread", value: unread, tone: unread > 0 ? "warning" : "success" },
+        ]}
+      />
 
-      <div className="healer-card" style={{ maxWidth: 720, marginTop: 20 }}>
-        <div className="healer-card-title">Notifications</div>
-        {!notifications || notifications.length === 0 ? (
-          <p className="healer-card-description">No notifications.</p>
+      <MetricsSummary />
+
+      <div className="healer-card" style={{ maxWidth: 820, marginTop: 20 }}>
+        <div className="healer-card-toolbar">
+          <div className="healer-card-title" style={{ marginBottom: 0 }}>
+            Notifications
+          </div>
+          <div className="healer-segmented" role="group" aria-label="Filter notifications">
+            {(["all", "unread"] as Filter[]).map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={filter === f}
+                data-active={filter === f || undefined}
+                onClick={() => setFilter(f)}
+              >
+                {f === "all" ? "All" : `Unread (${unread})`}
+              </button>
+            ))}
+          </div>
+          {unread > 0 && (
+            <button type="button" className="healer-ghost-button" onClick={markAllRead}>
+              Mark all read
+            </button>
+          )}
+        </div>
+        {visible.length === 0 ? (
+          <EmptyState
+            title={filter === "unread" ? "You're all caught up." : "No notifications."}
+            text="Alerts appear here when an instance can't be recovered automatically."
+          />
         ) : (
           <ul className="healer-issue-list">
-            {notifications.map((n) => (
+            {visible.map((n) => (
               <li
                 key={n.id}
                 className={`healer-issue healer-issue-${n.read_at ? "info" : "error"}`}
