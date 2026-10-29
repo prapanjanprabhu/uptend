@@ -2,12 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoginForm } from "./LoginForm";
 
-const push = vi.fn();
+const replace = vi.fn();
 const refresh = vi.fn();
 let next: string | null = null;
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, refresh }),
+  useRouter: () => ({ replace, refresh }),
   useSearchParams: () => ({ get: (k: string) => (k === "next" ? next : null) }),
 }));
 
@@ -49,7 +49,7 @@ async function enterCode(value: string) {
 }
 
 beforeEach(() => {
-  push.mockClear();
+  replace.mockClear();
   refresh.mockClear();
   next = null;
 });
@@ -63,7 +63,7 @@ describe("LoginForm", () => {
     mockFetch({ "/auth/login": signedIn });
     render(<LoginForm />);
     submitPassword();
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/servers"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/servers"));
   });
 
   it("shows the generic error for bad passwords", async () => {
@@ -85,7 +85,7 @@ describe("LoginForm", () => {
     await waitFor(() => expect(field).toHaveFocus());
 
     await enterCode("123 456");
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/deployments"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/deployments"));
     const verify = calls.find((c) => c.path === "/auth/mfa/verify");
     expect(verify?.body).toEqual({ mfa_token: "tok-1", code: "123456" });
   });
@@ -95,7 +95,7 @@ describe("LoginForm", () => {
     render(<LoginForm />);
     submitPassword();
     await enterCode("A1B2C3-D4E5F6");
-    await waitFor(() => expect(push).toHaveBeenCalled());
+    await waitFor(() => expect(replace).toHaveBeenCalled());
     expect(calls.find((c) => c.path === "/auth/mfa/verify")?.body.code).toBe("a1b2c3-d4e5f6");
   });
 
@@ -108,7 +108,7 @@ describe("LoginForm", () => {
     submitPassword();
     await enterCode("000000");
     expect(await screen.findByText(/code is not valid/)).toBeInTheDocument();
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Verification code")).toBeInTheDocument();
   });
 
@@ -146,6 +146,6 @@ describe("LoginForm", () => {
     });
     render(<LoginForm />);
     submitPassword();
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/settings/security"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/settings/security"));
   });
 });
