@@ -418,69 +418,6 @@
   color: var(--healer-text-secondary);
 }
 
-/* ---------- Architecture ---------- */
-.lanes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.lane {
-  padding: 26px;
-  border: 1px solid var(--healer-border);
-  border-radius: 16px;
-  background: #ffffff;
-}
-
-.laneTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 18px;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.laneTitle i {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-}
-
-.flow {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.flow span {
-  padding: 10px 14px;
-  border: 1px solid var(--healer-border-strong);
-  border-radius: 10px;
-  background: var(--healer-surface-subtle);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.flow .arrow {
-  align-self: center;
-  width: 2px;
-  height: 14px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--healer-border-strong);
-}
-
-.laneNote {
-  margin: 16px 0 0;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--healer-text-secondary);
-}
-
 /* ---------- Stats ---------- */
 .stats {
   display: grid;
@@ -626,8 +563,7 @@
 }
 
 @media (max-width: 680px) {
-  .cards,
-  .lanes {
+  .cards {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1412,5 +1348,362 @@
   .stackWatermark {
     font-size: 10rem;
     bottom: -40px;
+  }
+}
+
+/* ---------- Paths diagram ---------- */
+.paths {
+  border: 1px solid var(--healer-border);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.pBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--healer-border);
+  background: var(--healer-sidebar-bg);
+}
+
+.pStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--healer-success);
+}
+
+.paths[data-offline] .pStatus {
+  color: var(--healer-warning);
+}
+
+.pSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--healer-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pSwitchTrack {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--healer-border-strong);
+  transition: background-color 200ms ease;
+}
+
+.pSwitchTrack i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  transition: transform 200ms ease;
+}
+
+.pSwitch[aria-checked="true"] .pSwitchTrack {
+  background: var(--healer-accent);
+}
+
+.pSwitch[aria-checked="true"] .pSwitchTrack i {
+  transform: translateX(18px);
+}
+
+.pCanvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 28px;
+  align-items: stretch;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.07) 1px, transparent 0) 0 0 / 22px 22px,
+    #ffffff;
+}
+
+.pLanes {
+  display: grid;
+  gap: 22px;
+}
+
+.pLane {
+  padding: 18px 20px 16px;
+  border: 1px solid var(--healer-border);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.pLane p {
+  margin: 14px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--healer-text-secondary);
+}
+
+.pLaneLabel {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pLaneLabel[data-kind="management"] {
+  background: var(--healer-accent-a3);
+  color: var(--healer-accent-text);
+}
+
+.pLaneLabel[data-kind="traffic"] {
+  background: var(--healer-success-a3);
+  color: var(--healer-success);
+}
+
+.pRow {
+  display: flex;
+  align-items: center;
+}
+
+.pRowItem {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+}
+
+.pRowItem:last-child {
+  flex: 0 0 auto;
+}
+
+.pRowItem[data-last="true"] {
+  flex: 0 0 auto;
+}
+
+.pNode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--healer-border-strong);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    opacity 250ms ease;
+}
+
+.pNode[data-down] {
+  border-color: var(--healer-warning);
+  background: var(--healer-warning-a3);
+  opacity: 0.85;
+}
+
+.pIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--healer-accent-a3);
+  color: var(--healer-accent-text);
+}
+
+.pNode[data-down] .pIcon {
+  background: var(--healer-warning-a3);
+  color: var(--healer-warning);
+}
+
+.pText {
+  display: grid;
+  line-height: 1.25;
+}
+
+.pText b {
+  font-size: 0.875rem;
+}
+
+.pText small {
+  font-size: 0.75rem;
+  color: var(--healer-text-secondary);
+}
+
+.pNode[data-down] .pText small {
+  color: var(--healer-warning);
+  font-weight: 700;
+}
+
+/* animated connector: a dot travels along a dashed line */
+.pLink {
+  position: relative;
+  flex: 1 1 24px;
+  min-width: 24px;
+  height: 2px;
+  margin: 0 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--healer-border-strong) 0 6px,
+    transparent 6px 10px
+  );
+}
+
+.pLink::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--healer-accent);
+  box-shadow: 0 0 0 4px var(--healer-accent-a3);
+  animation: travel 2.4s linear infinite;
+}
+
+.pLane:nth-child(2) .pLink::after {
+  background: var(--healer-success);
+  box-shadow: 0 0 0 4px var(--healer-success-a3);
+}
+
+.pLink[data-stalled]::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes travel {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 8px);
+  }
+}
+
+@keyframes travelDown {
+  from {
+    top: 0;
+  }
+  to {
+    top: calc(100% - 8px);
+  }
+}
+
+.pApp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 2px solid var(--healer-success);
+  border-radius: 20px;
+  background: radial-gradient(200px 140px at 50% 0%, var(--healer-success-a3), transparent 70%),
+    #ffffff;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(16, 124, 16, 0.12);
+}
+
+.pApp b {
+  font-size: 1.0625rem;
+}
+
+.pApp small {
+  color: var(--healer-text-secondary);
+}
+
+.pAppIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--healer-success-a3);
+  color: var(--healer-success);
+}
+
+.pServing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--healer-success-a3);
+  color: var(--healer-success);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.pServing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--healer-success);
+  animation: ping 1.8s infinite;
+}
+
+@media (max-width: 980px) {
+  .pCanvas {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+  .pRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pRowItem {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pLink {
+    flex: 0 0 26px;
+    width: 2px;
+    height: 26px;
+    min-width: 0;
+    margin: 4px auto;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--healer-border-strong) 0 6px,
+      transparent 6px 10px
+    );
+  }
+  .pLink::after {
+    top: 0;
+    left: -3px;
+    animation-name: travelDown;
+  }
+  .pApp {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pLink::after,
+  .pServing i {
+    animation: none !important;
   }
 }

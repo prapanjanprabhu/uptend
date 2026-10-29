@@ -14,6 +14,7 @@ import {
   StackIcon,
 } from "@radix-ui/react-icons";
 import { ContinueCard } from "@/components/ContinueCard";
+import { PathsDiagram } from "@/components/PathsDiagram";
 import { ProductTabs } from "@/components/ProductTabs";
 import { Reveal } from "@/components/Reveal";
 import { WorkflowStack } from "@/components/WorkflowStack";
@@ -331,44 +332,9 @@ export default async function WelcomePage() {
               </p>
             </div>
           </Reveal>
-          <div className={w.lanes}>
-            <Reveal>
-              <div className={w.lane}>
-                <h3 className={w.laneTitle}>
-                  <i style={{ background: "var(--healer-accent)" }} /> Management path
-                </h3>
-                <div className={w.flow}>
-                  <span>Administrator → Dashboard</span>
-                  <span className={w.arrow} />
-                  <span>Control plane</span>
-                  <span className={w.arrow} />
-                  <span>Agents on your servers</span>
-                </div>
-                <p className={w.laneNote}>
-                  Deploys, health checks, restarts and rollbacks are decided here. Agents connect
-                  outward over a secure WebSocket.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal delay={80}>
-              <div className={w.lane}>
-                <h3 className={w.laneTitle}>
-                  <i style={{ background: "var(--healer-success)" }} /> User-traffic path
-                </h3>
-                <div className={w.flow}>
-                  <span>End user</span>
-                  <span className={w.arrow} />
-                  <span>Central Nginx gateway</span>
-                  <span className={w.arrow} />
-                  <span>Your application</span>
-                </div>
-                <p className={w.laneNote}>
-                  Healer is never in this path, so an outage of the console never takes your apps
-                  down.
-                </p>
-              </div>
-            </Reveal>
-          </div>
+          <Reveal delay={80}>
+            <PathsDiagram />
+          </Reveal>
         </div>
       </section>
 
