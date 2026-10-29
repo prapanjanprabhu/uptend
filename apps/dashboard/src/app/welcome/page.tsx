@@ -15,7 +15,7 @@ import {
 } from "@radix-ui/react-icons";
 import { ContinueCard } from "@/components/ContinueCard";
 import { PathsDiagram } from "@/components/PathsDiagram";
-import { ProductTabs } from "@/components/ProductTabs";
+import { ProductShowcase } from "@/components/ProductShowcase";
 import { Reveal } from "@/components/Reveal";
 import { WorkflowStack } from "@/components/WorkflowStack";
 import { SiteFooter, SiteNav } from "@/components/SiteChrome";
@@ -97,6 +97,10 @@ const FAQ = [
   {
     q: "How do I get an account?",
     a: "Accounts are created by a Healer administrator. Use Sign up to send an access request, then log in once your account exists, with optional two-step sign-in.",
+  },
+  {
+    q: "Can I roll back a bad release?",
+    a: "Yes. Every release is kept, so you can switch back to the previous one in seconds from the dashboard. Each deploy and rollback is recorded in the audit log.",
   },
   {
     q: "Is it secure?",
@@ -234,15 +238,13 @@ export default async function WelcomePage() {
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
-              <span className={w.kicker}>See it in action</span>
-              <h2>Try Healer&apos;s core actions right here</h2>
-              <p>
-                Deploy, scale, heal and roll back. Click around, nothing here touches a real server.
-              </p>
+              <span className={w.kicker}>The console</span>
+              <h2>One clean console for everything you run</h2>
+              <p>Servers, applications, releases and health, all in one place.</p>
             </div>
           </Reveal>
           <Reveal delay={80}>
-            <ProductTabs />
+            <ProductShowcase />
           </Reveal>
         </div>
       </section>
