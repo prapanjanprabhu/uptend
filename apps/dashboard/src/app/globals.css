@@ -1,7 +1,7 @@
 /* Healer dashboard design system.
  *
  * An enterprise console in the Microsoft Fluent tradition: calm warm-neutral
- * surfaces, one brand colour used sparingly (Healer blue), 4–8px radii,
+ * surfaces, one brand colour used sparingly (Healer violet), 4–8px radii,
  * hairline borders with soft elevation, and a clear type scale. One set of
  * semantic tokens; Healer ships a single light theme
  * (<html data-theme="light"> is fixed in app/layout.tsx).
@@ -54,38 +54,38 @@ body {
   color-scheme: light;
 
   /* Surfaces */
-  --healer-bg: #f4f7fb; /* app canvas */
-  --healer-sidebar-bg: #f8fafc; /* navigation rail */
+  --healer-bg: #f6f5fb; /* app canvas */
+  --healer-sidebar-bg: #faf9fd; /* navigation rail */
   --healer-card-bg: #ffffff; /* cards, command bar, tables */
   --healer-surface-raised: #ffffff; /* drawer, dialog, menus */
   --healer-input-bg: #ffffff;
-  --healer-border: #e2e8f0; /* hairline dividers, card outlines */
-  --healer-border-strong: #cbd5e1; /* input and button outlines */
+  --healer-border: #e4e1ef; /* hairline dividers, card outlines */
+  --healer-border-strong: #cdc9e0; /* input and button outlines */
 
   /* Text */
-  --healer-text: #0f172a;
+  --healer-text: #17132b;
   --healer-text-secondary: #475569;
   --healer-text-placeholder: #94a3b8;
   --healer-text-disabled: #b6c0cf;
 
-  /* Brand — Healer blue. --healer-accent is the solid fill behind white
+  /* Brand — Healer violet. --healer-accent is the solid fill behind white
      text (primary buttons, selected states); --healer-accent-text is the same
      hue tuned for text, icons and links on the page surface. */
-  --healer-accent: #2563eb;
-  --healer-accent-hover: #1d4ed8;
-  --healer-accent-pressed: #1e40af;
-  --healer-accent-text: #1d4ed8;
+  --healer-accent: #6633cc;
+  --healer-accent-hover: #5629ad;
+  --healer-accent-pressed: #451f8c;
+  --healer-accent-text: #5b2db8;
   --healer-on-accent: #ffffff;
 
   /* Keyboard focus ring: a separate blue so "you are here" never looks like
      "click me". */
-  --healer-focus: #0ea5e9;
+  --healer-focus: #3b82f6;
 
   /* Semantic health states. Violet "healing" sits outside the red/amber/green
      set so an auto-remediation in progress is never read as a warning. */
   --healer-success: #107c10;
   --healer-warning: #b45309;
-  --healer-healing: #6b4fbb;
+  --healer-healing: #0891b2;
   --healer-danger: #c4314b;
   --healer-offline: #64748b;
   --healer-unknown: #94a3b8;
@@ -104,7 +104,7 @@ body {
   --healer-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.08);
   --healer-shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 1px rgba(0, 0, 0, 0.12);
   --healer-shadow-popup: 0 16px 40px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.2);
-  --healer-scrim: rgba(15, 23, 42, 0.45);
+  --healer-scrim: rgba(23, 19, 43, 0.45);
 
   /* Derived translucent tints. */
   --healer-border-soft: color-mix(in srgb, var(--healer-border) 70%, transparent);
@@ -765,8 +765,7 @@ a.healer-card:hover {
   min-height: calc(100vh - 64px - 150px);
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(800px 320px at 50% -80px, var(--healer-accent-a3), transparent 70%),
+  background: radial-gradient(800px 320px at 50% -80px, var(--healer-accent-a3), transparent 70%),
     var(--healer-sidebar-bg);
 }
 
@@ -938,7 +937,7 @@ textarea:focus-visible,
 
 /* ---------------------------------------------------------------------
    Button system — the Fluent hierarchy, applied the same way everywhere:
-     • primary: solid blue. The one main action of a panel or form —
+     • primary: solid violet. The one main action of a panel or form —
        Deploy, Save, Create, Sign in. Any <button> without a class is
        primary, as is .healer-primary-button.
      • secondary (.healer-btn-secondary, .healer-ghost-button, and every
@@ -2122,9 +2121,24 @@ button svg {
    darker bottom edge that turns into a 2px brand underline on focus.
    One rule for every form surface so no screen invents its own field.
    --------------------------------------------------------------------- */
-.healer-field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea),
-.healer-card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea),
-.healer-form-card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea),
+.healer-field
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ),
+.healer-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ),
+.healer-form-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ),
 .healer-dt-toolbar :is(input, select),
 .healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
 .healer-server-filter {
@@ -2140,19 +2154,52 @@ button svg {
     box-shadow 120ms ease;
 }
 
-.healer-field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):hover:not(:disabled):not(:focus),
-.healer-card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):hover:not(:disabled):not(:focus),
-.healer-form-card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):hover:not(:disabled):not(:focus),
+.healer-field
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):hover:not(:disabled):not(:focus),
+.healer-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):hover:not(:disabled):not(:focus),
+.healer-form-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):hover:not(:disabled):not(:focus),
 .healer-dt-toolbar :is(input, select):hover:not(:disabled):not(:focus),
-.healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover:not(:disabled):not(:focus),
+.healer-modal
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover:not(:disabled):not(
+    :focus
+  ),
 .healer-server-filter:hover:not(:focus) {
   border-color: var(--healer-text-placeholder);
   border-bottom-color: var(--healer-text-secondary);
 }
 
-.healer-field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):focus,
-.healer-card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):focus,
-.healer-form-card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):focus,
+.healer-field
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):focus,
+.healer-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):focus,
+.healer-form-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):focus,
 .healer-dt-toolbar :is(input, select):focus,
 .healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus,
 .healer-server-filter:focus {
@@ -2307,8 +2354,7 @@ select {
   overflow: hidden;
   border: 1px solid var(--healer-border);
   border-radius: var(--radius-4);
-  background:
-    radial-gradient(520px 200px at 100% 0%, var(--healer-accent-a3), transparent 70%),
+  background: radial-gradient(520px 200px at 100% 0%, var(--healer-accent-a3), transparent 70%),
     var(--healer-card-bg);
   box-shadow: var(--healer-shadow-card);
 }

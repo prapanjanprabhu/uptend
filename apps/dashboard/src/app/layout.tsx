@@ -29,11 +29,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="light" className={`light ${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      data-theme="light"
+      className={`light ${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <body>
         <Theme
           appearance="light"
-          accentColor="blue"
+          accentColor="violet"
           grayColor="slate"
           radius="small"
           scaling="100%"
