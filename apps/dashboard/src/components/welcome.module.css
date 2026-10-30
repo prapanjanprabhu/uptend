@@ -1363,111 +1363,240 @@
   padding: 56px 0;
 }
 
-/* ---------- Comparison ---------- */
-.cmp {
-  max-width: 1020px;
-  margin: 0 auto;
-  border-top: 1px solid var(--healer-border);
-}
-
-.cmpHead,
-.cmpRow {
+/* ---------- Self-healing loop ---------- */
+.loop {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
-  column-gap: 40px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 72px;
   align-items: center;
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
-.cmpHead {
-  padding: 22px 0 18px;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.loopRingWrap {
+  display: grid;
+  place-items: center;
+  padding: 24px 64px 56px;
+}
+
+.loopRing {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  border: 2px dashed var(--healer-border-strong);
+  border-radius: 999px;
+}
+
+/* the travelling dot: a full-size layer that spins, with the dot at its top */
+.loopDotOrbit {
+  position: absolute;
+  inset: -2px;
+  animation: loopSpin 12s linear infinite;
+}
+
+.loopDotOrbit i {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 999px;
+  background: var(--healer-accent);
+  box-shadow: 0 0 0 6px var(--healer-accent-a3);
+}
+
+@keyframes loopSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loopNode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 110px;
+  margin-left: -55px;
+  margin-top: -32px;
+  text-align: center;
+}
+
+.loopNode[data-pos="0"] {
+  top: 0;
+  left: 50%;
+}
+.loopNode[data-pos="1"] {
+  top: 50%;
+  left: 100%;
+}
+.loopNode[data-pos="2"] {
+  top: 100%;
+  left: 50%;
+}
+.loopNode[data-pos="3"] {
+  top: 50%;
+  left: 0;
+}
+
+.loopNode b {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--healer-text-secondary);
+  animation: loopLabel 12s linear infinite;
+  animation-delay: calc(var(--i) * 3s);
+}
+
+.loopIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--healer-border-strong);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--healer-text-secondary);
+  animation: loopNode 12s linear infinite;
+  animation-delay: calc(var(--i) * 3s);
+}
+
+/* lit for the 3 seconds after the dot arrives, off for the other 9 */
+@keyframes loopNode {
+  0%,
+  24% {
+    border-color: var(--healer-accent);
+    background: var(--healer-accent);
+    color: #ffffff;
+    box-shadow: 0 0 0 8px var(--healer-accent-a3);
+  }
+  28%,
+  100% {
+    border-color: var(--healer-border-strong);
+    background: #ffffff;
+    color: var(--healer-text-secondary);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes loopLabel {
+  0%,
+  24% {
+    color: var(--healer-accent-text);
+  }
+  28%,
+  100% {
+    color: var(--healer-text-secondary);
+  }
+}
+
+.loopCenter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.loopCenter strong {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.loopCenter small {
+  font-size: 0.875rem;
   color: var(--healer-text-secondary);
 }
 
-.cmpHead span:last-child {
-  color: var(--healer-accent-text);
-}
-
-.cmpRow {
-  padding: 34px 0;
-  border-top: 1px solid var(--healer-border);
-}
-
-.cmpTask {
+.loopList {
+  list-style: none;
   margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+  padding: 0;
+  display: grid;
+  gap: 8px;
 }
 
-.cmpManual,
-.cmpHealer {
+.loopList li {
   display: flex;
-  gap: 14px;
+  gap: 18px;
+  padding: 18px 0 18px 22px;
+  border-left: 3px solid var(--healer-border);
+  animation: loopItem 12s linear infinite;
+  animation-delay: calc(var(--i) * 3s);
+}
+
+@keyframes loopItem {
+  0%,
+  24% {
+    border-color: var(--healer-accent);
+    opacity: 1;
+  }
+  28%,
+  100% {
+    border-color: var(--healer-border);
+    opacity: 0.5;
+  }
+}
+
+.loopNum {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--healer-accent-a3);
+  color: var(--healer-accent-text);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.loopList h3 {
+  margin: 0 0 4px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.loopList p {
   margin: 0;
   font-size: 1rem;
   line-height: 1.65;
-}
-
-.cmpManual {
   color: var(--healer-text-secondary);
 }
 
-.cmpManual svg {
-  flex-shrink: 0;
-  margin-top: 5px;
-  color: var(--healer-text-disabled);
-}
-
-.cmpHealer {
-  color: var(--healer-text);
-  font-weight: 550;
-}
-
-.cmpHealer svg {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  margin-top: 2px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--healer-accent);
-  color: #ffffff;
-}
-
-@media (max-width: 860px) {
-  .cmpHead {
-    display: none;
-  }
-  .cmpRow {
+@media (max-width: 980px) {
+  .loop {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 14px;
-    padding: 30px 0;
+    gap: 24px;
   }
-  .cmpTask {
-    margin-bottom: 4px;
+  .loopRingWrap {
+    padding: 16px 56px 52px;
   }
-  .cmpManual,
-  .cmpHealer {
-    flex-wrap: wrap;
+}
+
+@media (max-width: 420px) {
+  .loopRing {
+    width: 240px;
+    height: 240px;
   }
-  .cmpManual::before,
-  .cmpHealer::before {
-    content: attr(data-label);
-    flex: 0 0 100%;
-    font-size: 0.6875rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--healer-text-secondary);
+  .loopRingWrap {
+    padding: 16px 40px 52px;
   }
-  .cmpHealer::before {
-    color: var(--healer-accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loopDotOrbit,
+  .loopIcon,
+  .loopNode b,
+  .loopList li {
+    animation: none;
+  }
+  .loopList li {
+    border-color: var(--healer-border);
+    opacity: 1;
   }
 }
 
