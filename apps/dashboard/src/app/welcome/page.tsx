@@ -143,7 +143,7 @@ export default async function WelcomePage() {
   const username = await currentUsername();
 
   return (
-    <div className={`${s.page} ${w.root}`}>
+    <div className={`${s.page} ${w.root} healer-welcome`}>
       <SiteNav />
 
       {/* Hero */}
@@ -234,7 +234,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* Interactive tour */}
-      <section className={w.section}>
+      <section className={`${w.section} ${w.screen} healer-snap`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
@@ -250,7 +250,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* Features */}
-      <section id="features" className={`${w.section} ${w.alt}`}>
+      <section id="features" className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
@@ -290,7 +290,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* Use cases */}
-      <section className={`${w.section} ${w.alt}`}>
+      <section className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
@@ -322,7 +322,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* Architecture */}
-      <section id="security" className={w.section}>
+      <section id="security" className={`${w.section} ${w.screen} healer-snap`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
@@ -367,7 +367,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* FAQ */}
-      <section className={w.section}>
+      <section className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>

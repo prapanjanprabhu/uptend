@@ -1,69 +1,68 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   CheckCircledIcon,
   CrossCircledIcon,
+  CubeIcon,
+  DashboardIcon,
   GlobeIcon,
   LockClosedIcon,
   PersonIcon,
   StackIcon,
-  DashboardIcon,
-  CubeIcon,
 } from "@radix-ui/react-icons";
 import w from "@/components/welcome.module.css";
 
 type Node = { label: string; sub: string; icon: typeof StackIcon; managed?: boolean };
 
-const MANAGEMENT: Node[] = [
-  { label: "Administrator", sub: "You", icon: PersonIcon },
-  { label: "Dashboard", sub: "Web console", icon: DashboardIcon, managed: true },
-  { label: "Control plane", sub: "API + database", icon: StackIcon, managed: true },
-  { label: "Agent", sub: "On your server", icon: LockClosedIcon },
-];
-
+// Left of the application: who reaches it. Right of it: who manages it.
 const TRAFFIC: Node[] = [
   { label: "End user", sub: "Browser or client", icon: PersonIcon },
   { label: "Nginx gateway", sub: "One central entry", icon: GlobeIcon },
 ];
 
-function NodeCard({ node, offline }: { node: Node; offline: boolean }) {
+const MANAGEMENT: Node[] = [
+  { label: "Agent", sub: "On your server", icon: LockClosedIcon },
+  { label: "Control plane", sub: "API + database", icon: StackIcon, managed: true },
+  { label: "Dashboard", sub: "Web console", icon: DashboardIcon, managed: true },
+  { label: "Administrator", sub: "You", icon: PersonIcon },
+];
+
+function NodeItem({ node, offline }: { node: Node; offline: boolean }) {
   const Icon = node.icon;
   const down = offline && node.managed;
   return (
-    <div className={w.pNode} data-down={down || undefined}>
-      <span className={w.pIcon}>
-        <Icon width={18} height={18} />
+    <div className={w.hNode} data-down={down || undefined}>
+      <span className={w.hIcon}>
+        <Icon width={22} height={22} />
       </span>
-      <span className={w.pText}>
-        <b>{node.label}</b>
-        <small>{down ? "Offline" : node.sub}</small>
-      </span>
+      <b>{node.label}</b>
+      <small>{down ? "Offline" : node.sub}</small>
     </div>
   );
 }
 
-function Link({ stalled, grow = 1 }: { stalled?: boolean; grow?: number }) {
+function Line({ kind, stalled }: { kind: "traffic" | "management"; stalled?: boolean }) {
   return (
     <span
-      className={w.pLink}
+      className={w.hLine}
+      data-kind={kind}
       data-stalled={stalled || undefined}
-      style={{ flexGrow: grow }}
       aria-hidden="true"
     />
   );
 }
 
-/** One diagram for both paths. The switch simulates a control-plane outage:
- * the management lane goes dark while user traffic keeps flowing, which is the
- * point of keeping the two paths apart. */
+/** The two paths around one application. Traffic flows in from the left, the
+ * management commands from the right. The switch simulates a control-plane
+ * outage: the right side goes dark while the left keeps flowing. */
 export function PathsDiagram() {
   const [offline, setOffline] = useState(false);
 
   return (
-    <div className={w.paths} data-offline={offline || undefined}>
-      <div className={w.pBar}>
-        <span className={w.pStatus} role="status">
+    <div className={w.hub} data-offline={offline || undefined}>
+      <div className={w.hubBar}>
+        <span className={w.hubStatus} role="status">
           {offline ? (
             <>
               <CrossCircledIcon /> Control plane offline. Your application is still serving users.
@@ -88,49 +87,52 @@ export function PathsDiagram() {
         </button>
       </div>
 
-      <div className={w.pCanvas}>
-        <div className={w.pLanes}>
-          <div className={w.pLane}>
-            <span className={w.pLaneLabel} data-kind="management">
-              Management path
-            </span>
-            <div className={w.pRow}>
-              {MANAGEMENT.map((node, i) => (
-                <span key={node.label} className={w.pRowItem}>
-                  <NodeCard node={node} offline={offline} />
-                  {i < MANAGEMENT.length - 1 && <Link stalled={offline} />}
-                </span>
-              ))}
-            </div>
-            <p>Deploys, health checks, restarts and rollbacks are decided here.</p>
-          </div>
-
-          <div className={w.pLane}>
-            <span className={w.pLaneLabel} data-kind="traffic">
-              User-traffic path
-            </span>
-            <div className={w.pRow}>
-              {TRAFFIC.map((node, i) => (
-                <span key={node.label} className={w.pRowItem} data-last={i === TRAFFIC.length - 1}>
-                  <NodeCard node={node} offline={offline} />
-                  {i < TRAFFIC.length - 1 && <Link grow={3} />}
-                </span>
-              ))}
-            </div>
-            <p>Healer is never in this path, so users never wait on the console.</p>
-          </div>
+      <div className={w.hubGrid}>
+        <div className={w.hubHead} data-kind="traffic">
+          User-traffic path
+        </div>
+        <div />
+        <div className={w.hubHead} data-kind="management">
+          Management path
         </div>
 
-        <div className={w.pApp}>
-          <span className={w.pAppIcon}>
-            <CubeIcon width={22} height={22} />
+        <div className={w.hubSide}>
+          {TRAFFIC.map((node, i) => (
+            <Fragment key={node.label}>
+              <NodeItem node={node} offline={offline} />
+              <Line kind="traffic" />
+              {i === TRAFFIC.length - 1 && null}
+            </Fragment>
+          ))}
+        </div>
+
+        <div className={w.hubApp}>
+          <span className={w.hubAppIcon}>
+            <CubeIcon width={26} height={26} />
           </span>
           <b>Your application</b>
-          <small>on your servers</small>
-          <span className={w.pServing}>
+          <span className={w.hubServing}>
             <i /> Serving traffic
           </span>
         </div>
+
+        <div className={w.hubSide} data-side="management">
+          {MANAGEMENT.map((node, i) => (
+            <Fragment key={node.label}>
+              <Line kind="management" stalled={offline} />
+              <NodeItem node={node} offline={offline} />
+              {i === MANAGEMENT.length - 1 && null}
+            </Fragment>
+          ))}
+        </div>
+
+        <p className={w.hubNote}>
+          Healer is never in this path, so users never wait on the console.
+        </p>
+        <div />
+        <p className={w.hubNote}>
+          Deploys, health checks, restarts and rollbacks are decided here.
+        </p>
       </div>
     </div>
   );

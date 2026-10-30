@@ -2833,3 +2833,16 @@ textarea {
 .healer-logo-text {
   font-family: var(--font-body);
 }
+
+/* Website: sections settle into view one screen at a time (desktop only,
+   "proximity" so free scrolling is never trapped). */
+@media (min-width: 981px) and (min-height: 600px) {
+  html:has(.healer-welcome) {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 64px;
+  }
+
+  .healer-welcome .healer-snap {
+    scroll-snap-align: start;
+  }
+}
