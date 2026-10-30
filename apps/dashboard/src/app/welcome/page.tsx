@@ -15,7 +15,6 @@ import {
 } from "@radix-ui/react-icons";
 import { ContinueCard } from "@/components/ContinueCard";
 import { PathsDiagram } from "@/components/PathsDiagram";
-import { HealLoop } from "@/components/HealLoop";
 import { Reveal } from "@/components/Reveal";
 import { WorkflowStack } from "@/components/WorkflowStack";
 import { SiteFooter, SiteNav } from "@/components/SiteChrome";
@@ -230,22 +229,6 @@ export default async function WelcomePage() {
               </span>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Interactive tour */}
-      <section className={`${w.section} ${w.screen} healer-snap`}>
-        <div className={s.wrap}>
-          <Reveal>
-            <div className={w.head}>
-              <span className={w.kicker}>Self-healing</span>
-              <h2>A loop that never needs a pager</h2>
-              <p>Four steps, repeated around the clock on every instance.</p>
-            </div>
-          </Reveal>
-          <Reveal delay={80}>
-            <HealLoop />
-          </Reveal>
         </div>
       </section>
 
