@@ -11,7 +11,7 @@ export async function SiteNav() {
     <header className={styles.nav}>
       <div className={`${styles.wrap} ${styles.navInner}`}>
         <Link href="/" aria-label="Healer home">
-          <Logo iconSize={30} />
+          <Logo iconSize={46} />
         </Link>
         <nav className={styles.navLinks} aria-label="Website">
           <a href="/welcome#features">Features</a>
@@ -60,7 +60,7 @@ export function SiteFooter() {
       <div className={styles.wrap}>
         <div className={styles.footerGrid}>
           <div>
-            <Logo iconSize={26} />
+            <Logo iconSize={38} />
             <p className={styles.footerNote} style={{ marginTop: 10 }}>
               Self-hosted deployment &amp; application management.
             </p>

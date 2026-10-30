@@ -236,7 +236,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
             <Dialog.Content className="healer-drawer" aria-describedby={undefined}>
               <Flex justify="between" align="center" mb="4">
                 <Dialog.Title size="4" mb="0">
-                  <Logo iconSize={22} />
+                  <Logo iconSize={34} />
                 </Dialog.Title>
                 <Dialog.Close>
                   <IconButton variant="soft" color="gray" aria-label="Close navigation menu">
@@ -254,7 +254,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
           </Dialog.Root>
 
           <Link href="/" className="healer-commandbar-brand" aria-label="Healer home">
-            <Logo iconSize={26} />
+            <Logo iconSize={40} />
             <span className="healer-commandbar-divider" aria-hidden="true" />
             <span className="healer-commandbar-product">Console</span>
           </Link>

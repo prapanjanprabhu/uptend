@@ -137,7 +137,7 @@ export function LoginForm() {
       <LoginShell>
         <form className="healer-login-card" onSubmit={handleCode}>
           <div className="healer-login-card-logo">
-            <Logo iconSize={44} />
+            <Logo iconSize={72} />
           </div>
           <h1 className="healer-login-title">Two-step verification</h1>
           <p className="healer-page-description">
@@ -184,7 +184,7 @@ export function LoginForm() {
     <LoginShell>
       <form className="healer-login-card" onSubmit={handlePassword}>
         <div className="healer-login-card-logo">
-          <Logo iconSize={44} />
+          <Logo iconSize={72} />
         </div>
         <h1 className="healer-login-title">Sign in</h1>
         <p className="healer-page-description">Sign in to manage servers and deployments.</p>
