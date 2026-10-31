@@ -10,7 +10,7 @@ import styles from "@/components/site.module.css";
 const REQUEST_EMAIL = process.env.NEXT_PUBLIC_ACCESS_REQUEST_EMAIL ?? "";
 
 export function SignupForm() {
-  const [form, setForm] = useState({ name: "", email: "", org: "", role: "Viewer", note: "" });
+  const [form, setForm] = useState({ name: "", email: "", org: "" });
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -22,8 +22,6 @@ export function SignupForm() {
     `Name: ${form.name}`,
     `Email: ${form.email}`,
     form.org && `Organisation: ${form.org}`,
-    `Requested role: ${form.role}`,
-    form.note && `Note: ${form.note}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -100,23 +98,9 @@ export function SignupForm() {
                   />
                 </label>
               </div>
-              <div className={styles.formRow}>
-                <label className="healer-field">
-                  Organisation
-                  <input autoComplete="organization" value={form.org} onChange={set("org")} />
-                </label>
-                <label className="healer-field">
-                  Access needed
-                  <select value={form.role} onChange={set("role")}>
-                    <option value="Viewer">Viewer — read-only</option>
-                    <option value="Operator">Operator — deploy &amp; scale</option>
-                    <option value="Administrator">Administrator — full access</option>
-                  </select>
-                </label>
-              </div>
               <label className="healer-field">
-                Anything we should know? (optional)
-                <textarea rows={3} value={form.note} onChange={set("note")} />
+                Organisation
+                <input autoComplete="organization" value={form.org} onChange={set("org")} />
               </label>
               <button
                 type="submit"
