@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Healer Console", template: "%s · Healer Console" },
+  title: { default: "Opsyra Console", template: "%s · Opsyra Console" },
   description: "Self-hosted deployment and application-management platform.",
 };
 

@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     # "Administrator,Operator") must enrol a second factor before they can use
     # anything but the account-security pages. Empty = optional for everyone.
     mfa_required_roles: str = ""
-    mfa_issuer: str = "Healer"
+    mfa_issuer: str = "Opsyra"
     # Cookies must be Secure in any real deployment; defaults to False only
     # so local http://localhost dev works without TLS. Set true in prod.
     cookie_secure: bool = False

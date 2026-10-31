@@ -25,7 +25,7 @@ import { currentUsername } from "@/lib/siteAuth";
 export const metadata: Metadata = {
   title: "Deploy, scale and heal your applications",
   description:
-    "Healer is a self-hosted platform to deploy, scale, monitor and automatically heal applications on Windows and Linux servers.",
+    "Opsyra is a self-hosted platform to deploy, scale, monitor and automatically heal applications on Windows and Linux servers.",
 };
 
 const TECH = ["Windows Server", "Linux", "Docker", "Nginx", "PostgreSQL", "Django", "systemd"];
@@ -44,7 +44,7 @@ const FEATURES = [
   {
     icon: MixerHorizontalIcon,
     title: "Scale on demand",
-    text: "Set the instance count within your minimum and maximum, and Healer converges to it.",
+    text: "Set the instance count within your minimum and maximum, and Opsyra converges to it.",
   },
   {
     icon: CounterClockwiseClockIcon,
@@ -86,8 +86,8 @@ const USE_CASES = [
 
 const FAQ = [
   {
-    q: "Does Healer sit in my application's request path?",
-    a: "No. Healer is the management system. Users reach your apps through one central Nginx gateway, so if the control plane is offline your deployed applications keep serving traffic.",
+    q: "Does Opsyra sit in my application's request path?",
+    a: "No. Opsyra is the management system. Users reach your apps through one central Nginx gateway, so if the control plane is offline your deployed applications keep serving traffic.",
   },
   {
     q: "Which servers and apps does it support?",
@@ -95,7 +95,7 @@ const FAQ = [
   },
   {
     q: "How do I get an account?",
-    a: "Accounts are created by a Healer administrator. Use Sign up to send an access request, then log in once your account exists, with optional two-step sign-in.",
+    a: "Accounts are created by a Opsyra administrator. Use Sign up to send an access request, then log in once your account exists, with optional two-step sign-in.",
   },
   {
     q: "Can I roll back a bad release?",
@@ -155,7 +155,7 @@ export default async function WelcomePage() {
                 Deploy, scale and <em>heal</em> your applications from one place.
               </h1>
               <p className={w.lead}>
-                Healer is the control room for your servers. Register hosts, release applications,
+                Opsyra is the control room for your servers. Register hosts, release applications,
                 control instance counts and recover from failures automatically, all outside your
                 application&apos;s request path.
               </p>
@@ -310,7 +310,7 @@ export default async function WelcomePage() {
           <Reveal>
             <div className={w.head}>
               <span className={w.kicker}>Security &amp; reliability</span>
-              <h2>Two separate paths, so your apps never wait on Healer</h2>
+              <h2>Two separate paths, so your apps never wait on Opsyra</h2>
               <p>
                 Management and user traffic never mix. If the control plane goes offline, deployed
                 applications keep serving.

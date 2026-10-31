@@ -617,7 +617,7 @@
   color: var(--healer-text-secondary);
 }
 
-/* ---- Continue with Healer (signed-in visitors) ---- */
+/* ---- Continue with Opsyra (signed-in visitors) ---- */
 .continueSection {
   padding: 32px 16px 0;
   background: var(--healer-card-bg);

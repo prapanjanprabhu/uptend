@@ -189,7 +189,7 @@ function UserCard({ user, collapsed }: { user: CurrentUser; collapsed?: boolean 
   );
 }
 
-/** The Healer app shell: a command bar across the top (brand, page search,
+/** The Opsyra app shell: a command bar across the top (brand, page search,
  * theme, account), a grouped navigation rail on md+ viewports, and the page
  * canvas. Below 1024px the rail becomes a slide-in Radix Dialog drawer opened
  * from the command bar — one structure, two responsive presentations.
@@ -256,7 +256,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
             </Dialog.Content>
           </Dialog.Root>
 
-          <Link href="/" className="healer-commandbar-brand" aria-label="Healer home">
+          <Link href="/" className="healer-commandbar-brand" aria-label="Opsyra home">
             <Logo iconSize={40} />
             <span className="healer-commandbar-divider" aria-hidden="true" />
             <span className="healer-commandbar-product">Console</span>

@@ -28,7 +28,7 @@ export default async function CertificatesPage() {
     <div>
       <PageHeader
         title="Certificates"
-        description="Existing CRT/KEY filesystem paths referenced by each application's domain — Healer never generates or uploads certificate material (no ACME). See docs/security-boundaries.md."
+        description="Existing CRT/KEY filesystem paths referenced by each application's domain — Opsyra never generates or uploads certificate material (no ACME). See docs/security-boundaries.md."
       />
 
       {applications === null ? (

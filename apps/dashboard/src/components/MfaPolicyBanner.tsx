@@ -9,7 +9,7 @@ export function MfaPolicyBanner({ setupRequired }: { setupRequired: boolean }) {
   return (
     <div className={styles.banner} role="alert">
       <div className={styles.bannerTitle}>Your role requires a second factor</div>
-      Your role requires a second factor before you can use Healer. Set up an authenticator app
+      Your role requires a second factor before you can use Opsyra. Set up an authenticator app
       below to continue.
     </div>
   );

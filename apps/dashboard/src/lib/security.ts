@@ -74,7 +74,7 @@ export function shortHash(hash: string): string {
 /** Plain-text file offered for download after enrolment. */
 export function recoveryCodesText(codes: string[]): string {
   return [
-    "Healer recovery codes",
+    "Opsyra recovery codes",
     "Each code can be used once if you lose your authenticator.",
     "",
     ...codes,

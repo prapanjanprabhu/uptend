@@ -50,7 +50,7 @@ describe("SecuritySettings", () => {
     mockApi({ enabled: false, setup_required: true, recovery_codes_remaining: 0 });
     render(<SecuritySettings />);
     expect(
-      await screen.findByText(/requires a second factor before you can use Healer/),
+      await screen.findByText(/requires a second factor before you can use Opsyra/),
     ).toBeInTheDocument();
   });
 

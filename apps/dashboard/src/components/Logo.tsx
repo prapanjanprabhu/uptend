@@ -1,19 +1,18 @@
-/** The Healer infinity mark: a glossy silver-lavender ribbon with a violet-blue
- * glow through the centre, drawn as a vector so it stays crisp at any size and
- * uses the brand colours. The same shapes are used to render the favicon and
- * the PNG logo files in /public. */
-export function InfinityMark({
+/** The Opsyra mark: an open orbit ring (operations in continuous motion) around a
+ * glowing core, in the brand violet-to-blue. Drawn as a vector so it stays crisp
+ * at any size. The same shapes render the favicon and the PNG logos in /public. */
+export function LogoMark({
   size = 26,
   title,
 }: {
-  /** Rendered height in px; the mark is twice as wide as it is tall. */
+  /** Rendered width and height in px (the mark is square). */
   size?: number;
   title?: string;
 }) {
   return (
     <svg
-      viewBox="16 8 88 44"
-      width={size * 2}
+      viewBox="0 0 64 64"
+      width={size}
       height={size}
       role={title ? "img" : undefined}
       aria-label={title}
@@ -22,46 +21,37 @@ export function InfinityMark({
       className="healer-logo-mark"
     >
       <defs>
-        <linearGradient id="hm-body" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f3effd" />
-          <stop offset="0.35" stopColor="#b9a4ee" />
-          <stop offset="0.7" stopColor="#6633cc" />
+        <linearGradient id="om-ring" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#b9a4ee" />
+          <stop offset="0.45" stopColor="#6633cc" />
           <stop offset="1" stopColor="#3b1a82" />
         </linearGradient>
-        <linearGradient id="hm-glow" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id="om-core" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#8b5cf6" />
           <stop offset="1" stopColor="#3b82f6" />
         </linearGradient>
-        <filter id="hm-blur" x="-20%" y="-40%" width="140%" height="180%">
-          <feGaussianBlur stdDeviation="1.6" />
+        <filter id="om-glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="2.2" />
         </filter>
       </defs>
-      <path
-        d="M60 30C72 14 94 14 94 30C94 46 72 46 60 30C48 14 26 14 26 30C26 46 48 46 60 30Z"
+      {/* open ring: a full circle with a gap, so it reads as motion, not a seal */}
+      <circle
+        cx="32"
+        cy="32"
+        r="22"
         fill="none"
-        stroke="url(#hm-body)"
-        strokeWidth="8.5"
-        strokeLinejoin="round"
+        stroke="url(#om-ring)"
+        strokeWidth="8"
         strokeLinecap="round"
+        strokeDasharray="108 30"
+        transform="rotate(-52 32 32)"
       />
-      <path
-        d="M60 30C72 14 94 14 94 30C94 46 72 46 60 30C48 14 26 14 26 30C26 46 48 46 60 30Z"
-        fill="none"
-        stroke="url(#hm-glow)"
-        strokeWidth="3"
-        strokeLinejoin="round"
-        opacity="0.95"
-        filter="url(#hm-blur)"
-      />
-      <path
-        d="M60 30C72 14 94 14 94 30C94 46 72 46 60 30C48 14 26 14 26 30C26 46 48 46 60 30Z"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-        opacity="0.55"
-        transform="translate(0 -2.4)"
-      />
+      {/* the orbiting node sitting in the gap */}
+      <circle cx="53.4" cy="21" r="4" fill="url(#om-core)" />
+      {/* core */}
+      <circle cx="32" cy="32" r="9" fill="url(#om-core)" opacity="0.6" filter="url(#om-glow)" />
+      <circle cx="32" cy="32" r="7" fill="url(#om-core)" />
+      <circle cx="29.6" cy="29.4" r="2.2" fill="#ffffff" opacity="0.65" />
     </svg>
   );
 }
@@ -72,14 +62,14 @@ export function Logo({
   textClassName = "",
 }: {
   iconOnly?: boolean;
-  /** Width of the mark in px (it is drawn twice as wide as tall). */
+  /** Overall size hint in px; the square mark is drawn at three quarters of it. */
   iconSize?: number;
   textClassName?: string;
 }) {
   return (
     <span className="healer-logo">
-      <InfinityMark size={Math.round(iconSize / 2)} title={iconOnly ? "Healer" : undefined} />
-      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}>Healer</span>}
+      <LogoMark size={Math.round((iconSize * 3) / 4)} title={iconOnly ? "Opsyra" : undefined} />
+      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}>Opsyra</span>}
     </span>
   );
 }
