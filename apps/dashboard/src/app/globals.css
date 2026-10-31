@@ -1,18 +1,16 @@
-/* Healer dashboard design system.
+/* Healer design system.
  *
- * An enterprise console in the Microsoft Fluent tradition: calm warm-neutral
- * surfaces, one brand colour used sparingly (Healer violet), 4–8px radii,
- * hairline borders with soft elevation, and a clear type scale. One set of
- * semantic tokens; Healer ships a single light theme
- * (<html data-theme="light"> is fixed in app/layout.tsx).
+ * One source of truth. Every colour, size, space, radius, shadow and motion value
+ * used by the dashboard and the website comes from the tokens below.
  *
- * Every colour a component uses is one of the --healer-* tokens below.
- * Translucent tints are derived with `color-mix()` from those tokens, so a tint
- * of the accent always traces back to the one accent value. Spacing and radius
- * come from Radix Themes (`--space-*`, `--radius-*`, scaled in app/layout.tsx).
+ *   Colour    --healer-*   violet brand accent, cool neutrals, semantic status colours
+ *   Type      --text-*     12 / 14 / 16 / 20 / 24 / 32 / 48 / 64 / 80
+ *   Space     --sp-*       4 / 8 / 16 / 24 / 32 / 48 / 64 / 96 / 128 (8px grid)
+ *   Radius    --r-*        8 / 12 / 20 / 28 / pill
+ *   Motion    --dur-*, --ease
  *
- * To re-brand the console, change --healer-accent, --healer-accent-hover,
- * --healer-accent-pressed and --healer-accent-text in the two theme blocks.
+ * To re-brand, change --healer-accent, -hover, -pressed and -text in :root and
+ * nothing else.
  */
 
 * {
@@ -26,11 +24,15 @@ body {
   min-height: 100%;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background: var(--healer-bg);
   color: var(--healer-text);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-14);
+  line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -44,10 +46,46 @@ body {
 :root {
   color-scheme: light;
 
-  /* Typography: one body face, one heading face, one mono face. */
-  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  --font-heading: var(--font-serif), "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* Typography */
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter),
+    "Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-body);
+  --text-12: 0.75rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-20: 1.25rem;
+  --text-24: 1.5rem;
+  --text-32: 2rem;
+  --text-48: 3rem;
+  --text-64: 4rem;
+  --text-80: 5rem;
+  --tracking-tight: -0.02em;
+  --leading-heading: 1.1;
+  --leading-body: 1.55;
+
+  /* Spacing: strict 8px grid (named --sp-* because Radix Themes owns --space-*) */
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-16: 16px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+  --sp-48: 48px;
+  --sp-64: 64px;
+  --sp-96: 96px;
+  --sp-128: 128px;
+
+  /* Radius */
+  --r-8: 8px;
+  --r-12: 12px;
+  --r-20: 20px;
+  --r-28: 28px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 200ms;
+  --dur: 300ms;
+  --dur-slow: 400ms;
 
   /* Surfaces */
   --healer-bg: #f6f5fb; /* app canvas */
@@ -64,21 +102,19 @@ body {
   --healer-text-placeholder: #94a3b8;
   --healer-text-disabled: #b6c0cf;
 
-  /* Brand — Healer violet. --healer-accent is the solid fill behind white
-     text (primary buttons, selected states); --healer-accent-text is the same
-     hue tuned for text, icons and links on the page surface. */
+  /* Brand: Healer violet. --healer-accent is the fill behind white text (primary
+     buttons, selected states); --healer-accent-text is for text and icons. */
   --healer-accent: #6633cc;
   --healer-accent-hover: #5629ad;
   --healer-accent-pressed: #451f8c;
   --healer-accent-text: #5b2db8;
   --healer-on-accent: #ffffff;
 
-  /* Keyboard focus ring: a separate blue so "you are here" never looks like
-     "click me". */
+  /* Keyboard focus ring */
   --healer-focus: #3b82f6;
 
-  /* Semantic health states. Violet "healing" sits outside the red/amber/green
-     set so an auto-remediation in progress is never read as a warning. */
+  /* Semantic health states. Teal "healing" sits outside the red/amber/green set
+     so an auto-remediation in progress is never read as a warning. */
   --healer-success: #107c10;
   --healer-warning: #b45309;
   --healer-healing: #0891b2;
@@ -87,11 +123,11 @@ body {
   --healer-unknown: #94a3b8;
   --healer-info: #0369a1;
 
-  /* Solid fill behind white text on destructive buttons (both themes). */
+  /* Solid fill behind white text on destructive buttons. */
   --healer-danger-solid: #c4314b;
   --healer-danger-solid-hover: #a4262c;
 
-  /* Environment strips — defined for future use. */
+  /* Environment strips: defined for future use. */
   --healer-env-prod: #c4314b;
   --healer-env-staging: #b45309;
   --healer-env-dev: #0369a1;
@@ -120,6 +156,29 @@ body {
   --healer-unknown-a3: color-mix(in srgb, var(--healer-unknown) 14%, transparent);
 }
 
+/* Headings share one face, tight tracking and a tight line height. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-heading);
+}
+
+/* Nobody should have to sit through an animation they asked their system to
+   skip. Applies to every element on the site. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Only the OUTERMOST Theme instance (app/layout.tsx), never a bare
    `.radix-themes` selector: Radix Themes components that portal content
    (Tooltip, Dialog, DropdownMenu, ...) wrap that content in their own
@@ -134,6 +193,18 @@ body {
    since they'd apply directly to whatever element the class lands on.) */
 .radix-themes[data-is-root-theme="true"] {
   min-height: 100vh;
+}
+
+/* Radix Themes radii pinned to the design system (8 / 12 / 20 / 28). */
+.radix-themes {
+  --radius-1: 8px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+  --radius-4: 20px;
+  --radius-5: 20px;
+  --radius-6: 28px;
+  --default-font-family: var(--font-body);
+  --heading-font-family: var(--font-body);
 }
 
 a {
@@ -168,8 +239,11 @@ a {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px 0 8px;
-  background: var(--healer-card-bg);
+  padding: 0 var(--sp-16) 0 var(--sp-8);
+  /* Translucent with a blur, so content passes softly beneath it. */
+  background: color-mix(in srgb, var(--healer-card-bg) 80%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--healer-border);
 }
 
@@ -218,8 +292,8 @@ a {
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
 }
 
 .healer-commandbar-search:hover {
@@ -274,8 +348,8 @@ a {
   color: var(--healer-text-secondary);
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    color 120ms ease;
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .healer-commandbar-icon:hover {
@@ -318,7 +392,7 @@ a {
   flex-direction: column;
   background: var(--healer-sidebar-bg);
   border-right: 1px solid var(--healer-border);
-  transition: width 160ms ease;
+  transition: width var(--dur-fast) var(--ease);
 }
 
 .healer-rail[data-collapsed="true"] {
@@ -385,7 +459,7 @@ html[data-healer-desktop] .healer-commandbar-divider {
   border-radius: var(--radius-2);
   color: var(--healer-text);
   font-size: 0.875rem;
-  transition: background-color 120ms ease;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .healer-rail[data-collapsed="true"] .healer-rail-link {
@@ -573,18 +647,18 @@ html[data-healer-desktop] .healer-commandbar-divider {
    --------------------------------------------------------------------- */
 
 .healer-page-title {
-  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  margin: 0 0 4px;
+  font-size: clamp(var(--text-24), 1.2rem + 1vw, var(--text-32));
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-tight);
+  margin: 0 0 var(--sp-8);
   color: var(--healer-text);
 }
 
 .healer-page-description {
   color: var(--healer-text-secondary);
-  font-size: 0.875rem;
-  margin: 0 0 24px;
+  font-size: var(--text-14);
+  margin: 0 0 var(--sp-24);
   max-width: 80ch;
 }
 
@@ -596,34 +670,36 @@ html[data-healer-desktop] .healer-commandbar-divider {
 
 .healer-card {
   display: block;
-  padding: 20px;
+  padding: var(--sp-24);
   border: 1px solid var(--healer-border);
-  border-radius: var(--radius-4);
+  border-radius: var(--r-20);
   background: var(--healer-card-bg);
   box-shadow: var(--healer-shadow-card);
 }
 
-/* Only a card that is itself a link reacts to hover. */
+/* Only a card that is itself a link reacts to hover: a gentle lift. */
 a.healer-card {
   transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 a.healer-card:hover {
   border-color: var(--healer-border-strong);
   box-shadow: var(--healer-shadow-raised);
+  transform: translateY(-2px);
 }
 
 .healer-card-title {
-  font-size: 0.9375rem;
+  font-size: var(--text-16);
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-8);
   color: var(--healer-text);
 }
 
 .healer-card-description {
-  font-size: 0.8125rem;
+  font-size: var(--text-14);
   color: var(--healer-text-secondary);
 }
 
@@ -631,14 +707,14 @@ a.healer-card:hover {
    bar when the number needs attention. */
 .healer-metric-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+  gap: var(--sp-16);
 }
 
 .healer-metric {
   position: relative;
   overflow: hidden;
-  padding: 16px 20px 18px;
+  padding: var(--sp-24);
 }
 
 .healer-metric .healer-card-title {
@@ -649,9 +725,10 @@ a.healer-card:hover {
 }
 
 .healer-metric-value {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: var(--text-32);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-heading);
   color: var(--healer-text);
   font-variant-numeric: tabular-nums;
 }
@@ -680,8 +757,8 @@ a.healer-card:hover {
 }
 
 .healer-section-title {
-  margin: 28px 0 12px;
-  font-size: 1rem;
+  margin: var(--sp-32) 0 var(--sp-16);
+  font-size: var(--text-20);
   font-weight: 600;
   color: var(--healer-text);
 }
@@ -693,18 +770,18 @@ a.healer-card:hover {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.5;
-  padding: 0 8px;
-  border-radius: 999px;
+  padding: 2px var(--sp-8);
+  border-radius: var(--r-pill);
   background: var(--healer-accent-a3);
   color: var(--healer-accent-text);
-  margin-bottom: 16px;
+  margin-bottom: var(--sp-16);
   white-space: nowrap;
 }
 
 .healer-empty-state {
   border: 1px dashed var(--healer-border-strong);
-  border-radius: var(--radius-4);
-  padding: 28px 24px;
+  border-radius: var(--r-20);
+  padding: var(--sp-32) var(--sp-24);
   background: var(--healer-surface-subtle);
   color: var(--healer-text-secondary);
   font-size: 0.875rem;
@@ -713,9 +790,9 @@ a.healer-card:hover {
 
 .healer-logout-button {
   width: 100%;
-  min-height: 32px;
-  padding: 4px 10px;
-  border-radius: var(--radius-2);
+  min-height: 44px;
+  padding: 0 var(--sp-16);
+  border-radius: var(--r-12);
   border: 1px solid var(--healer-border-strong);
   background: var(--healer-card-bg);
   color: var(--healer-text);
@@ -726,7 +803,7 @@ a.healer-card:hover {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: background-color 120ms ease;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .healer-logout-button:hover {
@@ -779,9 +856,9 @@ a.healer-card:hover {
   max-width: 400px;
   display: flex;
   flex-direction: column;
-  padding: 40px 40px 32px;
+  padding: var(--sp-48) var(--sp-48) var(--sp-32);
   border: 1px solid var(--healer-border);
-  border-radius: var(--radius-4);
+  border-radius: var(--r-28);
   background: var(--healer-card-bg);
   box-shadow: var(--healer-shadow-raised);
 }
@@ -791,10 +868,10 @@ a.healer-card:hover {
 }
 
 .healer-login-title {
-  margin: 0 0 4px;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.3;
+  margin: 0 0 var(--sp-8);
+  font-size: var(--text-32);
+  font-weight: 700;
+  line-height: var(--leading-heading);
   color: var(--healer-text);
 }
 
@@ -804,8 +881,7 @@ a.healer-card:hover {
 
 .healer-login-card button[type="submit"] {
   width: 100%;
-  min-height: 36px;
-  margin-top: 4px;
+  margin-top: var(--sp-8);
 }
 
 .healer-login-card .healer-ghost-button {
@@ -833,28 +909,17 @@ a.healer-card:hover {
 .healer-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.875rem;
+  gap: var(--sp-8);
+  font-size: var(--text-14);
+  font-weight: 500;
   color: var(--healer-text);
-  margin-bottom: 16px;
+  margin-bottom: var(--sp-16);
 }
 
-.healer-field input,
-.healer-field select,
-.healer-field textarea {
-  font-size: 0.875rem;
-  min-height: 32px;
-  padding: 5px 10px;
-  border-radius: var(--radius-2);
-  border: 1px solid var(--healer-border-strong);
-  background: var(--healer-input-bg);
-  color: var(--healer-text);
-  font-family: inherit;
-}
-
-.healer-field input:focus-visible {
-  outline: 2px solid var(--healer-focus);
-  outline-offset: 1px;
+.healer-field-error {
+  color: var(--healer-danger);
+  font-size: var(--text-12);
+  font-weight: 500;
 }
 
 /* A row of paired fields (port start/end, min/max replicas, ...) that
@@ -892,6 +957,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+summary:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--healer-focus);
   outline-offset: 2px;
@@ -911,8 +977,8 @@ textarea:focus-visible,
 
 .healer-error {
   color: var(--healer-danger);
-  font-size: 0.85rem;
-  margin-bottom: 16px;
+  font-size: var(--text-14);
+  margin-bottom: var(--sp-16);
 }
 
 /* ---------------------------------------------------------------------
@@ -931,31 +997,36 @@ button {
   font-family: inherit;
 }
 
+/* Every tier shares one size and shape (44px touch target, 12px radius) so
+   switching tiers only changes colour. */
 :where(button:not([class])),
 .healer-primary-button,
 .healer-login-card button[type="submit"],
 .healer-btn-danger,
 .healer-btn-secondary,
 .healer-ghost-button {
-  min-height: 32px;
-  padding: 5px 16px;
-  border-radius: var(--radius-2);
+  position: relative;
+  min-height: 44px;
+  padding: 0 var(--sp-24);
+  border-radius: var(--r-12);
   border: 1px solid transparent;
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-14);
   font-weight: 600;
-  line-height: 20px;
+  line-height: 1.25;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--sp-8);
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 /* Primary */
@@ -974,13 +1045,6 @@ button {
   border-color: var(--healer-accent-hover);
 }
 
-:where(button:not([class]):active:not(:disabled)),
-.healer-primary-button:active:not(:disabled),
-.healer-login-card button[type="submit"]:active:not(:disabled) {
-  background: var(--healer-accent-pressed);
-  border-color: var(--healer-accent-pressed);
-}
-
 /* Secondary */
 .healer-btn-secondary,
 .healer-ghost-button {
@@ -991,13 +1055,8 @@ button {
 
 .healer-btn-secondary:hover:not(:disabled),
 .healer-ghost-button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--healer-text) 5%, var(--healer-card-bg));
+  background: var(--healer-surface-hover);
   border-color: var(--healer-text-placeholder);
-}
-
-.healer-btn-secondary:active:not(:disabled),
-.healer-ghost-button:active:not(:disabled) {
-  background: color-mix(in srgb, var(--healer-text) 9%, var(--healer-card-bg));
 }
 
 /* Danger */
@@ -1012,30 +1071,43 @@ button {
   border-color: var(--healer-danger-solid-hover);
 }
 
+/* Pressed: every tier gives the same small physical response. */
+:where(button:not([class]):active:not(:disabled)),
+.healer-primary-button:active:not(:disabled),
+.healer-login-card button[type="submit"]:active:not(:disabled),
+.healer-btn-danger:active:not(:disabled),
+.healer-btn-secondary:active:not(:disabled),
+.healer-ghost-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Disabled */
 :where(button:not([class]):disabled),
 .healer-primary-button:disabled,
 .healer-login-card button[type="submit"]:disabled,
 .healer-btn-danger:disabled,
 .healer-btn-secondary:disabled,
 .healer-ghost-button:disabled {
-  opacity: 0.45;
-  cursor: default;
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
-.healer-card select,
-.healer-card input,
-.healer-card textarea {
-  font-size: 0.875rem;
-  padding: 5px 10px;
-  border-radius: var(--radius-2);
-  border: 1px solid var(--healer-border-strong);
-  background: var(--healer-input-bg);
-  color: var(--healer-text);
-  font-family: inherit;
+/* Loading: set aria-busy="true" on a button. The label stays (so the button
+   does not change width) and a spinner replaces the cursor. */
+button[aria-busy="true"] {
+  cursor: progress;
+  pointer-events: none;
 }
 
-.healer-card textarea {
-  resize: vertical;
+button[aria-busy="true"]::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--r-pill);
+  animation: healer-spin 700ms linear infinite;
 }
 
 .healer-issue-list {
@@ -1048,9 +1120,9 @@ button {
 }
 
 .healer-issue {
-  padding: 8px 10px;
-  border-radius: var(--radius-3);
-  font-size: 0.85rem;
+  padding: var(--sp-8) var(--sp-16);
+  border-radius: var(--r-12);
+  font-size: var(--text-14);
   border-left: 3px solid var(--healer-border);
   background: var(--healer-surface-hover);
 }
@@ -1082,6 +1154,7 @@ button {
 
 .healer-table {
   width: 100%;
+  max-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.875rem;
@@ -1118,15 +1191,21 @@ button {
   text-align: left;
   color: var(--healer-text-secondary);
   font-weight: 600;
-  font-size: 0.8125rem;
-  padding: 10px 12px;
+  font-size: var(--text-12);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: var(--sp-16);
   border-bottom: 1px solid var(--healer-border);
   white-space: nowrap;
 }
 
 .healer-table td {
-  padding: 10px 12px;
+  padding: var(--sp-16);
   border-bottom: 1px solid var(--healer-border-soft);
+}
+
+.healer-table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .healer-table tbody tr:hover td {
@@ -2044,23 +2123,23 @@ button {
 .healer-dt-selection button:not(.healer-btn-danger),
 .healer-env-bulk button:not(.healer-btn-danger),
 .healer-modal-presets button {
-  min-height: 28px;
-  padding: 3px 10px;
-  border-radius: var(--radius-2);
+  min-height: 36px;
+  padding: 0 var(--sp-16);
+  border-radius: var(--r-12);
   border: 1px solid var(--healer-border-strong);
   background: var(--healer-card-bg);
   color: var(--healer-text);
-  font-size: 0.8125rem;
+  font-size: var(--text-14);
   font-weight: 600;
-  line-height: 20px;
+  line-height: 1.25;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
 .healer-table button:not(.healer-btn-danger):hover:not(:disabled),
@@ -2078,9 +2157,23 @@ button {
 .healer-dt-actions-inner button.healer-btn-danger,
 .healer-dt-selection button.healer-btn-danger,
 .healer-env-bulk button.healer-btn-danger {
-  min-height: 28px;
-  padding: 3px 10px;
-  font-size: 0.8125rem;
+  min-height: 36px;
+  padding: 0 var(--sp-16);
+  font-size: var(--text-14);
+}
+
+/* Touch screens get the full 44px target even in dense tables. */
+@media (pointer: coarse) {
+  .healer-table button,
+  .healer-table a.healer-btn-secondary,
+  .healer-dt-actions-inner button,
+  .healer-dt-selection button,
+  .healer-env-bulk button,
+  .healer-modal-presets button,
+  .healer-table select,
+  .healer-dt-toolbar :is(input, select) {
+    min-height: 44px;
+  }
 }
 
 button svg {
@@ -2097,9 +2190,9 @@ button svg {
 }
 
 /* ---------------------------------------------------------------------
-   Text inputs — the Fluent field: a hairline outline with a slightly
-   darker bottom edge that turns into a 2px brand underline on focus.
-   One rule for every form surface so no screen invents its own field.
+   Text inputs: one rule for every form surface so no screen invents its own
+   field. 44px touch target, 12px radius, hairline border, and a soft ring on
+   focus. Invalid fields turn red after the user has typed in them.
    --------------------------------------------------------------------- */
 .healer-field
   :is(
@@ -2121,17 +2214,28 @@ button svg {
   ),
 .healer-dt-toolbar :is(input, select),
 .healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.healer-table select,
 .healer-server-filter {
-  min-height: 32px;
-  font-size: 0.875rem;
+  min-height: 44px;
+  padding: 0 var(--sp-16);
+  font-size: var(--text-14);
+  font-weight: 400;
   border: 1px solid var(--healer-border-strong);
-  border-bottom-color: var(--healer-text-placeholder);
-  border-radius: var(--radius-2);
+  border-radius: var(--r-12);
   background-color: var(--healer-input-bg);
   color: var(--healer-text);
+  font-family: inherit;
   transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.healer-field textarea,
+.healer-card textarea,
+.healer-form-card textarea,
+.healer-modal textarea {
+  padding: var(--sp-8) var(--sp-16);
+  resize: vertical;
 }
 
 .healer-field
@@ -2157,9 +2261,9 @@ button svg {
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover:not(:disabled):not(
     :focus
   ),
-.healer-server-filter:hover:not(:focus) {
+.healer-table select:hover:not(:disabled):not(:focus),
+.healer-server-filter:hover:not(:disabled):not(:focus) {
   border-color: var(--healer-text-placeholder);
-  border-bottom-color: var(--healer-text-secondary);
 }
 
 .healer-field
@@ -2182,15 +2286,79 @@ button svg {
   ):focus,
 .healer-dt-toolbar :is(input, select):focus,
 .healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus,
+.healer-table select:focus,
 .healer-server-filter:focus {
   outline: none;
-  border-color: var(--healer-border-strong);
-  border-bottom-color: var(--healer-accent);
-  box-shadow: inset 0 -1px 0 0 var(--healer-accent);
+  border-color: var(--healer-accent);
+  box-shadow: 0 0 0 4px var(--healer-accent-a4);
+}
+
+.healer-field
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):user-invalid,
+.healer-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):user-invalid,
+.healer-form-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):user-invalid,
+.healer-dt-toolbar :is(input, select):user-invalid,
+.healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):user-invalid,
+.healer-table select:user-invalid,
+.healer-server-filter:user-invalid,
+.healer-field [aria-invalid="true"] {
+  border-color: var(--healer-danger);
+}
+
+.healer-field
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):user-invalid:focus,
+.healer-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):user-invalid:focus,
+.healer-form-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea
+  ):user-invalid:focus,
+.healer-dt-toolbar :is(input, select):user-invalid:focus,
+.healer-modal
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):user-invalid:focus,
+.healer-table select:user-invalid:focus,
+.healer-server-filter:user-invalid:focus {
+  box-shadow: 0 0 0 4px var(--healer-danger-a3);
+}
+
+/* On a mouse, controls inside dense tables and toolbars are 36px; touch
+   keeps the full 44px target. */
+@media (pointer: fine) {
+  .healer-table select,
+  .healer-dt-toolbar :is(input, select) {
+    min-height: 36px;
+  }
 }
 
 input[type="checkbox"],
 input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
   accent-color: var(--healer-accent);
 }
 
@@ -2309,7 +2477,7 @@ select {
 }
 
 .healer-main > * {
-  animation: healer-rise 240ms ease both;
+  animation: healer-rise var(--dur) var(--ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2409,9 +2577,9 @@ select {
   font-size: 0.8125rem;
   font-weight: 600;
   transition:
-    background-color 120ms ease,
-    transform 120ms ease,
-    box-shadow 120ms ease;
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .healer-hero-action:hover {
@@ -2433,9 +2601,9 @@ select {
 /* Metric tiles: lift on hover, success tone, icon chip and drill-in link. */
 .healer-metric {
   transition:
-    transform 140ms ease,
-    box-shadow 140ms ease,
-    border-color 140ms ease;
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
 .healer-metric:hover {
@@ -2786,38 +2954,6 @@ select {
   color: var(--healer-text);
 }
 
-/* ---------------------------------------------------------------------
-   Typography: serif headings, one sans for everything else. Radix Themes
-   components (dialogs, menus, tooltips) are pointed at the same faces so no
-   control falls back to a different font.
-   --------------------------------------------------------------------- */
-
-.radix-themes {
-  --default-font-family: var(--font-body);
-  --heading-font-family: var(--font-heading);
-  --code-font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-.healer-page-title,
-.healer-login-title,
-.healer-hero-title,
-.healer-section-title {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.healer-logo-text {
-  font-family: var(--font-body);
-}
-
 /* Website: sections settle into view one screen at a time (desktop only,
    "proximity" so free scrolling is never trapped). */
 @media (min-width: 981px) and (min-height: 600px) {
@@ -2829,4 +2965,97 @@ textarea {
   .healer-welcome .healer-snap {
     scroll-snap-align: start;
   }
+}
+
+/* ---------------------------------------------------------------------
+   Loading, empty and error states. Skeletons hold the shape of the content
+   that is about to arrive, so the page does not jump when it does.
+   --------------------------------------------------------------------- */
+
+@keyframes healer-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.healer-skeleton {
+  display: block;
+  height: 16px;
+  border-radius: var(--r-8);
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--healer-card-bg) 70%, transparent) 50%,
+        transparent 100%
+      )
+      0 0 / 200% 100%,
+    color-mix(in srgb, var(--healer-text) 7%, var(--healer-card-bg));
+  animation: healer-shimmer 1.6s var(--ease) infinite;
+}
+
+.healer-skeleton[data-size="title"] {
+  height: 32px;
+  width: min(320px, 60%);
+}
+
+.healer-skeleton[data-size="block"] {
+  height: 96px;
+  border-radius: var(--r-20);
+}
+
+.healer-skeleton-stack {
+  display: grid;
+  gap: var(--sp-16);
+}
+
+.healer-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+  gap: var(--sp-16);
+}
+
+.healer-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-16);
+  max-width: 480px;
+  margin: var(--sp-96) auto;
+  padding: 0 var(--sp-24);
+  text-align: center;
+}
+
+.healer-state h1 {
+  margin: 0;
+  font-size: var(--text-32);
+  font-weight: 700;
+}
+
+.healer-state p {
+  margin: 0;
+  color: var(--healer-text-secondary);
+  font-size: var(--text-16);
+}
+
+.healer-state-code {
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--healer-text-placeholder);
+}
+
+/* A data table wider than its column scrolls inside a wrapper, never the page. */
+.healer-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--r-20);
+}
+
+.healer-table-scroll > .healer-table {
+  min-width: 640px;
 }
