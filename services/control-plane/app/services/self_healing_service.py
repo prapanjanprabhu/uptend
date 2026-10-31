@@ -286,7 +286,10 @@ async def _replace(
         )
 
     if not healthy:
-        InstanceRepository(session).transition(replacement, InstanceStatus.UNHEALTHY)
+        # A replacement is still STARTING here, and the state machine only
+        # lets STARTING move to RUNNING or FAILED, so FAILED is the right end.
+        replacement.failure_reason = "replacement never became healthy"
+        InstanceRepository(session).transition(replacement, InstanceStatus.FAILED)
         session.commit()
         _give_up(
             session,

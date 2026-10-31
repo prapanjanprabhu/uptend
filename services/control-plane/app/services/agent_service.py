@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.core.security import generate_token, hash_token
 from app.db.models.agent import Agent
-from app.db.models.enums import AgentStatus
+from app.db.models.enums import AgentStatus, ServerStatus
+from app.db.models.server import Server
 from app.db.models.metrics import MetricsSnapshot
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.enrollment_token_repository import EnrollmentTokenRepository
@@ -61,6 +62,10 @@ def apply_hello(session: Session, agent: Agent, payload: dict) -> None:
     hello = AgentHelloPayload.model_validate(payload)
     agent.agent_version = hello.agent_version
     agent.capabilities = {"os": hello.os, "arch": hello.arch, "adapters": hello.adapters}
+    # A server whose agent has connected is no longer "pending".
+    server = session.get(Server, agent.server_id)
+    if server is not None and server.status == ServerStatus.PENDING:
+        server.status = ServerStatus.ACTIVE
     session.flush()
 
 

@@ -44,6 +44,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
   const [instances, setInstances] = useState<Instance[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showStopped, setShowStopped] = useState(false);
 
   async function load() {
     const response = await apiFetch(`/applications/${applicationId}/instances`);
@@ -87,6 +88,12 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
   }
 
   const showActions = canRestart || canStop;
+  // Instances of old releases stay in the database as "stopped"; hide them by
+  // default so the table shows what is actually running or needs attention.
+  const stoppedCount = instances?.filter((i) => i.status === "stopped").length ?? 0;
+  const visible = showStopped
+    ? (instances ?? [])
+    : (instances ?? []).filter((i) => i.status !== "stopped");
 
   return (
     <div className="healer-card" style={{ maxWidth: 900, marginTop: 20 }}>
@@ -98,6 +105,17 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
       )}
       {!instances || instances.length === 0 ? (
         <p className="healer-card-description">No instances yet.</p>
+      ) : visible.length === 0 ? (
+        <p className="healer-card-description">
+          No running instances. {stoppedCount} stopped.{" "}
+          <button
+            type="button"
+            className="healer-ghost-button"
+            onClick={() => setShowStopped(true)}
+          >
+            Show stopped
+          </button>
+        </p>
       ) : (
         <table className="healer-table">
           <caption className="healer-visually-hidden">
@@ -116,7 +134,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
             </tr>
           </thead>
           <tbody>
-            {instances.map((instance) => {
+            {visible.map((instance) => {
               const actionable = ACTIONABLE_STATUSES.has(instance.status);
               return (
                 <tr key={instance.id}>
@@ -163,6 +181,16 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
             })}
           </tbody>
         </table>
+      )}
+      {stoppedCount > 0 && visible.length > 0 && (
+        <button
+          type="button"
+          className="healer-ghost-button"
+          style={{ marginTop: 12 }}
+          onClick={() => setShowStopped((v) => !v)}
+        >
+          {showStopped ? "Hide stopped instances" : `Show ${stoppedCount} stopped instances`}
+        </button>
       )}
     </div>
   );

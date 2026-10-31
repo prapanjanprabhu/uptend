@@ -209,6 +209,39 @@ def test_restart_command_failure_creates_a_healthy_replacement(db_session, monke
     assert replacement.healing_attempts == instance.healing_attempts == 1
 
 
+def test_replacement_that_never_becomes_healthy_is_failed_not_stranded(db_session, monkeypatch):
+    """Regression: the replacement is STARTING while it is health-checked, and
+    STARTING cannot move to UNHEALTHY, so this path used to raise InvalidTransition
+    and leave the replacement stuck in "starting" forever."""
+    application, instance, health_check = _setup(db_session)
+    _gateway_mock(monkeypatch)
+
+    async def fake_submit(*a, **k):
+        return _succeeded({"ok": True, "steps": []})
+
+    monkeypatch.setattr(
+        self_healing_service.command_service, "submit_command_and_wait", fake_submit
+    )
+    # Neither the restart nor the replacement ever passes its health checks.
+    monkeypatch.setattr(
+        self_healing_service.health_check_service, "wait_until_healthy", lambda *a, **k: False
+    )
+
+    asyncio.run(
+        self_healing_service.handle_unhealthy_instance(
+            db_session, application, instance, health_check
+        )
+    )
+
+    replacement = (
+        db_session.query(Instance)
+        .filter(Instance.application_id == application.id, Instance.id != instance.id)
+        .one()
+    )
+    assert replacement.status == InstanceStatus.FAILED
+    assert replacement.failure_reason
+
+
 def test_replacement_reuses_the_old_port_only_when_the_range_has_nothing_else(
     db_session, monkeypatch
 ):

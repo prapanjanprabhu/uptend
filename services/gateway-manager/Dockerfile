@@ -15,6 +15,7 @@ COPY . .
 
 RUN mkdir -p /etc/nginx/conf.d/healer \
     && cp nginx/healer-managed.conf /etc/nginx/conf.d/healer-managed.conf \
+    && sed -i 's/\r$//' docker-entrypoint.sh \
     && chmod +x docker-entrypoint.sh
 
 # Intentionally not published beyond the internal network — see

@@ -25,13 +25,16 @@ router = APIRouter(prefix="/servers", tags=["servers"])
 def _server_out(db: Session, server) -> ServerOut:
     agent = AgentRepository(db).get_by_server_id(server.id)
     now = datetime.now(UTC)
+    online = is_online(agent, now) if agent else False
+    # Servers enrolled before the agent marked them active still say "pending".
+    status = "active" if (online and str(getattr(server.status, "value", server.status)) == "pending") else server.status
     return ServerOut(
         id=server.id,
         name=server.name,
         hostname=server.hostname,
         os=server.os,
-        status=server.status,
-        online=is_online(agent, now) if agent else False,
+        status=status,
+        online=online,
         agent_version=agent.agent_version if agent else None,
         last_seen_at=agent.last_seen_at if agent else None,
         created_at=server.created_at,

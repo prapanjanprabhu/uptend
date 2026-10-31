@@ -73,6 +73,15 @@ async def tick() -> None:
                     continue
                 await _poll_and_maybe_heal(session, application, instance, health_check, server)
 
+            if application.operation_lock is None:
+                _fail_stranded(
+                    session,
+                    application.id,
+                    None,
+                    "stuck starting or restarting with no operation in progress",
+                    older_than=datetime.now(UTC) - STRANDED_AFTER,
+                )
+
             unhealthy = session.scalars(
                 select(Instance).where(
                     Instance.application_id == application.id,
@@ -83,6 +92,31 @@ async def tick() -> None:
                 await _heal(session, application, instance, health_check)
     finally:
         session.close()
+
+
+STRANDED_AFTER = timedelta(minutes=15)
+
+
+def _fail_stranded(
+    session: Session, application_id, only_ids: set | None, reason: str, older_than=None
+) -> None:
+    """Moves instances stuck in STARTING/RESTARTING to FAILED."""
+    query = select(Instance).where(
+        Instance.application_id == application_id,
+        Instance.status.in_([InstanceStatus.STARTING, InstanceStatus.RESTARTING]),
+    )
+    if only_ids is not None:
+        query = query.where(Instance.id.in_(only_ids))
+    if older_than is not None:
+        query = query.where(Instance.updated_at < older_than)
+    try:
+        for stuck in session.scalars(query).all():
+            stuck.failure_reason = reason
+            stuck.status = InstanceStatus.FAILED
+        session.commit()
+    except Exception:
+        session.rollback()
+        logger.exception("could not fail stranded instances")
 
 
 async def _poll_and_maybe_heal(
@@ -147,5 +181,12 @@ async def _heal(
         await self_healing_service.handle_unhealthy_instance(
             session, application, instance, health_check
         )
+    except Exception:
+        # Never leave an instance stranded mid-heal: roll back the broken
+        # transaction, then fail it so the monitor and the dashboard see a
+        # terminal state instead of "restarting" forever.
+        logger.exception("self-healing failed for instance %s", instance.id)
+        session.rollback()
+        _fail_stranded(session, application.id, {instance.id}, "self-healing was interrupted")
     finally:
         lock_service.release(session, application.id, lock_token)
