@@ -9,6 +9,7 @@ import { LocalDateTime } from "@/components/LocalDateTime";
 import { CopyButton } from "@/components/CopyButton";
 import { useHasPermission } from "@/components/CurrentUserProvider";
 import { errorDetail, shortHash, type AuditVerifyResult } from "@/lib/security";
+import { SkeletonLines } from "@/components/Skeleton";
 
 type Selection =
   | { ids: string[] }
@@ -142,7 +143,7 @@ export function AuditLogView() {
     );
   }
   if (entries === null) {
-    return <p className="healer-card-description">Loading…</p>;
+    return <SkeletonLines />;
   }
 
   return (

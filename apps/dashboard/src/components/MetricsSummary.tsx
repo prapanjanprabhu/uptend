@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { Sparkline } from "@/components/Sparkline";
 import type { MetricsSnapshot, Server } from "@/lib/types";
+import { SkeletonLines } from "@/components/Skeleton";
 
 function latestValue(rows: MetricsSnapshot[], key: keyof MetricsSnapshot): number | null {
   const last = rows[rows.length - 1];
@@ -37,7 +38,7 @@ function ServerMetricsCard({ server }: { server: Server }) {
         {server.name} <span className="healer-badge">{server.online ? "online" : "offline"}</span>
       </div>
       {rows === null ? (
-        <p className="healer-card-description">Loading…</p>
+        <SkeletonLines />
       ) : rows.length === 0 ? (
         <p className="healer-card-description">No metrics reported yet.</p>
       ) : (

@@ -19,9 +19,10 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--healer-card-bg) 92%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--healer-card-bg) 80%, transparent);
   border-bottom: 1px solid var(--healer-border);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
 .navInner {
@@ -73,9 +74,9 @@
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    box-shadow 120ms ease,
-    transform 120ms ease;
+    background-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .btn:hover {
@@ -150,7 +151,7 @@
   font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
   font-weight: 700;
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .heroTitle em {
@@ -191,7 +192,7 @@
 /* ---- Product preview (pure CSS, no screenshots) ---- */
 .preview {
   border: 1px solid var(--healer-border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--healer-card-bg);
   box-shadow:
     0 24px 60px rgba(23, 19, 43, 0.14),
@@ -301,7 +302,7 @@
   margin: 12px 0 12px;
   font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
   line-height: 1.15;
 }
 
@@ -336,12 +337,12 @@
 .feature {
   padding: 26px;
   border: 1px solid var(--healer-border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--healer-card-bg);
   transition:
-    transform 140ms ease,
-    box-shadow 140ms ease,
-    border-color 140ms ease;
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
 .feature:hover {
@@ -379,7 +380,7 @@
   position: relative;
   padding: 26px;
   border: 1px solid var(--healer-border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--healer-card-bg);
 }
 
@@ -457,7 +458,7 @@
   margin: 0 0 10px;
   font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .cta p {
@@ -546,7 +547,7 @@
   max-width: 520px;
   padding: 36px;
   border: 1px solid var(--healer-border);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--healer-card-bg);
   box-shadow: var(--healer-shadow-raised);
 }
@@ -632,7 +633,7 @@
   background: radial-gradient(520px 200px at 100% 100%, var(--healer-accent-a2), transparent 70%),
     var(--healer-card-bg);
   box-shadow: 0 8px 30px rgba(23, 19, 43, 0.08);
-  animation: continueIn 260ms ease both;
+  animation: continueIn var(--dur) var(--ease) both;
 }
 
 @keyframes continueIn {
@@ -646,7 +647,7 @@
   margin: 0 0 12px;
   font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
   line-height: 1.15;
 }
 
@@ -721,14 +722,14 @@
   min-width: 200px;
   padding: 8px;
   border: 1px solid var(--healer-border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 18px 40px rgba(23, 19, 43, 0.16);
 }
 
 .mobileMenuPanel a {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-weight: 600;
 }
 
@@ -761,4 +762,46 @@
   font-family: var(--font-heading);
   font-weight: 600;
   letter-spacing: -0.015em;
+}
+
+/* ---- Footer columns ---- */
+.footerCols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: var(--sp-48);
+}
+
+.footerCol {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-16);
+}
+
+.footerCol h3 {
+  margin: 0;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--healer-text-placeholder);
+}
+
+.footerCol a {
+  font-size: var(--text-14);
+  color: var(--healer-text-secondary);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.footerCol a:hover {
+  color: var(--healer-text);
+}
+
+@media (max-width: 640px) {
+  .footerCols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-32);
+  }
+  .footerCols > :first-child {
+    grid-column: 1 / -1;
+  }
 }

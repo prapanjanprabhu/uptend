@@ -6,6 +6,7 @@ import { CheckIcon, Cross2Icon, Pencil2Icon, TrashIcon } from "@radix-ui/react-i
 import { apiFetch } from "@/lib/api";
 import { pageWindow } from "@/lib/pagination";
 import type { DBRowsResponse, DBTableInfo } from "@/lib/types";
+import { SkeletonLines } from "@/components/Skeleton";
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 const SEARCH_DEBOUNCE_MS = 300;
@@ -174,7 +175,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
   }
 
   if (tableInfo === undefined) {
-    return <p className="healer-card-description">Loading…</p>;
+    return <SkeletonLines />;
   }
 
   if (tableInfo === null) {
@@ -241,7 +242,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
       </div>
 
       {rowsResponse === null ? (
-        <p className="healer-card-description">Loading…</p>
+        <SkeletonLines />
       ) : (
         <>
           <div className="healer-dt-wrap">

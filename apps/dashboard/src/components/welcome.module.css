@@ -34,10 +34,10 @@
 
 .title {
   margin: 20px 0 18px;
-  font-size: clamp(2.25rem, 1.3rem + 3.6vw, 3.75rem);
-  font-weight: 800;
+  font-size: clamp(var(--text-48), 1.5rem + 3.6vw, var(--text-64));
+  font-weight: 700;
   line-height: 1.06;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .title em {
@@ -86,7 +86,7 @@
   max-width: 520px;
   padding: 22px 24px;
   border: 1px solid var(--healer-border);
-  border-radius: 16px;
+  border-radius: 20px;
   background: #ffffff;
   box-shadow: 0 10px 30px rgba(23, 19, 43, 0.08);
 }
@@ -107,7 +107,7 @@
 /* ---------- Fleet panel ---------- */
 .panel {
   border: 1px solid var(--healer-border);
-  border-radius: 18px;
+  border-radius: 20px;
   background: #ffffff;
   box-shadow: 0 24px 60px rgba(23, 19, 43, 0.12);
   overflow: hidden;
@@ -174,7 +174,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #ffffff;
   border: 1px solid var(--healer-border);
   color: var(--healer-accent-text);
@@ -351,7 +351,7 @@
 .kicker {
   display: inline-block;
   font-size: 0.8125rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--healer-accent-text);
@@ -359,10 +359,10 @@
 
 .head h2 {
   margin: 14px 0 18px;
-  font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
-  font-weight: 800;
+  font-size: clamp(var(--text-32), 1.4rem + 1.4vw, var(--text-48));
+  font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .head p {
@@ -382,11 +382,11 @@
 .card {
   padding: 32px;
   border: 1px solid var(--healer-border);
-  border-radius: 16px;
+  border-radius: 20px;
   background: #ffffff;
   transition:
-    transform 140ms ease,
-    box-shadow 140ms ease;
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .card:hover {
@@ -428,7 +428,7 @@
 .stat {
   padding: 36px 20px;
   border: 1px solid var(--healer-border);
-  border-radius: 16px;
+  border-radius: 20px;
   text-align: center;
   background: #ffffff;
 }
@@ -436,8 +436,8 @@
 .stat b {
   display: block;
   font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
   color: var(--healer-accent);
 }
 
@@ -469,7 +469,7 @@
   cursor: pointer;
   font-size: 1.0625rem;
   font-weight: 600;
-  transition: color 120ms ease;
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .faq summary:hover {
@@ -513,7 +513,7 @@
 
 .cta {
   padding: 88px 40px;
-  border-radius: 24px;
+  border-radius: 28px;
   text-align: center;
   color: #ffffff;
   background: linear-gradient(135deg, #3b1a82, #5629ad 55%, #6633cc);
@@ -522,8 +522,8 @@
 .cta h2 {
   margin: 0 0 12px;
   font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
 }
 
 .cta p {
@@ -648,7 +648,7 @@
   gap: 10px;
   padding: 10px 14px;
   border: 1px solid var(--healer-border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 14px 34px rgba(23, 19, 43, 0.14);
   font-size: 0.8125rem;
@@ -743,8 +743,8 @@
   opacity: 0;
   transform: translateY(18px);
   transition:
-    opacity 520ms ease,
-    transform 520ms ease;
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 
 .revealIn {
@@ -762,7 +762,7 @@
 .useCase {
   padding: 34px;
   border: 1px solid var(--healer-border);
-  border-radius: 18px;
+  border-radius: 20px;
   background: #ffffff;
 }
 
@@ -871,7 +871,7 @@
   font-size: 16rem;
   font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.06em;
+  letter-spacing: var(--tracking-tight);
   color: rgba(102, 51, 204, 0.07);
   pointer-events: none;
   user-select: none;
@@ -891,7 +891,7 @@
   background: var(--healer-accent);
   color: #ffffff;
   font-size: 0.8125rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -905,8 +905,8 @@
 .stackText h3 {
   margin: 18px 0 10px;
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
   line-height: 1.15;
 }
 
@@ -942,7 +942,7 @@
 .stackVisual {
   position: relative;
   z-index: 1;
-  border-radius: 16px;
+  border-radius: 20px;
   background: #1a1033;
   box-shadow: 0 24px 50px rgba(23, 19, 43, 0.28);
   overflow: hidden;
@@ -988,7 +988,7 @@
     gap: 28px;
     min-height: 0;
     padding: 28px;
-    border-radius: 22px;
+    border-radius: 20px;
   }
   .stack {
     gap: 20px;
@@ -1050,7 +1050,7 @@
   height: 26px;
   border-radius: 999px;
   background: var(--healer-border-strong);
-  transition: background-color 200ms ease;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .pSwitchTrack i {
@@ -1062,7 +1062,7 @@
   border-radius: 999px;
   background: #ffffff;
   box-shadow: 0 1px 4px rgba(23, 19, 43, 0.3);
-  transition: transform 200ms ease;
+  transition: transform var(--dur-fast) var(--ease);
 }
 
 .pSwitch[aria-checked="true"] .pSwitchTrack {
@@ -1086,7 +1086,7 @@
   border-bottom: 2px solid var(--healer-border);
   text-align: center;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -1141,9 +1141,9 @@
   background: #ffffff;
   color: var(--healer-accent-text);
   transition:
-    background-color 250ms ease,
-    border-color 250ms ease,
-    color 250ms ease;
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 
 .hubSide:not([data-side]) .hIcon {
@@ -1350,7 +1350,7 @@
 .stat b {
   font-family: var(--font-heading);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .head h2,

@@ -215,7 +215,7 @@ export function LoginForm() {
           {error}
         </div>
 
-        <button type="submit" disabled={submitting}>
+        <button type="submit" disabled={submitting} aria-busy={submitting}>
           {submitting ? "Signing in…" : "Sign in"}
         </button>
       </form>

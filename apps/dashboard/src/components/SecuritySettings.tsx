@@ -6,6 +6,7 @@ import { errorDetail, recoveryCodesText, type MfaSetup, type MfaStatus } from "@
 import { CopyButton } from "@/components/CopyButton";
 import { MfaPolicyBanner } from "@/components/MfaPolicyBanner";
 import styles from "./security.module.css";
+import { SkeletonLines } from "@/components/Skeleton";
 
 type Dialog = "disable" | "regenerate" | null;
 
@@ -56,7 +57,7 @@ export function SecuritySettings() {
       </div>
     );
   }
-  if (!status) return <p className="healer-card-description">Loading…</p>;
+  if (!status) return <SkeletonLines />;
 
   // Freshly issued codes are shown before anything else, exactly once.
   if (codes) {

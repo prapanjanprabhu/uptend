@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { useCurrentUser } from "@/components/CurrentUserProvider";
 import { PageHeader } from "@/components/PageHeader";
 import type { UserSummary } from "@/lib/types";
+import { SkeletonLines } from "@/components/Skeleton";
 
 const ROLE_HELP: Record<string, string> = {
   Administrator: "Administrator: manages servers, applications and users",
@@ -207,7 +208,7 @@ export default function UsersPage() {
               </select>
             </label>
             {error && <div className="healer-error">{error}</div>}
-            <button type="submit" disabled={submitting}>
+            <button type="submit" disabled={submitting} aria-busy={submitting}>
               {submitting ? "Creating…" : "Create user"}
             </button>
           </form>
@@ -217,72 +218,74 @@ export default function UsersPage() {
       {!adding && error && <div className="healer-error">{error}</div>}
 
       {users === null ? (
-        <p className="healer-card-description">Loading…</p>
+        <SkeletonLines />
       ) : (
-        <table className="healer-table">
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Email</th>
-              {isPlatform && <th>Organisation</th>}
-              <th>Role</th>
-              <th>Status</th>
-              <th>2-step</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((u) => {
-              const own = u.id === currentUser.id;
-              const options = Array.from(new Set([...roleOptions, ...u.roles]));
-              return (
-                <tr key={u.id}>
-                  <td>
-                    {u.username}
-                    {own ? " (you)" : ""}
-                  </td>
-                  <td>{u.email ?? "—"}</td>
-                  {isPlatform && <td>{u.organisation_name ?? "Platform"}</td>}
-                  <td>
-                    <select
-                      aria-label={`Role for ${u.username}`}
-                      value={u.roles[0] ?? ""}
-                      disabled={own}
-                      onChange={(e) => setUserRole(u.id, e.target.value)}
-                    >
-                      {options.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>{u.is_active ? "active" : "deactivated"}</td>
-                  <td>{u.mfa_enabled ? "On" : "Off"}</td>
-                  <td>
-                    <button
-                      className={u.is_active ? "healer-btn-danger" : undefined}
-                      onClick={() => toggleActive(u)}
-                      disabled={own}
-                    >
-                      {u.is_active ? "Deactivate" : "Activate"}
-                    </button>
-                    {u.mfa_enabled && (
-                      <button
-                        className="healer-btn-danger"
-                        style={{ marginLeft: 8 }}
-                        onClick={() => resetMfa(u)}
-                        aria-label={`Reset 2-step for ${u.username}`}
+        <div className="healer-table-scroll">
+          <table className="healer-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                {isPlatform && <th>Organisation</th>}
+                <th>Role</th>
+                <th>Status</th>
+                <th>2-step</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u) => {
+                const own = u.id === currentUser.id;
+                const options = Array.from(new Set([...roleOptions, ...u.roles]));
+                return (
+                  <tr key={u.id}>
+                    <td>
+                      {u.username}
+                      {own ? " (you)" : ""}
+                    </td>
+                    <td>{u.email ?? "—"}</td>
+                    {isPlatform && <td>{u.organisation_name ?? "Platform"}</td>}
+                    <td>
+                      <select
+                        aria-label={`Role for ${u.username}`}
+                        value={u.roles[0] ?? ""}
+                        disabled={own}
+                        onChange={(e) => setUserRole(u.id, e.target.value)}
                       >
-                        Reset 2-step
+                        {options.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>{u.is_active ? "active" : "deactivated"}</td>
+                    <td>{u.mfa_enabled ? "On" : "Off"}</td>
+                    <td>
+                      <button
+                        className={u.is_active ? "healer-btn-danger" : undefined}
+                        onClick={() => toggleActive(u)}
+                        disabled={own}
+                      >
+                        {u.is_active ? "Deactivate" : "Activate"}
                       </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      {u.mfa_enabled && (
+                        <button
+                          className="healer-btn-danger"
+                          style={{ marginLeft: 8 }}
+                          onClick={() => resetMfa(u)}
+                          aria-label={`Reset 2-step for ${u.username}`}
+                        >
+                          Reset 2-step
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

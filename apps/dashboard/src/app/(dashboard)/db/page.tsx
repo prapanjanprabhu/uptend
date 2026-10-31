@@ -5,6 +5,7 @@ import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import type { DBTableInfo } from "@/lib/types";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
+import { SkeletonLines } from "@/components/Skeleton";
 
 export default function DatabaseTablesPage() {
   const [tables, setTables] = useState<DBTableInfo[] | null>(null);
@@ -65,7 +66,7 @@ export default function DatabaseTablesPage() {
       </p>
 
       {tables === null ? (
-        <p className="healer-card-description">Loading…</p>
+        <SkeletonLines />
       ) : (
         <DataGrid
           rows={tables}

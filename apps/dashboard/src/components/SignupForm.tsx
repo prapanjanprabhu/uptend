@@ -115,6 +115,7 @@ export function SignupForm() {
           <button
             type="submit"
             disabled={submitting}
+            aria-busy={submitting}
             className={`${styles.btn} ${styles.btnPrimary} ${styles.btnLg}`}
             style={{ width: "100%" }}
           >

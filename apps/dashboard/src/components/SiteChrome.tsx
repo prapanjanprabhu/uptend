@@ -58,17 +58,21 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.wrap}>
-        <div className={styles.footerGrid}>
-          <div>
+        <div className={styles.footerCols}>
+          <div className={styles.footerCol}>
             <Logo iconSize={38} />
-            <p className={styles.footerNote} style={{ marginTop: 10 }}>
-              Self-hosted deployment &amp; application management.
+            <p className={styles.footerNote} style={{ margin: 0, maxWidth: "36ch" }}>
+              Self-hosted deployment and application management for Windows and Linux servers.
             </p>
           </div>
-          <nav className={styles.footerLinks} aria-label="Footer">
+          <nav className={styles.footerCol} aria-label="Product">
+            <h3>Product</h3>
             <a href="/welcome#features">Features</a>
             <a href="/welcome#how-it-works">How it works</a>
             <a href="/welcome#security">Security</a>
+          </nav>
+          <nav className={styles.footerCol} aria-label="Account">
+            <h3>Account</h3>
             <Link href="/login">Log in</Link>
             <Link href="/signup">Sign up</Link>
           </nav>
