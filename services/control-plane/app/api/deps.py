@@ -17,6 +17,12 @@ class CurrentUser:
     id: uuid.UUID
     username: str
     roles: frozenset[str]
+    # None = platform staff, who see every organisation's data.
+    organisation_id: uuid.UUID | None = None
+
+    @property
+    def is_platform(self) -> bool:
+        return self.organisation_id is None
 
 
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> CurrentUser:
@@ -44,13 +50,25 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> Current
     if mfa_service.setup_required(user, roles) and not request.url.path.startswith("/auth"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="mfa_setup_required")
 
-    return CurrentUser(id=user.id, username=user.username, roles=roles)
+    return CurrentUser(
+        id=user.id,
+        username=user.username,
+        roles=roles,
+        organisation_id=user.organisation_id,
+    )
+
+
+# Permissions only the platform operator may hold, whatever role a customer
+# user has: the raw database browser reads every organisation's rows.
+PLATFORM_ONLY_PERMISSIONS = frozenset({"manage_db", "manage_audit"})
 
 
 def require_permission(permission: str):
     """Route dependency: 403s unless the current user's roles grant `permission`."""
 
     def dependency(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+        if permission in PLATFORM_ONLY_PERMISSIONS and not current_user.is_platform:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, detail="insufficient permissions")
         if not has_permission(set(current_user.roles), permission):
             raise HTTPException(status.HTTP_403_FORBIDDEN, detail="insufficient permissions")
         return current_user

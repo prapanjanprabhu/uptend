@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.tenancy import guard_deployment
 from app.api.deps import CurrentUser, require_permission, verify_csrf
 from app.db.models.application import Application, Instance, Release
 from app.db.models.deployment import Deployment, DeploymentLog, DeploymentStep
@@ -19,13 +20,15 @@ from app.schemas.deployments import (
 )
 from app.services.deployment_service import transition_deployment
 
-router = APIRouter(prefix="/deployments", tags=["deployments"])
+router = APIRouter(
+    prefix="/deployments", tags=["deployments"], dependencies=[Depends(guard_deployment)]
+)
 
 
 @router.get("", response_model=list[DeploymentSummaryOut])
 def list_deployments(
     db: Session = Depends(get_db),
-    _current_user: CurrentUser = Depends(require_permission("view")),
+    current_user: CurrentUser = Depends(require_permission("view")),
 ) -> list[DeploymentSummaryOut]:
     stmt = (
         select(Deployment, Application.name, Release.ref)
@@ -34,6 +37,8 @@ def list_deployments(
         .order_by(Deployment.created_at.desc())
         .limit(200)
     )
+    if not current_user.is_platform:
+        stmt = stmt.where(Application.organisation_id == current_user.organisation_id)
     return [
         DeploymentSummaryOut(
             id=deployment.id,

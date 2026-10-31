@@ -20,21 +20,36 @@ def _summary(user) -> UserSummaryOut:
         is_active=user.is_active,
         created_at=user.created_at,
         mfa_enabled=mfa_service.is_enabled(user),
+        email=user.email,
+        organisation_name=user.organisation.name if user.organisation else None,
     )
+
+
+def _managed_user(db: Session, current_user: CurrentUser, user_id: uuid.UUID):
+    """The user to act on, or 404. An organisation's administrators can only
+    reach their own organisation's users; platform staff can reach anyone."""
+    user = user_service.get_user(db, user_id)
+    if user is None or (
+        not current_user.is_platform and user.organisation_id != current_user.organisation_id
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user not found")
+    return user
 
 
 @router.get("", response_model=list[UserSummaryOut])
 def list_users(
     db: Session = Depends(get_db),
-    _current_user: CurrentUser = Depends(require_permission("manage_users")),
+    current_user: CurrentUser = Depends(require_permission("manage_users")),
 ) -> list[UserSummaryOut]:
-    return [_summary(u) for u in user_service.list_users(db)]
+    return [_summary(u) for u in user_service.list_users(db, current_user.organisation_id)]
 
 
 @router.get("/roles", response_model=list[str])
 def list_role_names(
-    _current_user: CurrentUser = Depends(require_permission("manage_users")),
+    current_user: CurrentUser = Depends(require_permission("manage_users")),
 ) -> list[str]:
+    if not current_user.is_platform:
+        return list(user_service.ORG_ASSIGNABLE_ROLES)
     return user_service.list_role_names()
 
 
@@ -47,7 +62,12 @@ def create_user(
 ) -> UserSummaryOut:
     try:
         user = user_service.create_user(
-            db, username=payload.username, password=payload.password, role_names=payload.roles
+            db,
+            username=payload.username,
+            password=payload.password,
+            role_names=payload.roles,
+            email=payload.email,
+            organisation_id=current_user.organisation_id,
         )
     except UserServiceError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
@@ -71,9 +91,7 @@ def set_user_roles(
     current_user: CurrentUser = Depends(require_permission("manage_users")),
     _csrf: None = Depends(verify_csrf),
 ) -> UserSummaryOut:
-    user = user_service.get_user(db, user_id)
-    if user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user not found")
+    user = _managed_user(db, current_user, user_id)
     if user_id == current_user.id and "Administrator" not in payload.roles:
         raise HTTPException(
             status.HTTP_409_CONFLICT, detail="you cannot remove your own Administrator role"
@@ -106,9 +124,7 @@ def deactivate_user(
         raise HTTPException(
             status.HTTP_409_CONFLICT, detail="you cannot deactivate your own account"
         )
-    user = user_service.get_user(db, user_id)
-    if user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user not found")
+    user = _managed_user(db, current_user, user_id)
 
     user_service.set_user_active(db, user, False)
     audit_service.record(
@@ -128,9 +144,7 @@ def activate_user(
     current_user: CurrentUser = Depends(require_permission("manage_users")),
     _csrf: None = Depends(verify_csrf),
 ) -> UserSummaryOut:
-    user = user_service.get_user(db, user_id)
-    if user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user not found")
+    user = _managed_user(db, current_user, user_id)
 
     user_service.set_user_active(db, user, True)
     audit_service.record(
@@ -152,9 +166,7 @@ def reset_user_mfa(
 ) -> UserSummaryOut:
     """For a user who lost their phone and recovery codes: removes their second
     factor so they can sign in with their password and enrol again."""
-    user = user_service.get_user(db, user_id)
-    if user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user not found")
+    user = _managed_user(db, current_user, user_id)
     mfa_service.disable(db, user)
     audit_service.record(
         db,

@@ -4,12 +4,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.api.tenancy import guard_application, guard_server
 from app.api.deps import CurrentUser, require_permission, verify_csrf
 from app.db.models.server import Server
 from app.db.session import get_db
 from app.services import audit_service, reports_service
 
-router = APIRouter(prefix="/reports", tags=["reports"])
+router = APIRouter(
+    prefix="/reports",
+    tags=["reports"],
+    dependencies=[Depends(guard_application), Depends(guard_server)],
+)
 
 Days = Query(default=30, ge=1, le=365)
 
@@ -27,7 +32,7 @@ def summary(
     _user: CurrentUser = Depends(require_permission("view")),
 ) -> dict:
     """Uptime and deployment failures for the last `days`."""
-    return reports_service.summary(db, days)
+    return reports_service.summary(db, days, _user.organisation_id)
 
 
 @router.get("/availability")
@@ -38,6 +43,17 @@ def availability(
     _user: CurrentUser = Depends(require_permission("view")),
 ) -> dict:
     data = reports_service.availability(db, days, application_id)
+    if not _user.is_platform:
+        from sqlalchemy import select
+
+        from app.db.models.application import Application
+
+        own = set(
+            db.scalars(
+                select(Application.id).where(Application.organisation_id == _user.organisation_id)
+            ).all()
+        )
+        data = {app_id: entry for app_id, entry in data.items() if app_id in own}
     return {str(app_id): entry for app_id, entry in data.items()}
 
 
@@ -47,14 +63,14 @@ def capacity(
     db: Session = Depends(get_db),
     _user: CurrentUser = Depends(require_permission("view")),
 ) -> list[dict]:
-    return reports_service.capacity(db, days)
+    return reports_service.capacity(db, days, _user.organisation_id)
 
 
 @router.get("/costs")
 def costs(
     db: Session = Depends(get_db), _user: CurrentUser = Depends(require_permission("view"))
 ) -> dict:
-    return reports_service.costs(db)
+    return reports_service.costs(db, _user.organisation_id)
 
 
 @router.put("/costs/servers/{server_id}", dependencies=[Depends(verify_csrf)])

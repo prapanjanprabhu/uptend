@@ -16,6 +16,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.db.models.organisation import Organisation
 from app.db.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
 
@@ -23,6 +24,11 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "users"
 
     username: Mapped[str] = mapped_column(String(150), unique=True, nullable=False)
+    email: Mapped[str | None] = mapped_column(String(254), unique=True, nullable=True)
+    # None = platform staff (sees everything); otherwise the customer this user belongs to.
+    organisation_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organisations.id"), nullable=True, index=True
+    )
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     # Multi-factor login — see app/services/mfa_service.py. The secret is
@@ -39,6 +45,7 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     roles: Mapped[list["UserRole"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    organisation: Mapped["Organisation | None"] = relationship("Organisation", lazy="joined")
 
 
 class Role(UUIDPrimaryKeyMixin, TimestampMixin, Base):

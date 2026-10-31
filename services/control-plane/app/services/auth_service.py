@@ -17,7 +17,7 @@ class AuthError(Exception):
 
 
 def authenticate(session: Session, username: str, password: str) -> User:
-    user = UserRepository(session).get_by_username(username.strip().lower())
+    user = UserRepository(session).get_by_login(username)
     if user is None or not user.is_active or not verify_password(password, user.password_hash):
         raise AuthError("invalid_credentials")
     return user

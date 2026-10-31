@@ -30,8 +30,11 @@ def _unique_slug(session: Session, base: str) -> str:
     return slug
 
 
-def create_application(session: Session, config: HealerYamlV1) -> Application:
+def create_application(
+    session: Session, config: HealerYamlV1, organisation_id=None
+) -> Application:
     application = Application(
+        organisation_id=organisation_id,
         name=config.name,
         slug=_unique_slug(session, _slugify(config.name)),
         adapter_type=AdapterType(config.adapter),

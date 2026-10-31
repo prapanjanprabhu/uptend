@@ -238,11 +238,14 @@ def deployment_stats(session: Session, days: int, application_id: uuid.UUID | No
 # --- summary ---------------------------------------------------------------------------
 
 
-def summary(session: Session, days: int) -> dict:
+def summary(session: Session, days: int, organisation_id: uuid.UUID | None = None) -> dict:
     start, end = _window(days)
     avail = availability(session, days)
     applications = []
-    for application in session.scalars(select(Application).order_by(Application.name)).all():
+    app_query = select(Application).order_by(Application.name)
+    if organisation_id is not None:
+        app_query = app_query.where(Application.organisation_id == organisation_id)
+    for application in session.scalars(app_query).all():
         deployments = deployment_stats(session, days, application.id)
         a = avail.get(application.id, {})
         applications.append(
@@ -279,11 +282,16 @@ def _slope(values: list[float]) -> float:
     return sum((x - x_bar) * (y - y_bar) for x, y in zip(xs, values, strict=True)) / denominator
 
 
-def capacity(session: Session, days: int) -> list[dict]:
+def capacity(
+    session: Session, days: int, organisation_id: uuid.UUID | None = None
+) -> list[dict]:
     start, _ = _window(days)
     today_start = datetime.combine(_today(), datetime.min.time(), tzinfo=UTC)
     result = []
-    for server in session.scalars(select(Server).order_by(Server.name)).all():
+    server_query = select(Server).order_by(Server.name)
+    if organisation_id is not None:
+        server_query = server_query.where(Server.organisation_id == organisation_id)
+    for server in session.scalars(server_query).all():
         series: dict[date, dict] = {}
         for row in session.scalars(
             select(MetricsDaily).where(
@@ -367,10 +375,13 @@ def _capacity_warnings(latest: dict | None, days_to_full: int | None) -> list[st
 # --- cost -------------------------------------------------------------------------------
 
 
-def costs(session: Session) -> dict:
+def costs(session: Session, organisation_id: uuid.UUID | None = None) -> dict:
     """Each server's monthly cost split across the applications running on it in
     proportion to their running instances. Needs a cost set on the server."""
-    servers = session.scalars(select(Server).order_by(Server.name)).all()
+    server_query = select(Server).order_by(Server.name)
+    if organisation_id is not None:
+        server_query = server_query.where(Server.organisation_id == organisation_id)
+    servers = session.scalars(server_query).all()
     per_app: dict[uuid.UUID, float] = {}
     server_rows = []
     currencies = set()

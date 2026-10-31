@@ -3,3 +3,4 @@ Alembic autogenerate (or `Base.metadata.create_all`) runs.
 """
 
 from app.db.models.agent import Agent, AgentCommand, AgentCommandEvent, AgentConnection, AgentEvent
+from app.db.models.organisation import Organisation  # noqa: E402,F401

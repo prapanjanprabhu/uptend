@@ -3,9 +3,12 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, require_permission, verify_csrf
+from app.api.tenancy import guard_server
+from app.db.models.server import Server
 from app.db.session import get_db
 from app.domain.agent_status import is_online
 from app.repositories.agent_repository import AgentRepository
@@ -19,7 +22,9 @@ from app.schemas.servers import (
 )
 from app.services import audit_service, server_service
 
-router = APIRouter(prefix="/servers", tags=["servers"])
+router = APIRouter(
+    prefix="/servers", tags=["servers"], dependencies=[Depends(guard_server)]
+)
 
 
 def _server_out(db: Session, server) -> ServerOut:
@@ -44,9 +49,12 @@ def _server_out(db: Session, server) -> ServerOut:
 @router.get("", response_model=list[ServerOut])
 def list_servers(
     db: Session = Depends(get_db),
-    _current_user: CurrentUser = Depends(require_permission("view")),
+    current_user: CurrentUser = Depends(require_permission("view")),
 ) -> list[ServerOut]:
-    return [_server_out(db, server) for server in ServerRepository(db).list(limit=500)]
+    query = select(Server).order_by(Server.created_at).limit(500)
+    if not current_user.is_platform:
+        query = query.where(Server.organisation_id == current_user.organisation_id)
+    return [_server_out(db, server) for server in db.scalars(query).all()]
 
 
 @router.get("/control-plane-address")
@@ -88,7 +96,11 @@ def create_server(
         raise HTTPException(status.HTTP_409_CONFLICT, detail="hostname already registered")
 
     server = server_service.create_server(
-        db, name=payload.name, hostname=payload.hostname, os=payload.os
+        db,
+        name=payload.name,
+        hostname=payload.hostname,
+        os=payload.os,
+        organisation_id=current_user.organisation_id,
     )
     audit_service.record(
         db,

@@ -45,6 +45,10 @@ def is_enabled(user: User) -> bool:
 
 def setup_required(user: User, roles: set[str] | frozenset[str]) -> bool:
     """True when policy demands a second factor from this user and they have none."""
+    if user.organisation_id is not None:
+        # Customer accounts may turn two-step sign-in on, but are not forced to
+        # before they can use the dashboard; the policy covers platform staff.
+        return False
     return not is_enabled(user) and bool(required_roles() & set(roles))
 
 

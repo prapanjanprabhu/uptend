@@ -62,6 +62,7 @@ def _notify_administrators(
 ) -> None:
     session.add(
         Notification(
+            organisation_id=application.organisation_id,
             user_id=None,  # unscoped: every Administrator sees it — see notification.py
             notification_type="self_healing_gave_up",
             message=(

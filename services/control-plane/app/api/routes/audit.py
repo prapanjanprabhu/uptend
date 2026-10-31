@@ -38,6 +38,7 @@ def list_audit_log(
         limit=limit,
         date_from=date_from,
         date_to=date_to,
+        organisation_id=_current_user.organisation_id,
     )
     return [
         AuditLogEntryOut(
@@ -57,10 +58,13 @@ def list_audit_log(
 @router.get("/verify", response_model=AuditVerifyOut)
 def verify_audit_log(
     db: Session = Depends(get_db),
-    _current_user: CurrentUser = Depends(require_permission("view_audit")),
+    current_user: CurrentUser = Depends(require_permission("view_audit")),
 ) -> AuditVerifyOut:
     """Recompute the whole hash chain and report the first entry that does not
     match, if any. Read-only."""
+    if not current_user.is_platform:
+        # The chain spans every organisation, so only the platform can check it.
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="insufficient permissions")
     report = audit_chain.verify_chain(db)
     return AuditVerifyOut(
         ok=report.ok, checked=report.checked, head_hash=report.head_hash, problem=report.problem

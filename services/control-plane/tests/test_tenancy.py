@@ -1,0 +1,267 @@
+"""Customer organisations: sign-up, sign-in by email, and strict data isolation.
+
+Each customer organisation sees only its own servers, applications,
+deployments, users and audit entries. Platform staff (users with no
+organisation) see everything. Customers never see the database browser, and
+only an organisation's administrators see its users and audit log.
+"""
+
+import uuid
+
+from tests.support.auth import login_as
+from tests.support.csrf import csrf_headers
+
+PASSWORD = "Sup3r-secret-pass"
+
+APP_CONFIG = {
+    "version": 1,
+    "name": "Tenant App",
+    "adapter": "windows-waitress-service",
+    "source": {"type": "folder", "location": "C:\\HealerTest\\erp"},
+    "windows": {
+        "python_executable": "C:\\Python\\python.exe",
+        "wsgi_module": "erp.wsgi",
+        "settings_module": "erp.settings",
+    },
+    "health": {"path": "/health/"},
+    "ports": {"start": 9600, "end": 9605},
+    "secrets": [],
+}
+
+
+def _register(client, org: str | None = None):
+    tag = uuid.uuid4().hex[:8]
+    payload = {
+        "username": f"user{tag}",
+        "email": f"user{tag}@example.com",
+        "password": PASSWORD,
+        "organisation_name": org or f"Org {tag}",
+    }
+    response = client.post("/auth/register", json=payload)
+    assert response.status_code == 201, response.text
+    return payload
+
+
+def _login(client, who: str, password: str = PASSWORD):
+    response = client.post("/auth/login", json={"username": who, "password": password})
+    assert response.status_code == 200, response.text
+    return response
+
+
+def _create_server(client, name="srv") -> dict:
+    response = client.post(
+        "/servers",
+        json={"name": name, "hostname": f"h{uuid.uuid4().hex[:8]}.example.internal", "os": "windows"},
+        headers=csrf_headers(client),
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def _create_app(client, server_id: str, name: str) -> dict:
+    config = {**APP_CONFIG, "name": name, "server_id": server_id}
+    response = client.post("/applications", json=config, headers=csrf_headers(client))
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+# ---- sign-up and sign-in ----------------------------------------------------
+
+
+def test_signup_creates_an_organisation_admin_and_signs_in(client):
+    who = _register(client)
+    me = client.get("/auth/me").json()
+    assert me["username"] == who["username"]
+    assert me["roles"] == ["Administrator"]
+    assert me["organisation_name"] == who["organisation_name"]
+    assert me["is_platform"] is False
+    assert me["mfa_setup_required"] is False  # customers are not forced into 2SV
+
+
+def test_sign_in_works_with_the_email_address(client):
+    who = _register(client)
+    client.post("/auth/logout", headers=csrf_headers(client))
+    response = _login(client, who["email"])
+    assert response.json()["username"] == who["username"]
+
+
+def test_signup_rejects_duplicates_and_weak_input(client):
+    who = _register(client)
+    base = {**who, "password": PASSWORD}
+    for change in (
+        {"username": who["username"].upper(), "email": "other@example.com", "organisation_name": "Another"},
+        {"username": "someoneelse", "organisation_name": "Another"},  # email taken
+        {"username": "someoneelse", "email": "else@example.com"},  # organisation taken
+    ):
+        assert client.post("/auth/register", json={**base, **change}).status_code == 409
+    assert client.post("/auth/register", json={**base, "password": "short"}).status_code == 422
+    assert client.post("/auth/register", json={**base, "email": "not-an-email"}).status_code == 422
+
+
+# ---- isolation --------------------------------------------------------------
+
+
+def test_organisations_only_see_their_own_servers_and_applications(client, db_session):
+    a = _register(client)
+    server_a = _create_server(client, "a-server")
+    app_a = _create_app(client, server_a["id"], "a-app")
+
+    b = _register(client)
+    server_b = _create_server(client, "b-server")
+
+    assert [s["id"] for s in client.get("/servers").json()] == [server_b["id"]]
+    assert client.get("/applications").json() == []
+    assert client.get("/deployments").json() == []
+    assert client.get(f"/servers/{server_a['id']}").status_code == 404
+    assert client.get(f"/servers/{server_a['id']}/metrics").status_code == 404
+    assert client.get(f"/applications/{app_a['id']}").status_code == 404
+    assert client.get(f"/applications/{app_a['id']}/instances").status_code == 404
+    assert (
+        client.post(
+            f"/applications/{app_a['id']}/deploy", headers=csrf_headers(client)
+        ).status_code
+        == 404
+    )
+
+    _login(client, a["username"])
+    assert [s["id"] for s in client.get("/servers").json()] == [server_a["id"]]
+    assert [x["id"] for x in client.get("/applications").json()] == [app_a["id"]]
+
+
+def test_an_application_cannot_target_another_organisations_server(client):
+    _register(client)
+    server_a = _create_server(client)
+    _register(client)
+    config = {**APP_CONFIG, "name": "Sneaky", "server_id": server_a["id"]}
+    response = client.post("/applications", json=config, headers=csrf_headers(client))
+    assert response.status_code == 422
+
+
+def test_analyze_refuses_another_organisations_server(client):
+    _register(client)
+    server_a = _create_server(client)
+    _register(client)
+    response = client.post(
+        "/applications/analyze",
+        json={"server_id": server_a["id"], "path": "C:\\x"},
+        headers=csrf_headers(client),
+    )
+    assert response.status_code == 404
+
+
+def test_platform_admin_sees_every_organisation(client, db_session):
+    _register(client)
+    server_a = _create_server(client)
+    _register(client)
+    server_b = _create_server(client)
+
+    login_as(client, db_session, role="Administrator", username=f"root-{uuid.uuid4().hex[:6]}")
+    seen = {s["id"] for s in client.get("/servers").json()}
+    assert {server_a["id"], server_b["id"]} <= seen
+
+
+# ---- database page and audit log -------------------------------------------
+
+
+def test_customers_cannot_use_the_database_browser_or_delete_audit_entries(client):
+    _register(client)
+    assert client.get("/admin/db/tables").status_code == 403
+    delete = client.post(
+        "/audit-log/delete", json={"all": True, "confirm": True}, headers=csrf_headers(client)
+    )
+    assert delete.status_code == 403
+    assert client.get("/audit-log/verify").status_code == 403
+
+
+def test_platform_admin_can_use_the_database_browser(client, db_session):
+    login_as(client, db_session, role="Administrator")
+    assert client.get("/admin/db/tables").status_code == 200
+
+
+def test_each_organisation_sees_only_its_own_audit_entries(client, db_session):
+    a = _register(client)
+    _create_server(client, "audited-by-a")
+    entries_a = client.get("/audit-log?limit=500").json()
+    assert any(e["action"] == "server.create" for e in entries_a)
+
+    b = _register(client)
+    entries_b = client.get("/audit-log?limit=500").json()
+    assert all(e["action"] != "server.create" for e in entries_b)
+    assert all(e["actor_username"] in (b["username"], None) for e in entries_b)
+
+    _login(client, a["username"])
+    assert any(e["action"] == "server.create" for e in client.get("/audit-log?limit=500").json())
+
+
+# ---- users ------------------------------------------------------------------
+
+
+def test_org_admin_manages_only_their_own_organisation_users(client):
+    a = _register(client)
+    b = _register(client)
+
+    _login(client, a["username"])
+    created = client.post(
+        "/users",
+        json={
+            "username": f"viewer{uuid.uuid4().hex[:6]}",
+            "email": f"v{uuid.uuid4().hex[:6]}@example.com",
+            "password": PASSWORD,
+            "roles": ["Viewer"],
+        },
+        headers=csrf_headers(client),
+    )
+    assert created.status_code == 201, created.text
+    users = client.get("/users").json()
+    assert {u["username"] for u in users} == {a["username"], created.json()["username"]}
+    assert client.get("/users/roles").json() == ["Administrator", "Viewer"]
+
+    # Operator is a platform-staff role, not something a customer can hand out.
+    operator = client.post(
+        "/users",
+        json={"username": "opuser", "password": PASSWORD, "roles": ["Operator"]},
+        headers=csrf_headers(client),
+    )
+    assert operator.status_code == 409
+
+    # Another organisation's administrator cannot see or touch them.
+    _login(client, b["username"])
+    assert a["username"] not in {u["username"] for u in client.get("/users").json()}
+    target = created.json()["id"]
+    for action in ("deactivate", "activate", "mfa/reset"):
+        assert (
+            client.post(f"/users/{target}/{action}", headers=csrf_headers(client)).status_code
+            == 404
+        )
+
+
+def test_org_viewer_sees_organisation_data_but_not_users_or_audit_log(client):
+    admin = _register(client)
+    server = _create_server(client, "shared")
+    viewer_email = f"viewer{uuid.uuid4().hex[:6]}@example.com"
+    created = client.post(
+        "/users",
+        json={
+            "username": f"viewer{uuid.uuid4().hex[:6]}",
+            "email": viewer_email,
+            "password": PASSWORD,
+            "roles": ["Viewer"],
+        },
+        headers=csrf_headers(client),
+    )
+    assert created.status_code == 201
+
+    client.post("/auth/logout", headers=csrf_headers(client))
+    _login(client, viewer_email)  # the shared username/email and password work
+    assert [s["id"] for s in client.get("/servers").json()] == [server["id"]]
+    assert client.get("/users").status_code == 403
+    assert client.get("/audit-log").status_code == 403
+    assert client.get("/admin/db/tables").status_code == 403
+    # ...and a viewer cannot add servers.
+    denied = client.post(
+        "/servers",
+        json={"name": "x", "hostname": f"x{uuid.uuid4().hex[:6]}.internal", "os": "linux"},
+        headers=csrf_headers(client),
+    )
+    assert denied.status_code == 403
+    assert admin["organisation_name"]

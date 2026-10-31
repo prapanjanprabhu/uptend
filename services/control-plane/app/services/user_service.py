@@ -23,8 +23,17 @@ class UserServiceError(Exception):
 VALID_ROLE_NAMES = set(ROLE_PERMISSIONS.keys())
 
 
-def list_users(session: Session) -> list[User]:
-    return list(session.scalars(select(User).order_by(User.username)).all())
+# Roles an organisation's own administrators may hand out. Operator stays a
+# platform-staff role; a customer's users are administrators or viewers.
+ORG_ASSIGNABLE_ROLES = ("Administrator", "Viewer")
+
+
+def list_users(session: Session, organisation_id: uuid.UUID | None = None) -> list[User]:
+    """All users for the platform (organisation_id None), or one organisation's."""
+    query = select(User).order_by(User.username)
+    if organisation_id is not None:
+        query = query.where(User.organisation_id == organisation_id)
+    return list(session.scalars(query).all())
 
 
 def list_role_names() -> list[str]:
@@ -39,13 +48,33 @@ def _validate_role_names(role_names: list[str]) -> None:
         raise UserServiceError(f"unknown role(s): {', '.join(sorted(unknown))}")
 
 
-def create_user(session: Session, *, username: str, password: str, role_names: list[str]) -> User:
+def create_user(
+    session: Session,
+    *,
+    username: str,
+    password: str,
+    role_names: list[str],
+    email: str | None = None,
+    organisation_id: uuid.UUID | None = None,
+) -> User:
     username = username.strip().lower()
     _validate_role_names(role_names)
-    if UserRepository(session).get_by_username(username) is not None:
+    if organisation_id is not None and not set(role_names) <= set(ORG_ASSIGNABLE_ROLES):
+        raise UserServiceError("roles for an organisation's users are Administrator or Viewer")
+    repo = UserRepository(session)
+    if repo.get_by_username(username) is not None:
         raise UserServiceError("a user with this username already exists")
+    email = email.strip().lower() if email else None
+    if email is not None and repo.get_by_email(email) is not None:
+        raise UserServiceError("a user with this email already exists")
 
-    user = User(username=username, password_hash=hash_password(password), is_active=True)
+    user = User(
+        username=username,
+        email=email,
+        organisation_id=organisation_id,
+        password_hash=hash_password(password),
+        is_active=True,
+    )
     session.add(user)
     session.flush()
     _set_roles(session, user, role_names)
@@ -55,6 +84,8 @@ def create_user(session: Session, *, username: str, password: str, role_names: l
 
 def set_user_roles(session: Session, user: User, role_names: list[str]) -> User:
     _validate_role_names(role_names)
+    if user.organisation_id is not None and not set(role_names) <= set(ORG_ASSIGNABLE_ROLES):
+        raise UserServiceError("roles for an organisation's users are Administrator or Viewer")
     _set_roles(session, user, role_names)
     session.commit()
     return user
@@ -78,3 +109,43 @@ def set_user_active(session: Session, user: User, active: bool) -> User:
 
 def get_user(session: Session, user_id: uuid.UUID) -> User | None:
     return UserRepository(session).get(user_id)
+
+
+class RegistrationError(UserServiceError):
+    """Sign-up refused (name or email taken)."""
+
+
+def register_organisation(
+    session: Session, *, username: str, email: str, password: str, organisation_name: str
+) -> User:
+    """Self-service sign-up: creates a new organisation and its first user, an
+    administrator of that organisation only. Never touches platform data."""
+    from app.db.models.organisation import Organisation
+
+    username = username.strip().lower()
+    email = email.strip().lower()
+    name = " ".join(organisation_name.split())
+    repo = UserRepository(session)
+    if repo.get_by_username(username) is not None:
+        raise RegistrationError("that username is already taken")
+    if repo.get_by_email(email) is not None:
+        raise RegistrationError("an account with that email already exists")
+    key = name.lower()
+    if session.scalars(select(Organisation).where(Organisation.name_key == key)).first():
+        raise RegistrationError("an organisation with that name already exists")
+
+    organisation = Organisation(name=name, name_key=key)
+    session.add(organisation)
+    session.flush()
+    user = User(
+        username=username,
+        email=email,
+        organisation_id=organisation.id,
+        password_hash=hash_password(password),
+        is_active=True,
+    )
+    session.add(user)
+    session.flush()
+    _set_roles(session, user, ["Administrator"])
+    session.commit()
+    return user

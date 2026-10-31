@@ -15,6 +15,9 @@ class Server(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     hostname: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    organisation_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organisations.id"), nullable=True, index=True
+    )
     os: Mapped[ServerOS] = mapped_column(Enum(ServerOS, name="server_os"), nullable=False)
     status: Mapped[ServerStatus] = mapped_column(
         Enum(ServerStatus, name="server_status"),

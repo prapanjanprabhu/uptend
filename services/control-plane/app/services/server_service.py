@@ -11,8 +11,16 @@ from app.ws.connection_manager import connection_manager
 DEFAULT_ENROLLMENT_TOKEN_TTL_MINUTES = 60
 
 
-def create_server(session: Session, *, name: str, hostname: str, os: ServerOS) -> Server:
-    server = Server(name=name, hostname=hostname, os=os, status=ServerStatus.PENDING)
+def create_server(
+    session: Session, *, name: str, hostname: str, os: ServerOS, organisation_id=None
+) -> Server:
+    server = Server(
+        name=name,
+        hostname=hostname,
+        os=os,
+        status=ServerStatus.PENDING,
+        organisation_id=organisation_id,
+    )
     session.add(server)
     session.flush()
     return server

@@ -23,12 +23,15 @@ def list_notifications(
     Any authenticated user may read these (there's no separate "notify"
     permission — seeing your own alerts isn't a privileged action).
     """
-    notifications = db.scalars(
+    query = (
         select(Notification)
         .where(or_(Notification.user_id == current_user.id, Notification.user_id.is_(None)))
         .order_by(Notification.created_at.desc())
         .limit(100)
-    ).all()
+    )
+    if not current_user.is_platform:
+        query = query.where(Notification.organisation_id == current_user.organisation_id)
+    notifications = db.scalars(query).all()
     return [
         NotificationOut(
             id=n.id,
@@ -49,8 +52,13 @@ def mark_notification_read(
     _csrf: None = Depends(verify_csrf),
 ) -> None:
     notification = db.get(Notification, notification_id)
-    if notification is None or (
-        notification.user_id is not None and notification.user_id != current_user.id
+    if (
+        notification is None
+        or (notification.user_id is not None and notification.user_id != current_user.id)
+        or (
+            not current_user.is_platform
+            and notification.organisation_id != current_user.organisation_id
+        )
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="notification not found")
     notification.read_at = datetime.now(UTC)

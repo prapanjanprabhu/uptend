@@ -3,13 +3,16 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from app.api.tenancy import guard_server
 from app.api.deps import CurrentUser, require_permission
 from app.db.session import get_db
 from app.repositories.server_repository import ServerRepository
 from app.schemas.metrics import MetricsSnapshotOut
 from app.services import metrics_service
 
-router = APIRouter(prefix="/servers", tags=["metrics"])
+router = APIRouter(
+    prefix="/servers", tags=["metrics"], dependencies=[Depends(guard_server)]
+)
 
 
 @router.get("/{server_id}/metrics", response_model=list[MetricsSnapshotOut])

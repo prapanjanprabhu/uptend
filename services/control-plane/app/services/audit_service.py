@@ -7,10 +7,54 @@ from sqlalchemy.orm import Session
 
 from app.db import audit_chain
 from app.db.models.audit import AuditLog
+from app.db.models.application import Application
+from app.db.models.server import Server
 from app.db.models.user import User
 
 DEFAULT_LIMIT = 100
 MAX_LIMIT = 500
+
+
+def _uuid(value) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError):
+        return None
+
+
+def _organisation_of(
+    session: Session,
+    actor_id: uuid.UUID | None,
+    target_type: str,
+    target_id: str,
+    detail: dict | None,
+) -> uuid.UUID | None:
+    """Which organisation's log an entry belongs in: the owner of the thing it
+    happened to if there is one (so a customer sees what platform staff or the
+    self-healing loop did to their servers), otherwise the person who did it.
+    None means platform only."""
+    application_id = _uuid((detail or {}).get("application_id"))
+    if target_type == "application":
+        application_id = _uuid(target_id) or application_id
+    if application_id is not None:
+        application = session.get(Application, application_id)
+        if application is not None and application.organisation_id is not None:
+            return application.organisation_id
+    if target_type == "server":
+        server_id = _uuid(target_id)
+        server = session.get(Server, server_id) if server_id else None
+        if server is not None and server.organisation_id is not None:
+            return server.organisation_id
+    if target_type == "user":
+        user_id = _uuid(target_id)
+        target = session.get(User, user_id) if user_id else None
+        if target is not None and target.organisation_id is not None:
+            return target.organisation_id
+    if actor_id is not None:
+        actor = session.get(User, actor_id)
+        if actor is not None:
+            return actor.organisation_id
+    return None
 
 
 def record(
@@ -21,6 +65,7 @@ def record(
     target_type: str,
     target_id: str,
     detail: dict | None = None,
+    organisation_id: uuid.UUID | None = None,
 ) -> AuditLog:
     """Write one audit log entry.
 
@@ -28,6 +73,8 @@ def record(
     value — callers pass only non-sensitive context (e.g. a failure reason).
     """
     entry = AuditLog(
+        organisation_id=organisation_id
+        or _organisation_of(session, actor_id, target_type, target_id, detail),
         actor_id=actor_id,
         action=action,
         target_type=target_type,
@@ -60,12 +107,15 @@ def list_entries(
     limit: int | None = None,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
+    organisation_id: uuid.UUID | None = None,
 ) -> list[AuditEntryView]:
     limit = limit or DEFAULT_LIMIT
     if limit <= 0 or limit > MAX_LIMIT:
         limit = DEFAULT_LIMIT
 
     stmt = select(AuditLog, User.username).join(User, User.id == AuditLog.actor_id, isouter=True)
+    if organisation_id is not None:
+        stmt = stmt.where(AuditLog.organisation_id == organisation_id)
     if action:
         stmt = stmt.where(AuditLog.action == action)
     if target_type:

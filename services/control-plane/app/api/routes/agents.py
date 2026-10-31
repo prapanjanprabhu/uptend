@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.api.tenancy import guard_agent
 from app.api.deps import CurrentUser, get_current_user, require_permission, verify_csrf
 from app.core.config import settings
 from app.db.models.agent import Agent, AgentCommand
@@ -16,7 +17,7 @@ from app.schemas.agents import AgentEnrollRequest, AgentEnrollResponse
 from app.schemas.commands import CommandOut, CommandSubmitRequest
 from app.services import agent_service, audit_service, command_service
 
-router = APIRouter(prefix="/agents", tags=["agents"])
+router = APIRouter(prefix="/agents", tags=["agents"], dependencies=[Depends(guard_agent)])
 
 _LOOPBACK_WS = re.compile(r"^(wss?://)(localhost|127\.0\.0\.1)(:\d+)?(?=/|$)", re.IGNORECASE)
 

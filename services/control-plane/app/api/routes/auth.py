@@ -28,9 +28,10 @@ from app.schemas.auth import (
     MfaSetupOut,
     MfaStatusOut,
     MfaVerifyRequest,
+    RegisterRequest,
     UserOut,
 )
-from app.services import audit_service, auth_service, login_throttle, mfa_service
+from app.services import audit_service, auth_service, login_throttle, mfa_service, user_service
 from app.services.auth_service import AuthError
 from app.services.mfa_service import MfaError
 
@@ -93,6 +94,34 @@ def _complete_login(db: Session, response: Response, user: User, roles: list[str
         roles=roles,
         mfa_setup_required=mfa_service.setup_required(user, set(roles)),
     )
+
+
+@router.post("/register", response_model=LoginOut, status_code=status.HTTP_201_CREATED)
+def register(
+    payload: RegisterRequest, response: Response, db: Session = Depends(get_db)
+) -> LoginOut:
+    """Public sign-up. Creates a new organisation with the caller as its
+    administrator and signs them straight in. Customers only ever see their own
+    organisation's data; this can never create platform staff."""
+    try:
+        user = user_service.register_organisation(
+            db,
+            username=payload.username,
+            email=payload.email,
+            password=payload.password,
+            organisation_name=payload.organisation_name,
+        )
+    except user_service.RegistrationError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    audit_service.record(
+        db,
+        actor_id=user.id,
+        action="auth.registered",
+        target_type="user",
+        target_id=str(user.id),
+        detail={"organisation": user.organisation.name if user.organisation else None},
+    )
+    return _complete_login(db, response, user, auth_service.get_role_names(user))
 
 
 @router.post("/login", response_model=LoginOut)
@@ -246,6 +275,10 @@ def me(
         roles=sorted(current_user.roles),
         mfa_enabled=bool(user and mfa_service.is_enabled(user)),
         mfa_setup_required=bool(user and mfa_service.setup_required(user, current_user.roles)),
+        email=user.email if user else None,
+        organisation_id=current_user.organisation_id,
+        organisation_name=user.organisation.name if user and user.organisation else None,
+        is_platform=current_user.is_platform,
     )
 
 

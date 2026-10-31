@@ -6,8 +6,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.tenancy import guard_application
 from app.api.deps import CurrentUser, require_permission, verify_csrf
-from app.db.models.application import Instance, Release
+from app.db.models.application import Application, Instance, Release
 from app.db.models.enums import InstanceStatus, ServerOS
 from app.db.models.server import Server
 from app.db.session import get_db
@@ -44,7 +45,9 @@ from app.services import (
 from app.services.operations import OperationError
 from app.services.placement_service import target_server_ids
 
-router = APIRouter(prefix="/applications", tags=["applications"])
+router = APIRouter(
+    prefix="/applications", tags=["applications"], dependencies=[Depends(guard_application)]
+)
 
 
 def _application_or_404(db: Session, application_id: uuid.UUID):
@@ -54,13 +57,26 @@ def _application_or_404(db: Session, application_id: uuid.UUID):
     return application
 
 
-def _check_target_servers(db: Session, config: HealerYamlV1) -> None:
+def _check_target_servers(
+    db: Session, config: HealerYamlV1, current_user: CurrentUser | None = None
+) -> None:
     expected_os = (
         ServerOS.WINDOWS if config.adapter == "windows-waitress-service" else ServerOS.LINUX
     )
     for server_id in target_server_ids(config):
         server = db.get(Server, server_id)
         if server is None or server.os != expected_os:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"target server {server_id} does not exist or has the wrong OS",
+            )
+        if (
+            current_user is not None
+            and not current_user.is_platform
+            and server.organisation_id != current_user.organisation_id
+        ):
+            # Same answer as a server that does not exist: never confirm that
+            # another organisation's server id is real.
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=f"target server {server_id} does not exist or has the wrong OS",
@@ -87,9 +103,12 @@ def parse_yaml(
 
 @router.get("", response_model=list[ApplicationOut])
 def list_applications(
-    db: Session = Depends(get_db), _current_user: CurrentUser = Depends(require_permission("view"))
+    db: Session = Depends(get_db), current_user: CurrentUser = Depends(require_permission("view"))
 ) -> list[ApplicationOut]:
-    return [ApplicationOut.from_model(a) for a in ApplicationRepository(db).list(limit=500)]
+    query = select(Application).order_by(Application.created_at).limit(500)
+    if not current_user.is_platform:
+        query = query.where(Application.organisation_id == current_user.organisation_id)
+    return [ApplicationOut.from_model(a) for a in db.scalars(query).all()]
 
 
 @router.get("/{application_id}", response_model=ApplicationOut)
@@ -111,9 +130,11 @@ def create_application(
     current_user: CurrentUser = Depends(require_permission("deploy")),
     _csrf: None = Depends(verify_csrf),
 ) -> ApplicationOut:
-    _check_target_servers(db, config)
+    _check_target_servers(db, config, current_user)
     try:
-        application = application_service.create_application(db, config)
+        application = application_service.create_application(
+            db, config, organisation_id=current_user.organisation_id
+        )
     except IntegrityError as exc:
         db.rollback()
         raise HTTPException(
@@ -143,7 +164,7 @@ def update_application(
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
 
-    _check_target_servers(db, config)
+    _check_target_servers(db, config, current_user)
     targets = set(target_server_ids(config))
     active_on_removed = db.scalars(
         select(Instance).where(
@@ -469,7 +490,7 @@ async def stop_instance(
 async def analyze_application_folder(
     payload: AnalyzeRequest,
     db: Session = Depends(get_db),
-    _current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("deploy")),
     _csrf: None = Depends(verify_csrf),
 ) -> dict:
     """Asks the target server's Agent to inspect a project folder and report
@@ -478,7 +499,9 @@ async def analyze_application_folder(
     values — see app/services/analyze_service.py.
     """
     server = db.get(Server, payload.server_id)
-    if server is None:
+    if server is None or (
+        not current_user.is_platform and server.organisation_id != current_user.organisation_id
+    ):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="server not found")
     try:
         return await analyze_service.analyze_folder(db, server.id, payload.path)
