@@ -9,6 +9,7 @@ import type { UserSummary } from "@/lib/types";
 
 const ROLE_HELP: Record<string, string> = {
   Administrator: "Administrator: manages servers, applications and users",
+  Member: "Member: manages servers and applications (no users or logs)",
   Operator: "Operator: deploy, scale, restart and roll back",
   Viewer: "Viewer: read-only",
 };
@@ -17,7 +18,7 @@ export default function UsersPage() {
   const currentUser = useCurrentUser();
   const isPlatform = currentUser.is_platform ?? true;
   const [users, setUsers] = useState<(UserSummary & { mfa_enabled?: boolean })[] | null>(null);
-  const [roleOptions, setRoleOptions] = useState<string[]>(["Administrator", "Viewer"]);
+  const [roleOptions, setRoleOptions] = useState<string[]>(["Administrator", "Member", "Viewer"]);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export default function UsersPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("Viewer");
+  const [role, setRole] = useState("Member");
   const [submitting, setSubmitting] = useState(false);
 
   async function load() {
@@ -73,7 +74,7 @@ export default function UsersPage() {
     setUsername("");
     setEmail("");
     setPassword("");
-    setRole("Viewer");
+    setRole("Member");
     setAdding(false);
     load();
   }

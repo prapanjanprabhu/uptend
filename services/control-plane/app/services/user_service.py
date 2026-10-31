@@ -24,8 +24,9 @@ VALID_ROLE_NAMES = set(ROLE_PERMISSIONS.keys())
 
 
 # Roles an organisation's own administrators may hand out. Operator stays a
-# platform-staff role; a customer's users are administrators or viewers.
-ORG_ASSIGNABLE_ROLES = ("Administrator", "Viewer")
+# platform-staff role; a customer's people are administrators, members (workers
+# who manage servers and applications) or read-only viewers.
+ORG_ASSIGNABLE_ROLES = ("Administrator", "Member", "Viewer")
 
 
 def list_users(session: Session, organisation_id: uuid.UUID | None = None) -> list[User]:
@@ -60,7 +61,7 @@ def create_user(
     username = username.strip().lower()
     _validate_role_names(role_names)
     if organisation_id is not None and not set(role_names) <= set(ORG_ASSIGNABLE_ROLES):
-        raise UserServiceError("roles for an organisation's users are Administrator or Viewer")
+        raise UserServiceError("roles for an organisation's users are Administrator, Member or Viewer")
     repo = UserRepository(session)
     if repo.get_by_username(username) is not None:
         raise UserServiceError("a user with this username already exists")
@@ -85,7 +86,7 @@ def create_user(
 def set_user_roles(session: Session, user: User, role_names: list[str]) -> User:
     _validate_role_names(role_names)
     if user.organisation_id is not None and not set(role_names) <= set(ORG_ASSIGNABLE_ROLES):
-        raise UserServiceError("roles for an organisation's users are Administrator or Viewer")
+        raise UserServiceError("roles for an organisation's users are Administrator, Member or Viewer")
     _set_roles(session, user, role_names)
     session.commit()
     return user

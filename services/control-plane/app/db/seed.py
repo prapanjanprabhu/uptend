@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.repositories.role_repository import RoleRepository
 
-DEFAULT_ROLES = ["Administrator", "Operator", "Viewer"]
+DEFAULT_ROLES = ["Administrator", "Operator", "Member", "Viewer"]
 
 
 def seed_roles(session: Session) -> None:

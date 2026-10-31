@@ -10,6 +10,9 @@
 const ROLE_PERMISSIONS: Record<string, Set<string> | "*"> = {
   Administrator: "*",
   Operator: new Set(["view", "deploy", "scale", "restart", "stop", "rollback"]),
+  // Worker inside a customer organisation: runs servers and applications, but
+  // has no users, audit-log or database access.
+  Member: new Set(["view", "deploy", "scale", "restart", "stop", "rollback", "manage_servers"]),
   Viewer: new Set(["view"]),
 };
 

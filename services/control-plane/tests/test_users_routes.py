@@ -103,4 +103,4 @@ def test_list_role_names_returns_the_fixed_set(client, db_session):
     login_as(client, db_session, role="Administrator", username="admin-users-7")
     response = client.get("/users/roles")
     assert response.status_code == 200
-    assert response.json() == ["Administrator", "Operator", "Viewer"]
+    assert response.json() == ["Administrator", "Member", "Operator", "Viewer"]

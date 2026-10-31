@@ -214,7 +214,7 @@ def test_org_admin_manages_only_their_own_organisation_users(client):
     assert created.status_code == 201, created.text
     users = client.get("/users").json()
     assert {u["username"] for u in users} == {a["username"], created.json()["username"]}
-    assert client.get("/users/roles").json() == ["Administrator", "Viewer"]
+    assert client.get("/users/roles").json() == ["Administrator", "Member", "Viewer"]
 
     # Operator is a platform-staff role, not something a customer can hand out.
     operator = client.post(
@@ -265,3 +265,39 @@ def test_org_viewer_sees_organisation_data_but_not_users_or_audit_log(client):
     )
     assert denied.status_code == 403
     assert admin["organisation_name"]
+
+
+def test_org_member_is_a_worker_who_manages_servers_and_applications(client):
+    admin = _register(client)
+    member_mail = f"member{uuid.uuid4().hex[:6]}@example.com"
+    created = client.post(
+        "/users",
+        json={
+            "username": f"member{uuid.uuid4().hex[:6]}",
+            "email": member_mail,
+            "password": PASSWORD,
+            "roles": ["Member"],
+        },
+        headers=csrf_headers(client),
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["roles"] == ["Member"]
+
+    client.post("/auth/logout", headers=csrf_headers(client))
+    _login(client, member_mail)
+
+    # Manages the organisation's servers and applications...
+    server = _create_server(client, "member-server")
+    app = _create_app(client, server["id"], "member-app")
+    assert [s["id"] for s in client.get("/servers").json()] == [server["id"]]
+    scale = client.post(
+        f"/applications/{app['id']}/scale", json={"desired_replicas": 1}, headers=csrf_headers(client)
+    )
+    assert scale.status_code != 403  # allowed to scale (it may fail later on a missing agent)
+    # ...but cannot see users, the audit log or the database.
+    assert client.get("/users").status_code == 403
+    assert client.get("/audit-log").status_code == 403
+    assert client.get("/admin/db/tables").status_code == 403
+    # and the work they did belongs to the organisation, which its admin can see.
+    _login(client, admin["username"])
+    assert server["id"] in [s["id"] for s in client.get("/servers").json()]

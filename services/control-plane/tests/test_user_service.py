@@ -59,4 +59,4 @@ def test_set_user_active_toggles_the_flag(db_session):
 
 
 def test_list_role_names_returns_the_fixed_v1_roles():
-    assert user_service.list_role_names() == ["Administrator", "Operator", "Viewer"]
+    assert user_service.list_role_names() == ["Administrator", "Member", "Operator", "Viewer"]
