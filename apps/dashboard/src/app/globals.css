@@ -909,22 +909,6 @@ textarea:focus-visible,
   border: 0;
 }
 
-.healer-skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 100;
-  background: var(--healer-accent);
-  color: var(--healer-on-accent);
-  padding: 8px 14px;
-  border-radius: 0 0 var(--radius-3) 0;
-  font-weight: 600;
-}
-
-.healer-skip-link:focus {
-  left: 0;
-}
-
 .healer-error {
   color: var(--healer-danger);
   font-size: 0.85rem;

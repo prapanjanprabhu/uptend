@@ -30,9 +30,6 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <CurrentUserProvider user={user}>
-      <a className="healer-skip-link" href="#main-content">
-        Skip to main content
-      </a>
       <AppShell user={user}>{children}</AppShell>
     </CurrentUserProvider>
   );
