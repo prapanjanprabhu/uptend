@@ -6,6 +6,12 @@ import { MetricsSummary } from "@/components/MetricsSummary";
 import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
 import type { Notification } from "@/lib/types";
 
+// "self_healing_gave_up" -> "Self healing gave up"
+function notificationLabel(type: string): string {
+  const text = type.replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 type Filter = "all" | "unread";
 
 export default function HealthPage() {
@@ -94,7 +100,9 @@ export default function HealthPage() {
                 style={{ display: "flex", justifyContent: "space-between", gap: 12 }}
               >
                 <span>
-                  <span className="healer-issue-field">{n.notification_type}</span>
+                  <span className="healer-issue-field">
+                    {notificationLabel(n.notification_type)}
+                  </span>{" "}
                   {n.message}
                 </span>
                 {!n.read_at && (
