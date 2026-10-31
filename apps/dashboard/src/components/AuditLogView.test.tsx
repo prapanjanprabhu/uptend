@@ -1,6 +1,19 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuditLogView } from "./AuditLogView";
+import { CurrentUserProvider } from "./CurrentUserProvider";
+
+// A platform administrator: may delete entries and verify the chain.
+const PLATFORM_ADMIN = { id: "u1", username: "admin", roles: ["Administrator"], is_platform: true };
+const CUSTOMER_ADMIN = { ...PLATFORM_ADMIN, is_platform: false };
+
+function renderView(user = PLATFORM_ADMIN) {
+  return render(
+    <CurrentUserProvider user={user}>
+      <AuditLogView />
+    </CurrentUserProvider>,
+  );
+}
 
 const ENTRIES = Array.from({ length: 4 }, (_, i) => ({
   id: `id-${i + 1}`,
@@ -49,14 +62,23 @@ afterEach(() => {
 });
 
 async function renderLoaded() {
-  render(<AuditLogView />);
+  renderView();
   await screen.findByText("thing.happened_1");
 }
 
 describe("AuditLogView", () => {
+  it("shows a customer their log without any delete or verify controls", async () => {
+    mockApi();
+    renderView(CUSTOMER_ADMIN);
+    await screen.findByText("thing.happened_1");
+    expect(screen.queryByRole("button", { name: /delete/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Verify integrity" })).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
   it("explains when the viewer is not an administrator", async () => {
     mockApi({ "GET /audit-log": () => new Response("{}", { status: 403 }) });
-    render(<AuditLogView />);
+    renderView();
     expect(await screen.findByText(/requires the Administrator role/)).toBeInTheDocument();
   });
 
@@ -95,7 +117,7 @@ describe("AuditLogView", () => {
 
   it("disables bulk delete until something is selected and can select a whole page", () => {
     mockApi();
-    render(<AuditLogView />);
+    renderView();
     return screen.findByText("thing.happened_1").then(() => {
       expect(screen.getByRole("button", { name: /Delete selected/ })).toBeDisabled();
       fireEvent.click(screen.getByRole("checkbox", { name: "Select all rows on this page" }));

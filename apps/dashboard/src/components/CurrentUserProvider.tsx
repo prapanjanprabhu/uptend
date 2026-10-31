@@ -31,5 +31,5 @@ export function useCurrentUser(): CurrentUser {
 
 export function useHasPermission(permission: string): boolean {
   const user = useCurrentUser();
-  return hasPermission(user.roles, permission);
+  return hasPermission(user.roles, permission, user.is_platform ?? true);
 }

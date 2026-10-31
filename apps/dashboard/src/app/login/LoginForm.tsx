@@ -190,7 +190,7 @@ export function LoginForm() {
         <p className="healer-page-description">Sign in to manage servers and deployments.</p>
 
         <label className="healer-field">
-          Username
+          Username or email
           <input
             type="text"
             required

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { PlusIcon } from "@radix-ui/react-icons";
+import { Can } from "@/components/Can";
 import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
 import { ServersDataTable } from "@/components/ServersDataTable";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
@@ -24,9 +25,11 @@ export default async function ServersPage() {
   const servers = await getServers();
   const online = servers?.filter((s) => s.online).length ?? 0;
   const addButton = (
-    <Link className="healer-primary-button" href="/servers/new">
-      <PlusIcon width={14} height={14} aria-hidden="true" /> Add Server
-    </Link>
+    <Can permission="manage_servers">
+      <Link className="healer-primary-button" href="/servers/new">
+        <PlusIcon width={14} height={14} aria-hidden="true" /> Add Server
+      </Link>
+    </Can>
   );
 
   return (

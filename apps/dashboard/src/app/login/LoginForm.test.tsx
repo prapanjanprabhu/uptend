@@ -38,7 +38,7 @@ function mockFetch(handlers: Record<string, () => Response>) {
 }
 
 function submitPassword() {
-  fireEvent.change(screen.getByLabelText("Username"), { target: { value: "ada" } });
+  fireEvent.change(screen.getByLabelText("Username or email"), { target: { value: "ada" } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "pw-secret-1" } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 }

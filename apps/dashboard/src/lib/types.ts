@@ -2,6 +2,11 @@ export interface CurrentUser {
   id: string;
   username: string;
   roles: string[];
+  email?: string | null;
+  organisation_id?: string | null;
+  organisation_name?: string | null;
+  /** True for platform staff (sees every organisation); false for a customer. */
+  is_platform?: boolean;
 }
 
 export interface Server {
@@ -238,6 +243,8 @@ export interface DeploymentSummary {
 export interface UserSummary {
   id: string;
   username: string;
+  email?: string | null;
+  organisation_name?: string | null;
   roles: string[];
   is_active: boolean;
   created_at: string;

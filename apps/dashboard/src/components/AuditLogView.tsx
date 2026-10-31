@@ -7,6 +7,7 @@ import type { AuditLogEntry } from "@/lib/types";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
 import { LocalDateTime } from "@/components/LocalDateTime";
 import { CopyButton } from "@/components/CopyButton";
+import { useHasPermission } from "@/components/CurrentUserProvider";
 import { errorDetail, shortHash, type AuditVerifyResult } from "@/lib/security";
 
 type Selection =
@@ -39,6 +40,8 @@ async function errorText(response: Response, fallback: string): Promise<string> 
 }
 
 export function AuditLogView() {
+  // Deleting entries and verifying the shared hash chain are platform-only.
+  const canManage = useHasPermission("manage_audit");
   const [entries, setEntries] = useState<AuditLogEntry[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -92,25 +95,29 @@ export function AuditLogView() {
       { key: "actor", header: "Actor", value: (e) => e.actor_username ?? "system" },
       { key: "action", header: "Action", value: (e) => e.action },
       { key: "target", header: "Target", value: (e) => `${e.target_type}:${e.target_id}` },
-      {
-        key: "delete",
-        header: "",
-        sortable: false,
-        value: () => "",
-        render: (e) => (
-          <button
-            type="button"
-            className="healer-btn-danger healer-icon-button"
-            aria-label={`Delete entry ${e.action}`}
-            title="Delete this entry"
-            onClick={() => setDialog({ kind: "ids", ids: [e.id] })}
-          >
-            <TrashIcon />
-          </button>
-        ),
-      },
+      ...(canManage
+        ? [
+            {
+              key: "delete",
+              header: "",
+              sortable: false,
+              value: () => "",
+              render: (e: AuditLogEntry) => (
+                <button
+                  type="button"
+                  className="healer-btn-danger healer-icon-button"
+                  aria-label={`Delete entry ${e.action}`}
+                  title="Delete this entry"
+                  onClick={() => setDialog({ kind: "ids", ids: [e.id] })}
+                >
+                  <TrashIcon />
+                </button>
+              ),
+            },
+          ]
+        : []),
     ],
-    [],
+    [canManage],
   );
 
   async function afterDelete(deleted: number) {
@@ -199,40 +206,42 @@ export function AuditLogView() {
         initialPageSize={25}
         exportName="healer-audit-log"
         emptyText="No audit entries yet."
-        selection={{ selected, onChange: setSelected }}
+        selection={canManage ? { selected, onChange: setSelected } : undefined}
         toolbarExtra={
-          <>
-            <button
-              type="button"
-              className="healer-ghost-button"
-              onClick={verifyIntegrity}
-              disabled={verifying}
-            >
-              {verifying ? "Verifying…" : "Verify integrity"}
-            </button>
-            <button
-              type="button"
-              className="healer-btn-danger"
-              disabled={selected.size === 0}
-              onClick={() => setDialog({ kind: "ids", ids: [...selected] })}
-            >
-              Delete selected{selected.size > 0 ? ` (${selected.size})` : ""}
-            </button>
-            <button
-              type="button"
-              className="healer-ghost-button"
-              onClick={() => setDialog({ kind: "range" })}
-            >
-              Delete by date…
-            </button>
-            <button
-              type="button"
-              className="healer-btn-danger"
-              onClick={() => setDialog({ kind: "all" })}
-            >
-              Delete all
-            </button>
-          </>
+          canManage ? (
+            <>
+              <button
+                type="button"
+                className="healer-ghost-button"
+                onClick={verifyIntegrity}
+                disabled={verifying}
+              >
+                {verifying ? "Verifying…" : "Verify integrity"}
+              </button>
+              <button
+                type="button"
+                className="healer-btn-danger"
+                disabled={selected.size === 0}
+                onClick={() => setDialog({ kind: "ids", ids: [...selected] })}
+              >
+                Delete selected{selected.size > 0 ? ` (${selected.size})` : ""}
+              </button>
+              <button
+                type="button"
+                className="healer-ghost-button"
+                onClick={() => setDialog({ kind: "range" })}
+              >
+                Delete by date…
+              </button>
+              <button
+                type="button"
+                className="healer-btn-danger"
+                onClick={() => setDialog({ kind: "all" })}
+              >
+                Delete all
+              </button>
+            </>
+          ) : undefined
         }
       />
       <p className="healer-card-description" style={{ marginTop: 10, fontSize: 12 }}>

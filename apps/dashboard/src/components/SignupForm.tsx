@@ -1,120 +1,129 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import styles from "@/components/site.module.css";
+import { CONTROL_PLANE_URL } from "@/lib/config";
 
-// Healer accounts are created by an Administrator (Users page), so "Sign up"
-// is an access request: it prepares the details for an administrator. Set
-// NEXT_PUBLIC_ACCESS_REQUEST_EMAIL to have the request open as an email.
-const REQUEST_EMAIL = process.env.NEXT_PUBLIC_ACCESS_REQUEST_EMAIL ?? "";
-
+/** Self-service sign-up: creates a new organisation with the signer as its
+ * administrator, signs them in, and opens their dashboard. Next time they sign
+ * in with this email (or username) and password. */
 export function SignupForm() {
-  const [form, setForm] = useState({ name: "", email: "", org: "" });
-  const [submitted, setSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const router = useRouter();
+  const [form, setForm] = useState({ username: "", email: "", password: "", organisation: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
-  const summary = [
-    "Healer access request",
-    `Name: ${form.name}`,
-    `Email: ${form.email}`,
-    form.org && `Organisation: ${form.org}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setSubmitted(true);
-  }
-
-  async function copy() {
+    setSubmitting(true);
+    setError(null);
+    let response: Response;
     try {
-      await navigator.clipboard.writeText(summary);
-      setCopied(true);
+      response = await fetch(`${CONTROL_PLANE_URL}/auth/register`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: form.username.trim(),
+          email: form.email.trim(),
+          password: form.password,
+          organisation_name: form.organisation.trim(),
+        }),
+      });
     } catch {
-      // Clipboard blocked — the text is still on screen to copy by hand.
+      setSubmitting(false);
+      setError("Could not reach the server. Please try again.");
+      return;
     }
+    if (!response.ok) {
+      setSubmitting(false);
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 409 && typeof body.detail === "string") {
+        setError(body.detail.charAt(0).toUpperCase() + body.detail.slice(1) + ".");
+      } else {
+        setError(
+          "Please check your details: the username needs 3+ letters, numbers, dots or dashes, the email must be valid and the password needs 8+ characters.",
+        );
+      }
+      return;
+    }
+    // replace, not push: Back from the dashboard should land on the website.
+    router.replace("/");
+    router.refresh();
   }
 
   return (
     <main className={styles.formShell}>
       <div className={styles.formCard}>
-        {submitted ? (
-          <>
-            <h1>Request ready</h1>
-            <div className={styles.success}>
-              Accounts are created by a Healer administrator. Send the details below to yours and
-              you&apos;ll be able to log in as soon as your account exists.
-            </div>
-            <pre className={styles.summary}>{summary}</pre>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {REQUEST_EMAIL && (
-                <a
-                  className={`${styles.btn} ${styles.btnPrimary}`}
-                  href={`mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent(
-                    "Healer access request",
-                  )}&body=${encodeURIComponent(summary)}`}
-                >
-                  Email the administrator
-                </a>
-              )}
-              <button type="button" className={styles.btn} onClick={copy}>
-                {copied ? "Copied" : "Copy details"}
-              </button>
-              <button
-                type="button"
-                className={`${styles.btn} ${styles.btnGhost}`}
-                onClick={() => setSubmitted(false)}
-              >
-                Edit
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <h1>Create your account</h1>
-            <p>
-              Tell us who you are and the access you need. An administrator will set up your
-              account.
-            </p>
-            <form onSubmit={handleSubmit}>
-              <div className={styles.formRow}>
-                <label className="healer-field">
-                  Full name
-                  <input required autoComplete="name" value={form.name} onChange={set("name")} />
-                </label>
-                <label className="healer-field">
-                  Work email
-                  <input
-                    required
-                    type="email"
-                    autoComplete="email"
-                    value={form.email}
-                    onChange={set("email")}
-                  />
-                </label>
-              </div>
-              <label className="healer-field">
-                Organisation
-                <input autoComplete="organization" value={form.org} onChange={set("org")} />
-              </label>
-              <button
-                type="submit"
-                className={`${styles.btn} ${styles.btnPrimary} ${styles.btnLg}`}
-                style={{ width: "100%" }}
-              >
-                Request access
-              </button>
-            </form>
-            <p className={styles.formNote}>
-              Already have an account? <Link href="/login">Log in</Link>
-            </p>
-          </>
-        )}
+        <h1>Create your account</h1>
+        <p>
+          Set up your organisation, then add your servers and applications. You&apos;ll log in with
+          your email and password next time.
+        </p>
+        <form onSubmit={handleSubmit}>
+          <div className={styles.formRow}>
+            <label className="healer-field">
+              Username
+              <input
+                required
+                minLength={3}
+                autoComplete="username"
+                value={form.username}
+                onChange={set("username")}
+              />
+            </label>
+            <label className="healer-field">
+              Email
+              <input
+                required
+                type="email"
+                autoComplete="email"
+                value={form.email}
+                onChange={set("email")}
+              />
+            </label>
+          </div>
+          <label className="healer-field">
+            Password
+            <input
+              required
+              type="password"
+              minLength={8}
+              autoComplete="new-password"
+              value={form.password}
+              onChange={set("password")}
+            />
+          </label>
+          <label className="healer-field">
+            Organisation name
+            <input
+              required
+              minLength={2}
+              autoComplete="organization"
+              value={form.organisation}
+              onChange={set("organisation")}
+            />
+          </label>
+          <div className="healer-error" role="alert" hidden={!error}>
+            {error}
+          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className={`${styles.btn} ${styles.btnPrimary} ${styles.btnLg}`}
+            style={{ width: "100%" }}
+          >
+            {submitting ? "Creating your account…" : "Sign up"}
+          </button>
+        </form>
+        <p className={styles.formNote}>
+          Already have an account? <Link href="/login">Log in</Link>
+        </p>
       </div>
     </main>
   );

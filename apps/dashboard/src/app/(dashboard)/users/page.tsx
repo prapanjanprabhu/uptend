@@ -1,22 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PlusIcon } from "@radix-ui/react-icons";
 import { apiFetch } from "@/lib/api";
-import { useCurrentUser, useHasPermission } from "@/components/CurrentUserProvider";
+import { useCurrentUser } from "@/components/CurrentUserProvider";
+import { PageHeader } from "@/components/PageHeader";
 import type { UserSummary } from "@/lib/types";
 
-const ALL_ROLES = ["Administrator", "Operator", "Viewer"];
+const ROLE_HELP: Record<string, string> = {
+  Administrator: "Administrator: manages servers, applications and users",
+  Operator: "Operator: deploy, scale, restart and roll back",
+  Viewer: "Viewer: read-only",
+};
 
 export default function UsersPage() {
   const currentUser = useCurrentUser();
-  const canManageUsers = useHasPermission("manage_users");
+  const isPlatform = currentUser.is_platform ?? true;
   const [users, setUsers] = useState<(UserSummary & { mfa_enabled?: boolean })[] | null>(null);
+  const [roleOptions, setRoleOptions] = useState<string[]>(["Administrator", "Viewer"]);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
+  const [adding, setAdding] = useState(false);
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [roles, setRoles] = useState<string[]>(["Viewer"]);
+  const [role, setRole] = useState("Viewer");
   const [submitting, setSubmitting] = useState(false);
 
   async function load() {
@@ -26,15 +36,13 @@ export default function UsersPage() {
       return;
     }
     if (response.ok) setUsers(await response.json());
+    const rolesResponse = await apiFetch("/users/roles");
+    if (rolesResponse.ok) setRoleOptions(await rolesResponse.json());
   }
 
   useEffect(() => {
     load();
   }, []);
-
-  function toggleRole(role: string) {
-    setRoles((prev) => (prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role]));
-  }
 
   async function createUser(event: React.FormEvent) {
     event.preventDefault();
@@ -42,26 +50,45 @@ export default function UsersPage() {
     setError(null);
     const response = await apiFetch("/users", {
       method: "POST",
-      body: JSON.stringify({ username, password, roles }),
+      body: JSON.stringify({
+        username,
+        email: email.trim() || null,
+        password,
+        roles: [role],
+      }),
     });
     setSubmitting(false);
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      setError(typeof body.detail === "string" ? body.detail : "Could not create the user.");
+      setError(
+        typeof body.detail === "string"
+          ? body.detail
+          : "Could not create the user. Check the email address and use a password of 8+ characters.",
+      );
       return;
     }
+    setNotice(
+      `Created ${username}. Share their ${email.trim() ? "email or username" : "username"} and the password you set so they can log in.`,
+    );
     setUsername("");
+    setEmail("");
     setPassword("");
-    setRoles(["Viewer"]);
+    setRole("Viewer");
+    setAdding(false);
     load();
   }
 
-  async function setUserRoles(userId: string, newRoles: string[]) {
-    if (newRoles.length === 0) return;
-    await apiFetch(`/users/${userId}/roles`, {
+  async function setUserRole(userId: string, newRole: string) {
+    const response = await apiFetch(`/users/${userId}/roles`, {
       method: "PATCH",
-      body: JSON.stringify({ roles: newRoles }),
+      body: JSON.stringify({ roles: [newRole] }),
     });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      setError(typeof body.detail === "string" ? body.detail : "Could not change the role.");
+      return;
+    }
+    setError(null);
     load();
   }
 
@@ -98,7 +125,7 @@ export default function UsersPage() {
   if (forbidden) {
     return (
       <div>
-        <h1 className="healer-page-title">Users</h1>
+        <PageHeader title="Users" />
         <p className="healer-card-description">Managing users requires the Administrator role.</p>
       </div>
     );
@@ -106,103 +133,128 @@ export default function UsersPage() {
 
   return (
     <div>
-      <h1 className="healer-page-title">Users</h1>
-      <p className="healer-page-description">
-        Administrator accounts and their roles. Roles are fixed in V1: Administrator (full access),
-        Operator (deploy/scale/restart/stop/rollback), Viewer (read-only).
-      </p>
-
-      <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>
-        <div className="healer-card-title">Add user</div>
-        <form onSubmit={createUser}>
-          <label className="healer-field">
-            Username
-            <input
-              required
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-          </label>
-          <label className="healer-field">
-            Password
-            <input
-              required
-              type="password"
-              minLength={8}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          <fieldset style={{ border: "none", padding: 0, margin: "8px 0" }}>
-            <legend className="healer-field-label">Roles</legend>
-            {ALL_ROLES.map((role) => (
-              <label
-                key={role}
-                style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 12 }}
-              >
-                <input
-                  type="checkbox"
-                  checked={roles.includes(role)}
-                  onChange={() => toggleRole(role)}
-                />
-                {role}
-              </label>
-            ))}
-          </fieldset>
-          {error && <div className="healer-error">{error}</div>}
-          <button type="submit" disabled={submitting || roles.length === 0}>
-            {submitting ? "Creating…" : "Create user"}
+      <PageHeader
+        title="Users"
+        description={
+          isPlatform
+            ? "Every account on the platform, with its organisation and role."
+            : `People in ${currentUser.organisation_name ?? "your organisation"}. Add a user, choose their role, and share their login with them.`
+        }
+        actions={
+          <button
+            type="button"
+            className="healer-primary-button"
+            onClick={() => setAdding((v) => !v)}
+          >
+            <PlusIcon width={14} height={14} aria-hidden="true" /> {adding ? "Cancel" : "Add user"}
           </button>
-        </form>
-      </div>
+        }
+      />
 
-      <div style={{ marginTop: 20 }}>
-        {users === null ? (
-          <p className="healer-card-description">Loading…</p>
-        ) : (
-          <table className="healer-table">
-            <thead>
-              <tr>
-                <th>Username</th>
-                <th>Roles</th>
-                <th>Status</th>
-                <th>2-step</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
+      {notice && (
+        <div
+          className="healer-issue healer-issue-success"
+          role="status"
+          style={{ marginBottom: 16 }}
+        >
+          {notice}
+        </div>
+      )}
+
+      {adding && (
+        <div className="healer-card" style={{ maxWidth: 520, marginBottom: 20 }}>
+          <div className="healer-card-title">Add user</div>
+          <form onSubmit={createUser}>
+            <label className="healer-field">
+              Username
+              <input
+                required
+                type="text"
+                autoComplete="off"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </label>
+            <label className="healer-field">
+              Email
+              <input
+                type="email"
+                autoComplete="off"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label className="healer-field">
+              Password
+              <input
+                required
+                type="password"
+                minLength={8}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            <label className="healer-field">
+              Role
+              <select value={role} onChange={(e) => setRole(e.target.value)}>
+                {roleOptions.map((r) => (
+                  <option key={r} value={r}>
+                    {ROLE_HELP[r] ?? r}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {error && <div className="healer-error">{error}</div>}
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Creating…" : "Create user"}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {!adding && error && <div className="healer-error">{error}</div>}
+
+      {users === null ? (
+        <p className="healer-card-description">Loading…</p>
+      ) : (
+        <table className="healer-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              {isPlatform && <th>Organisation</th>}
+              <th>Role</th>
+              <th>Status</th>
+              <th>2-step</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((u) => {
+              const own = u.id === currentUser.id;
+              const options = Array.from(new Set([...roleOptions, ...u.roles]));
+              return (
                 <tr key={u.id}>
-                  <td>{u.username}</td>
                   <td>
-                    {ALL_ROLES.map((role) => (
-                      <label
-                        key={role}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
-                          marginRight: 10,
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={u.roles.includes(role)}
-                          disabled={u.id === currentUser.id && role === "Administrator"}
-                          onChange={() =>
-                            setUserRoles(
-                              u.id,
-                              u.roles.includes(role)
-                                ? u.roles.filter((r) => r !== role)
-                                : [...u.roles, role],
-                            )
-                          }
-                        />
-                        {role}
-                      </label>
-                    ))}
+                    {u.username}
+                    {own ? " (you)" : ""}
+                  </td>
+                  <td>{u.email ?? "—"}</td>
+                  {isPlatform && <td>{u.organisation_name ?? "Platform"}</td>}
+                  <td>
+                    <select
+                      aria-label={`Role for ${u.username}`}
+                      value={u.roles[0] ?? ""}
+                      disabled={own}
+                      onChange={(e) => setUserRole(u.id, e.target.value)}
+                    >
+                      {options.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td>{u.is_active ? "active" : "deactivated"}</td>
                   <td>{u.mfa_enabled ? "On" : "Off"}</td>
@@ -210,11 +262,11 @@ export default function UsersPage() {
                     <button
                       className={u.is_active ? "healer-btn-danger" : undefined}
                       onClick={() => toggleActive(u)}
-                      disabled={u.id === currentUser.id}
+                      disabled={own}
                     >
                       {u.is_active ? "Deactivate" : "Activate"}
                     </button>
-                    {canManageUsers && u.mfa_enabled && (
+                    {u.mfa_enabled && (
                       <button
                         className="healer-btn-danger"
                         style={{ marginLeft: 8 }}
@@ -226,11 +278,11 @@ export default function UsersPage() {
                     )}
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

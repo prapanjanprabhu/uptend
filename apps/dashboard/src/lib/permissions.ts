@@ -13,7 +13,16 @@ const ROLE_PERMISSIONS: Record<string, Set<string> | "*"> = {
   Viewer: new Set(["view"]),
 };
 
-export function hasPermission(roles: string[], permission: string): boolean {
+// Held by platform staff only: the database browser and audit-log deletion
+// span every organisation, so a customer's Administrator never gets them.
+const PLATFORM_ONLY = new Set(["manage_db", "manage_audit"]);
+
+export function hasPermission(
+  roles: string[],
+  permission: string,
+  isPlatform: boolean = true,
+): boolean {
+  if (!isPlatform && PLATFORM_ONLY.has(permission)) return false;
   for (const role of roles) {
     const granted = ROLE_PERMISSIONS[role];
     if (granted === "*") return true;

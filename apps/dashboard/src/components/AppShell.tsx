@@ -68,7 +68,7 @@ function isActive(pathname: string, href: string): boolean {
 // is doing, and who may do what. A group with no visible items is dropped, so a
 // Viewer never sees an empty "Administration" heading.
 const NAV_GROUPS: { label: string; hrefs: string[] }[] = [
-  { label: "Platform", hrefs: ["/", "/servers", "/applications", "/deployments"] },
+  { label: "Manage", hrefs: ["/", "/servers", "/applications", "/deployments"] },
   { label: "Operate", hrefs: ["/health", "/reports", "/certificates"] },
   { label: "Administration", hrefs: ["/audit-log", "/users", "/db", "/settings"] },
 ];
@@ -76,7 +76,10 @@ const NAV_GROUPS: { label: string; hrefs: string[] }[] = [
 function visibleItems(user: CurrentUser) {
   return [
     OVERVIEW_ITEM,
-    ...NAV_ITEMS.filter((item) => !item.permission || hasPermission(user.roles, item.permission)),
+    ...NAV_ITEMS.filter(
+      (item) =>
+        !item.permission || hasPermission(user.roles, item.permission, user.is_platform ?? true),
+    ),
   ];
 }
 

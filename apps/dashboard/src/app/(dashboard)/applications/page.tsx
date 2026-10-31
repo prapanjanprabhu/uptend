@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { PlusIcon } from "@radix-ui/react-icons";
 import { ApplicationsDataTable } from "@/components/ApplicationsDataTable";
+import { Can } from "@/components/Can";
 import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import type { Application } from "@/lib/types";
@@ -23,9 +24,11 @@ async function getApplications(): Promise<Application[] | null> {
 export default async function ApplicationsPage() {
   const applications = await getApplications();
   const addButton = (
-    <Link className="healer-primary-button" href="/applications/new">
-      <PlusIcon width={14} height={14} aria-hidden="true" /> Add Application
-    </Link>
+    <Can permission="deploy">
+      <Link className="healer-primary-button" href="/applications/new">
+        <PlusIcon width={14} height={14} aria-hidden="true" /> Add Application
+      </Link>
+    </Can>
   );
   const unreleased = applications?.filter((a) => !a.active_release_id).length ?? 0;
 
