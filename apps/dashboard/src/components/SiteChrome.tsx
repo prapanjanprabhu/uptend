@@ -10,8 +10,8 @@ export async function SiteNav() {
   return (
     <header className={styles.nav}>
       <div className={`${styles.wrap} ${styles.navInner}`}>
-        <Link href="/" aria-label="Gwings home">
-          <Logo iconSize={36} />
+        <Link href="/" aria-label="Gwings home" className={styles.navBrand}>
+          <Logo iconSize={40} />
         </Link>
         <nav className={styles.navLinks} aria-label="Website">
           <a href="/welcome#features">Features</a>
