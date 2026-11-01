@@ -16,6 +16,7 @@ import {
 import { ContinueCard } from "@/components/ContinueCard";
 import { PathsDiagram } from "@/components/PathsDiagram";
 import { Reveal } from "@/components/Reveal";
+import { UseCases } from "@/components/UseCases";
 import { WorkflowStack } from "@/components/WorkflowStack";
 import { SiteFooter, SiteNav } from "@/components/SiteChrome";
 import s from "@/components/site.module.css";
@@ -60,27 +61,6 @@ const FEATURES = [
     icon: LockClosedIcon,
     title: "Secure by default",
     text: "Role-based access, two-step sign-in, encrypted secrets and a tamper-evident audit log.",
-  },
-];
-
-const USE_CASES = [
-  {
-    icon: LayersIcon,
-    title: "Internal business apps",
-    text: "ERP, HR, billing and reporting tools that must stay up during working hours.",
-    points: ["Zero-downtime releases", "Instant rollback", "Full audit trail"],
-  },
-  {
-    icon: GlobeIcon,
-    title: "Web apps and APIs",
-    text: "Customer-facing services behind one central gateway with HTTPS.",
-    points: ["Domain and certificate routing", "Scale to demand", "Self-healing instances"],
-  },
-  {
-    icon: CubeIcon,
-    title: "Workers and services",
-    text: "Background workers and long-running services on Windows or Linux.",
-    points: ["Windows Service or systemd", "Docker on Linux", "Logs in the browser"],
   },
 ];
 
@@ -281,26 +261,9 @@ export default async function WelcomePage() {
               <h2>Built for the applications your business depends on</h2>
             </div>
           </Reveal>
-          <div className={w.useCases}>
-            {USE_CASES.map(({ icon: Icon, title, text, points }, i) => (
-              <Reveal key={title} delay={i * 80}>
-                <article className={w.useCase}>
-                  <span className={w.cardIcon}>
-                    <Icon width={22} height={22} />
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  <ul>
-                    {points.map((point) => (
-                      <li key={point}>
-                        <CheckCircledIcon /> {point}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={80}>
+            <UseCases />
+          </Reveal>
         </div>
       </section>
 
