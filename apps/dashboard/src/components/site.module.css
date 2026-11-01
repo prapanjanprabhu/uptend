@@ -14,48 +14,66 @@
   padding: 0 24px;
 }
 
-/* ---- Navbar ---- */
+/* ---- Navbar: a floating pill that sits clear of the top edge ---- */
 .nav {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--healer-card-bg) 80%, transparent);
-  border-bottom: 1px solid var(--healer-border);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  padding: 14px 16px 0;
+  pointer-events: none;
 }
 
 .navInner {
   display: flex;
   align-items: center;
-  gap: 28px;
-  height: 64px;
+  gap: 20px;
+  max-width: 1000px;
+  height: 60px;
+  margin: 0 auto;
+  padding: 0 10px 0 18px;
+  border: 1px solid var(--healer-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--healer-card-bg) 84%, transparent);
+  box-shadow:
+    0 1px 2px rgba(23, 19, 43, 0.05),
+    0 12px 32px rgba(23, 19, 43, 0.1);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  pointer-events: auto;
 }
 
 .navLinks {
   display: flex;
-  gap: 4px;
-  margin-right: auto;
+  gap: 2px;
+  margin: 0 auto;
 }
 
 .navLinks a {
-  padding: 8px 12px;
-  border-radius: var(--radius-3);
+  padding: 8px 16px;
+  border-radius: 999px;
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--healer-text-secondary);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .navLinks a:hover {
-  color: var(--healer-text);
-  background: var(--healer-surface-hover);
+  color: var(--healer-accent);
+  background: var(--healer-accent-a2);
 }
 
 .navActions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-left: auto;
+}
+
+.navActions .btn {
+  height: 42px;
+  border-radius: 999px;
 }
 
 .btn {
@@ -111,8 +129,13 @@
   .navLinks {
     display: none;
   }
+  .nav {
+    padding: 8px 10px 0;
+  }
   .navInner {
     gap: 12px;
+    height: 56px;
+    padding: 0 8px 0 14px;
   }
 }
 
