@@ -22,22 +22,25 @@ export function LogoMark({
     >
       <defs>
         <linearGradient id="gw-green" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4ade80" />
+          <stop offset="0" stopColor="#6ee7a0" />
           <stop offset="0.5" stopColor="#16a34a" />
-          <stop offset="1" stopColor="#166534" />
+          <stop offset="1" stopColor="#0f6b34" />
+        </linearGradient>
+        <linearGradient id="gw-feather" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#bbf7d0" />
+          <stop offset="1" stopColor="#22c55e" />
         </linearGradient>
       </defs>
-      {/* the bowl */}
-      <circle cx="29" cy="28" r="15" fill="none" stroke="url(#gw-green)" strokeWidth="8" />
-      {/* the stem and descender hook */}
+      {/* the bowl and stem */}
+      <circle cx="28" cy="27" r="14.5" fill="none" stroke="url(#gw-green)" strokeWidth="9" />
+      <path d="M45 11 V40" stroke="url(#gw-green)" strokeWidth="9" strokeLinecap="round" fill="none" />
+      {/* the descender, swept into a wing */}
       <path
-        d="M44 13 V43 C44 52 38 57 29 57 C23 57 18.5 55 15 51"
-        fill="none"
-        stroke="url(#gw-green)"
-        strokeWidth="8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M40.5 38 H49.5 C49.5 52 40 60 24 60 C17 60 11 58 6 53 C14 55 20 54 25 51 C36 46 40.5 46 40.5 38 Z"
+        fill="url(#gw-green)"
       />
+      {/* a feather */}
+      <path d="M50 30 C57 26 60 20 60 12 C54 14 50 20 50 30Z" fill="url(#gw-feather)" opacity="0.9" />
     </svg>
   );
 }
@@ -48,14 +51,14 @@ export function Logo({
   textClassName = "",
 }: {
   iconOnly?: boolean;
-  /** Overall size hint in px; the square mark is drawn at three quarters of it. */
+  /** Overall size hint in px; the square mark is drawn slightly larger than it. */
   iconSize?: number;
   textClassName?: string;
 }) {
   return (
     <span className="healer-logo">
-      <LogoMark size={Math.round((iconSize * 3) / 4)} title={iconOnly ? "Gwings" : undefined} />
-      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}>Gwings</span>}
+      <LogoMark size={Math.round(iconSize * 1.1)} title={iconOnly ? "Gwings" : undefined} />
+      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}><b>g</b>wings</span>}
     </span>
   );
 }

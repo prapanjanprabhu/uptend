@@ -821,11 +821,15 @@ a.healer-card:hover {
   gap: 8px;
 }
 
+.healer-logo-text b {
+  color: #16a34a;
+  font-weight: 800;
+}
+
 .healer-logo-text {
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
   color: var(--healer-text);
 }
 
