@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRightIcon,
   CheckCircledIcon,
   CubeIcon,
   GlobeIcon,
@@ -58,83 +57,94 @@ const CASES = [
   rows: { name: string; meta: string; status: string; tone: Tone }[];
 }[];
 
-/** Use cases as a switcher: pick one on the left and the console preview on the
- * right shows what it looks like running on Gwings. */
+/** Use cases that advance by themselves as the visitor scrolls: the section pins in
+ * place and shows one use case at a time, swapping to the next as the scroll
+ * progresses through a tall track. Nothing to click. */
 export function UseCases() {
   const [active, setActive] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const track = trackRef.current;
+      const stage = stageRef.current;
+      if (!track || !stage) return;
+      const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
+      const range = track.offsetHeight - stage.offsetHeight;
+      if (range <= 0) return;
+      const progress = Math.min(1, Math.max(0, (stickyTop - track.getBoundingClientRect().top) / range));
+      setActive(Math.min(CASES.length - 1, Math.floor(progress * CASES.length)));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const current = CASES[active];
   if (!current) return null;
+  const Icon = current.icon;
 
   return (
-    <div className={styles.switcher}>
-      <div className={styles.tabs} role="tablist" aria-label="Use cases">
-        {CASES.map(({ id, icon: Icon, title, text }, i) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`usecase-tab-${id}`}
-            aria-selected={i === active}
-            aria-controls="usecase-panel"
-            tabIndex={i === active ? 0 : -1}
-            className={`${styles.tab} ${i === active ? styles.tabActive : ""}`}
-            onClick={() => setActive(i)}
-            onKeyDown={(event) => {
-              if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-                event.preventDefault();
-                setActive((i + 1) % CASES.length);
-              } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-                event.preventDefault();
-                setActive((i + CASES.length - 1) % CASES.length);
-              }
-            }}
-          >
-            <span className={styles.tabIcon}>
-              <Icon width={20} height={20} />
+    <div className={styles.track} ref={trackRef}>
+      <div className={styles.stage} ref={stageRef}>
+        <div className={styles.switcher} aria-live="polite">
+          <div className={styles.feature} key={`feature-${current.id}`}>
+            <span className={styles.step}>
+              <b>0{active + 1}</b> / 0{CASES.length}
             </span>
-            <span className={styles.tabText}>
-              <strong>{title}</strong>
-              <span>{text}</span>
+            <span className={styles.featureIcon}>
+              <Icon width={26} height={26} />
             </span>
-            <ArrowRightIcon className={styles.tabArrow} />
-          </button>
-        ))}
-      </div>
-
-      <div
-        className={styles.panel}
-        role="tabpanel"
-        id="usecase-panel"
-        aria-labelledby={`usecase-tab-${current.id}`}
-        key={current.id}
-      >
-        <div className={styles.panelBar}>
-          <span />
-          <span />
-          <span />
-          <em>gwings · {current.title.toLowerCase()}</em>
-        </div>
-        <div className={styles.panelBody}>
-          {current.rows.map((row) => (
-            <div key={row.name} className={styles.row}>
-              <span className={styles.rowIcon}>
-                <current.icon width={16} height={16} />
-              </span>
-              <span className={styles.rowText}>
-                <strong>{row.name}</strong>
-                <span>{row.meta}</span>
-              </span>
-              <span className={`${styles.pill} ${styles[row.tone]}`}>{row.status}</span>
+            <h3>{current.title}</h3>
+            <p>{current.text}</p>
+            <div className={styles.dots} aria-hidden="true">
+              {CASES.map((c, i) => (
+                <span key={c.id} className={i === active ? styles.dotActive : undefined} />
+              ))}
             </div>
-          ))}
+          </div>
+
+          <div className={styles.panel} key={`panel-${current.id}`}>
+            <div className={styles.panelBar}>
+              <span />
+              <span />
+              <span />
+              <em>gwings · {current.title.toLowerCase()}</em>
+            </div>
+            <div className={styles.panelBody}>
+              {current.rows.map((row) => (
+                <div key={row.name} className={styles.row}>
+                  <span className={styles.rowIcon}>
+                    <Icon width={16} height={16} />
+                  </span>
+                  <span className={styles.rowText}>
+                    <strong>{row.name}</strong>
+                    <span>{row.meta}</span>
+                  </span>
+                  <span className={`${styles.pill} ${styles[row.tone]}`}>{row.status}</span>
+                </div>
+              ))}
+            </div>
+            <ul className={styles.points}>
+              {current.points.map((point) => (
+                <li key={point}>
+                  <CheckCircledIcon /> {point}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <ul className={styles.points}>
-          {current.points.map((point) => (
-            <li key={point}>
-              <CheckCircledIcon /> {point}
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );

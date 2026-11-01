@@ -253,7 +253,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* Use cases */}
-      <section className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
+      <section className={`${w.section} ${w.alt}`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
@@ -261,9 +261,7 @@ export default async function WelcomePage() {
               <h2>Built for the applications your business depends on</h2>
             </div>
           </Reveal>
-          <Reveal delay={80}>
-            <UseCases />
-          </Reveal>
+          <UseCases />
         </div>
       </section>
 

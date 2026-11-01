@@ -47,9 +47,9 @@ body {
   color-scheme: light;
 
   /* Typography */
-  --font-body: var(--font-body-face), "DM Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial,
+  --font-body: var(--font-body-face), "Figtree", system-ui, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
-  --font-heading: var(--font-heading-face), "Plus Jakarta Sans", var(--font-body);
+  --font-heading: var(--font-heading-face), "Bricolage Grotesque", var(--font-body);
   --text-12: 0.75rem;
   --text-14: 0.875rem;
   --text-16: 1rem;
