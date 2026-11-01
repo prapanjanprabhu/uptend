@@ -1,5 +1,5 @@
-/** The Gwings mark: a flat, solid-green geometric "g" (ring bowl, straight stem and
- * a descender hook). Drawn as a vector so it stays crisp at any size. */
+/** The Gwings mark: four green leaves in a 2x2 cluster, each in its own shade.
+ * Drawn as a vector so it stays crisp at any size. */
 export function LogoMark({
   size = 26,
   title,
@@ -19,17 +19,11 @@ export function LogoMark({
       focusable="false"
       className="healer-logo-mark"
     >
-      {/* the bowl */}
-      <circle cx="29" cy="28" r="14" fill="none" stroke="#16a34a" strokeWidth="8" />
-      {/* the stem and descender hook */}
-      <path
-        d="M43 14 V44 C43 52 37 57 29 57 C23 57 18 55 14 51"
-        fill="none"
-        stroke="#16a34a"
-        strokeWidth="8"
-        strokeLinecap="butt"
-        strokeLinejoin="round"
-      />
+      {/* four leaves */}
+      <path d="M5 5 H18 A13 13 0 0 1 31 18 V31 H18 A13 13 0 0 1 5 18 Z" fill="#22c55e" />
+      <path d="M59 5 V18 A13 13 0 0 1 46 31 H33 V18 A13 13 0 0 1 46 5 Z" fill="#4ade80" />
+      <path d="M31 33 V46 A13 13 0 0 1 18 59 H5 V46 A13 13 0 0 1 18 33 Z" fill="#15803d" />
+      <path d="M33 33 H46 A13 13 0 0 1 59 46 V59 H46 A13 13 0 0 1 33 46 Z" fill="#16a34a" />
     </svg>
   );
 }
