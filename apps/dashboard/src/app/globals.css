@@ -831,7 +831,7 @@ a.healer-card:hover {
   font-size: 1.05rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--healer-text);
+  color: var(--healer-accent);
 }
 
 /* ---------------------------------------------------------------------
