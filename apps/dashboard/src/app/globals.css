@@ -822,7 +822,7 @@ a.healer-card:hover {
 }
 
 .healer-logo-text b {
-  color: #16a34a;
+  color: inherit;
   font-weight: 800;
 }
 
@@ -831,7 +831,7 @@ a.healer-card:hover {
   font-size: 1.05rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--healer-accent);
+  color: var(--healer-text);
 }
 
 /* ---------------------------------------------------------------------
