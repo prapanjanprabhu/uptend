@@ -53,6 +53,54 @@ function Line({ kind, stalled }: { kind: "traffic" | "management"; stalled?: boo
   );
 }
 
+/** Phone layout: each path is a short vertical lane that ends at the application. */
+function Lane({
+  kind,
+  title,
+  note,
+  nodes,
+  offline,
+}: {
+  kind: "traffic" | "management";
+  title: string;
+  note: string;
+  nodes: Node[];
+  offline: boolean;
+}) {
+  return (
+    <section className={w.lane} data-kind={kind}>
+      <h4 className={w.laneHead}>{title}</h4>
+      <p className={w.laneNote}>{note}</p>
+      <ol className={w.steps}>
+        {nodes.map((node) => {
+          const Icon = node.icon;
+          const down = offline && node.managed;
+          return (
+            <li key={node.label} className={w.step} data-down={down || undefined}>
+              <span className={w.stepIcon}>
+                <Icon width={18} height={18} />
+              </span>
+              <span className={w.stepText}>
+                <b>{node.label}</b>
+                <small>{down ? "Offline" : node.sub}</small>
+              </span>
+            </li>
+          );
+        })}
+        <li className={w.step} data-app>
+          <span className={w.stepIcon}>
+            <CubeIcon width={18} height={18} />
+          </span>
+          <span className={w.stepText}>
+            <b>Your application</b>
+            <small>Serving traffic</small>
+          </span>
+        </li>
+      </ol>
+    </section>
+  );
+}
+
 /** The two paths around one application. Traffic flows in from the left, the
  * management commands from the right. The switch simulates a control-plane
  * outage: the right side goes dark while the left keeps flowing. */
@@ -133,6 +181,23 @@ export function PathsDiagram() {
         <p className={w.hubNote}>
           Deploys, health checks, restarts and rollbacks are decided here.
         </p>
+      </div>
+
+      <div className={w.hubMobile}>
+        <Lane
+          kind="traffic"
+          title="User-traffic path"
+          note="Gwings is never in this path, so users never wait on the console."
+          nodes={TRAFFIC}
+          offline={offline}
+        />
+        <Lane
+          kind="management"
+          title="Management path"
+          note="Deploys, health checks, restarts and rollbacks are decided here."
+          nodes={[...MANAGEMENT].reverse()}
+          offline={offline}
+        />
       </div>
     </div>
   );

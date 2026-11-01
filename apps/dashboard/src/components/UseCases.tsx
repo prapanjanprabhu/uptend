@@ -1,151 +1,142 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import {
-  CheckCircledIcon,
-  CubeIcon,
-  GlobeIcon,
-  LayersIcon,
-} from "@radix-ui/react-icons";
+import { CheckCircledIcon, CubeIcon, GlobeIcon, LayersIcon, LockClosedIcon } from "@radix-ui/react-icons";
+import { Reveal } from "@/components/Reveal";
 import styles from "@/components/usecases.module.css";
 
-type Tone = "ok" | "warn" | "info";
+const APPS = [
+  { name: "erp-web", meta: "windows-service · 2 instances", status: "Healthy", tone: "ok" },
+  { name: "hr-portal", meta: "windows-service · 1 instance", status: "Healthy", tone: "ok" },
+  { name: "billing-reports", meta: "windows-service · 2 instances", status: "Releasing", tone: "info" },
+] as const;
 
-const CASES = [
-  {
-    id: "internal",
-    icon: LayersIcon,
-    title: "Internal business apps",
-    text: "ERP, HR, billing and reporting tools that must stay up during working hours.",
-    points: ["Zero-downtime releases", "Instant rollback", "Full audit trail"],
-    rows: [
-      { name: "erp-web", meta: "windows-service · 2 instances", status: "Healthy", tone: "ok" },
-      { name: "hr-portal", meta: "windows-service · 1 instance", status: "Healthy", tone: "ok" },
-      { name: "billing-reports", meta: "windows-service · 2 instances", status: "Releasing", tone: "info" },
-    ],
-  },
-  {
-    id: "web",
-    icon: GlobeIcon,
-    title: "Web apps and APIs",
-    text: "Customer-facing services behind one central gateway with HTTPS.",
-    points: ["Domain and certificate routing", "Scale to demand", "Self-healing instances"],
-    rows: [
-      { name: "storefront-api", meta: "linux-docker · 3 instances", status: "Healthy", tone: "ok" },
-      { name: "checkout", meta: "linux-docker · 2 of 4 instances", status: "Scaling", tone: "warn" },
-      { name: "docs-site", meta: "docs.example.com · HTTPS", status: "Healthy", tone: "ok" },
-    ],
-  },
-  {
-    id: "workers",
-    icon: CubeIcon,
-    title: "Workers and services",
-    text: "Background workers and long-running services on Windows or Linux.",
-    points: ["Windows Service or systemd", "Docker on Linux", "Logs in the browser"],
-    rows: [
-      { name: "email-worker", meta: "systemd · 2 instances", status: "Healthy", tone: "ok" },
-      { name: "report-builder", meta: "windows-service · 1 instance", status: "Recovered", tone: "info" },
-      { name: "queue-consumer", meta: "linux-docker · 4 instances", status: "Healthy", tone: "ok" },
-    ],
-  },
-] satisfies {
-  id: string;
-  icon: typeof LayersIcon;
-  title: string;
-  text: string;
-  points: string[];
-  rows: { name: string; meta: string; status: string; tone: Tone }[];
-}[];
+const LOGS = [
+  { time: "09:41:02", text: "email-worker started", ok: false },
+  { time: "09:41:05", text: "queue-consumer healthy", ok: true },
+  { time: "09:41:09", text: "report-builder recovered", ok: true },
+] as const;
 
-/** Use cases that advance by themselves as the visitor scrolls: the section pins in
- * place and shows one use case at a time, swapping to the next as the scroll
- * progresses through a tall track. Nothing to click. */
+/** Use cases as a bento grid: one large featured card and two smaller ones, each
+ * with a small preview of what that kind of workload looks like on Gwings. */
 export function UseCases() {
-  const [active, setActive] = useState(0);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const track = trackRef.current;
-      const stage = stageRef.current;
-      if (!track || !stage) return;
-      const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
-      const range = track.offsetHeight - stage.offsetHeight;
-      if (range <= 0) return;
-      const progress = Math.min(1, Math.max(0, (stickyTop - track.getBoundingClientRect().top) / range));
-      setActive(Math.min(CASES.length - 1, Math.floor(progress * CASES.length)));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const current = CASES[active];
-  if (!current) return null;
-  const Icon = current.icon;
-
   return (
-    <div className={styles.track} ref={trackRef}>
-      <div className={styles.stage} ref={stageRef}>
-        <div className={styles.switcher} aria-live="polite">
-          <div className={styles.feature} key={`feature-${current.id}`}>
-            <span className={styles.step}>
-              <b>0{active + 1}</b> / 0{CASES.length}
+    <div className={styles.bento}>
+      <Reveal className={styles.featured}>
+        <article className={`${styles.card} ${styles.cardFeatured}`}>
+          <header className={styles.cardHead}>
+            <span className={styles.icon}>
+              <LayersIcon width={20} height={20} />
             </span>
-            <span className={styles.featureIcon}>
-              <Icon width={26} height={26} />
-            </span>
-            <h3>{current.title}</h3>
-            <p>{current.text}</p>
-            <div className={styles.dots} aria-hidden="true">
-              {CASES.map((c, i) => (
-                <span key={c.id} className={i === active ? styles.dotActive : undefined} />
-              ))}
-            </div>
-          </div>
+            <span className={styles.tag}>01</span>
+          </header>
+          <h3>Internal business apps</h3>
+          <p>ERP, HR, billing and reporting tools that must stay up during working hours.</p>
 
-          <div className={styles.panel} key={`panel-${current.id}`}>
-            <div className={styles.panelBar}>
+          <div className={styles.window}>
+            <div className={styles.windowBar}>
               <span />
               <span />
               <span />
-              <em>gwings · {current.title.toLowerCase()}</em>
+              <em>applications</em>
             </div>
-            <div className={styles.panelBody}>
-              {current.rows.map((row) => (
-                <div key={row.name} className={styles.row}>
+            <div className={styles.windowBody}>
+              {APPS.map((app) => (
+                <div key={app.name} className={styles.row}>
                   <span className={styles.rowIcon}>
-                    <Icon width={16} height={16} />
+                    <LayersIcon width={14} height={14} />
                   </span>
                   <span className={styles.rowText}>
-                    <strong>{row.name}</strong>
-                    <span>{row.meta}</span>
+                    <strong>{app.name}</strong>
+                    <span>{app.meta}</span>
                   </span>
-                  <span className={`${styles.pill} ${styles[row.tone]}`}>{row.status}</span>
+                  <span className={`${styles.pill} ${styles[app.tone]}`}>{app.status}</span>
                 </div>
               ))}
             </div>
-            <ul className={styles.points}>
-              {current.points.map((point) => (
-                <li key={point}>
-                  <CheckCircledIcon /> {point}
-                </li>
-              ))}
-            </ul>
           </div>
-        </div>
-      </div>
+
+          <ul className={styles.points}>
+            <li>
+              <CheckCircledIcon /> Zero-downtime releases
+            </li>
+            <li>
+              <CheckCircledIcon /> Instant rollback
+            </li>
+            <li>
+              <CheckCircledIcon /> Full audit trail
+            </li>
+          </ul>
+        </article>
+      </Reveal>
+
+      <Reveal className={styles.sideTop} delay={80}>
+        <article className={styles.card}>
+          <header className={styles.cardHead}>
+            <span className={styles.icon}>
+              <GlobeIcon width={20} height={20} />
+            </span>
+            <span className={styles.tag}>02</span>
+          </header>
+          <h3>Web apps and APIs</h3>
+          <p>Customer-facing services behind one central gateway with HTTPS.</p>
+
+          <div className={styles.route}>
+            <span className={styles.domain}>
+              <LockClosedIcon width={13} height={13} /> app.example.com
+            </span>
+            <span className={styles.line} />
+            <span className={styles.instances}>
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+
+          <ul className={styles.points}>
+            <li>
+              <CheckCircledIcon /> Domain and certificate routing
+            </li>
+            <li>
+              <CheckCircledIcon /> Scale to demand
+            </li>
+            <li>
+              <CheckCircledIcon /> Self-healing instances
+            </li>
+          </ul>
+        </article>
+      </Reveal>
+
+      <Reveal className={styles.sideBottom} delay={160}>
+        <article className={styles.card}>
+          <header className={styles.cardHead}>
+            <span className={styles.icon}>
+              <CubeIcon width={20} height={20} />
+            </span>
+            <span className={styles.tag}>03</span>
+          </header>
+          <h3>Workers and services</h3>
+          <p>Background workers and long-running services on Windows or Linux.</p>
+
+          <div className={styles.log}>
+            {LOGS.map((line) => (
+              <div key={line.time}>
+                <span>{line.time}</span> {line.text}
+                {line.ok ? <b> ✓</b> : null}
+              </div>
+            ))}
+          </div>
+
+          <ul className={styles.points}>
+            <li>
+              <CheckCircledIcon /> Windows Service or systemd
+            </li>
+            <li>
+              <CheckCircledIcon /> Docker on Linux
+            </li>
+            <li>
+              <CheckCircledIcon /> Logs in the browser
+            </li>
+          </ul>
+        </article>
+      </Reveal>
     </div>
   );
 }

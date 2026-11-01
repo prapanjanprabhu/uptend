@@ -1287,6 +1287,154 @@
   }
 }
 
+/* ---------- Paths diagram, phone layout: two short lanes ---------- */
+.hubMobile {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .hubGrid {
+    display: none;
+  }
+  .hubBar {
+    padding: 14px 16px;
+  }
+  .hubMobile {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .lane {
+    padding: 16px;
+    border: 1px solid var(--healer-border);
+    border-top: 3px solid var(--healer-border-strong);
+    border-radius: 14px;
+    background: #faf9fd;
+  }
+
+  .lane[data-kind="traffic"] {
+    border-top-color: var(--healer-success);
+  }
+
+  .lane[data-kind="management"] {
+    border-top-color: var(--healer-accent);
+  }
+
+  .laneHead {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .lane[data-kind="traffic"] .laneHead {
+    color: var(--healer-success);
+  }
+
+  .lane[data-kind="management"] .laneHead {
+    color: var(--healer-accent-text);
+  }
+
+  .laneNote {
+    margin: 4px 0 14px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--healer-text-secondary);
+  }
+
+  .steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  /* the connector running down to the next step */
+  .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 38px;
+    bottom: 2px;
+    left: 17px;
+    width: 2px;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--healer-border-strong) 0 5px,
+      transparent 5px 9px
+    );
+  }
+
+  .stepIcon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--healer-border-strong);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--healer-accent-text);
+  }
+
+  .lane[data-kind="traffic"] .stepIcon {
+    color: var(--healer-success);
+  }
+
+  .stepText {
+    display: grid;
+    min-width: 0;
+  }
+
+  .stepText b {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .stepText small {
+    font-size: 0.75rem;
+    color: var(--healer-text-secondary);
+  }
+
+  .step[data-down] .stepIcon {
+    border-color: var(--healer-warning);
+    background: var(--healer-warning-a3);
+    color: var(--healer-warning);
+  }
+
+  .step[data-down] small {
+    color: var(--healer-warning);
+    font-weight: 700;
+  }
+
+  /* the shared destination of both lanes */
+  .step[data-app] .stepIcon {
+    border-color: var(--healer-success);
+    background: var(--healer-success);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--healer-success-a3);
+  }
+
+  .step[data-app] small {
+    color: var(--healer-success);
+    font-weight: 700;
+  }
+}
+
 /* ---------- Typography: classic serif headings ---------- */
 .head h2,
 .tourText h3,
