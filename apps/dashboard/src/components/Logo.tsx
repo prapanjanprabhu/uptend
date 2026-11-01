@@ -1,5 +1,6 @@
-/** The Gwings mark: four green leaves in a 2x2 cluster, each in its own shade.
- * Drawn as a vector so it stays crisp at any size. */
+/** The Gwings mark: a lowercase "g" built from four green petals (three quarters of
+ * the bowl and a fourth that runs down into the tail). Drawn as a vector so it stays
+ * crisp at any size. */
 export function LogoMark({
   size = 26,
   title,
@@ -19,11 +20,12 @@ export function LogoMark({
       focusable="false"
       className="healer-logo-mark"
     >
-      {/* four leaves */}
-      <path d="M5 5 H18 A13 13 0 0 1 31 18 V31 H18 A13 13 0 0 1 5 18 Z" fill="#22c55e" />
-      <path d="M59 5 V18 A13 13 0 0 1 46 31 H33 V18 A13 13 0 0 1 46 5 Z" fill="#4ade80" />
-      <path d="M31 33 V46 A13 13 0 0 1 18 59 H5 V46 A13 13 0 0 1 18 33 Z" fill="#15803d" />
-      <path d="M33 33 H46 A13 13 0 0 1 59 46 V59 H46 A13 13 0 0 1 33 46 Z" fill="#16a34a" />
+      {/* a "g" built from four petals: three bowl quarters, and a fourth that runs down into the tail */}
+      <path d="M5.12 23.8 A21 21 0 0 1 23.8 5.12 L23.8 17.79 A8.5 8.5 0 0 0 17.79 23.8 Z" fill="#22c55e" stroke="#22c55e" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M28.2 5.12 A21 21 0 0 1 46.88 23.8 L34.21 23.8 A8.5 8.5 0 0 0 28.2 17.79 Z" fill="#4ade80" stroke="#4ade80" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M23.8 46.88 A21 21 0 0 1 5.12 28.2 L17.79 28.2 A8.5 8.5 0 0 0 23.8 34.21 Z" fill="#15803d" stroke="#15803d" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M46.88 28.2 A21 21 0 0 1 28.2 46.88 L28.2 34.21 A8.5 8.5 0 0 0 34.21 28.2 Z" fill="#16a34a" stroke="#16a34a" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M34.5 28.2 H47 V46 C47 56 41 61 31 61 C25 61 19.5 59 15 54.5 L19.5 49.5 C23 52.5 26.5 53 30 53 C33.5 53 34.5 51 34.5 46 Z" fill="#16a34a" stroke="#16a34a" strokeWidth="2.4" strokeLinejoin="round" />
     </svg>
   );
 }
