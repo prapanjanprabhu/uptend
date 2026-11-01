@@ -828,8 +828,9 @@ a.healer-card:hover {
 
 .healer-logo-text {
   font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--healer-text);
 }
 
