@@ -1,5 +1,5 @@
-/** The Opsyra mark: an open orbit ring (operations in continuous motion) around a
- * glowing core, in the brand violet-to-blue. Drawn as a vector so it stays crisp
+/** The Opsyra mark: a violet app tile holding a white "O" ring with an upward
+ * chevron inside it (operations, always up). Drawn as a vector so it stays crisp
  * at any size. The same shapes render the favicon and the PNG logos in /public. */
 export function LogoMark({
   size = 26,
@@ -21,37 +21,29 @@ export function LogoMark({
       className="healer-logo-mark"
     >
       <defs>
-        <linearGradient id="om-ring" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#b9a4ee" />
-          <stop offset="0.45" stopColor="#6633cc" />
-          <stop offset="1" stopColor="#3b1a82" />
-        </linearGradient>
-        <linearGradient id="om-core" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="om-tile" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#8b5cf6" />
-          <stop offset="1" stopColor="#3b82f6" />
+          <stop offset="0.55" stopColor="#6633cc" />
+          <stop offset="1" stopColor="#451f8c" />
         </linearGradient>
-        <filter id="om-glow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="2.2" />
-        </filter>
+        <linearGradient id="om-sheen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
       </defs>
-      {/* open ring: a full circle with a gap, so it reads as motion, not a seal */}
-      <circle
-        cx="32"
-        cy="32"
-        r="22"
+      <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#om-tile)" />
+      <rect x="2" y="2" width="60" height="30" rx="16" fill="url(#om-sheen)" />
+      {/* the "O" */}
+      <circle cx="32" cy="32" r="16" fill="none" stroke="#ffffff" strokeWidth="6" />
+      {/* the "up" */}
+      <path
+        d="M25.5 35.5 L32 28.5 L38.5 35.5"
         fill="none"
-        stroke="url(#om-ring)"
-        strokeWidth="8"
+        stroke="#ffffff"
+        strokeWidth="4.5"
         strokeLinecap="round"
-        strokeDasharray="108 30"
-        transform="rotate(-52 32 32)"
+        strokeLinejoin="round"
       />
-      {/* the orbiting node sitting in the gap */}
-      <circle cx="53.4" cy="21" r="4" fill="url(#om-core)" />
-      {/* core */}
-      <circle cx="32" cy="32" r="9" fill="url(#om-core)" opacity="0.6" filter="url(#om-glow)" />
-      <circle cx="32" cy="32" r="7" fill="url(#om-core)" />
-      <circle cx="29.6" cy="29.4" r="2.2" fill="#ffffff" opacity="0.65" />
     </svg>
   );
 }
