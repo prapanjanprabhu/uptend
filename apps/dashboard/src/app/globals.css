@@ -47,9 +47,9 @@ body {
   color-scheme: light;
 
   /* Typography */
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter),
-    "Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-heading: var(--font-body);
+  --font-body: var(--font-body-face), "DM Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-heading: var(--font-heading-face), "Plus Jakarta Sans", var(--font-body);
   --text-12: 0.75rem;
   --text-14: 0.875rem;
   --text-16: 1rem;
@@ -59,7 +59,7 @@ body {
   --text-48: 3rem;
   --text-64: 4rem;
   --text-80: 5rem;
-  --tracking-tight: -0.02em;
+  --tracking-tight: -0.005em;
   --leading-heading: 1.1;
   --leading-body: 1.55;
 
@@ -204,7 +204,7 @@ h4 {
   --radius-5: 20px;
   --radius-6: 28px;
   --default-font-family: var(--font-body);
-  --heading-font-family: var(--font-body);
+  --heading-font-family: var(--font-heading);
 }
 
 a {

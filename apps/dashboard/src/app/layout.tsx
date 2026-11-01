@@ -1,14 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Theme } from "@radix-ui/themes";
 import "@radix-ui/themes/styles.css";
 import "./globals.css";
 
-// One interface face (the system UI font where installed, Inter elsewhere) and one
-// mono face for IDs, logs and code. next/font self-hosts both at build time, so
-// there is no external font request at runtime.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Plus Jakarta Sans for headings, DM Sans for body text and one mono face for IDs,
+// logs and code. next/font self-hosts all three at build time, so there is no
+// external font request at runtime.
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-body-face", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-heading-face",
+  display: "swap",
+});
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -31,7 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-theme="light"
-      className={`light ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`light ${dmSans.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <Theme

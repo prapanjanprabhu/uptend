@@ -569,7 +569,7 @@
   margin: 0 0 6px;
   font-size: 1.625rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
 .formCard > p {
@@ -774,7 +774,7 @@
 .formCard h1 {
   font-family: var(--font-heading);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
 }
 
 /* ---- Footer columns ---- */
