@@ -1,4 +1,4 @@
-/* Opsyra design system.
+/* Gwings design system.
  *
  * One source of truth. Every colour, size, space, radius, shadow and motion value
  * used by the dashboard and the website comes from the tokens below.
@@ -102,7 +102,7 @@ body {
   --healer-text-placeholder: #94a3b8;
   --healer-text-disabled: #b6c0cf;
 
-  /* Brand: Opsyra violet. --healer-accent is the fill behind white text (primary
+  /* Brand: Gwings violet. --healer-accent is the fill behind white text (primary
      buttons, selected states); --healer-accent-text is for text and icons. */
   --healer-accent: #6633cc;
   --healer-accent-hover: #5629ad;
@@ -421,7 +421,7 @@ a {
 }
 
 /* Inside the desktop app (healer-platform-setup.exe) the native title bar
-   already shows the Opsyra logo and name, so the command bar's brand is
+   already shows the Gwings logo and name, so the command bar's brand is
    hidden to avoid showing it twice. The installer sets data-healer-desktop
    on <html>. */
 html[data-healer-desktop] .healer-commandbar-brand,

@@ -127,7 +127,7 @@ export function PathsDiagram() {
         </div>
 
         <p className={w.hubNote}>
-          Opsyra is never in this path, so users never wait on the console.
+          Gwings is never in this path, so users never wait on the console.
         </p>
         <div />
         <p className={w.hubNote}>

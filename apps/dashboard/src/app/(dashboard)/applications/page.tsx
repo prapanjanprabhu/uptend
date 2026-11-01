@@ -47,7 +47,7 @@ export default async function ApplicationsPage() {
       ) : applications.length === 0 ? (
         <EmptyState
           title="No applications yet."
-          text="Connect a folder or repository and Opsyra will validate, deploy and heal it."
+          text="Connect a folder or repository and Gwings will validate, deploy and heal it."
           action={addButton}
         />
       ) : (

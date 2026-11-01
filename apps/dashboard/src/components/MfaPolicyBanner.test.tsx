@@ -6,7 +6,7 @@ describe("MfaPolicyBanner", () => {
   it("explains the requirement when setup is required", () => {
     render(<MfaPolicyBanner setupRequired />);
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Your role requires a second factor before you can use Opsyra",
+      "Your role requires a second factor before you can use Gwings",
     );
   });
 

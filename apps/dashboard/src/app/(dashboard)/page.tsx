@@ -146,7 +146,7 @@ export default async function OverviewPage() {
             <span>— {status.text}</span>
           </p>
           <p className="healer-page-description" style={{ margin: "6px 0 0" }}>
-            A summary of everything Opsyra currently manages.
+            A summary of everything Gwings currently manages.
           </p>
         </div>
         {canCreate && (

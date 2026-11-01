@@ -680,7 +680,7 @@ export function ReportsView() {
         </label>
       </div>
       <p className={styles.help}>
-        Availability is the share of health checks that passed — what Opsyra could see, not
+        Availability is the share of health checks that passed — what Gwings could see, not
         necessarily what every user experienced.
       </p>
 

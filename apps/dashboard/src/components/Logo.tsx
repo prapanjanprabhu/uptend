@@ -1,6 +1,6 @@
-/** The Opsyra mark: a violet app tile holding a white "O" ring with an upward
- * chevron inside it (operations, always up). Drawn as a vector so it stays crisp
- * at any size. The same shapes render the favicon and the PNG logos in /public. */
+/** The Gwings mark: a single green lowercase "g" (ring bowl, straight stem and a
+ * descender hook), drawn with strokes so it stays crisp at any size. The same
+ * shapes render the favicon and the PNG logos in /public. */
 export function LogoMark({
   size = 26,
   title,
@@ -21,26 +21,20 @@ export function LogoMark({
       className="healer-logo-mark"
     >
       <defs>
-        <linearGradient id="om-tile" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8b5cf6" />
-          <stop offset="0.55" stopColor="#6633cc" />
-          <stop offset="1" stopColor="#451f8c" />
-        </linearGradient>
-        <linearGradient id="om-sheen" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        <linearGradient id="gw-green" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4ade80" />
+          <stop offset="0.5" stopColor="#16a34a" />
+          <stop offset="1" stopColor="#166534" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#om-tile)" />
-      <rect x="2" y="2" width="60" height="30" rx="16" fill="url(#om-sheen)" />
-      {/* the "O" */}
-      <circle cx="32" cy="32" r="16" fill="none" stroke="#ffffff" strokeWidth="6" />
-      {/* the "up" */}
+      {/* the bowl */}
+      <circle cx="29" cy="28" r="15" fill="none" stroke="url(#gw-green)" strokeWidth="8" />
+      {/* the stem and descender hook */}
       <path
-        d="M25.5 35.5 L32 28.5 L38.5 35.5"
+        d="M44 13 V43 C44 52 38 57 29 57 C23 57 18.5 55 15 51"
         fill="none"
-        stroke="#ffffff"
-        strokeWidth="4.5"
+        stroke="url(#gw-green)"
+        strokeWidth="8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -60,8 +54,8 @@ export function Logo({
 }) {
   return (
     <span className="healer-logo">
-      <LogoMark size={Math.round((iconSize * 3) / 4)} title={iconOnly ? "Opsyra" : undefined} />
-      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}>Opsyra</span>}
+      <LogoMark size={Math.round((iconSize * 3) / 4)} title={iconOnly ? "Gwings" : undefined} />
+      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}>Gwings</span>}
     </span>
   );
 }
