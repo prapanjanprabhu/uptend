@@ -59,9 +59,10 @@ function Card({
   hint: string;
 }) {
   // The label and the value are the card's only two <div>s: the end-to-end
-  // suite reads them by position. Icon, hint and link are spans/anchors.
+  // suite reads them by position. The whole tile is one link, so there is a single
+  // click target per number instead of a number plus a separate link.
   return (
-    <div className="healer-card healer-metric" data-tone={tone}>
+    <Link href={href} title={hint} className="healer-card healer-metric" data-tone={tone}>
       <div className="healer-card-title">
         <span className="healer-metric-icon" aria-hidden="true">
           <Icon width={14} height={14} />
@@ -69,11 +70,8 @@ function Card({
         {label}
       </div>
       <div className="healer-metric-value">{value}</div>
-      <Link href={href} className="healer-metric-hint">
-        {hint}
-        <ArrowRightIcon width={12} height={12} aria-hidden="true" />
-      </Link>
-    </div>
+      <ArrowRightIcon className="healer-metric-go" width={14} height={14} aria-hidden="true" />
+    </Link>
   );
 }
 
@@ -144,9 +142,6 @@ export default async function OverviewPage() {
             <span className="healer-hero-dot" aria-hidden="true" />
             <strong>{status.title}</strong>
             <span>— {status.text}</span>
-          </p>
-          <p className="healer-page-description" style={{ margin: "6px 0 0" }}>
-            A summary of everything Gwings currently manages.
           </p>
         </div>
         {canCreate && (

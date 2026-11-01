@@ -10,6 +10,7 @@ import {
   Dialog,
   Flex,
   IconButton,
+  Popover,
   ScrollArea,
   Text,
   Tooltip,
@@ -148,24 +149,14 @@ function NavList({
   );
 }
 
-function UserCard({ user, collapsed }: { user: CurrentUser; collapsed?: boolean }) {
+/** The account card: who is signed in, their roles, and Log out. It lives in the
+ * menu behind the username icon at the top right. */
+function UserCard({ user }: { user: CurrentUser }) {
   const initial = user.username.charAt(0).toUpperCase();
-  if (collapsed) {
-    return (
-      <Box className="healer-user-card healer-user-card-collapsed">
-        <Flex direction="column" align="center" gap="2">
-          <Tooltip content={user.username} side="right">
-            <Avatar size="2" radius="full" fallback={initial} variant="solid" />
-          </Tooltip>
-          <LogoutButton iconOnly />
-        </Flex>
-      </Box>
-    );
-  }
   return (
     <Box className="healer-user-card">
-      <Flex align="center" gap="2" mb="2">
-        <Avatar size="2" radius="full" fallback={initial} variant="solid" />
+      <Flex align="center" gap="3" mb="3">
+        <Avatar size="3" radius="full" fallback={initial} variant="solid" />
         <Box style={{ minWidth: 0, flex: 1 }}>
           <Text
             as="div"
@@ -189,10 +180,11 @@ function UserCard({ user, collapsed }: { user: CurrentUser; collapsed?: boolean 
   );
 }
 
-/** The Gwings app shell: a command bar across the top (brand, page search,
- * theme, account), a grouped navigation rail on md+ viewports, and the page
- * canvas. Below 1024px the rail becomes a slide-in Radix Dialog drawer opened
- * from the command bar — one structure, two responsive presentations.
+/** The Gwings app shell: a command bar across the top (brand, page search, home,
+ * account menu), a grouped navigation sidebar on large screens, and the page
+ * canvas. Below 1024px the sidebar becomes a slide-in drawer opened from the
+ * command bar. The username icon at the top right opens the account card with
+ * Log out, so the sidebar carries navigation only.
  */
 const RAIL_COLLAPSE_KEY = "healer.rail.collapsed";
 
@@ -250,14 +242,11 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
               <ScrollArea type="auto" scrollbars="vertical" style={{ flex: 1 }}>
                 <NavList user={user} onNavigate={() => setDrawerOpen(false)} />
               </ScrollArea>
-              <Box mt="4">
-                <UserCard user={user} />
-              </Box>
             </Dialog.Content>
           </Dialog.Root>
 
           <Link href="/" className="healer-commandbar-brand" aria-label="Gwings home">
-            <Logo iconSize={40} />
+            <Logo iconSize={32} />
             <span className="healer-commandbar-divider" aria-hidden="true" />
             <span className="healer-commandbar-product">Console</span>
           </Link>
@@ -274,11 +263,20 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
             <Link href="/welcome" className="healer-commandbar-link">
               Home
             </Link>
-            <Tooltip content={user.username}>
-              <span className="healer-commandbar-avatar" aria-hidden="true">
-                {initial}
-              </span>
-            </Tooltip>
+            <Popover.Root>
+              <Popover.Trigger>
+                <button
+                  type="button"
+                  className="healer-commandbar-avatar"
+                  aria-label={`Account menu for ${user.username}`}
+                >
+                  {initial}
+                </button>
+              </Popover.Trigger>
+              <Popover.Content className="healer-account-pop" align="end" sideOffset={8}>
+                <UserCard user={user} />
+              </Popover.Content>
+            </Popover.Root>
           </div>
         </header>
       </Flex>
@@ -312,9 +310,6 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
                   <NavList user={user} collapsed={collapsed} />
                 </Box>
               </ScrollArea>
-              <Box className="healer-rail-footer">
-                <UserCard user={user} collapsed={collapsed} />
-              </Box>
             </Flex>
           </aside>
         </Box>

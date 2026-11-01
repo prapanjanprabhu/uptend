@@ -219,7 +219,7 @@ a {
 
 /* ---------------------------------------------------------------------
    App shell — the Microsoft 365 / Azure portal layout: a full-width command
-   bar on top (brand, page search, theme, account), a navigation rail on the
+   bar on top (brand, page search, account menu), a navigation rail on the
    left grouped into sections, and the page canvas on the right. Below
    1024px the rail moves into a slide-in drawer opened from the command bar.
    --------------------------------------------------------------------- */
@@ -358,18 +358,31 @@ a {
 }
 
 .healer-commandbar-avatar {
-  width: 28px;
-  height: 28px;
-  margin-left: 6px;
+  width: 32px;
+  height: 32px;
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
   display: inline-grid;
   place-items: center;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
   background: var(--healer-accent);
   color: var(--healer-on-accent);
-  -webkit-user-select: none;
-  user-select: none;
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease);
+}
+
+.healer-commandbar-avatar:hover,
+.healer-commandbar-avatar[data-state="open"] {
+  box-shadow: 0 0 0 3px var(--healer-accent-a3);
+}
+
+.healer-account-pop {
+  width: 280px;
+  padding: 16px;
 }
 
 .healer-hamburger {
@@ -501,15 +514,6 @@ html[data-healer-desktop] .healer-commandbar-divider {
   color: var(--healer-accent-text);
 }
 
-.healer-rail-footer {
-  border-top: 1px solid var(--healer-border);
-  padding: 10px;
-}
-
-.healer-rail[data-collapsed="true"] .healer-rail-footer {
-  padding: 8px 6px;
-}
-
 .healer-user-card {
   padding: 4px 2px 0;
 }
@@ -517,10 +521,6 @@ html[data-healer-desktop] .healer-commandbar-divider {
 .healer-user-card .rt-AvatarFallback {
   background: var(--healer-accent);
   color: var(--healer-on-accent);
-}
-
-.healer-user-card-collapsed {
-  padding: 2px 0;
 }
 
 .healer-content-column {
@@ -602,9 +602,6 @@ html[data-healer-desktop] .healer-commandbar-divider {
     padding: 16px 12px 32px;
   }
 
-  .healer-commandbar-avatar {
-    display: none;
-  }
 }
 
 /* Breadcrumb trail above the title on nested pages (Servers › Details). */
@@ -707,21 +704,23 @@ a.healer-card:hover {
    bar when the number needs attention. */
 .healer-metric-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--sp-16);
 }
 
 .healer-metric {
   position: relative;
+  display: block;
   overflow: hidden;
-  padding: var(--sp-24);
+  padding: var(--sp-16);
+  color: inherit;
 }
 
 .healer-metric .healer-card-title {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--healer-text-secondary);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .healer-metric-value {
@@ -2502,8 +2501,8 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
-  padding: 22px 24px;
+  margin-bottom: 14px;
+  padding: 16px 20px;
   overflow: hidden;
   border: 1px solid var(--healer-border);
   border-radius: var(--radius-4);
@@ -2537,8 +2536,8 @@ select {
 }
 
 .healer-hero-title {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  margin-bottom: 8px;
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 1.75rem);
+  margin-bottom: 4px;
 }
 
 .healer-hero-status {
@@ -2641,32 +2640,53 @@ select {
   color: var(--healer-accent-text);
 }
 
-.healer-metric-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--healer-text-secondary);
+.healer-metric-go {
+  position: absolute;
+  top: var(--sp-16);
+  right: var(--sp-16);
+  color: var(--healer-text-placeholder);
+  transition:
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
-.healer-metric-hint:hover {
+.healer-metric:hover .healer-metric-go {
   color: var(--healer-accent-text);
+  transform: translateX(2px);
+}
+
+/* Phones: stat tiles two across, so the numbers do not turn into a long column. */
+@media (max-width: 560px) {
+  .healer-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-8);
+  }
+
+  .healer-metric {
+    padding: 12px;
+  }
+
+  .healer-metric-value {
+    font-size: var(--text-24);
+  }
+
+  .healer-metric-go {
+    display: none;
+  }
 }
 
 .healer-overview-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 20px;
+  gap: var(--sp-16);
+  margin-top: var(--sp-16);
   align-items: start;
 }
 
 .healer-overview-side {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--sp-16);
 }
 
 @media (max-width: 960px) {
