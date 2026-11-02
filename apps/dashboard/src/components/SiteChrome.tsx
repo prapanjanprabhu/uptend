@@ -10,7 +10,7 @@ export async function SiteNav() {
   return (
     <header className={styles.nav}>
       <div className={`${styles.wrap} ${styles.navInner}`}>
-        <Link href="/" aria-label="Gwings home" className={styles.navBrand}>
+        <Link href="/" aria-label="Sentrix home" className={styles.navBrand}>
           <Logo iconSize={32} />
         </Link>
         <nav className={styles.navLinks} aria-label="Website">
@@ -78,7 +78,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <p className={styles.footerNote}>
-          © {new Date().getFullYear()} Gwings. All rights reserved.
+          © {new Date().getFullYear()} Sentrix. All rights reserved.
         </p>
       </div>
     </footer>

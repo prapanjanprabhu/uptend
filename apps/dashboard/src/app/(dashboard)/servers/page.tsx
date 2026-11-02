@@ -36,7 +36,7 @@ export default async function ServersPage() {
     <div>
       <PageHeader
         title="Servers"
-        description="Register Windows and Linux servers for Gwings to manage."
+        description="Register Windows and Linux servers for Sentrix to manage."
         actions={addButton}
       />
 
@@ -47,7 +47,7 @@ export default async function ServersPage() {
       ) : servers.length === 0 ? (
         <EmptyState
           title="No servers registered yet."
-          text="Add a server, then install the Gwings agent on it using the one-time enrollment token."
+          text="Add a server, then install the Sentrix agent on it using the one-time enrollment token."
           action={addButton}
         />
       ) : (

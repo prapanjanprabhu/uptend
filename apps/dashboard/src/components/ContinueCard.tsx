@@ -8,7 +8,7 @@ import w from "@/components/welcome.module.css";
 
 /** Hero actions on the public website. Signed out, it renders `children` (the
  * Get started / Log in buttons). Signed in, it swaps them for a "Continue with
- * Gwings" panel in the same spot, so nothing is added above the page.
+ * Sentrix" panel in the same spot, so nothing is added above the page.
  *
  * `initialUsername` comes from the server so there is no flash. The browser
  * also re-checks the session whenever the page is shown, so pressing Back from
@@ -47,7 +47,7 @@ export function ContinueCard({
 
   return (
     <div className={w.continue}>
-      <h2>Continue with Gwings</h2>
+      <h2>Continue with Sentrix</h2>
       <p>
         You&apos;re signed in as <strong>{username}</strong>. Open your dashboard to manage servers,
         deploy applications and check health.

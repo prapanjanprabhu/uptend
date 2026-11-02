@@ -50,7 +50,7 @@ export default function HealthPage() {
     <div>
       <PageHeader
         title="Health"
-        description="Self-healing alerts — instances Gwings could not automatically recover. Per-instance health, state, and failure reason are on each application's own page."
+        description="Self-healing alerts — instances Sentrix could not automatically recover. Per-instance health, state, and failure reason are on each application's own page."
       />
 
       <StatStrip

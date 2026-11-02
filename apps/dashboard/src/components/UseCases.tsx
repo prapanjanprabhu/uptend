@@ -15,7 +15,7 @@ const LOGS = [
 ] as const;
 
 /** Use cases as a bento grid: one large featured card and two smaller ones, each
- * with a small preview of what that kind of workload looks like on Gwings. */
+ * with a small preview of what that kind of workload looks like on Sentrix. */
 export function UseCases() {
   return (
     <div className={styles.bento}>

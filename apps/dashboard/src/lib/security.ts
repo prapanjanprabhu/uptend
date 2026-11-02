@@ -74,7 +74,7 @@ export function shortHash(hash: string): string {
 /** Plain-text file offered for download after enrolment. */
 export function recoveryCodesText(codes: string[]): string {
   return [
-    "Gwings recovery codes",
+    "Sentrix recovery codes",
     "Each code can be used once if you lose your authenticator.",
     "",
     ...codes,

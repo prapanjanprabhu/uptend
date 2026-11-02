@@ -180,7 +180,7 @@ function UserCard({ user }: { user: CurrentUser }) {
   );
 }
 
-/** The Gwings app shell: a command bar across the top (brand, page search, home,
+/** The Sentrix app shell: a command bar across the top (brand, page search, home,
  * account menu), a grouped navigation sidebar on large screens, and the page
  * canvas. Below 1024px the sidebar becomes a slide-in drawer opened from the
  * command bar. The username icon at the top right opens the account card with
@@ -245,7 +245,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
             </Dialog.Content>
           </Dialog.Root>
 
-          <Link href="/" className="healer-commandbar-brand" aria-label="Gwings home">
+          <Link href="/" className="healer-commandbar-brand" aria-label="Sentrix home">
             <Logo iconSize={32} />
             <span className="healer-commandbar-divider" aria-hidden="true" />
             <span className="healer-commandbar-product">Console</span>

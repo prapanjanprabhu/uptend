@@ -674,7 +674,7 @@ export function ApplicationForm({
     <section className="healer-form-card" aria-labelledby="sec-recovery">
       <h2 id="sec-recovery">Automatic recovery</h2>
       <p className="healer-card-description">
-        What Gwings does by itself when an instance stops passing its health check.
+        What Sentrix does by itself when an instance stops passing its health check.
       </p>
       <div className="healer-form-grid">
         <label className="healer-field">

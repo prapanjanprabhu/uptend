@@ -1,6 +1,5 @@
-/** The Gwings mark: a capital "G" built from four green petals (the ring is split
- * into quarters, the top-right petal stops short to open the G and the lower-right
- * one carries the crossbar). Drawn as a vector so it stays crisp at any size. */
+/** The Sentrix mark: a capital "S" built from four green petals (two stacked rings,
+ * each split in two). Drawn as a vector so it stays crisp at any size. */
 export function LogoMark({
   size = 26,
   title,
@@ -20,11 +19,11 @@ export function LogoMark({
       focusable="false"
       className="healer-logo-mark"
     >
-      {/* a capital G built from four petals: the opening is on the right and the lower-right petal carries the crossbar */}
-      <path d="M4.09 29.8 A28 28 0 0 1 29.8 4.09 L29.8 19.19 A13 13 0 0 0 19.19 29.8 Z" fill="#22c55e" stroke="#22c55e" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M34.2 4.09 A28 28 0 0 1 54.06 14.76 L42.24 24 A13 13 0 0 0 34.2 19.19 Z" fill="#4ade80" stroke="#4ade80" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M29.8 59.91 A28 28 0 0 1 4.09 34.2 L19.19 34.2 A13 13 0 0 0 29.8 44.81 Z" fill="#15803d" stroke="#15803d" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M34.2 34.2 H60 V44.2 H60 A28 28 0 0 1 34.2 59.91 L34.2 44.81 A13 13 0 0 0 44.81 44.2 H34.2 Z" fill="#16a34a" stroke="#16a34a" strokeWidth="2.4" strokeLinejoin="round" />
+      {/* an S built from four petals: two stacked rings, each split in two */}
+      <path d="M15.06 17.52 A17 17 0 0 1 45.93 9.25 L38.55 14.41 A8 8 0 0 0 24.03 18.3 Z" fill="#22c55e" stroke="#22c55e" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M32 36 A17 17 0 0 1 15.06 20.48 L24.03 19.7 A8 8 0 0 0 32 27 Z" fill="#4ade80" stroke="#4ade80" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M32 28 A17 17 0 0 1 48.94 43.52 L39.97 44.3 A8 8 0 0 0 32 37 Z" fill="#15803d" stroke="#15803d" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M48.94 46.48 A17 17 0 0 1 18.07 54.75 L25.45 49.59 A8 8 0 0 0 39.97 45.7 Z" fill="#16a34a" stroke="#16a34a" strokeWidth="2.4" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -41,8 +40,8 @@ export function Logo({
 }) {
   return (
     <span className="healer-logo">
-      <LogoMark size={Math.round(iconSize * 1.1)} title={iconOnly ? "Gwings" : undefined} />
-      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}><b>g</b>wings</span>}
+      <LogoMark size={Math.round(iconSize * 1.1)} title={iconOnly ? "Sentrix" : undefined} />
+      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}>Sentrix</span>}
     </span>
   );
 }
