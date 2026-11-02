@@ -1,5 +1,6 @@
-/** The Sentrix mark: a capital "S" built from four green petals (two stacked rings,
- * each split in two). Drawn as a vector so it stays crisp at any size. */
+/** The Sentrix mark: four green wings around a slim body, a butterfly in spirit rather
+ * than a literal one (it nods to the wings in the product's history). Drawn as a vector so
+ * it stays crisp at any size. */
 export function LogoMark({
   size = 26,
   title,
@@ -19,11 +20,14 @@ export function LogoMark({
       focusable="false"
       className="healer-logo-mark"
     >
-      {/* an S built from four petals: two stacked rings, each split in two */}
-      <path d="M15.06 17.52 A17 17 0 0 1 45.93 9.25 L38.55 14.41 A8 8 0 0 0 24.03 18.3 Z" fill="#22c55e" stroke="#22c55e" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M32 36 A17 17 0 0 1 15.06 20.48 L24.03 19.7 A8 8 0 0 0 32 27 Z" fill="#4ade80" stroke="#4ade80" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M32 28 A17 17 0 0 1 48.94 43.52 L39.97 44.3 A8 8 0 0 0 32 37 Z" fill="#15803d" stroke="#15803d" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M48.94 46.48 A17 17 0 0 1 18.07 54.75 L25.45 49.59 A8 8 0 0 0 39.97 45.7 Z" fill="#16a34a" stroke="#16a34a" strokeWidth="2.4" strokeLinejoin="round" />
+      {/* four wings around a slim body: a butterfly in spirit, not a literal one */}
+      <path d="M29 28 C13 29 3 19 5 6 C19 4 30 13 29 28 Z" fill="#22c55e" stroke="#22c55e" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M35 28 C51 29 61 19 59 6 C45 4 34 13 35 28 Z" fill="#4ade80" stroke="#4ade80" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M29 36 C16 36 8 44 11 58 C23 59 30 50 29 36 Z" fill="#15803d" stroke="#15803d" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M35 36 C48 36 56 44 53 58 C41 59 34 50 35 36 Z" fill="#16a34a" stroke="#16a34a" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M32 21 L32 53" fill="none" stroke="#14532d" strokeWidth="3" strokeLinecap="round" />
+      <path d="M32 21 C31 14 28 10.5 24.5 9" fill="none" stroke="#14532d" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M32 21 C33 14 36 10.5 39.5 9" fill="none" stroke="#14532d" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
