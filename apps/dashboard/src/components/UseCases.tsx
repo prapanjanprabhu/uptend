@@ -1,11 +1,11 @@
-import { CheckCircledIcon, CubeIcon, GlobeIcon, LayersIcon, LockClosedIcon } from "@radix-ui/react-icons";
+import { CheckIcon, CubeIcon, GlobeIcon, LayersIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import { Reveal } from "@/components/Reveal";
 import styles from "@/components/usecases.module.css";
 
 const APPS = [
-  { name: "erp-web", meta: "windows-service · 2 instances", status: "Healthy", tone: "ok", n: 2 },
-  { name: "hr-portal", meta: "windows-service · 1 instance", status: "Healthy", tone: "ok", n: 1 },
-  { name: "billing-reports", meta: "windows-service · 2 instances", status: "Releasing", tone: "info", n: 2 },
+  { name: "erp-web", status: "Healthy", tone: "ok" },
+  { name: "hr-portal", status: "Healthy", tone: "ok" },
+  { name: "billing-reports", status: "Releasing", tone: "info" },
 ] as const;
 
 const LOGS = [
@@ -14,121 +14,121 @@ const LOGS = [
   { time: "09:41:09", text: "report-builder recovered", ok: true },
 ] as const;
 
-/** Use cases as a bento grid: two cards on the left and three separate app boxes on the right, each
- * with a small preview of what that kind of workload looks like on Sentrix. */
+/** Use cases as three equal cards. Each has an illustrated top that shows what that
+ * kind of workload looks like on Sentrix, then the title, a line of description and
+ * the three things it gets. */
 export function UseCases() {
   return (
-    <div className={styles.bento}>
-      <Reveal className={styles.featured}>
-        <article className={`${styles.card} ${styles.cardPlain}`}>
-          <header className={styles.cardHead}>
-            <span className={styles.icon}>
-              <LayersIcon width={20} height={20} />
-            </span>
-          </header>
-          <h3>Internal business apps</h3>
-          <p>ERP, HR, billing and reporting tools that must stay up during working hours.</p>
-
-          <div className={styles.appBoxes}>
-            {APPS.map((app) => (
-              <div key={app.name} className={styles.appBox}>
-                <span className={styles.rowIcon}>
-                  <LayersIcon width={16} height={16} />
-                </span>
-                <span className={styles.rowText}>
-                  <strong>{app.name}</strong>
-                  <span>{app.meta}</span>
-                  <span className={styles.bars} data-tone={app.tone} aria-hidden="true">
-                    {Array.from({ length: app.n }, (_, i) => (
-                      <i key={i} />
-                    ))}
-                  </span>
-                </span>
-                <span className={`${styles.pill} ${styles[app.tone]}`}>{app.status}</span>
-              </div>
-            ))}
+    <div className={styles.grid}>
+      <Reveal>
+        <article className={styles.card}>
+          <div className={`${styles.art} ${styles.artViolet}`}>
+            <div className={styles.apps}>
+              {APPS.map((app) => (
+                <div key={app.name} className={styles.app}>
+                  <span className={styles.appDot} data-tone={app.tone} />
+                  <b>{app.name}</b>
+                  <span className={`${styles.pill} ${styles[app.tone]}`}>{app.status}</span>
+                </div>
+              ))}
+            </div>
           </div>
-
-          <ul className={styles.points}>
-            <li>
-              <CheckCircledIcon /> Zero-downtime releases
-            </li>
-            <li>
-              <CheckCircledIcon /> Instant rollback
-            </li>
-            <li>
-              <CheckCircledIcon /> Full audit trail
-            </li>
-          </ul>
+          <div className={styles.body}>
+            <span className={styles.eyebrow}>
+              <span className={styles.icon}>
+                <LayersIcon width={16} height={16} />
+              </span>
+              For internal teams
+            </span>
+            <h3>Internal business apps</h3>
+            <p>ERP, HR, billing and reporting tools that must stay up during working hours.</p>
+            <ul className={styles.list}>
+              <li>
+                <CheckIcon /> Zero-downtime releases
+              </li>
+              <li>
+                <CheckIcon /> Instant rollback
+              </li>
+              <li>
+                <CheckIcon /> Full audit trail
+              </li>
+            </ul>
+          </div>
         </article>
       </Reveal>
 
-      <Reveal className={styles.sideTop} delay={80}>
+      <Reveal delay={80}>
         <article className={styles.card}>
-          <header className={styles.cardHead}>
-            <span className={styles.icon}>
-              <GlobeIcon width={20} height={20} />
-            </span>
-          </header>
-          <h3>Web apps and APIs</h3>
-          <p>Customer-facing services behind one central gateway with HTTPS.</p>
-
-          <div className={styles.route}>
-            <span className={styles.domain}>
-              <LockClosedIcon width={13} height={13} /> app.example.com
-            </span>
-            <span className={styles.line} />
-            <span className={styles.instances}>
-              <i />
-              <i />
-              <i />
-            </span>
+          <div className={`${styles.art} ${styles.artGreen}`}>
+            <div className={styles.route}>
+              <span className={styles.domain}>
+                <LockClosedIcon width={13} height={13} /> app.example.com
+              </span>
+              <span className={styles.line} />
+              <span className={styles.instances}>
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
           </div>
-
-          <ul className={styles.points}>
-            <li>
-              <CheckCircledIcon /> Domain and certificate routing
-            </li>
-            <li>
-              <CheckCircledIcon /> Scale to demand
-            </li>
-            <li>
-              <CheckCircledIcon /> Self-healing instances
-            </li>
-          </ul>
+          <div className={styles.body}>
+            <span className={styles.eyebrow}>
+              <span className={styles.icon}>
+                <GlobeIcon width={16} height={16} />
+              </span>
+              For your customers
+            </span>
+            <h3>Web apps and APIs</h3>
+            <p>Customer-facing services behind one central gateway with HTTPS.</p>
+            <ul className={styles.list}>
+              <li>
+                <CheckIcon /> Domain and certificate routing
+              </li>
+              <li>
+                <CheckIcon /> Scale to demand
+              </li>
+              <li>
+                <CheckIcon /> Self-healing instances
+              </li>
+            </ul>
+          </div>
         </article>
       </Reveal>
 
-      <Reveal className={styles.sideBottom} delay={160}>
+      <Reveal delay={160}>
         <article className={styles.card}>
-          <header className={styles.cardHead}>
-            <span className={styles.icon}>
-              <CubeIcon width={20} height={20} />
-            </span>
-          </header>
-          <h3>Workers and services</h3>
-          <p>Background workers and long-running services on Windows or Linux.</p>
-
-          <div className={styles.log}>
-            {LOGS.map((line) => (
-              <div key={line.time}>
-                <span>{line.time}</span> {line.text}
-                {line.ok ? <b> ✓</b> : null}
-              </div>
-            ))}
+          <div className={`${styles.art} ${styles.artDark}`}>
+            <div className={styles.log}>
+              {LOGS.map((line) => (
+                <div key={line.time}>
+                  <span>{line.time}</span> {line.text}
+                  {line.ok ? <b> ✓</b> : null}
+                </div>
+              ))}
+            </div>
           </div>
-
-          <ul className={styles.points}>
-            <li>
-              <CheckCircledIcon /> Windows Service or systemd
-            </li>
-            <li>
-              <CheckCircledIcon /> Docker on Linux
-            </li>
-            <li>
-              <CheckCircledIcon /> Logs in the browser
-            </li>
-          </ul>
+          <div className={styles.body}>
+            <span className={styles.eyebrow}>
+              <span className={styles.icon}>
+                <CubeIcon width={16} height={16} />
+              </span>
+              For background work
+            </span>
+            <h3>Workers and services</h3>
+            <p>Background workers and long-running services on Windows or Linux.</p>
+            <ul className={styles.list}>
+              <li>
+                <CheckIcon /> Windows Service or systemd
+              </li>
+              <li>
+                <CheckIcon /> Docker on Linux
+              </li>
+              <li>
+                <CheckIcon /> Logs in the browser
+              </li>
+            </ul>
+          </div>
         </article>
       </Reveal>
     </div>
