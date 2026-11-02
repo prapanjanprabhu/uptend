@@ -3,9 +3,9 @@ import { Reveal } from "@/components/Reveal";
 import styles from "@/components/usecases.module.css";
 
 const APPS = [
-  { name: "erp-web", meta: "windows-service · 2 instances", status: "Healthy", tone: "ok" },
-  { name: "hr-portal", meta: "windows-service · 1 instance", status: "Healthy", tone: "ok" },
-  { name: "billing-reports", meta: "windows-service · 2 instances", status: "Releasing", tone: "info" },
+  { name: "erp-web", meta: "windows-service · 2 instances", status: "Healthy", tone: "ok", n: 2 },
+  { name: "hr-portal", meta: "windows-service · 1 instance", status: "Healthy", tone: "ok", n: 1 },
+  { name: "billing-reports", meta: "windows-service · 2 instances", status: "Releasing", tone: "info", n: 2 },
 ] as const;
 
 const LOGS = [
@@ -14,43 +14,39 @@ const LOGS = [
   { time: "09:41:09", text: "report-builder recovered", ok: true },
 ] as const;
 
-/** Use cases as a bento grid: one large featured card and two smaller ones, each
+/** Use cases as a bento grid: two cards on the left and three separate app boxes on the right, each
  * with a small preview of what that kind of workload looks like on Sentrix. */
 export function UseCases() {
   return (
     <div className={styles.bento}>
       <Reveal className={styles.featured}>
-        <article className={`${styles.card} ${styles.cardFeatured}`}>
+        <article className={`${styles.card} ${styles.cardPlain}`}>
           <header className={styles.cardHead}>
             <span className={styles.icon}>
               <LayersIcon width={20} height={20} />
             </span>
-            <span className={styles.tag}>01</span>
           </header>
           <h3>Internal business apps</h3>
           <p>ERP, HR, billing and reporting tools that must stay up during working hours.</p>
 
-          <div className={styles.window}>
-            <div className={styles.windowBar}>
-              <span />
-              <span />
-              <span />
-              <em>applications</em>
-            </div>
-            <div className={styles.windowBody}>
-              {APPS.map((app) => (
-                <div key={app.name} className={styles.row}>
-                  <span className={styles.rowIcon}>
-                    <LayersIcon width={14} height={14} />
+          <div className={styles.appBoxes}>
+            {APPS.map((app) => (
+              <div key={app.name} className={styles.appBox}>
+                <span className={styles.rowIcon}>
+                  <LayersIcon width={16} height={16} />
+                </span>
+                <span className={styles.rowText}>
+                  <strong>{app.name}</strong>
+                  <span>{app.meta}</span>
+                  <span className={styles.bars} data-tone={app.tone} aria-hidden="true">
+                    {Array.from({ length: app.n }, (_, i) => (
+                      <i key={i} />
+                    ))}
                   </span>
-                  <span className={styles.rowText}>
-                    <strong>{app.name}</strong>
-                    <span>{app.meta}</span>
-                  </span>
-                  <span className={`${styles.pill} ${styles[app.tone]}`}>{app.status}</span>
-                </div>
-              ))}
-            </div>
+                </span>
+                <span className={`${styles.pill} ${styles[app.tone]}`}>{app.status}</span>
+              </div>
+            ))}
           </div>
 
           <ul className={styles.points}>
@@ -73,7 +69,6 @@ export function UseCases() {
             <span className={styles.icon}>
               <GlobeIcon width={20} height={20} />
             </span>
-            <span className={styles.tag}>02</span>
           </header>
           <h3>Web apps and APIs</h3>
           <p>Customer-facing services behind one central gateway with HTTPS.</p>
@@ -110,7 +105,6 @@ export function UseCases() {
             <span className={styles.icon}>
               <CubeIcon width={20} height={20} />
             </span>
-            <span className={styles.tag}>03</span>
           </header>
           <h3>Workers and services</h3>
           <p>Background workers and long-running services on Windows or Linux.</p>

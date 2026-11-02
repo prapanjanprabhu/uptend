@@ -1,4 +1,4 @@
-/* Use cases: a bento grid with one large featured card and two smaller ones. */
+/* Use cases: a bento grid, two cards stacked on the left and one tall card on the right. */
 .bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -6,13 +6,21 @@
 }
 
 .featured {
-  grid-column: span 7;
-  grid-row: span 2;
+  grid-column: 7 / span 6;
+  grid-row: 1 / span 2;
 }
 
 .sideTop,
 .sideBottom {
-  grid-column: span 5;
+  grid-column: 1 / span 6;
+}
+
+.sideTop {
+  grid-row: 1;
+}
+
+.sideBottom {
+  grid-row: 2;
 }
 
 .featured > article,
@@ -24,8 +32,8 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 30px;
+  gap: 8px;
+  padding: 26px;
   border: 1px solid var(--healer-border);
   border-radius: 24px;
   background: #ffffff;
@@ -41,8 +49,41 @@
   transform: translateY(-3px);
 }
 
-.cardFeatured {
-  background: linear-gradient(160deg, #f1ebfc 0%, #ffffff 62%);
+.cardPlain,
+.cardPlain:hover {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.appBoxes {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.appBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--healer-border);
+  border-radius: 20px;
+  background: #ffffff;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.appBox:hover {
+  border-color: color-mix(in srgb, var(--healer-accent) 35%, var(--healer-border));
+  box-shadow: 0 18px 44px rgba(102, 51, 204, 0.12);
+  transform: translateY(-3px);
 }
 
 .cardHead {
@@ -154,6 +195,7 @@
 
 .rowText {
   display: grid;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -165,6 +207,23 @@
 .rowText span {
   font-size: 0.75rem;
   color: var(--healer-text-secondary);
+}
+
+.bars {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.bars i {
+  width: 24px;
+  height: 6px;
+  border-radius: 3px;
+  background: #4ade80;
+}
+
+.bars[data-tone="info"] i {
+  background: var(--healer-accent);
 }
 
 .pill {
@@ -261,7 +320,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: auto 0 0;
-  padding: 14px 0 0;
+  padding: 10px 0 0;
   list-style: none;
 }
 
@@ -269,11 +328,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border: 1px solid var(--healer-border);
   border-radius: 999px;
   background: #ffffff;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -306,7 +365,8 @@
   .card {
     transition: none;
   }
-  .card:hover {
+  .card:hover,
+  .appBox:hover {
     transform: none;
   }
 }
