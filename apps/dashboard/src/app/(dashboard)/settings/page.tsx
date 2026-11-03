@@ -40,71 +40,71 @@ export default function SettingsPage() {
         Your account and this deployment&apos;s operational defaults.
       </p>
 
-      <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>
-        <div className="healer-card-title">Account</div>
-        <dl className="healer-definition-list">
-          <dt>Username</dt>
-          <dd>{user.username}</dd>
-          <dt>Roles</dt>
-          <dd>{user.roles.join(", ")}</dd>
-        </dl>
-      </div>
+      <div className="healer-settings-grid">
+        <div className="healer-card">
+          <div className="healer-card-title">Account</div>
+          <dl className="healer-definition-list">
+            <dt>Username</dt>
+            <dd>{user.username}</dd>
+            <dt>Roles</dt>
+            <dd>{user.roles.join(", ")}</dd>
+          </dl>
+        </div>
 
-      <div className={styles.linkGrid}>
         <Link href="/settings/security" className={`healer-card ${styles.linkCard}`}>
           <div className="healer-card-title">Security (two-step sign-in)</div>
           <p className="healer-card-description">
             Add an authenticator-app code to your password and manage recovery codes.
           </p>
         </Link>
-      </div>
 
-      <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>
-        <div className="healer-card-title">Change password</div>
-        <form onSubmit={handleSubmit}>
-          <label className="healer-field">
-            Current password
-            <input
-              required
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
-          </label>
-          <label className="healer-field">
-            New password
-            <input
-              required
-              type="password"
-              minLength={8}
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </label>
-          {error && <div className="healer-error">{error}</div>}
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Changing…" : "Change password"}
-          </button>
-        </form>
-        <p className="healer-card-description" style={{ marginTop: 8 }}>
-          Changing your password signs you out everywhere else and requires logging in again here.
-        </p>
-      </div>
+        <div className="healer-card">
+          <div className="healer-card-title">Change password</div>
+          <form onSubmit={handleSubmit}>
+            <label className="healer-field">
+              Current password
+              <input
+                required
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
+            </label>
+            <label className="healer-field">
+              New password
+              <input
+                required
+                type="password"
+                minLength={8}
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </label>
+            {error && <div className="healer-error">{error}</div>}
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Changing…" : "Change password"}
+            </button>
+          </form>
+          <p className="healer-card-description" style={{ marginTop: 8 }}>
+            Changing your password signs you out everywhere else and requires logging in again here.
+          </p>
+        </div>
 
-      <div className="healer-card" style={{ maxWidth: 480, marginTop: 20 }}>
-        <div className="healer-card-title">Operational defaults</div>
-        <p className="healer-card-description">
-          These are set for the whole deployment via environment configuration, not per-user — see
-          docs/metrics-and-logs.md and docs/self-healing.md.
-        </p>
-        <dl className="healer-definition-list">
-          <dt>Metrics retention</dt>
-          <dd>7 days (default)</dd>
-          <dt>Health check loop</dt>
-          <dd>Continuous, every 5 seconds per due instance</dd>
-        </dl>
+        <div className="healer-card">
+          <div className="healer-card-title">Operational defaults</div>
+          <p className="healer-card-description">
+            These are set for the whole deployment via environment configuration, not per-user — see
+            docs/metrics-and-logs.md and docs/self-healing.md.
+          </p>
+          <dl className="healer-definition-list">
+            <dt>Metrics retention</dt>
+            <dd>7 days (default)</dd>
+            <dt>Health check loop</dt>
+            <dd>Continuous, every 5 seconds per due instance</dd>
+          </dl>
+        </div>
       </div>
     </div>
   );

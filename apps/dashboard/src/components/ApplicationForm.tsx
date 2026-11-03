@@ -501,10 +501,10 @@ export function ApplicationForm({
     </section>
   );
 
-  // Full width under both columns: the analysis and its environment variables
-  // need more room than the narrow Source box.
+  // Full width, straight under Source and only once a folder path is entered: it
+  // reads that folder and fills in the runtime settings below, so it comes before them.
   const analysisCard =
-    isNativePython && sourceType === "folder" ? (
+    isNativePython && sourceType === "folder" && (sourceLocation.trim() || isEdit) ? (
       <section className="healer-form-card healer-form-wide" aria-labelledby="sec-analysis">
         <h2 id="sec-analysis">Folder analysis &amp; environment</h2>
         <FolderAnalysis
@@ -808,18 +808,18 @@ export function ApplicationForm({
 
       <form onSubmit={handleSubmit}>
         <div className="healer-form-shell">
+          {basicsCard}
+          {sourceCard}
+          {analysisCard}
           <div className="healer-form-col">
-            {basicsCard}
-            {sourceCard}
+            {runtimeCard}
             {scalingCard}
           </div>
           <div className="healer-form-col">
-            {runtimeCard}
             {healthCard}
             {recoveryCard}
             {accessCard}
           </div>
-          {analysisCard}
         </div>
 
         <div className="healer-form-actions">
