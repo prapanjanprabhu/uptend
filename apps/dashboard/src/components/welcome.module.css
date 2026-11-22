@@ -389,9 +389,11 @@
     box-shadow var(--dur-fast) var(--ease);
 }
 
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 40px rgba(23, 19, 43, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px rgba(23, 19, 43, 0.1);
+  }
 }
 
 .cardIcon {

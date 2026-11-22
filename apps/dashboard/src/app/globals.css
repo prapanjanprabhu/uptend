@@ -686,10 +686,12 @@ a.healer-card {
     transform var(--dur-fast) var(--ease-out);
 }
 
-a.healer-card:hover {
-  border-color: var(--healer-border-strong);
-  box-shadow: var(--healer-shadow-raised);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  a.healer-card:hover {
+    border-color: var(--healer-border-strong);
+    box-shadow: var(--healer-shadow-raised);
+    transform: translateY(-2px);
+  }
 }
 
 .healer-card-title {
@@ -2611,10 +2613,12 @@ select {
     box-shadow var(--dur-fast) var(--ease);
 }
 
-.healer-hero-action:hover {
-  background: var(--healer-surface-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--healer-shadow-raised);
+@media (hover: hover) and (pointer: fine) {
+  .healer-hero-action:hover {
+    background: var(--healer-surface-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--healer-shadow-raised);
+  }
 }
 
 .healer-hero-action-primary {
@@ -2635,10 +2639,12 @@ select {
     border-color var(--dur-fast) var(--ease);
 }
 
-.healer-metric:hover {
-  transform: translateY(-2px);
-  border-color: var(--healer-border-strong);
-  box-shadow: var(--healer-shadow-raised);
+@media (hover: hover) and (pointer: fine) {
+  .healer-metric:hover {
+    transform: translateY(-2px);
+    border-color: var(--healer-border-strong);
+    box-shadow: var(--healer-shadow-raised);
+  }
 }
 
 .healer-metric[data-tone="success"]::before {
@@ -2675,9 +2681,11 @@ select {
     transform var(--dur-fast) var(--ease-out);
 }
 
-.healer-metric:hover .healer-metric-go {
-  color: var(--healer-accent-text);
-  transform: translateX(2px);
+@media (hover: hover) and (pointer: fine) {
+  .healer-metric:hover .healer-metric-go {
+    color: var(--healer-accent-text);
+    transform: translateX(2px);
+  }
 }
 
 /* Phones: stat tiles two across, so the numbers do not turn into a long column. */
