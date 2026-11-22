@@ -2499,19 +2499,16 @@ select {
    metric tiles, hero banner, activity feed and fleet list.
    --------------------------------------------------------------------- */
 
-@keyframes healer-rise {
+/* Page entrance. Moving between console pages happens many times a day, so this is a brief
+   fade with no movement: enough to soften the swap, too short to ever make the app feel slow. */
+@keyframes healer-fade {
   from {
     opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
 .healer-main > * {
-  animation: healer-rise var(--dur) var(--ease) both;
+  animation: healer-fade 120ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
