@@ -21,7 +21,7 @@ export function LogoMark({
     >
       <defs>
         <linearGradient id="sx-green" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4ade80" />
+          <stop offset="0" stopColor="#22c55e" />
           <stop offset="1" stopColor="#15803d" />
         </linearGradient>
       </defs>
