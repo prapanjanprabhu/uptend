@@ -3043,29 +3043,37 @@ a.healer-card:active,
    that is about to arrive, so the page does not jump when it does.
    --------------------------------------------------------------------- */
 
+/* The sheen is its own layer that slides across (transform only). Animating
+   background-position instead would repaint the skeleton on every frame. */
 @keyframes healer-shimmer {
   from {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 
 .healer-skeleton {
+  position: relative;
   display: block;
+  overflow: hidden;
   height: 16px;
   border-radius: var(--r-8);
-  background:
-    linear-gradient(
-        90deg,
-        transparent 0%,
-        color-mix(in srgb, var(--healer-card-bg) 70%, transparent) 50%,
-        transparent 100%
-      )
-      0 0 / 200% 100%,
-    color-mix(in srgb, var(--healer-text) 7%, var(--healer-card-bg));
-  animation: healer-shimmer 1.6s var(--ease) infinite;
+  background: color-mix(in srgb, var(--healer-text) 7%, var(--healer-card-bg));
+}
+
+.healer-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--healer-card-bg) 70%, transparent) 50%,
+    transparent 100%
+  );
+  animation: healer-shimmer 1.6s linear infinite;
 }
 
 .healer-skeleton[data-size="title"] {
