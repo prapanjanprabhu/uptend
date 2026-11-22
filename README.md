@@ -1,51 +1,201 @@
-# Healer
+<div align="center">
 
-Healer is a self-hosted deployment and application-management platform for
-Windows and Linux servers. An administrator uses one web dashboard to register
-servers, connect application code, deploy it, control instance counts, route
-traffic through one central Nginx gateway, watch health, and roll back bad
-releases.
+# Sentrix
 
-**Healer is the management system. It does not sit inside the normal
-application request path.**
+**Deploy, scale and heal your applications from one place.**
 
-## Two paths, kept separate
+A self-hosted deployment and application-management platform for Windows and Linux servers.
 
-- **Management path** — Administrator → Dashboard → Control Plane API →
-  (PostgreSQL, Celery worker, Agents over WebSocket, Gateway Manager).
-  This is where deploys, health checks, restarts and rollbacks are decided.
-- **User-traffic path** — End user → Nginx (one central gateway) → application
-  instance (Waitress on Windows or native Linux, or a Docker container on
-  Linux). Healer's own services are never in this path; if the control plane
-  is offline, already deployed applications keep serving traffic unaffected.
+</div>
 
-See [`docs/architecture.md`](docs/architecture.md) for the full breakdown and
-[`docs/security-boundaries.md`](docs/security-boundaries.md) for why the Gateway
-Manager and agents are isolated the way they are.
+---
 
-## Repository layout
+Register your servers, connect application code, deploy it, control how many instances run, route
+traffic through one central Nginx gateway, watch health, and roll back bad releases, all from one web
+dashboard.
 
-| Path | What it is |
+> **Sentrix is the management system. It never sits in the normal application request path.** If the
+> control plane goes offline, applications that are already deployed keep serving traffic.
+>
+> *Naming note: the product is called Sentrix. Internal binaries, the Docker network and config keys
+> keep their original `healer-*` names (for example `healer-agent`, `healer-net`, `healer.yaml`).*
+
+## Contents
+
+1. [Architecture](#architecture)
+2. [How a deployment flows](#how-a-deployment-flows)
+3. [Components](#components)
+4. [Repository structure](#repository-structure)
+5. [Technology](#technology)
+6. [Quickstart](#quickstart)
+7. [Ports](#ports)
+8. [Security model](#security-model)
+9. [Deploy one application on multiple servers](#deploy-one-application-on-multiple-servers)
+10. [Documentation](#documentation)
+11. [Build history](#build-history)
+
+## Architecture
+
+Two paths run side by side and never mix: the **management path** (how Sentrix decides and acts) and
+the **user-traffic path** (how your users reach your applications).
+
+```mermaid
+flowchart TB
+    ADMIN(["Administrator"])
+    USER(["End user"])
+
+    subgraph PLATFORM["Sentrix platform (your server) - management path"]
+        direction TB
+        DASH["Dashboard<br/>Next.js"]
+        CP["Control Plane API<br/>FastAPI"]
+        DB[("PostgreSQL<br/>state, audit log, job queue")]
+        WORKER["Worker<br/>Celery"]
+        GM["Gateway Manager<br/>restricted, local only"]
+        DASH --> CP
+        CP <--> DB
+        WORKER <--> DB
+        CP --> GM
+    end
+
+    subgraph GATE["Public gateway - user-traffic path"]
+        NGINX["Central Nginx<br/>least_conn, healthy instances only"]
+    end
+
+    subgraph SERVER["Each managed server (Windows or Linux)"]
+        direction TB
+        AGENT["Agent<br/>Go, outbound-only"]
+        INST["Application instances<br/>Waitress, systemd or Docker"]
+        AGENT -- "structured commands only" --> INST
+    end
+
+    ADMIN --> DASH
+    USER ==> NGINX
+    GM -- "writes config, nginx -t, reloads" --> NGINX
+    AGENT -- "outbound WebSocket<br/>no inbound port needed" --> CP
+    NGINX ==> INST
+
+    classDef mgmt fill:#efe8fb,stroke:#6633cc,color:#1b1233
+    classDef traffic fill:#dcfce7,stroke:#15803d,color:#14532d
+    class DASH,CP,DB,WORKER,GM,AGENT mgmt
+    class NGINX,INST,USER traffic
+```
+
+**What the diagram says**
+
+- Agents only ever open an *outbound* connection to the control plane, so a managed server needs no
+  inbound firewall rule.
+- The control plane never runs a shell on a server. It sends one of a fixed set of structured commands
+  and the agent runs the matching built-in handler.
+- Only the Gateway Manager touches the Nginx config. It renders, validates (`nginx -t`), activates
+  atomically and restores the last working config if anything fails.
+- User traffic goes `User → Nginx → instance`. PostgreSQL and the control plane are not on that path.
+
+## How a deployment flows
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Admin as Administrator
+    participant D as Dashboard
+    participant C as Control Plane
+    participant A as Agent (on the server)
+    participant G as Gateway Manager
+    participant N as Nginx
+
+    Admin->>D: Deploy release
+    D->>C: POST /applications/{id}/releases
+    C->>A: deploy_release (structured command)
+    A-->>C: Release built on reserved ports
+    C->>A: start_instance (new release)
+    A-->>C: Instances up
+    loop Health gate
+        C->>A: Check each new instance
+        A-->>C: Healthy or not
+    end
+    alt Every new instance is healthy
+        C->>G: Switch upstream to the new release
+        G->>N: Render, nginx -t, atomic reload
+        N-->>G: OK
+        C->>A: Drain and stop the old release
+        C-->>D: Deployment succeeded
+    else Any check or the Nginx test fails
+        C-->>D: Deployment failed
+        Note over N: Traffic never left the active release
+    end
+```
+
+Rollback uses the same health-gated switch, restoring a previous successful release from its
+already-built code.
+
+## Components
+
+| Component | Path | Role |
+|---|---|---|
+| **Dashboard** | `apps/dashboard` | Public website (landing, sign in, sign up) and the signed-in console for servers, applications, deployments, certificates, reports, audit log and users. |
+| **Control Plane** | `services/control-plane` | FastAPI API. Authentication, roles and permissions, the data model, deployment, scaling and self-healing logic, and the agent WebSocket. |
+| **Worker** | `services/worker` | Celery worker with a PostgreSQL broker and result backend. Wired in and connected, with only a health-ping task so far; deployments, health checks and self-healing run inside the Control Plane. |
+| **Gateway Manager** | `services/gateway-manager` | Restricted service that owns the central Nginx config (templates, validation, atomic activation, restore). |
+| **Agent** | `agent` | Go agent on each managed server. Enrols once, keeps an outbound WebSocket, runs structured commands, reports CPU, RAM, disk, health and logs. Runs as a Windows Service or a systemd unit. |
+| **Platform setup** | `agent/cmd/healer-platform-setup` | Installer that stands up the whole platform natively (no Docker) as OS services. |
+| **Protocols** | `protocols` | Versioned JSON schemas for control-plane and agent messages. |
+| **Deploy** | `deploy` | Docker Compose stack and release compose file. |
+
+## Repository structure
+
+```text
+.
+├── apps/
+│   └── dashboard/                 Next.js 14 + TypeScript web app
+│       ├── src/app/               routes: welcome, login, signup and the (dashboard) console
+│       ├── src/components/        UI components and their tests
+│       ├── src/lib/               API client, auth and config helpers
+│       ├── src/middleware.ts      public pages vs. sign-in required
+│       ├── public/                favicon and static assets
+│       └── e2e/                   Playwright end-to-end specs
+├── services/
+│   ├── control-plane/             FastAPI API
+│   │   ├── app/api/routes/        auth, servers, agents, applications, deployments,
+│   │   │                          logs, metrics, reports, users, audit, notifications, ws
+│   │   ├── app/services/          deployment, release, scale, self-healing, health,
+│   │   │                          gateway, mfa, audit, secrets, reconcile
+│   │   ├── app/domain/            permissions, state machines, command permissions
+│   │   ├── app/repositories/      database access (routes hold no raw queries)
+│   │   ├── app/schemas/           request and response models
+│   │   ├── app/ws/                agent WebSocket handling
+│   │   ├── migrations/            Alembic migrations
+│   │   └── tests/
+│   ├── worker/                    Celery worker
+│   └── gateway-manager/           restricted Nginx config owner
+│       └── app/templates/         Nginx config templates (Jinja2)
+├── agent/                         Go agent and installers
+│   ├── cmd/healer-agent/          the agent binary
+│   ├── cmd/healer-platform-setup/ native platform installer (GUI and CLI)
+│   ├── internal/                  config, enroll, transport, dispatcher, journal, metrics,
+│   │                              dockerengine, instancehost, service, platformsetup, ...
+│   └── systemd/                   Linux unit file and install scripts
+├── protocols/                     versioned JSON schemas (v1, v2)
+├── deploy/                        docker-compose.yml, docker-compose.release.yml, certs
+├── scripts/                       backup and restore rehearsal, load test
+├── docs/                          architecture, security, install and operations guides
+├── docker-compose.yml             root entry point that includes deploy/docker-compose.yml
+├── Makefile                       setup, up, down, test, lint, migrate, backup, build-agent
+├── .env.example                   configuration template
+└── VERSION
+```
+
+## Technology
+
+| Layer | Choice |
 |---|---|
-| `apps/dashboard` | Next.js + TypeScript admin dashboard |
-| `services/control-plane` | FastAPI control plane API, PostgreSQL + Alembic |
-| `services/worker` | Celery worker (Postgres broker/backend) for durable jobs |
-| `services/gateway-manager` | Restricted service that owns the central Nginx config |
-| `agent` | Go agent (`cmd/healer-agent`) run on each managed server |
-| `protocols` | Versioned JSON schemas for control-plane ↔ agent messages |
-| `deploy` | Docker Compose stack + Nginx config templates |
-| `docs` | Architecture, security boundaries, development guide |
-
-## Fixed technology (V1)
-
-Dashboard: Next.js/React/TypeScript · Control Plane: FastAPI · Persistence:
-PostgreSQL + migrations · Job queue: Postgres + Celery · Agent: Go (Windows +
-Linux) over outbound secure WebSocket · Public gateway: one central Nginx
-behind a restricted Gateway Manager · Windows adapter: Django/Waitress as a
-Windows Service · Linux adapters: Docker containers or Django/Waitress as a
-systemd service · Metrics: agent snapshots pushed to the Control Plane · Logs:
-local files + live/recent view in the dashboard · Certificates: existing
-CRT/KEY filesystem paths only.
+| Dashboard | Next.js 14, React, TypeScript, Vitest, Playwright |
+| Control Plane | FastAPI, SQLAlchemy, Alembic |
+| Persistence and queue | PostgreSQL 16 and Celery (Postgres broker, no Redis) |
+| Agent | Go, outbound secure WebSocket, Windows and Linux |
+| Public gateway | One central Nginx behind the restricted Gateway Manager |
+| Windows adapter | Django and Waitress as a Windows Service |
+| Linux adapters | Docker containers, or Django and Waitress as a systemd service |
+| Metrics and logs | Agent snapshots pushed to the control plane; log tail in the dashboard |
+| Certificates | Existing CRT and KEY file paths only |
 
 Not in V1: Prometheus, Loki, Grafana, ACME, Kubernetes, remote shell.
 
@@ -57,28 +207,77 @@ make setup
 make up
 ```
 
-- Dashboard: http://localhost:3000
-- Control Plane health check: http://localhost:8000/health
+- Dashboard: <http://localhost:3000>
+- Control Plane health check: <http://localhost:8000/health>
 
-Full instructions: [`docs/development.md`](docs/development.md).
+Create the first administrator with `make bootstrap-admin`, then open the dashboard and sign in.
+Useful targets: `make down`, `make logs`, `make ps`, `make migrate`, `make test`, `make lint`,
+`make build-agent`. Full instructions: [`docs/development.md`](docs/development.md).
+
+Prefer no Docker? [`docs/native-install.md`](docs/native-install.md) installs the platform as native
+Windows or Linux services.
+
+## Ports
+
+| Port | Service | Exposure |
+|---|---|---|
+| 3000 | Dashboard | Administrators' browsers |
+| 8000 | Control Plane (API and agent WebSocket) | Administrators and every managed server's agent. Put TLS in front in real deployments. |
+| 8080 / 8443 | Central Nginx gateway (HTTP / HTTPS) | Your users |
+| 8100 | Gateway Manager | **Local only** (bound to 127.0.0.1). Never expose it. |
+| 15432 | PostgreSQL (host mapping) | **Local only** (bound to 127.0.0.1). Never expose it. |
+
+Managed servers need **no inbound rule**: only outbound access to the control plane's port. See
+[`docs/firewall-and-network.md`](docs/firewall-and-network.md).
+
+## Security model
+
+- **Sessions:** short-lived signed access cookie plus a revocable, rotating, database-backed refresh
+  session. Reusing a revoked refresh token signs the user out everywhere.
+- **CSRF:** double-submit token on every mutating request.
+- **Roles:** Administrator, Operator, Viewer, enforced on every route; buttons a role can't use are hidden.
+- **Two-step sign-in:** standard TOTP with single-use recovery codes, optionally mandatory per role.
+- **Brute-force protection:** failed-sign-in lockout that doesn't reveal which usernames exist.
+- **Audit log:** every sign-in and permission-gated action, hash-chained so tampering is detectable.
+- **Secrets:** application secrets encrypted at rest; log lines are redacted before they leave the control plane.
+- **No shell, ever:** agents accept a fixed set of structured commands only.
+- **Isolation:** Gateway Manager and PostgreSQL are never exposed; agents connect outbound only.
+
+Details: [`docs/security.md`](docs/security.md), [`docs/auth.md`](docs/auth.md),
+[`docs/security-boundaries.md`](docs/security-boundaries.md).
 
 ## Deploy one application on multiple servers
 
-Register and connect each server, then select multiple target servers in the
-application form. Set the replica bounds and use **Scale** to choose the live
-replica count. Healer places replicas across the selected servers, builds the
-release on each host that needs one, and routes healthy instances through the
-same gateway. Release updates and rollbacks use the selected hosts too.
-Existing single-server applications continue to work without configuration
-changes.
+Register and connect each server, then select multiple target servers in the application form. Set the
+replica bounds and use **Scale** to choose the live replica count. Sentrix places replicas across the
+selected servers, builds the release on each host that needs one, and routes healthy instances through
+the same gateway. Release updates and rollbacks use the selected hosts too. Existing single-server
+applications continue to work without configuration changes.
 
-For local-folder or Dockerfile sources, the same source path and code must be
-available on each selected server. Docker image references must be pullable
-by each selected server. Selected servers must use the same operating system
-required by the adapter and have connected Agents. See
-[`docs/scaling.md`](docs/scaling.md) for placement and capacity details.
+For local-folder or Dockerfile sources, the same source path and code must be available on each
+selected server. Docker image references must be pullable by each selected server. Selected servers
+must use the operating system the adapter requires and have connected agents. See
+[`docs/scaling.md`](docs/scaling.md).
 
-## Status
+## Documentation
+
+| Topic | Guide |
+|---|---|
+| Architecture and data | [architecture](docs/architecture.md), [data model](docs/data-model.md), [API reference](docs/api-reference.md) |
+| Installing | [native install](docs/native-install.md), [Windows agent](docs/windows-agent-install.md), [Linux agent](docs/linux-agent-install.md), [firewall and network](docs/firewall-and-network.md) |
+| Deploying | [app deployment](docs/app-deployment.md), [validation](docs/app-validation.md), [blue-green and rollback](docs/blue-green-deployment.md), [scaling](docs/scaling.md), [self-healing](docs/self-healing.md) |
+| Adapters | [Linux Docker](docs/linux-docker-adapter.md), [Linux native](docs/linux-native-adapter.md), [gateway routing](docs/gateway-routing.md) |
+| Operating | [runbook](docs/operations-runbook.md), [metrics and logs](docs/metrics-and-logs.md), [backup and restore](docs/backup-and-restore.md), [upgrade and rollback](docs/upgrade-and-rollback.md), [troubleshooting](docs/troubleshooting.md) |
+| Security | [security](docs/security.md), [auth](docs/auth.md), [security boundaries](docs/security-boundaries.md) |
+| Developing | [development guide](docs/development.md), [dashboard](docs/dashboard.md), [design system](docs/design-system.md), [release](docs/release.md) |
+
+## Build history
+
+V1 is feature-complete per the master plan. The phase-by-phase record is below.
+
+<details>
+<summary>Show the phase-by-phase status</summary>
+
 
 - **Phase 1 — done:** monorepo foundation and architecture contract. `/health`
   works, the dashboard shows placeholder navigation, Celery connects to
@@ -232,3 +431,5 @@ required by the adapter and have connected Agents. See
   [`docs/release.md`](docs/release.md).
 
 V1 is feature-complete per the master plan.
+
+</details>
