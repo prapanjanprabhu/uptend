@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 
-// Pages anyone can open without signing in: the public website and the two
-// account entry points.
-const PUBLIC_PATHS = ["/login", "/signup", "/welcome"];
+// Pages anyone can open without signing in: the public website (landing, documentation,
+// privacy, terms, contact) and the two account entry points.
+const PUBLIC_PATHS = ["/login", "/signup", "/welcome", "/docs", "/privacy", "/terms", "/contact"];
 
 async function isSignedIn(request: NextRequest): Promise<boolean> {
   const cookieHeader = request.headers.get("cookie");

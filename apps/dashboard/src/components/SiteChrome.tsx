@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { currentUsername } from "@/lib/siteAuth";
 import { Logo } from "@/components/Logo";
+import { SocialIcon } from "@/components/SocialIcon";
+import { siteConfig } from "@/lib/siteConfig";
 import styles from "@/components/site.module.css";
 
 /** Top navigation of the public website. One Log in entry serves everyone,
@@ -55,6 +57,7 @@ export async function SiteNav() {
 }
 
 export function SiteFooter() {
+  const { social } = siteConfig();
   return (
     <footer id="site-footer" className={styles.footer}>
       <div className={styles.wrap}>
@@ -64,6 +67,17 @@ export function SiteFooter() {
             <p className={styles.footerNote} style={{ margin: 0, maxWidth: "36ch" }}>
               Self-hosted deployment and application management for Windows and Linux servers.
             </p>
+            {social.length > 0 && (
+              <ul className={styles.footerSocial} aria-label="Sentrix on social media">
+                {social.map((link) => (
+                  <li key={link.kind}>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
+                      <SocialIcon kind={link.kind} size={20} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <nav className={styles.footerCol} aria-label="Product">
             <h3>Product</h3>
@@ -81,15 +95,21 @@ export function SiteFooter() {
             <a href="/welcome#security">Automatic recovery</a>
             <a href="/welcome#security">Audit trail</a>
           </nav>
-          <nav className={styles.footerCol} aria-label="Account">
-            <h3>Account</h3>
+          <nav className={styles.footerCol} aria-label="Resources">
+            <h3>Resources</h3>
+            <Link href="/docs">Documentation</Link>
+            <a href="/welcome#faq">FAQ</a>
+            <Link href="/contact">Contact</Link>
             <Link href="/login">Log in</Link>
             <Link href="/signup">Sign up</Link>
-            <a href="/welcome#faq">Get help</a>
           </nav>
         </div>
         <div className={styles.footerBar}>
           <p>© {new Date().getFullYear()} Sentrix. All rights reserved.</p>
+          <nav className={styles.footerLegal} aria-label="Legal">
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </nav>
           <p className={styles.footerBadge}>
             <i aria-hidden="true" /> Self-hosted · your data stays on your servers
           </p>
