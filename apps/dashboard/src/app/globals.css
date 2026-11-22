@@ -83,6 +83,10 @@ body {
 
   /* Motion */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Strong ease-out for anything entering, lifting or being pressed: it moves at once,
+     so the interface feels like it is listening. Keep --ease for colour changes. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-press: 160ms;
   --dur-fast: 200ms;
   --dur: 300ms;
   --dur-slow: 400ms;
@@ -679,7 +683,7 @@ a.healer-card {
   transition:
     border-color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    transform var(--dur-fast) var(--ease-out);
 }
 
 a.healer-card:hover {
@@ -1025,7 +1029,7 @@ button {
     border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    transform var(--dur-fast) var(--ease-out);
 }
 
 /* Primary */
@@ -2603,7 +2607,7 @@ select {
   font-weight: 600;
   transition:
     background-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease);
 }
 
@@ -2626,7 +2630,7 @@ select {
 /* Metric tiles: lift on hover, success tone, icon chip and drill-in link. */
 .healer-metric {
   transition:
-    transform var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease);
 }
@@ -2668,7 +2672,7 @@ select {
   color: var(--healer-text-placeholder);
   transition:
     color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .healer-metric:hover .healer-metric-go {

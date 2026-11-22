@@ -88,7 +88,7 @@
   transition:
     background-color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .btn:hover {
@@ -353,7 +353,7 @@
   border-radius: 12px;
   background: var(--healer-card-bg);
   transition:
-    transform var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease);
 }

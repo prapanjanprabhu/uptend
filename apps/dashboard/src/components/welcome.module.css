@@ -385,7 +385,7 @@
   border-radius: 20px;
   background: #ffffff;
   transition:
-    transform var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease);
 }
 
@@ -744,7 +744,7 @@
   transform: translateY(18px);
   transition:
     opacity var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
+    transform var(--dur) var(--ease-out);
 }
 
 .revealIn {
@@ -1008,7 +1008,7 @@
   border-radius: 999px;
   background: #ffffff;
   box-shadow: 0 1px 4px rgba(23, 19, 43, 0.3);
-  transition: transform var(--dur-fast) var(--ease);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .pSwitch[aria-checked="true"] .pSwitchTrack {
