@@ -803,8 +803,59 @@
 /* ---- Footer columns ---- */
 .footerCols {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: var(--sp-48);
+}
+
+.footerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16) var(--sp-24);
+  margin-top: var(--sp-48);
+  padding-top: var(--sp-24);
+  border-top: 1px solid var(--healer-border);
+  font-size: var(--text-13, 0.8125rem);
+  color: var(--healer-text-secondary);
+}
+
+.footerBar p {
+  margin: 0;
+}
+
+.footerBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footerBadge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--healer-success);
+}
+
+.footerTop {
+  color: var(--healer-text-secondary);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footerTop:hover {
+    color: var(--healer-text);
+  }
+}
+
+@media (max-width: 980px) {
+  .footerCols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-32);
+  }
+  .footerCols > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .footerCol {

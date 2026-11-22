@@ -56,7 +56,7 @@ export async function SiteNav() {
 
 export function SiteFooter() {
   return (
-    <footer className={styles.footer}>
+    <footer id="site-footer" className={styles.footer}>
       <div className={styles.wrap}>
         <div className={styles.footerCols}>
           <div className={styles.footerCol}>
@@ -69,17 +69,34 @@ export function SiteFooter() {
             <h3>Product</h3>
             <a href="/welcome#features">Features</a>
             <a href="/welcome#how-it-works">How it works</a>
+            <a href="/welcome#use-cases">Use cases</a>
             <a href="/welcome#security">Security</a>
+            <a href="/welcome#faq">FAQ</a>
+          </nav>
+          <nav className={styles.footerCol} aria-label="Platform">
+            <h3>Platform</h3>
+            <a href="/welcome#features">Windows &amp; Linux agents</a>
+            <a href="/welcome#features">Blue-green deployments</a>
+            <a href="/welcome#features">Rollbacks</a>
+            <a href="/welcome#security">Automatic recovery</a>
+            <a href="/welcome#security">Audit trail</a>
           </nav>
           <nav className={styles.footerCol} aria-label="Account">
             <h3>Account</h3>
             <Link href="/login">Log in</Link>
             <Link href="/signup">Sign up</Link>
+            <a href="/welcome#faq">Get help</a>
           </nav>
         </div>
-        <p className={styles.footerNote}>
-          © {new Date().getFullYear()} Sentrix. All rights reserved.
-        </p>
+        <div className={styles.footerBar}>
+          <p>© {new Date().getFullYear()} Sentrix. All rights reserved.</p>
+          <p className={styles.footerBadge}>
+            <i aria-hidden="true" /> Self-hosted · your data stays on your servers
+          </p>
+          <a href="#top" className={styles.footerTop}>
+            Back to top ↑
+          </a>
+        </div>
       </div>
     </footer>
   );

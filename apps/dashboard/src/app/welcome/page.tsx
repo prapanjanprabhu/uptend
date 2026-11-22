@@ -253,7 +253,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* Use cases */}
-      <section className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
+      <section id="use-cases" className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
@@ -311,7 +311,7 @@ export default async function WelcomePage() {
       </section>
 
       {/* FAQ */}
-      <section className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
+      <section id="faq" className={`${w.section} ${w.alt} ${w.screen} healer-snap`}>
         <div className={s.wrap}>
           <Reveal>
             <div className={w.head}>
