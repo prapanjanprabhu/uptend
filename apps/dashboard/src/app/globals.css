@@ -39,6 +39,14 @@ body {
   font-family: var(--font-body);
 }
 
+/* Safari on iPhone zooms the whole page when a field under 16px is focused. Touch screens get
+   16px fields; pointer devices keep the denser 14px. */
+@media (pointer: coarse) {
+  :root {
+    --input-font-size: 16px;
+  }
+}
+
 /* Defined on :root, not `.radix-themes`: the Theme provider's root element is
    a DIV rendered inside <body>, so properties defined there are invisible to
    `body`'s own rule above. :root cascades to every element, including portaled
@@ -541,7 +549,9 @@ html[data-healer-desktop] .healer-commandbar-divider {
   width: min(300px, 86vw);
   max-width: none;
   height: 100vh;
+  height: 100dvh; /* the visible height on phones, not behind the browser bars */
   max-height: 100vh;
+  max-height: 100dvh;
   position: fixed;
   inset: 0 auto 0 0;
   border-radius: 0;
@@ -2252,7 +2262,7 @@ button svg {
 .healer-server-filter {
   min-height: 44px;
   padding: 0 var(--sp-16);
-  font-size: var(--text-14);
+  font-size: var(--input-font-size, var(--text-14));
   font-weight: 400;
   border: 1px solid var(--healer-border-strong);
   border-radius: var(--r-12);
