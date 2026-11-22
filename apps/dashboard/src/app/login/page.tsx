@@ -9,7 +9,7 @@ export default async function LoginPage() {
   // Already signed in: the website's "Continue with Sentrix" card is the right place.
   if (await currentUsername()) redirect("/welcome");
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.pageFlush}`}>
       <SiteNav />
       <Suspense>
         <LoginForm />

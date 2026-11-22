@@ -7,6 +7,21 @@
   color: var(--healer-text);
 }
 
+/* Full-bleed pages (sign in): the content fills the space between navbar and footer, so the
+   footer sits flush under it instead of floating below a white gap. */
+.pageFlush {
+  display: flex;
+  flex-direction: column;
+}
+
+.pageFlush > main {
+  flex: 1;
+}
+
+.pageFlush .footer {
+  margin-top: 0;
+}
+
 .wrap {
   width: 100%;
   max-width: 1160px;
