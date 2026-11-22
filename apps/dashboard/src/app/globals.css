@@ -353,7 +353,8 @@ a {
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-out);
 }
 
 .healer-commandbar-icon:hover {
@@ -376,7 +377,9 @@ a {
   background: var(--healer-accent);
   color: var(--healer-on-accent);
   cursor: pointer;
-  transition: box-shadow var(--dur-fast) var(--ease);
+  transition:
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-out);
 }
 
 .healer-commandbar-avatar:hover,
@@ -1031,7 +1034,7 @@ button {
     border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease-out);
+    transform var(--dur-press) var(--ease-out);
 }
 
 /* Primary */
@@ -1083,7 +1086,7 @@ button {
 .healer-btn-danger:active:not(:disabled),
 .healer-btn-secondary:active:not(:disabled),
 .healer-ghost-button:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 /* Disabled */
@@ -2609,7 +2612,7 @@ select {
   font-weight: 600;
   transition:
     background-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease-out),
+    transform var(--dur-press) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease);
 }
 
@@ -2686,6 +2689,19 @@ select {
     color: var(--healer-accent-text);
     transform: translateX(2px);
   }
+}
+
+/* Pressed: the same small physical response on everything clickable that is not a form
+   button. Declared after the hover rules so a press wins over a hover. */
+.healer-hero-action:active,
+.healer-commandbar-avatar:active,
+.healer-commandbar-icon:active {
+  transform: scale(0.97);
+}
+
+a.healer-card:active,
+.healer-metric:active {
+  transform: scale(0.985);
 }
 
 /* Phones: stat tiles two across, so the numbers do not turn into a long column. */
