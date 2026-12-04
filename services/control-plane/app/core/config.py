@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg2://healer:changeme@localhost:5432/healer"
 
     control_plane_host: str = "0.0.0.0"
-    control_plane_port: int = 8000
+    control_plane_port: int = 18081
     control_plane_secret_key: str = "change-me-dev-secret"
     # Phase 15: encrypts SecretRecord.encrypted_value at rest (Fernet, keyed
     # by SHA-256 of this passphrase — see app/core/secret_crypto.py). An
@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     # Agent protocol (Phase 4). "TLS-ready" means the server accepts a wss://
     # URL here for any real deployment — dev defaults to plain ws:// since
     # there's no local TLS termination.
-    agent_ws_public_url: str = "ws://localhost:8000/ws/agent"
+    agent_ws_public_url: str = "ws://localhost:18081/ws/agent"
 
     # Gateway Manager (Phase 6 needs it for certificate-pair validation).
     # Restricted/internal-only — see docs/security-boundaries.md. Only the

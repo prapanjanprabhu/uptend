@@ -235,7 +235,7 @@ Docker-based install's data — it always starts from a fresh Postgres.
 `healer-platform-setup-linux` is one static binary. `chmod +x` it, then:
 
 - **Ubuntu/Linux desktop:** double-click (or run) it. On the first launch, create the admin username/password and install the platform. Later launches open the dashboard login page in a regular window without a root password prompt. A newer bundled version still requests elevation to update the installation. If GTK3/WebKitGTK 4.1 are missing, the launcher installs them first (a polkit password prompt). `HEALER_NO_GUI=1` forces the terminal installer instead.
-- **Ubuntu Server / SSH (no display):** it runs a guided terminal installer: server address, admin username and password, install (existing components are updated in place), opens ports 3000/8000 in `ufw` if active, and prints `http://<server-ip>:3000` to open from another PC. `--public-host <ip-or-dns>` does the same non-interactively via `install`.
+- **Ubuntu Server / SSH (no display):** it runs a guided terminal installer: server address, admin username and password, install (existing components are updated in place), opens ports 3000/18081 in `ufw` if active, and prints `http://<server-ip>:3000` to open from another PC. `--public-host <ip-or-dns>` does the same non-interactively via `install`.
 
 Release build order (the window build is embedded in the static binary): build with `-tags gui` into `agent/cmd/healer-platform-setup/gui-payload/healer-setup-gui`, then build with `CGO_ENABLED=0 -tags withgui`.
 

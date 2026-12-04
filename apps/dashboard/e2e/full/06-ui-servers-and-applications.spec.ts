@@ -773,9 +773,13 @@ test.describe("2. add / edit application", () => {
         return { x: r.x, y: r.y, w: r.width, h: r.height };
       }),
     );
-    expect(boxes[0].y).toBeCloseTo(boxes[1].y, 0);
-    expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].w - 1);
-    expect(boxes[2].y).toBeGreaterThan(boxes[0].y + boxes[0].h - 1);
+    const [firstBox, secondBox, thirdBox] = boxes;
+    if (!firstBox || !secondBox || !thirdBox) {
+      throw new Error("expected at least three environment-variable boxes");
+    }
+    expect(firstBox.y).toBeCloseTo(secondBox.y, 0);
+    expect(secondBox.x).toBeGreaterThan(firstBox.x + firstBox.w - 1);
+    expect(thirdBox.y).toBeGreaterThan(firstBox.y + firstBox.h - 1);
     for (const b of boxes) expect(b.w).toBeGreaterThan(150);
     await expect(page.getByLabel("Action for DJANGO_SECRET_KEY")).toHaveValue("generate");
     for (const k of keys.slice(1))

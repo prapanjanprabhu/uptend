@@ -71,14 +71,14 @@ def test_enroll_replaces_a_localhost_ws_url_with_the_address_the_agent_used(
     client, db_session, monkeypatch
 ):
     monkeypatch.setattr(
-        "app.api.routes.agents.settings.agent_ws_public_url", "ws://localhost:8000/ws/agent"
+        "app.api.routes.agents.settings.agent_ws_public_url", "ws://localhost:18081/ws/agent"
     )
     token = _token(db_session, ServerOS.LINUX)
     response = client.post(
-        "/agents/enroll", json={"token": token}, headers={"host": "10.1.2.3:8000"}
+        "/agents/enroll", json={"token": token}, headers={"host": "10.1.2.3:18081"}
     )
     assert response.status_code == 200
-    assert response.json()["control_plane_ws_url"] == "ws://10.1.2.3:8000/ws/agent"
+    assert response.json()["control_plane_ws_url"] == "ws://10.1.2.3:18081/ws/agent"
 
 
 def test_enroll_keeps_a_non_local_configured_ws_url(client, db_session, monkeypatch):

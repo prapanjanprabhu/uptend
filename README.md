@@ -208,7 +208,7 @@ make up
 ```
 
 - Dashboard: <http://localhost:3000>
-- Control Plane health check: <http://localhost:8000/health>
+- Control Plane health check: <http://localhost:18081/health>
 
 Create the first administrator with `make bootstrap-admin`, then open the dashboard and sign in.
 Useful targets: `make down`, `make logs`, `make ps`, `make migrate`, `make test`, `make lint`,

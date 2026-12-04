@@ -91,8 +91,8 @@ asserts this directly.
 
 Two different Control Plane URLs are used on purpose
 (`src/lib/config.ts`): `NEXT_PUBLIC_CONTROL_PLANE_URL` for the browser
-(`http://localhost:8000`), and `CONTROL_PLANE_INTERNAL_URL` for the
-dashboard's own server-side code (`http://control-plane:8000`, the Compose
+(`http://localhost:18081`), and `CONTROL_PLANE_INTERNAL_URL` for the
+dashboard's own server-side code (`http://control-plane:18081`, the Compose
 service hostname) — inside Docker, "localhost" from the dashboard
 container's perspective is the dashboard container itself, not the Control
 Plane.

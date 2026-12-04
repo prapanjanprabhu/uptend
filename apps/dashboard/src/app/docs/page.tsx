@@ -56,7 +56,7 @@ make bootstrap-admin`}</code>
         </pre>
         <p>
           The dashboard is then at <code>http://localhost:3000</code> and the control plane health
-          check at <code>http://localhost:8000/health</code>. <code>make bootstrap-admin</code> creates
+          check at <code>http://localhost:18081/health</code>. <code>make bootstrap-admin</code> creates
           the first administrator.
         </p>
         <p>

@@ -3,7 +3,7 @@
 // to the Control Plane — never directly to the database, agents, or the
 // Gateway Manager (see docs/security-boundaries.md).
 export const CONTROL_PLANE_URL =
-  process.env.NEXT_PUBLIC_CONTROL_PLANE_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_CONTROL_PLANE_URL ?? "http://localhost:18081";
 
 // Server-side base URL, used by middleware.ts and server components. Inside
 // Docker Compose, "localhost" from the dashboard container's own point of

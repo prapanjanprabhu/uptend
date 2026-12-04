@@ -97,8 +97,8 @@ without needing a background sweep job.
   WebSocket, for manual testing against a running Control Plane:
 
   ```bash
-  python scripts/fake_agent.py enroll --control-plane http://localhost:8000 --token <token>
-  python scripts/fake_agent.py run --control-plane ws://localhost:8000/ws/agent --credential <credential>
+  python scripts/fake_agent.py enroll --control-plane http://localhost:18081 --token <token>
+  python scripts/fake_agent.py run --control-plane ws://localhost:18081/ws/agent --credential <credential>
   ```
 
   `run` auto-completes any command it receives with a trivial

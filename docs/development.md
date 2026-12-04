@@ -53,7 +53,7 @@ not from inside `deploy/`.
 Once up:
 
 - Dashboard: http://localhost:3000
-- Control Plane health check: http://localhost:8000/health
+- Control Plane health check: http://localhost:18081/health
 - Postgres: localhost:5432 (`healer` / see `.env`)
 
 The Gateway Manager is intentionally **not** started by default — see

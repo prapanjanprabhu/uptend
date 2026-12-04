@@ -6,9 +6,9 @@ and for exercising the real deployed server, not just the test suite.
 
 Usage:
     python scripts/fake_agent.py enroll \\
-        --control-plane http://localhost:8000 --token <raw-enrollment-token>
+        --control-plane http://localhost:18081 --token <raw-enrollment-token>
     python scripts/fake_agent.py run \\
-        --control-plane ws://localhost:8000/ws/agent --credential <raw-credential>
+        --control-plane ws://localhost:18081/ws/agent --credential <raw-credential>
 
 `run` connects, sends agent.hello + periodic agent.heartbeat, and
 auto-completes any command it receives (acknowledged -> running ->
@@ -152,13 +152,13 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     enroll_parser = subparsers.add_parser("enroll", help="consume a single-use enrollment token")
-    enroll_parser.add_argument("--control-plane", required=True, help="e.g. http://localhost:8000")
+    enroll_parser.add_argument("--control-plane", required=True, help="e.g. http://localhost:18081")
     enroll_parser.add_argument("--token", required=True)
     enroll_parser.set_defaults(func=cmd_enroll)
 
     run_parser = subparsers.add_parser("run", help="connect and respond to commands")
     run_parser.add_argument(
-        "--control-plane", required=True, help="e.g. ws://localhost:8000/ws/agent"
+        "--control-plane", required=True, help="e.g. ws://localhost:18081/ws/agent"
     )
     run_parser.add_argument("--credential", required=True)
     run_parser.add_argument("--os", default="linux", choices=["linux", "windows"])

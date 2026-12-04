@@ -24,7 +24,7 @@ token from that server's detail page (Administrator role).
 ## 3. Enroll
 
 ```bash
-sudo ./healer-agent enroll --control-plane https://<your-control-plane-host>:8000 --token <the-token>
+sudo ./healer-agent enroll --control-plane https://<your-control-plane-host>:18081 --token <the-token>
 ```
 
 Saves the config and long-lived credential under `/var/lib/healer` by

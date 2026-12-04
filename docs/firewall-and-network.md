@@ -11,7 +11,7 @@ is a new rule, just what it implies for firewall configuration.
 |---|---|---|
 | 443 (or your `GATEWAY_HTTPS_PORT`) | The public internet / your users | The one central Nginx gateway — real application traffic. |
 | 80 (or `GATEWAY_HTTP_PORT`) | The public internet | Only if you serve plain HTTP (e.g. to redirect to HTTPS) — optional. |
-| 8000 (Control Plane) | Every managed server's outbound Agent connection, and administrators' browsers | The Agent WebSocket (`/ws/agent`) and the dashboard's API calls both land here. Put this behind your own TLS termination in any real deployment (`wss://`, not `ws://`). |
+| 18081 (Control Plane) | Every managed server's outbound Agent connection, and administrators' browsers | The Agent WebSocket (`/ws/agent`) and the dashboard's API calls both land here. Put this behind your own TLS termination in any real deployment (`wss://`, not `ws://`). |
 | 3000 (dashboard) | Administrators' browsers | The dashboard UI. Can be co-located behind the same reverse proxy as 8000, or kept separate — V1 doesn't require either. |
 
 **Never expose**: 8100 (Gateway Manager) or 5432 (Postgres) to
@@ -50,7 +50,7 @@ meant to be reachable *only* from the Control Plane's container.
 ```bash
 # From a managed server, confirm it can reach the Control Plane (should
 # get an HTTP response, even a 404/405 — that means the port is open):
-curl -v http://<control-plane-host>:8000/health
+curl -v http://<control-plane-host>:18081/health
 
 # From outside, confirm the Gateway Manager's management port is NOT reachable:
 curl -v http://<healer-server-host>:8100/health   # should time out / connection refused

@@ -40,7 +40,7 @@ required) — it's single-use and expires (60 minutes by default).
 From an elevated PowerShell prompt, in the directory holding the binary:
 
 ```powershell
-.\healer-agent.exe enroll --control-plane https://<your-control-plane-host>:8000 --token <the-token-you-just-issued>
+.\healer-agent.exe enroll --control-plane https://<your-control-plane-host>:18081 --token <the-token-you-just-issued>
 ```
 
 This saves a config file and a long-lived connection credential under the

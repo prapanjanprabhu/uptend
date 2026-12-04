@@ -9,8 +9,8 @@ COPY . .
 
 # NEXT_PUBLIC_* values are baked into the browser bundle at build time, so they
 # are build arguments here (docker-compose passes them from .env).
-ARG NEXT_PUBLIC_CONTROL_PLANE_URL=http://localhost:8000
-ARG CONTROL_PLANE_INTERNAL_URL=http://control-plane:8000
+ARG NEXT_PUBLIC_CONTROL_PLANE_URL=http://localhost:18081
+ARG CONTROL_PLANE_INTERNAL_URL=http://control-plane:18081
 ENV NEXT_PUBLIC_CONTROL_PLANE_URL=$NEXT_PUBLIC_CONTROL_PLANE_URL \
     CONTROL_PLANE_INTERNAL_URL=$CONTROL_PLANE_INTERNAL_URL \
     NEXT_TELEMETRY_DISABLED=1

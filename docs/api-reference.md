@@ -3,7 +3,7 @@
 Every route the Control Plane exposes, generated from the actual route
 files (`services/control-plane/app/api/routes/`), not written from memory.
 Base path is whatever `CONTROL_PLANE_PUBLIC_URL`/`NEXT_PUBLIC_CONTROL_PLANE_URL`
-resolve to (`http://localhost:8000` in dev). Every route except `/health`
+resolve to (`http://localhost:18081` in dev). Every route except `/health`
 and `/auth/login` requires the session cookies `POST /auth/login` sets;
 every mutating route additionally requires the `X-CSRF-Token` header (see
 `docs/auth.md`). Permission names in parenthesis match
