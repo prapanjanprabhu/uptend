@@ -23,7 +23,7 @@ from app.db.models.enums import AgentCommandType, AgentStatus, ServerOS
 from app.db.models.secret import SecretRecord
 from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import command_service, secret_service
 from app.services.placement_service import target_server_ids
 
@@ -42,7 +42,7 @@ def _issue(field: str, severity: Severity, message: str) -> ValidationIssue:
 
 
 async def validate_application(
-    session: Session, application: Application, config: HealerYamlV1
+    session: Session, application: Application, config: UptendYamlV1
 ) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
     issues += _validate_domain_uniqueness(session, application, config)
@@ -55,7 +55,7 @@ async def validate_application(
 
 
 def _validate_domain_uniqueness(
-    session: Session, application: Application, config: HealerYamlV1
+    session: Session, application: Application, config: UptendYamlV1
 ) -> list[ValidationIssue]:
     if config.domain is None:
         return []
@@ -73,7 +73,7 @@ def _validate_domain_uniqueness(
 
 
 def _validate_secrets(
-    session: Session, application: Application, config: HealerYamlV1
+    session: Session, application: Application, config: UptendYamlV1
 ) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
     for name in config.secrets:
@@ -120,7 +120,7 @@ def loopback_database_host_issues(
 
 
 def _validate_database_hosts(
-    session: Session, application: Application, config: HealerYamlV1
+    session: Session, application: Application, config: UptendYamlV1
 ) -> list[ValidationIssue]:
     targets = target_server_ids(config)
     if len(targets) < 2:
@@ -131,7 +131,7 @@ def _validate_database_hosts(
 
 
 def _validate_port_range_bookkeeping(
-    session: Session, application: Application, config: HealerYamlV1
+    session: Session, application: Application, config: UptendYamlV1
 ) -> list[ValidationIssue]:
     targets = target_server_ids(config)
     if not targets:
@@ -150,13 +150,13 @@ def _validate_port_range_bookkeeping(
                 "ports",
                 "warning",
                 f"port(s) {ports} in this range are already assigned to another application "
-                "on this server (per Healer's own records)",
+                "on this server (per Uptend's own records)",
             )
         ]
     return []
 
 
-async def _validate_certificate_pair(config: HealerYamlV1) -> list[ValidationIssue]:
+async def _validate_certificate_pair(config: UptendYamlV1) -> list[ValidationIssue]:
     if config.domain is None or not config.domain.cert_path or not config.domain.key_path:
         return []
 
@@ -191,7 +191,7 @@ async def _validate_certificate_pair(config: HealerYamlV1) -> list[ValidationIss
 
 
 async def _validate_on_agent(
-    session: Session, application: Application, config: HealerYamlV1
+    session: Session, application: Application, config: UptendYamlV1
 ) -> list[ValidationIssue]:
     targets = target_server_ids(config)
     if not targets:
@@ -204,7 +204,7 @@ async def _validate_on_agent(
 
 
 async def _validate_one_agent(
-    session: Session, application: Application, config: HealerYamlV1, server_id: uuid.UUID
+    session: Session, application: Application, config: UptendYamlV1, server_id: uuid.UUID
 ) -> list[ValidationIssue]:
     server = session.get(Server, server_id)
     expected_os = (
@@ -277,7 +277,7 @@ async def _validate_one_agent(
     return issues
 
 
-def _build_validate_app_payload(config: HealerYamlV1) -> dict:
+def _build_validate_app_payload(config: UptendYamlV1) -> dict:
     payload: dict = {
         "adapter": config.adapter,
         "source": {"type": config.source.type, "location": config.source.location},

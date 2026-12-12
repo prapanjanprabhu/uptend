@@ -37,9 +37,9 @@ def test_totp_accepts_neighbouring_steps_but_not_a_replay():
 
 
 def test_provisioning_uri_names_the_account_and_issuer():
-    uri = totp.provisioning_uri("ABCDEF", "alice", "Healer")
-    assert uri.startswith("otpauth://totp/Healer%3Aalice?secret=ABCDEF")
-    assert "issuer=Healer" in uri
+    uri = totp.provisioning_uri("ABCDEF", "alice", "Uptend")
+    assert uri.startswith("otpauth://totp/Uptend%3Aalice?secret=ABCDEF")
+    assert "issuer=Uptend" in uri
 
 
 # --- helpers ----------------------------------------------------------------------
@@ -138,7 +138,7 @@ def test_a_recovery_code_works_once(client, db_session):
 def test_a_password_step_token_is_not_a_session(client, db_session):
     user, _, _ = _enrol(client, db_session)
     token = _password_step(client, user).json()["mfa_token"]
-    client.cookies.set("healer_access", token)
+    client.cookies.set("uptend_access", token)
     assert client.get("/auth/me").status_code == 401
 
 

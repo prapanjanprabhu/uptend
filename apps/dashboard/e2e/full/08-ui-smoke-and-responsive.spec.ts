@@ -58,7 +58,7 @@ for (const width of [1360, 390]) {
       current = name;
       await page.goto(path, { waitUntil: "networkidle" });
       await page.waitForTimeout(400);
-      await expect(page.locator("main, [role=main], .healer-main").first()).toBeVisible();
+      await expect(page.locator("main, [role=main], .uptend-main").first()).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (overflow > 1) problems.push(`[${name}] page scrolls sideways by ${overflow}px`);
       const bodyText = await page.locator("body").innerText();

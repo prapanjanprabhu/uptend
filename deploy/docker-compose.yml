@@ -1,23 +1,23 @@
-name: healer
+name: uptend
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-healer}
+      POSTGRES_USER: ${POSTGRES_USER:-uptend}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-      POSTGRES_DB: ${POSTGRES_DB:-healer}
+      POSTGRES_DB: ${POSTGRES_DB:-uptend}
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-15432}:5432"
     volumes:
-      - healer_postgres_data:/var/lib/postgresql/data
+      - uptend_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-healer} -d ${POSTGRES_DB:-healer}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-uptend} -d ${POSTGRES_DB:-uptend}"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
-      - healer-net
+      - uptend-net
 
   control-plane:
     build:
@@ -30,7 +30,7 @@ services:
       # in sync by hand WILL drift (this bit us repeatedly: edit
       # POSTGRES_PASSWORD, forget DATABASE_URL, get a password-auth failure
       # after the next container recreation). One source of truth instead.
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-healer}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-uptend}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-uptend}
       AGENT_BINARY_DIR: /agent-bin
     ports:
       - "${CONTROL_PLANE_PORT:-18081}:18081"
@@ -43,7 +43,7 @@ services:
       # Build them first with `make release-agent`.
       - ../agent/bin:/agent-bin:ro
     networks:
-      - healer-net
+      - uptend-net
 
   worker:
     build:
@@ -53,15 +53,15 @@ services:
     environment:
       # Postgres-backed Celery transports (Kombu's SQLAlchemy broker, Celery's
       # DB result backend) — same Postgres instance as control-plane, no Redis.
-      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-sqla+postgresql://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-healer}}
-      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-db+postgresql://${POSTGRES_USER:-healer}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-healer}}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-sqla+postgresql://${POSTGRES_USER:-uptend}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-uptend}}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-db+postgresql://${POSTGRES_USER:-uptend}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-uptend}}
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
       - ../services/worker:/app
     networks:
-      - healer-net
+      - uptend-net
 
   dashboard:
     build:
@@ -78,7 +78,7 @@ services:
     depends_on:
       - control-plane
     networks:
-      - healer-net
+      - uptend-net
 
   # Restricted, internal-only service. Not started by `make up` / default
   # `docker compose up` — see docs/security-boundaries.md. Bring it up
@@ -98,13 +98,13 @@ services:
     volumes:
       # Existing CRT/KEY files only — see docs/security-boundaries.md. This
       # service never generates or uploads certificate material.
-      - ../deploy/certs:/etc/healer/certs:ro
+      - ../deploy/certs:/etc/uptend/certs:ro
     networks:
-      - healer-net
+      - uptend-net
 
 networks:
-  healer-net:
+  uptend-net:
     driver: bridge
 
 volumes:
-  healer_postgres_data:
+  uptend_postgres_data:

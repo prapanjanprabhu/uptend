@@ -27,7 +27,7 @@ export function LogoutButton({ iconOnly }: { iconOnly?: boolean } = {}) {
 
   return (
     <button
-      className="healer-logout-button"
+      className="uptend-logout-button"
       onClick={handleLogout}
       disabled={loggingOut}
       aria-label={iconOnly ? (loggingOut ? "Signing out…" : "Log out") : undefined}

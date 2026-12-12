@@ -7,7 +7,7 @@ check can tell a same-origin fetch (which can read the cookie) apart from a
 cross-site form/script (which can't). See docs/auth.md.
 """
 
-ACCESS_COOKIE_NAME = "healer_access"
-REFRESH_COOKIE_NAME = "healer_refresh"
-CSRF_COOKIE_NAME = "healer_csrf"
+ACCESS_COOKIE_NAME = "uptend_access"
+REFRESH_COOKIE_NAME = "uptend_refresh"
+CSRF_COOKIE_NAME = "uptend_csrf"
 CSRF_HEADER_NAME = "X-CSRF-Token"

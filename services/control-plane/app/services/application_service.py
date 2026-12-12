@@ -1,5 +1,5 @@
 """Creates/updates the Application row and its related Source/Domain/
-HealthCheck rows from a parsed healer.yaml. Never touches Instance,
+HealthCheck rows from a parsed uptend.yaml. Never touches Instance,
 Release, migrations, or anything that would start a process or reconfigure
 Nginx — see docs/app-validation.md.
 """
@@ -13,7 +13,7 @@ from app.db.models.application import Application, Source
 from app.db.models.domain import Domain
 from app.db.models.enums import AdapterType, HealthCheckType, SourceType
 from app.db.models.health import HealthCheck
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 
 
 def _slugify(name: str) -> str:
@@ -31,7 +31,7 @@ def _unique_slug(session: Session, base: str) -> str:
 
 
 def create_application(
-    session: Session, config: HealerYamlV1, organisation_id=None
+    session: Session, config: UptendYamlV1, organisation_id=None
 ) -> Application:
     application = Application(
         organisation_id=organisation_id,
@@ -53,7 +53,7 @@ def create_application(
 
 
 def update_application(
-    session: Session, application: Application, config: HealerYamlV1
+    session: Session, application: Application, config: UptendYamlV1
 ) -> Application:
     # slug is deliberately stable across renames — later phases reference it
     # in things that are expensive or unsafe to rename in place (a Windows
@@ -78,7 +78,7 @@ def update_application(
     return application
 
 
-def _sync_related_rows(session: Session, application: Application, config: HealerYamlV1) -> None:
+def _sync_related_rows(session: Session, application: Application, config: UptendYamlV1) -> None:
     source = session.scalars(select(Source).where(Source.application_id == application.id)).first()
     if source is None:
         source = Source(application_id=application.id)
@@ -116,9 +116,9 @@ def _sync_related_rows(session: Session, application: Application, config: Heale
     session.flush()
 
 
-def config_from_application(application: Application) -> HealerYamlV1:
+def config_from_application(application: Application) -> UptendYamlV1:
     """Reload the stored config back into the typed schema — used to
     re-validate an existing application without the caller resending the
     whole descriptor.
     """
-    return HealerYamlV1.model_validate(application.config)
+    return UptendYamlV1.model_validate(application.config)

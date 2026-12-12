@@ -3,7 +3,7 @@ import uuid
 
 from app.db.models.application import Instance
 from app.db.models.enums import AgentStatus, InstanceStatus
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import application_service, deployment_service, scale_service
 from app.services.gateway_service import GatewaySyncResult
 from app.services.scale_service import ScaleSetupError
@@ -16,7 +16,7 @@ WINDOWS_CONFIG = {
     "version": 1,
     "name": "RIT Academic ERP",
     "adapter": "windows-waitress-service",
-    "source": {"type": "folder", "location": "C:\\HealerTest\\erp"},
+    "source": {"type": "folder", "location": "C:\\UptendTest\\erp"},
     "windows": {
         "python_executable": "C:\\Python\\python.exe",
         "wsgi_module": "erp.wsgi",
@@ -50,9 +50,9 @@ def _deploy_release_success_result() -> dict:
     return {
         "ok": True,
         "steps": [{"name": "snapshot", "status": "succeeded", "message": "copied files"}],
-        "release_dir": "C:\\ProgramData\\Healer\\apps\\rit-academic-erp\\releases\\20260923050000",
+        "release_dir": "C:\\ProgramData\\Uptend\\apps\\rit-academic-erp\\releases\\20260923050000",
         "venv_python": (
-            "C:\\ProgramData\\Healer\\apps\\rit-academic-erp\\releases\\20260923050000"
+            "C:\\ProgramData\\Uptend\\apps\\rit-academic-erp\\releases\\20260923050000"
             "\\.venv\\Scripts\\python.exe"
         ),
     }
@@ -79,7 +79,7 @@ def _stop_instance_success_result() -> dict:
 def test_start_scale_rejects_a_target_outside_the_allowed_range(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_config_for(str(server.id)))
+    config = UptendYamlV1.model_validate(_config_for(str(server.id)))
     application = application_service.create_application(db_session, config)
 
     try:
@@ -92,7 +92,7 @@ def test_start_scale_rejects_a_target_outside_the_allowed_range(db_session):
 def test_start_scale_rejects_a_disconnected_agent(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.DISCONNECTED)
-    config = HealerYamlV1.model_validate(_config_for(str(server.id)))
+    config = UptendYamlV1.model_validate(_config_for(str(server.id)))
     application = application_service.create_application(db_session, config)
 
     try:
@@ -105,7 +105,7 @@ def test_start_scale_rejects_a_disconnected_agent(db_session):
 def test_start_scale_rejects_an_application_with_no_ready_release(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_config_for(str(server.id)))
+    config = UptendYamlV1.model_validate(_config_for(str(server.id)))
     application = application_service.create_application(db_session, config)
 
     try:

@@ -1,4 +1,4 @@
-# Healer V1 — Gateway Routing (Phase 8)
+# Uptend V1 — Gateway Routing (Phase 8)
 
 Connects a public domain to an application's currently-healthy instance(s)
 through the one central Nginx installation the Gateway Manager exclusively
@@ -46,7 +46,7 @@ needed and posts one structured JSON payload to `POST /reload`:
 
 `services/gateway-manager/app/services/nginx_manager.py` is the only code
 that ever writes into the managed directory
-(`/etc/nginx/conf.d/healer/<app_slug>.conf`) or invokes the `nginx` binary,
+(`/etc/nginx/conf.d/uptend/<app_slug>.conf`) or invokes the `nginx` binary,
 and only with fixed argument lists (`nginx -t`, `nginx -s reload` — never a
 shell string):
 
@@ -93,14 +93,14 @@ generated config never replaces a working one.
 
 ## Native Windows install (no Docker)
 
-On Windows, `healer-platform-setup` installs the gateway itself, as two more
+On Windows, `uptend-platform-setup` installs the gateway itself, as two more
 services next to the control plane, worker and dashboard:
 
-- `Healer-nginx` — nginx 1.28.0 (the official Windows build from nginx.org,
-  SHA-256 checked) in `C:\ProgramData\Healer\platform\nginx`. Its
+- `Uptend-nginx` — nginx 1.28.0 (the official Windows build from nginx.org,
+  SHA-256 checked) in `C:\ProgramData\Uptend\platform\nginx`. Its
   `nginx.conf` is written by the installer and includes only
-  `C:\ProgramData\Healer\platform\nginx-managed\*.conf`.
-- `Healer-gateway` — the Gateway Manager, on `127.0.0.1:8100` only. It gets
+  `C:\ProgramData\Uptend\platform\nginx-managed\*.conf`.
+- `Uptend-gateway` — the Gateway Manager, on `127.0.0.1:8100` only. It gets
   its own small environment (shared secret, nginx paths, ports); it never
   sees the database or the platform's keys. The control plane is pointed at it
   through `GATEWAY_MANAGER_INTERNAL_URL` in `platform.env`.
@@ -109,17 +109,17 @@ Details:
 
 - **Optional.** If nginx cannot be downloaded (no internet, a blocking proxy),
   the gateway steps are reported as skipped with the reason and the rest of
-  Healer is installed as normal. Re-running the installer retries them.
+  Uptend is installed as normal. Re-running the installer retries them.
 - **Ports.** 80/443 when nothing else uses them; otherwise 8080/8443 (then
   8081/8444 as a last resort). XAMPP's Apache, IIS and Skype commonly own 80/443. The
   choice is stored in `platform.env` (`GATEWAY_HTTP_PORT`,
   `GATEWAY_HTTPS_PORT`) and kept on later runs. The HTTP-to-HTTPS redirect
   includes the HTTPS port when it is not 443. Both ports are opened in Windows
   Firewall.
-- **Certificate paths** may be Windows paths. `C:\healer-certs\site.crt` is
-  stored as `C:/healer-certs/site.crt` (nginx wants forward slashes). Spaces
+- **Certificate paths** may be Windows paths. `C:\uptend-certs\site.crt` is
+  stored as `C:/uptend-certs/site.crt` (nginx wants forward slashes). Spaces
   are not allowed because the path is written into nginx's config unquoted;
-  use a folder such as `C:\healer-certs`.
+  use a folder such as `C:\uptend-certs`.
 - **Stopping.** The nginx service is stopped with `nginx -s quit`. Killing only
   the first nginx process on Windows leaves a worker running that keeps the
   port.

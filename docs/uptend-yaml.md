@@ -1,12 +1,12 @@
-# healer.yaml (v1)
+# uptend.yaml (v1)
 
 The application descriptor an administrator fills in (via the dashboard
-wizard, or by pasting/uploading a YAML file) to tell Healer what an
+wizard, or by pasting/uploading a YAML file) to tell Uptend what an
 application is, where its code lives, and how to run and health-check it.
-Schema: [`app/schemas/healer_yaml.py`](../services/control-plane/app/schemas/healer_yaml.py).
-Parser: [`app/domain/healer_yaml.py`](../services/control-plane/app/domain/healer_yaml.py).
+Schema: [`app/schemas/uptend_yaml.py`](../services/control-plane/app/schemas/uptend_yaml.py).
+Parser: [`app/domain/uptend_yaml.py`](../services/control-plane/app/domain/uptend_yaml.py).
 
-Saving and validating a healer.yaml (`POST /applications`,
+Saving and validating an uptend.yaml (`POST /applications`,
 `POST /applications/{id}/validate`) never deploys anything, runs
 migrations, starts a process, or touches Nginx — see
 [`docs/app-validation.md`](app-validation.md) for exactly what each field's
@@ -45,8 +45,8 @@ ports:
 
 domain:
   hostname: erp.ritrjpm.edu.in
-  cert_path: /etc/healer/certs/ritrjpm.edu.in.crt
-  key_path: /etc/healer/certs/ritrjpm.edu.in.key
+  cert_path: /etc/uptend/certs/ritrjpm.edu.in.crt
+  key_path: /etc/uptend/certs/ritrjpm.edu.in.key
 
 secrets:
   - DB_PASSWORD
@@ -89,6 +89,6 @@ domain:
 | `source` | Where the code (or image) comes from. `folder`/`git` for Windows; `dockerfile`/`image` for Linux. Image sources require `repository@sha256:<64 hex digits>`. |
 | `windows` / `linux` | Adapter-specific fields — exactly one is present, matching `adapter`. |
 | `health` | HTTP health check path + timing thresholds. |
-| `ports` | The port range Healer may allocate instances into on `server_id` (allocation itself is Phase 9). |
+| `ports` | The port range Uptend may allocate instances into on `server_id` (allocation itself is Phase 9). |
 | `domain` | The public hostname, and optionally existing CRT/KEY file paths (validated through the Gateway Manager — never generated or uploaded). |
 | `secrets` | Names of secret keys this application needs. Validated for existence only — values are never returned by any API. |

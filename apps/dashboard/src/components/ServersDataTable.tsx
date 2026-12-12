@@ -19,7 +19,7 @@ const COLUMNS: DataGridColumn<Server>[] = [
     header: "Connection",
     value: (s) => (s.online ? "Online" : "Offline"),
     render: (s) => (
-      <span className={`healer-badge ${s.online ? "healer-badge-ok" : "healer-badge-off"}`}>
+      <span className={`uptend-badge ${s.online ? "uptend-badge-ok" : "uptend-badge-off"}`}>
         {s.online ? "Online" : "Offline"}
       </span>
     ),

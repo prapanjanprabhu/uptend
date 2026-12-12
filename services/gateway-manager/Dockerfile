@@ -13,8 +13,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN mkdir -p /etc/nginx/conf.d/healer \
-    && cp nginx/healer-managed.conf /etc/nginx/conf.d/healer-managed.conf \
+RUN mkdir -p /etc/nginx/conf.d/uptend \
+    && cp nginx/uptend-managed.conf /etc/nginx/conf.d/uptend-managed.conf \
     && sed -i 's/\r$//' docker-entrypoint.sh \
     && chmod +x docker-entrypoint.sh
 

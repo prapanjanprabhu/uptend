@@ -46,7 +46,7 @@ def _setup(
     session,
     *,
     agent_status=AgentStatus.CONNECTED,
-    release_dir="C:\\ProgramData\\Healer\\apps\\logtest\\releases\\v1",
+    release_dir="C:\\ProgramData\\Uptend\\apps\\logtest\\releases\\v1",
 ):
     server = make_server(session)
     make_agent(session, server=server, status=agent_status)
@@ -62,7 +62,7 @@ def _setup(
         release_id=release.id if release else None,
         port=9034,
         status=InstanceStatus.RUNNING,
-        service_name=f"Healer-{application.slug}-9034",
+        service_name=f"Uptend-{application.slug}-9034",
     )
     session.add(instance)
     session.flush()

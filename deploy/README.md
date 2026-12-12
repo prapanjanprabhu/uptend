@@ -7,7 +7,7 @@ Docker Compose stack for local development.
 Use [`docker-compose.release.yml`](docker-compose.release.yml) for an
 installation. Check out the source tag matching `VERSION`, copy `.env.example`
 to `.env`, set real secrets and a browser-accessible
-`NEXT_PUBLIC_CONTROL_PLANE_URL`, and set `HEALER_VERSION` to the source tag.
+`NEXT_PUBLIC_CONTROL_PLANE_URL`, and set `UPTEND_VERSION` to the source tag.
 Set `GATEWAY_HTTP_PORT=80` and `GATEWAY_HTTPS_PORT=443` when this gateway
 owns the public HTTP/HTTPS ports. Then run from the repository root:
 
@@ -18,7 +18,7 @@ docker compose -f deploy/docker-compose.release.yml --env-file .env run --rm --n
 docker compose -f deploy/docker-compose.release.yml --env-file .env up -d
 ```
 
-The release file builds local images tagged with `HEALER_VERSION`, keeps the
+The release file builds local images tagged with `UPTEND_VERSION`, keeps the
 application code inside those images, and starts the central gateway by
 default. PostgreSQL has no public host ports. The local development
 Compose file below still bind-mounts source and runs hot reload.
@@ -30,7 +30,7 @@ makes Compose find the real `.env` automatically, without needing
 from inside `deploy/` (or without `--env-file ../.env`) will silently fall
 back to this file's hardcoded defaults instead of your real `.env` values —
 most commonly showing up as "password authentication failed for user
-healer" even though the database itself has the right password.
+uptend" even though the database itself has the right password.
 
 ## Local dev stack
 
@@ -48,7 +48,7 @@ Services started by default: `postgres`, `control-plane`, `worker`,
 
 It exposes its own Nginx listeners too (`GATEWAY_HTTP_PORT`/
 `GATEWAY_HTTPS_PORT`, default `8080`/`8443`), plus a read-only bind mount of
-`./certs` to `/etc/healer/certs` inside the container — put existing CRT/KEY
+`./certs` to `/etc/uptend/certs` inside the container — put existing CRT/KEY
 files there and reference them by that container-internal path in an
 application's `domain.cert_path`/`key_path`. See
 [`docs/gateway-routing.md`](../docs/gateway-routing.md) for what it does with

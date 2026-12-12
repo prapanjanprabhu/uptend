@@ -3,12 +3,12 @@ import Link from "next/link";
 import { SiteArticle, type TocItem } from "@/components/SiteArticle";
 
 export const metadata: Metadata = {
-  title: { absolute: "Documentation · Sentrix" },
-  description: "How to install Sentrix, connect servers, deploy applications and keep them healthy.",
+  title: { absolute: "Documentation · Uptend" },
+  description: "How to install Uptend, connect servers, deploy applications and keep them healthy.",
 };
 
 const TOC: TocItem[] = [
-  { id: "overview", label: "How Sentrix works" },
+  { id: "overview", label: "How Uptend works" },
   { id: "install", label: "Install the platform" },
   { id: "servers", label: "Connect a server" },
   { id: "deploy", label: "Deploy an application" },
@@ -23,17 +23,17 @@ export default function DocsPage() {
   return (
     <SiteArticle
       eyebrow="Documentation"
-      title="Run your applications with Sentrix"
+      title="Run your applications with Uptend"
       lead="A short guide from a fresh install to a healthy, load-balanced application. The repository's docs folder has the full detail for every topic below."
       toc={TOC}
     >
       <section id="overview">
-        <h2>How Sentrix works</h2>
+        <h2>How Uptend works</h2>
         <p>
-          Sentrix keeps two paths separate. The <b>management path</b> is you, the dashboard and the
+          Uptend keeps two paths separate. The <b>management path</b> is you, the dashboard and the
           control plane: that is where deployments, health checks and rollbacks are decided. The{" "}
           <b>user-traffic path</b> is your visitors, one central Nginx gateway and your application
-          instances. Sentrix is never in the second path, so applications that are already deployed
+          instances. Uptend is never in the second path, so applications that are already deployed
           keep serving traffic even if the control plane is offline.
         </p>
         <p>
@@ -60,7 +60,7 @@ make bootstrap-admin`}</code>
           the first administrator.
         </p>
         <p>
-          No Docker? The <code>healer-platform-setup</code> installer sets up the control plane, worker,
+          No Docker? The <code>uptend-platform-setup</code> installer sets up the control plane, worker,
           dashboard and PostgreSQL as native Windows services or Linux systemd units, with an optional
           window for creating the first administrator.
         </p>
@@ -107,7 +107,7 @@ make bootstrap-admin`}</code>
         <h2>Deploy an application</h2>
         <p>
           Create an application and choose where its code comes from: a folder on the server, a
-          Dockerfile, or a Docker image reference. Sentrix then validates it (domain, secrets, ports,
+          Dockerfile, or a Docker image reference. Uptend then validates it (domain, secrets, ports,
           certificate pair, and that the folder, interpreter or Docker daemon really exist on the
           target) before anything is started.
         </p>
@@ -146,7 +146,7 @@ make bootstrap-admin`}</code>
       <section id="rollback">
         <h2>Roll back a release</h2>
         <p>
-          Open the application and roll back to any earlier successful release. Sentrix reuses that
+          Open the application and roll back to any earlier successful release. Uptend reuses that
           release&apos;s already-built code and goes through the same health-gated switch, so a bad
           rollback cannot take the application down either. Every deployment keeps a step-by-step
           timeline and a failure reason.

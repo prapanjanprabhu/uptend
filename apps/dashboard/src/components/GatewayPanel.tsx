@@ -35,9 +35,9 @@ export function GatewayPanel({
   }
 
   return (
-    <div className="healer-card" style={{ maxWidth: 640, marginTop: 20 }}>
-      <div className="healer-card-title">Gateway routing</div>
-      <p className="healer-card-description" style={{ marginBottom: 12 }}>
+    <div className="uptend-card" style={{ maxWidth: 640, marginTop: 20 }}>
+      <div className="uptend-card-title">Gateway routing</div>
+      <p className="uptend-card-description" style={{ marginBottom: 12 }}>
         Routes <code>{hostname}</code> through the central Nginx gateway to this application&apos;s
         currently healthy instance. Runs automatically after each successful deploy — use this to
         re-sync without deploying again.
@@ -47,20 +47,20 @@ export function GatewayPanel({
           {syncing ? "Syncing…" : "Sync gateway"}
         </button>
       ) : (
-        <p className="healer-card-description">
+        <p className="uptend-card-description">
           Syncing requires the Operator or Administrator role.
         </p>
       )}
 
       {error && (
-        <div className="healer-error" style={{ marginTop: 12 }}>
+        <div className="uptend-error" style={{ marginTop: 12 }}>
           {error}
         </div>
       )}
 
       {result && (
         <p
-          className={`healer-issue healer-issue-${result.ok ? "success" : "error"}`}
+          className={`uptend-issue uptend-issue-${result.ok ? "success" : "error"}`}
           style={{ marginTop: 12 }}
         >
           {result.message || (result.ok ? "Synced." : "Sync failed.")}

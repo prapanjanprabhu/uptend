@@ -1,7 +1,7 @@
 # Metrics and logs (Phase 12)
 
 No Prometheus, Loki, or Grafana — see `docs/architecture.md` section 5/7.
-Metrics and logs are Healer's own, small, V1-scoped features.
+Metrics and logs are Uptend's own, small, V1-scoped features.
 
 ## Metrics
 
@@ -22,7 +22,7 @@ Metrics and logs are Healer's own, small, V1-scoped features.
   already tracked by earlier phases (`HealthCheckResult.response_time_ms`,
   `Instance.status`, `Agent.status`/`last_seen_at`) and simply surfaced
   by the dashboard next to CPU/RAM/disk.
-- **Request/error counters**: Healer does not instrument the deployed
+- **Request/error counters**: Uptend does not instrument the deployed
   WSGI application itself (out of scope — it would require injecting
   middleware into arbitrary Django apps). What is genuinely *available* is
   the health-check pass/fail history already recorded per instance

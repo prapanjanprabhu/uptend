@@ -43,19 +43,19 @@ throughput: 58 req/s
 instances (effectively ~12-13 concurrent per instance) — well within
 Waitress's default thread pool (4 threads per instance by default; at
 higher sustained concurrency per instance than this, raise
-`waitress-serve`'s `--threads` — not currently an exposed `healer.yaml`
+`waitress-serve`'s `--threads` — not currently an exposed `uptend.yaml`
 setting, worth adding if a real application's expected peak needs more
 than the default).
 
 **Database observation, and why the result is "no measurable change" —
-correctly:** `pg_stat_activity` connection counts against Healer's own
-`healer` database were sampled every ~4 seconds throughout the run and
+correctly:** `pg_stat_activity` connection counts against Uptend's own
+`uptend` database were sampled every ~4 seconds throughout the run and
 stayed flat (3 active connections, the same as idle baseline) the entire
 time. This is not a null result — it's the load test *confirming* this
 project's core architectural claim: real end-user traffic to a deployed
-application never touches Healer's own Control Plane database at all (see
+application never touches Uptend's own Control Plane database at all (see
 the README's "Two paths, kept separate" and `docs/architecture.md`).
-Healer's database only sees activity from its own health-check loop
+Uptend's database only sees activity from its own health-check loop
 polling instances on its own schedule, decoupled from however much real
 traffic those instances are actually serving.
 

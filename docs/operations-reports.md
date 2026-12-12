@@ -1,12 +1,12 @@
 # Operations reports
 
-Everything here is read from data Healer already records: deployments,
+Everything here is read from data Uptend already records: deployments,
 health-check results and server metrics. Nothing is estimated from outside.
 
 ## What the numbers mean
 
 - **Availability** is the share of health checks that passed. It measures what
-  Healer could see from where it checks, not what every user experienced, and an
+  Uptend could see from where it checks, not what every user experienced, and an
   application with no checks recorded shows "—" rather than 100%.
 - **Deployment failure rate** counts finished deployments only; one still in
   progress is not a failure.
@@ -34,7 +34,7 @@ overwritten. Roll-up and pruning run in the existing hourly retention loop.
 will fill from a least-squares fit of its daily average (warning inside 60 days).
 It needs at least three days of history to fit a trend.
 
-**Cost** is optional: enter what each server costs per month and Healer splits it
+**Cost** is optional: enter what each server costs per month and Uptend splits it
 across the applications running on it in proportion to their running instances. A
 server with a cost and no running instances is flagged as idle. Mixed currencies
 are reported separately rather than added together.

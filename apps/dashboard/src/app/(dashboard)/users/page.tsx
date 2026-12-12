@@ -128,7 +128,7 @@ export default function UsersPage() {
     return (
       <div>
         <PageHeader title="Users" />
-        <p className="healer-card-description">Managing users requires the Administrator role.</p>
+        <p className="uptend-card-description">Managing users requires the Administrator role.</p>
       </div>
     );
   }
@@ -145,7 +145,7 @@ export default function UsersPage() {
         actions={
           <button
             type="button"
-            className="healer-primary-button"
+            className="uptend-primary-button"
             onClick={() => setAdding((v) => !v)}
           >
             <PlusIcon width={14} height={14} aria-hidden="true" /> {adding ? "Cancel" : "Add user"}
@@ -155,7 +155,7 @@ export default function UsersPage() {
 
       {notice && (
         <div
-          className="healer-issue healer-issue-success"
+          className="uptend-issue uptend-issue-success"
           role="status"
           style={{ marginBottom: 16 }}
         >
@@ -164,10 +164,10 @@ export default function UsersPage() {
       )}
 
       {adding && (
-        <div className="healer-card" style={{ maxWidth: 520, marginBottom: 20 }}>
-          <div className="healer-card-title">Add user</div>
+        <div className="uptend-card" style={{ maxWidth: 520, marginBottom: 20 }}>
+          <div className="uptend-card-title">Add user</div>
           <form onSubmit={createUser}>
-            <label className="healer-field">
+            <label className="uptend-field">
               Username
               <input
                 required
@@ -177,7 +177,7 @@ export default function UsersPage() {
                 onChange={(e) => setUsername(e.target.value)}
               />
             </label>
-            <label className="healer-field">
+            <label className="uptend-field">
               Email
               <input
                 type="email"
@@ -186,7 +186,7 @@ export default function UsersPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </label>
-            <label className="healer-field">
+            <label className="uptend-field">
               Password
               <input
                 required
@@ -197,7 +197,7 @@ export default function UsersPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
-            <label className="healer-field">
+            <label className="uptend-field">
               Role
               <select value={role} onChange={(e) => setRole(e.target.value)}>
                 {roleOptions.map((r) => (
@@ -207,7 +207,7 @@ export default function UsersPage() {
                 ))}
               </select>
             </label>
-            {error && <div className="healer-error">{error}</div>}
+            {error && <div className="uptend-error">{error}</div>}
             <button type="submit" disabled={submitting} aria-busy={submitting}>
               {submitting ? "Creating…" : "Create user"}
             </button>
@@ -215,13 +215,13 @@ export default function UsersPage() {
         </div>
       )}
 
-      {!adding && error && <div className="healer-error">{error}</div>}
+      {!adding && error && <div className="uptend-error">{error}</div>}
 
       {users === null ? (
         <SkeletonLines />
       ) : (
-        <div className="healer-table-scroll">
-          <table className="healer-table">
+        <div className="uptend-table-scroll">
+          <table className="uptend-table">
             <thead>
               <tr>
                 <th>Username</th>
@@ -263,7 +263,7 @@ export default function UsersPage() {
                     <td>{u.mfa_enabled ? "On" : "Off"}</td>
                     <td>
                       <button
-                        className={u.is_active ? "healer-btn-danger" : undefined}
+                        className={u.is_active ? "uptend-btn-danger" : undefined}
                         onClick={() => toggleActive(u)}
                         disabled={own}
                       >
@@ -271,7 +271,7 @@ export default function UsersPage() {
                       </button>
                       {u.mfa_enabled && (
                         <button
-                          className="healer-btn-danger"
+                          className="uptend-btn-danger"
                           style={{ marginLeft: 8 }}
                           onClick={() => resetMfa(u)}
                           aria-label={`Reset 2-step for ${u.username}`}

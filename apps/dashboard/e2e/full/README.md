@@ -8,7 +8,7 @@ protocol and really listens on instance ports — `e2e/support/e2e_agent.py`).
 
 | piece                | address                | notes                                             |
 | -------------------- | ---------------------- | ------------------------------------------------- |
-| Control Plane        | `http://localhost:8021` | PostgreSQL `healer_e2e` on port 5440              |
+| Control Plane        | `http://localhost:8021` | PostgreSQL `uptend_e2e` on port 5440              |
 | Dashboard            | `http://localhost:3021` | built with `NEXT_PUBLIC_CONTROL_PLANE_URL=:8021`  |
 | Gateway Manager      | `http://127.0.0.1:8121` | secret `e2e-gw-secret`                            |
 | nginx (private)      | `http://127.0.0.1:8181`, `https://127.0.0.1:8444` | domains only routed when they have a cert |

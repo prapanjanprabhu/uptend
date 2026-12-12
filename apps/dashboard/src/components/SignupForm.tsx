@@ -67,7 +67,7 @@ export function SignupForm() {
         </p>
         <form onSubmit={handleSubmit}>
           <div className={styles.formRow}>
-            <label className="healer-field">
+            <label className="uptend-field">
               Username
               <input
                 required
@@ -77,7 +77,7 @@ export function SignupForm() {
                 onChange={set("username")}
               />
             </label>
-            <label className="healer-field">
+            <label className="uptend-field">
               Email
               <input
                 required
@@ -88,7 +88,7 @@ export function SignupForm() {
               />
             </label>
           </div>
-          <label className="healer-field">
+          <label className="uptend-field">
             Password
             <input
               required
@@ -99,7 +99,7 @@ export function SignupForm() {
               onChange={set("password")}
             />
           </label>
-          <label className="healer-field">
+          <label className="uptend-field">
             Organisation name
             <input
               required
@@ -109,7 +109,7 @@ export function SignupForm() {
               onChange={set("organisation")}
             />
           </label>
-          <div className="healer-error" role="alert" hidden={!error}>
+          <div className="uptend-error" role="alert" hidden={!error}>
             {error}
           </div>
           <button

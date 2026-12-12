@@ -37,11 +37,11 @@ export function DeploymentDetailView({ initialDetail }: { initialDetail: Deploym
       <DeploymentTimeline detail={detail} />
       {detail.instances.length > 0 && (
         <div style={{ marginTop: 16 }}>
-          <div className="healer-card-title">Instances touched</div>
-          <ul className="healer-issue-list">
+          <div className="uptend-card-title">Instances touched</div>
+          <ul className="uptend-issue-list">
             {detail.instances.map((instance) => (
-              <li key={instance.id} className="healer-issue healer-issue-info">
-                <span className="healer-issue-field">port {instance.port}</span>
+              <li key={instance.id} className="uptend-issue uptend-issue-info">
+                <span className="uptend-issue-field">port {instance.port}</span>
                 {instance.status} {instance.service_name ? `(${instance.service_name})` : ""}
               </li>
             ))}
@@ -50,13 +50,13 @@ export function DeploymentDetailView({ initialDetail }: { initialDetail: Deploym
       )}
       {detail.logs.length > 0 && (
         <div style={{ marginTop: 16 }}>
-          <div className="healer-card-title">Log</div>
+          <div className="uptend-card-title">Log</div>
           <pre
             style={{
               maxHeight: 260,
               overflowY: "auto",
-              background: "var(--healer-input-bg)",
-              color: "var(--healer-text)",
+              background: "var(--uptend-input-bg)",
+              color: "var(--uptend-text)",
               padding: 12,
               borderRadius: 6,
               fontSize: 12,

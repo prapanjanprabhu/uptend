@@ -1,4 +1,4 @@
-# Healer V1 release
+# Uptend V1 release
 
 ## Version
 
@@ -12,8 +12,8 @@ development).
 ## What's versioned, and what isn't (V1 scope)
 
 - **Agent binaries**: versioned and checksummed. `make release-agent`
-  cross-compiles `healer-agent-windows-amd64.exe` and
-  `healer-agent-linux-amd64` with the real version injected, and writes a
+  cross-compiles `uptend-agent-windows-amd64.exe` and
+  `uptend-agent-linux-amd64` with the real version injected, and writes a
   `.sha256` file next to each. Verify the manifests against the built
   binaries before distribution. Real code signing
   (Windows Authenticode, a GPG-signed release) needs a certificate/private
@@ -22,11 +22,11 @@ development).
   honest V1 scope, not silently skipped.
 - **Control Plane / dashboard / worker / Gateway Manager**: built from
   the matching source tag with `deploy/docker-compose.release.yml`. Compose
-  tags each local image `healer-<service>:<HEALER_VERSION>`, keeps code out of
+  tags each local image `uptend-<service>:<UPTEND_VERSION>`, keeps code out of
   runtime bind mounts, and runs the Control Plane without hot reload and the
   dashboard as a production Next.js build. Images are not published to a
   registry in V1; a clean server builds them from this source checkout.
-- **Postgres**: already pinned (`postgres:16-alpine`) — unrelated to Healer's
+- **Postgres**: already pinned (`postgres:16-alpine`) — unrelated to Uptend's
   own version.
 
 ## Explicit confirmation: none of the excluded technologies are present
@@ -71,7 +71,7 @@ Exercised live, for real, at least once during this project (see each
 phase's own docs for the specific verification session) — re-run this
 list against a clean install before calling a release final:
 
-- [ ] A clean Healer Linux server (Control Plane, dashboard, worker,
+- [ ] A clean Uptend Linux server (Control Plane, dashboard, worker,
       Gateway Manager via `docker compose up -d`) comes up healthy
       (`GET /health`, a real login).
 - [ ] A Windows server enrolls (`docs/windows-agent-install.md`) and shows

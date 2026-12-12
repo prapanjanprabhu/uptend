@@ -12,7 +12,7 @@ export default async function globalSetup() {
   const api = await Api.login();
 
   // A small Django-looking project the stand-in agent can really read.
-  const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), `healer-e2e-proj-${NS}-`));
+  const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), `uptend-e2e-proj-${NS}-`));
   fs.writeFileSync(path.join(projectDir, "manage.py"), "os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'erp.settings')\n");
   fs.mkdirSync(path.join(projectDir, "erp"));
   fs.writeFileSync(path.join(projectDir, "erp", "settings.py"), "# settings\n");

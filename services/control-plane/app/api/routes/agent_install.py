@@ -31,8 +31,8 @@ from app.repositories.server_repository import ServerRepository
 router = APIRouter(prefix="/install", tags=["agent-install"])
 
 _BINARIES = {
-    "windows": "healer-agent-windows-amd64.exe",
-    "linux": "healer-agent-linux-amd64",
+    "windows": "uptend-agent-windows-amd64.exe",
+    "linux": "uptend-agent-linux-amd64",
 }
 _SAFE_BASE_URL = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d{1,5})?$")
 # In a source checkout the agent binaries live in <repo>/agent/bin. Inside the
@@ -118,17 +118,17 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
   throw 'Run this in an elevated PowerShell (Run as administrator).'
 }}
 
-$dir = Join-Path $env:ProgramFiles 'Healer Agent'
-$exe = Join-Path $dir 'healer-agent.exe'
+$dir = Join-Path $env:ProgramFiles 'Uptend Agent'
+$exe = Join-Path $dir 'uptend-agent.exe'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-if (Get-Service HealerAgent -ErrorAction SilentlyContinue) {{
-  Write-Host 'Stopping the existing Healer Agent...'
-  Stop-Service HealerAgent -Force -ErrorAction SilentlyContinue
+if (Get-Service UptendAgent -ErrorAction SilentlyContinue) {{
+  Write-Host 'Stopping the existing Uptend Agent...'
+  Stop-Service UptendAgent -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 2
 }}
 
-Write-Host 'Downloading the Healer Agent...'
+Write-Host 'Downloading the Uptend Agent...'
 $tmp = "$exe.download"
 Invoke-WebRequest -UseBasicParsing -Uri "$cp/install/agent-binary/windows?token=$token" -OutFile $tmp
 if ((Get-FileHash $tmp -Algorithm SHA256).Hash.ToLower() -ne $sha) {{
@@ -143,14 +143,14 @@ if ($LASTEXITCODE -ne 0) {{ throw 'Enrollment failed.' }}
 
 # Always (re)register the service so it points at THIS executable - an older
 # install may have registered it against a different, possibly moved, file.
-if (Get-Service HealerAgent -ErrorAction SilentlyContinue) {{
+if (Get-Service UptendAgent -ErrorAction SilentlyContinue) {{
   & $exe service uninstall | Out-Null
   Start-Sleep -Seconds 1
 }}
 & $exe service install
 if ($LASTEXITCODE -ne 0) {{ throw 'Service install failed.' }}
 & $exe service start
-Write-Host 'Healer Agent installed and running. This server will show as connected in the dashboard.'
+Write-Host 'Uptend Agent installed and running. This server will show as connected in the dashboard.'
 """  # noqa: E501
 
 SHELL_TEMPLATE = r"""#!/bin/sh
@@ -158,7 +158,7 @@ set -eu
 CP='{base}'
 TOKEN='{token}'
 SHA='{sha}'
-BIN=/usr/local/bin/healer-agent
+BIN=/usr/local/bin/uptend-agent
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "Run this as root:  curl -fsSL ... | sudo sh" >&2
@@ -166,11 +166,11 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 command -v systemctl >/dev/null 2>&1 || {{ echo "systemd is required." >&2; exit 1; }}
 
-if systemctl list-unit-files healer-agent.service >/dev/null 2>&1; then
-  systemctl stop healer-agent 2>/dev/null || true
+if systemctl list-unit-files uptend-agent.service >/dev/null 2>&1; then
+  systemctl stop uptend-agent 2>/dev/null || true
 fi
 
-echo "Downloading the Healer Agent..."
+echo "Downloading the Uptend Agent..."
 TMP="$BIN.download"
 if command -v curl >/dev/null 2>&1; then
   curl -fsSL -o "$TMP" "$CP/install/agent-binary/linux?token=$TOKEN"
@@ -189,7 +189,7 @@ mv -f "$TMP" "$BIN"
 echo "Enrolling with the Control Plane..."
 "$BIN" enroll --control-plane "$CP" --token "$TOKEN"
 "$BIN" service install
-echo "Healer Agent installed and running. This server will show as connected in the dashboard."
+echo "Uptend Agent installed and running. This server will show as connected in the dashboard."
 """  # noqa: E501
 
 

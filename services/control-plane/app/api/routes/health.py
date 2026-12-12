@@ -11,5 +11,5 @@ def health() -> dict:
         "status": "ok",
         "service": settings.service_name,
         "version": settings.service_version,
-        "env": settings.healer_env,
+        "env": settings.uptend_env,
     }

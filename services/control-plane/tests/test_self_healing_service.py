@@ -49,7 +49,7 @@ def _valid_config(server_id) -> dict:
         "name": "Heal Test ERP",
         "adapter": "windows-waitress-service",
         "server_id": str(server_id),
-        "source": {"type": "folder", "location": "C:\\HealerTest\\erp", "ref": None},
+        "source": {"type": "folder", "location": "C:\\UptendTest\\erp", "ref": None},
         "windows": {
             "python_executable": "C:\\Python\\python.exe",
             "requirements_file": "requirements.txt",
@@ -89,9 +89,9 @@ def _setup(session, **hc_overrides):
     release = make_release(
         session,
         application=application,
-        release_dir="C:\\ProgramData\\Healer\\apps\\heal-test-erp\\releases\\20260101000000",
+        release_dir="C:\\ProgramData\\Uptend\\apps\\heal-test-erp\\releases\\20260101000000",
         venv_python=(
-            "C:\\ProgramData\\Healer\\apps\\heal-test-erp\\releases\\20260101000000"
+            "C:\\ProgramData\\Uptend\\apps\\heal-test-erp\\releases\\20260101000000"
             "\\.venv\\Scripts\\python.exe"
         ),
     )
@@ -101,7 +101,7 @@ def _setup(session, **hc_overrides):
         release_id=release.id,
         port=9034,
         status=InstanceStatus.RUNNING,
-        service_name=f"Healer-{application.slug}-9034",
+        service_name=f"Uptend-{application.slug}-9034",
     )
     session.add(instance)
     session.flush()

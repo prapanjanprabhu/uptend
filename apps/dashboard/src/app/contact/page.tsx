@@ -6,8 +6,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import styles from "@/components/site.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Contact · Sentrix" },
-  description: "Who to talk to about an account, a sign-in problem or Sentrix itself.",
+  title: { absolute: "Contact · Uptend" },
+  description: "Who to talk to about an account, a sign-in problem or Uptend itself.",
 };
 
 export default function ContactPage() {
@@ -39,7 +39,7 @@ export default function ContactPage() {
         </article>
 
         <article className={styles.contactCard}>
-          <h2>Questions about Sentrix</h2>
+          <h2>Questions about Uptend</h2>
           {contactEmail ? (
             <>
               <p>Write to us and we will get back to you.</p>
@@ -52,7 +52,7 @@ export default function ContactPage() {
               <p>
                 Start with the <Link href="/docs">documentation</Link> and the{" "}
                 <Link href="/welcome#faq">FAQ</Link>. For anything else, contact the administrator of
-                your Sentrix installation.
+                your Uptend installation.
               </p>
             </>
           )}

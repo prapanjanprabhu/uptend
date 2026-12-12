@@ -1,4 +1,4 @@
-# Healer V1 — Security Boundaries
+# Uptend V1 — Security Boundaries
 
 This document exists so that later phases don't accidentally erode the isolation
 built into Phase 1.
@@ -31,7 +31,7 @@ secure WebSocket connection (`wss://`) to the Control Plane. The Control Plane
 never initiates an inbound connection to a managed server. This means:
 
 - Managed servers do not need any inbound firewall rule opened toward them for
-  Healer to operate.
+  Uptend to operate.
 - An agent's blast radius if compromised is limited to the server it runs on plus
   whatever the Windows/Linux V1 adapter is authorized to do on that host (start,
   stop, restart application processes/containers) — it is not a general remote
@@ -54,9 +54,9 @@ public internet.
 
 ## 5. Certificates
 
-Healer V1 only reads existing CRT/KEY file paths supplied by the administrator,
+Uptend V1 only reads existing CRT/KEY file paths supplied by the administrator,
 set per-domain (`domain.cert_path`/`domain.key_path` in an application's
-healer.yaml — see `app/db/models/domain.py`), not via a global env var. It
+uptend.yaml — see `app/db/models/domain.py`), not via a global env var. It
 never generates keys, never talks to an ACME provider, and never uploads
 private key material through the dashboard.
 
@@ -76,7 +76,7 @@ the Linux adapter before Phase 13 built it, beyond "the Agent drives the
 local Docker daemon" — so this is that decision, made explicit:
 
 - The Agent talks to the Docker daemon directly over its Unix socket
-  (`/var/run/docker.sock`, or `HEALER_DOCKER_SOCKET` for tests), issuing
+  (`/var/run/docker.sock`, or `UPTEND_DOCKER_SOCKET` for tests), issuing
   fixed, structured Engine API calls (`agent/internal/dockerengine`) — never
   shelling out to the `docker` CLI, never a command string built from
   Control Plane input. Whoever can reach that socket already has root-
@@ -84,13 +84,13 @@ local Docker daemon" — so this is that decision, made explicit:
   servers it's enrolled on, the same trust level the Windows adapter's
   LocalSystem-installed service already carries.
 - Every managed container joins one shared bridge network per host
-  (`healer-apps`, created on demand). V1 does not isolate applications from
+  (`uptend-apps`, created on demand). V1 does not isolate applications from
   each other at the network layer beyond Docker's own per-container
   namespace — no stated requirement for that existed, and adding it (a
   network per application, or per-application firewall rules) is a
   deliberate later change, not something to add incidentally.
 - Resource limits (`linux.cpu_limit`, `linux.memory_limit_mb` in
-  `healer.yaml`) are optional and administrator-set; omitted means
+  `uptend.yaml`) are optional and administrator-set; omitted means
   unlimited, matching how the Windows adapter also doesn't cap a Waitress
   process's resource usage today.
 - Images: either built from a Dockerfile the administrator points at (no

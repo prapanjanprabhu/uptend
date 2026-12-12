@@ -9,7 +9,7 @@ WINDOWS_CONFIG = {
     "version": 1,
     "name": "RIT Academic ERP",
     "adapter": "windows-waitress-service",
-    "source": {"type": "folder", "location": "C:\\HealerTest\\erp"},
+    "source": {"type": "folder", "location": "C:\\UptendTest\\erp"},
     "windows": {
         "python_executable": "C:\\Python\\python.exe",
         "wsgi_module": "erp.wsgi",

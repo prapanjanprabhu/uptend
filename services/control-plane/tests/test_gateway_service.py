@@ -17,7 +17,7 @@ def _running_instance(session, application, server, port=9034) -> Instance:
         server_id=server.id,
         port=port,
         status=InstanceStatus.RUNNING,
-        service_name=f"Healer-{application.slug}-{port}",
+        service_name=f"Uptend-{application.slug}-{port}",
     )
     session.add(instance)
     session.flush()
@@ -29,12 +29,12 @@ def _domain(
     application,
     *,
     hostname=None,
-    cert_path="/etc/healer/certs/a.crt",
-    key_path="/etc/healer/certs/a.key",
+    cert_path="/etc/uptend/certs/a.crt",
+    key_path="/etc/uptend/certs/a.key",
 ) -> Domain:
     domain = Domain(
         application_id=application.id,
-        hostname=hostname or f"{uuid.uuid4().hex[:8]}.healer.test",
+        hostname=hostname or f"{uuid.uuid4().hex[:8]}.uptend.test",
         cert_path=cert_path,
         key_path=key_path,
     )
@@ -46,12 +46,12 @@ def _domain(
 def test_build_reload_payload_includes_only_running_instances_and_complete_domains(db_session):
     server = make_server(db_session)
     application = make_application(db_session)
-    _domain(db_session, application, hostname="erp.healer.test")
+    _domain(db_session, application, hostname="erp.uptend.test")
     # A domain missing a key must never be sent to the Gateway Manager.
     Domain(
         application_id=application.id,
-        hostname="incomplete.healer.test",
-        cert_path="/etc/healer/certs/b.crt",
+        hostname="incomplete.uptend.test",
+        cert_path="/etc/uptend/certs/b.crt",
         key_path=None,
     )
     _running_instance(db_session, application, server, port=9034)
@@ -71,9 +71,9 @@ def test_build_reload_payload_includes_only_running_instances_and_complete_domai
     assert payload["app_slug"] == application.slug
     assert payload["domains"] == [
         {
-            "hostname": "erp.healer.test",
-            "cert_path": "/etc/healer/certs/a.crt",
-            "key_path": "/etc/healer/certs/a.key",
+            "hostname": "erp.uptend.test",
+            "cert_path": "/etc/uptend/certs/a.crt",
+            "key_path": "/etc/uptend/certs/a.key",
         }
     ]
     assert payload["upstreams"] == [{"host": server.hostname, "port": 9034}]

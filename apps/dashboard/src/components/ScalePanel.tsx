@@ -70,19 +70,19 @@ export function ScalePanel({
   const outOfRange = target < minReplicas || target > maxReplicas;
 
   return (
-    <div className="healer-card" style={{ maxWidth: 640, marginTop: 20 }}>
-      <div className="healer-card-title">Scale</div>
-      <p className="healer-card-description" style={{ marginBottom: 12 }}>
+    <div className="uptend-card" style={{ maxWidth: 640, marginTop: 20 }}>
+      <div className="uptend-card-title">Scale</div>
+      <p className="uptend-card-description" style={{ marginBottom: 12 }}>
         Reserves ports, starts and health-checks new instances before adding them to the gateway, or
         safely drains and stops excess ones. Allowed range: {minReplicas}–{maxReplicas} replicas.
       </p>
       {!canScale ? (
-        <p className="healer-card-description">
+        <p className="uptend-card-description">
           Scaling requires the Operator or Administrator role.
         </p>
       ) : (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <div className="healer-stepper" role="group" aria-label="Desired replica count">
+          <div className="uptend-stepper" role="group" aria-label="Desired replica count">
             <button
               type="button"
               aria-label="Decrease desired replica count"
@@ -122,7 +122,7 @@ export function ScalePanel({
             </button>
           ) : (
             <>
-              <span className="healer-card-description">Apply {target} replica(s)?</span>
+              <span className="uptend-card-description">Apply {target} replica(s)?</span>
               <button onClick={scale} disabled={scaling}>
                 {scaling ? "Starting…" : "Confirm"}
               </button>
@@ -136,21 +136,21 @@ export function ScalePanel({
 
 
       {error && (
-        <div className="healer-error" style={{ marginTop: 12 }}>
+        <div className="uptend-error" style={{ marginTop: 12 }}>
           {error}
         </div>
       )}
 
       {detail && (
         <div style={{ marginTop: 16 }} aria-live="polite">
-          <p className="healer-card-description">
+          <p className="uptend-card-description">
             Scale operation <code>{deploymentId}</code> — status: <strong>{detail.status}</strong>
           </p>
-          <ul className="healer-issue-list">
+          <ul className="uptend-issue-list">
             {detail.steps.map((step, index) => (
               <li
                 key={index}
-                className={`healer-issue healer-issue-${
+                className={`uptend-issue uptend-issue-${
                   step.status === "failed"
                     ? "error"
                     : step.status === "skipped"
@@ -160,7 +160,7 @@ export function ScalePanel({
                         : "info"
                 }`}
               >
-                <span className="healer-issue-field">{step.name}</span>
+                <span className="uptend-issue-field">{step.name}</span>
                 {step.status}
               </li>
             ))}

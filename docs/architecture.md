@@ -1,8 +1,8 @@
-# Healer V1 — Architecture
+# Uptend V1 — Architecture
 
 ## 1. Two paths through the system
 
-Healer deliberately separates two paths. Confusing them is the most common way a
+Uptend deliberately separates two paths. Confusing them is the most common way a
 deployment platform turns into a single point of failure for production traffic.
 
 ### Management path (control plane)
@@ -50,9 +50,9 @@ Application instance(s) on a managed server
  (Waitress processes on Windows, Docker containers on Linux)
 ```
 
-Healer's own services (dashboard, control plane, worker, agent) are **not** in this
+Uptend's own services (dashboard, control plane, worker, agent) are **not** in this
 path. If the control plane is down, already-deployed applications keep serving
-traffic through Nginx exactly as before — Healer manages deployments, it does not
+traffic through Nginx exactly as before — Uptend manages deployments, it does not
 proxy live requests itself.
 
 ## 2. Components
@@ -92,7 +92,7 @@ WebSocket connection.
 
 ## 6. Certificates (V1 scope)
 
-Healer V1 only *references* existing certificate and key files already present on
+Uptend V1 only *references* existing certificate and key files already present on
 disk (paths configured by the administrator). It does not issue, renew, or run
 ACME/Let's-Encrypt flows. The Gateway Manager reads these paths when rendering
 Nginx server blocks.
@@ -100,5 +100,5 @@ Nginx server blocks.
 ## 7. Explicitly out of scope for V1
 
 Prometheus, Loki, Grafana, ACME/Let's Encrypt automation, Kubernetes, and any form
-of remote interactive shell are not part of Healer V1 and must not be introduced
+of remote interactive shell are not part of Uptend V1 and must not be introduced
 by later phases without a deliberate spec change.

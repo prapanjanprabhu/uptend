@@ -33,12 +33,12 @@ export default async function DeploymentDetailPage({ params }: { params: { id: s
           </>
         }
         actions={
-          <Link href="/deployments" className="healer-btn-secondary">
+          <Link href="/deployments" className="uptend-btn-secondary">
             <ArrowLeftIcon width={14} height={14} /> All deployments
           </Link>
         }
       />
-      <div className="healer-card" style={{ maxWidth: 720, marginTop: 20 }}>
+      <div className="uptend-card" style={{ maxWidth: 720, marginTop: 20 }}>
         <DeploymentDetailView initialDetail={detail} />
       </div>
     </div>

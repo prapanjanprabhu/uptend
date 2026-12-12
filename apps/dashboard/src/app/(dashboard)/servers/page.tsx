@@ -26,7 +26,7 @@ export default async function ServersPage() {
   const online = servers?.filter((s) => s.online).length ?? 0;
   const addButton = (
     <Can permission="manage_servers">
-      <Link className="healer-primary-button" href="/servers/new">
+      <Link className="uptend-primary-button" href="/servers/new">
         <PlusIcon width={14} height={14} aria-hidden="true" /> Add Server
       </Link>
     </Can>
@@ -36,18 +36,18 @@ export default async function ServersPage() {
     <div>
       <PageHeader
         title="Servers"
-        description="Register Windows and Linux servers for Sentrix to manage."
+        description="Register Windows and Linux servers for Uptend to manage."
         actions={addButton}
       />
 
       {servers === null ? (
-        <div className="healer-error">
+        <div className="uptend-error">
           Could not reach the Control Plane — servers are unavailable right now.
         </div>
       ) : servers.length === 0 ? (
         <EmptyState
           title="No servers registered yet."
-          text="Add a server, then install the Sentrix agent on it using the one-time enrollment token."
+          text="Add a server, then install the Uptend agent on it using the one-time enrollment token."
           action={addButton}
         />
       ) : (

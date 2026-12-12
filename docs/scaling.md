@@ -1,4 +1,4 @@
-# Healer V1 — Replica Scaling (Phase 9)
+# Uptend V1 — Replica Scaling (Phase 9)
 
 An application can target one or several registered servers. The dashboard
 application form selects the servers; its first selected server remains the
@@ -26,7 +26,7 @@ drain-before-stop scale-down.
 
 ## Replica bounds vs. the live scaling target
 
-- `replicas.min` / `replicas.max` in `healer.yaml` (mirrored onto
+- `replicas.min` / `replicas.max` in `uptend.yaml` (mirrored onto
   `Application.min_replicas`/`max_replicas`, same pattern as
   `port_range_start`/`end`) are the *allowed range* — set when the
   application is created/edited, validated against the port range

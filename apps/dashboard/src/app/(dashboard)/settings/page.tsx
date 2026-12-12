@@ -35,15 +35,15 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <h1 className="healer-page-title">Settings</h1>
-      <p className="healer-page-description">
+      <h1 className="uptend-page-title">Settings</h1>
+      <p className="uptend-page-description">
         Your account and this deployment&apos;s operational defaults.
       </p>
 
-      <div className="healer-settings-grid">
-        <div className="healer-card">
-          <div className="healer-card-title">Account</div>
-          <dl className="healer-definition-list">
+      <div className="uptend-settings-grid">
+        <div className="uptend-card">
+          <div className="uptend-card-title">Account</div>
+          <dl className="uptend-definition-list">
             <dt>Username</dt>
             <dd>{user.username}</dd>
             <dt>Roles</dt>
@@ -51,17 +51,17 @@ export default function SettingsPage() {
           </dl>
         </div>
 
-        <Link href="/settings/security" className={`healer-card ${styles.linkCard}`}>
-          <div className="healer-card-title">Security (two-step sign-in)</div>
-          <p className="healer-card-description">
+        <Link href="/settings/security" className={`uptend-card ${styles.linkCard}`}>
+          <div className="uptend-card-title">Security (two-step sign-in)</div>
+          <p className="uptend-card-description">
             Add an authenticator-app code to your password and manage recovery codes.
           </p>
         </Link>
 
-        <div className="healer-card">
-          <div className="healer-card-title">Change password</div>
+        <div className="uptend-card">
+          <div className="uptend-card-title">Change password</div>
           <form onSubmit={handleSubmit}>
-            <label className="healer-field">
+            <label className="uptend-field">
               Current password
               <input
                 required
@@ -71,7 +71,7 @@ export default function SettingsPage() {
                 onChange={(e) => setCurrentPassword(e.target.value)}
               />
             </label>
-            <label className="healer-field">
+            <label className="uptend-field">
               New password
               <input
                 required
@@ -82,23 +82,23 @@ export default function SettingsPage() {
                 onChange={(e) => setNewPassword(e.target.value)}
               />
             </label>
-            {error && <div className="healer-error">{error}</div>}
+            {error && <div className="uptend-error">{error}</div>}
             <button type="submit" disabled={submitting}>
               {submitting ? "Changing…" : "Change password"}
             </button>
           </form>
-          <p className="healer-card-description" style={{ marginTop: 8 }}>
+          <p className="uptend-card-description" style={{ marginTop: 8 }}>
             Changing your password signs you out everywhere else and requires logging in again here.
           </p>
         </div>
 
-        <div className="healer-card">
-          <div className="healer-card-title">Operational defaults</div>
-          <p className="healer-card-description">
+        <div className="uptend-card">
+          <div className="uptend-card-title">Operational defaults</div>
+          <p className="uptend-card-description">
             These are set for the whole deployment via environment configuration, not per-user — see
             docs/metrics-and-logs.md and docs/self-healing.md.
           </p>
-          <dl className="healer-definition-list">
+          <dl className="uptend-definition-list">
             <dt>Metrics retention</dt>
             <dd>7 days (default)</dd>
             <dt>Health check loop</dt>

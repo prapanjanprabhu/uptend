@@ -22,7 +22,7 @@ from app.db.models.enums import (
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.deployment_repository import DeploymentRepository
 from app.repositories.instance_repository import InstanceRepository
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import (
     application_service,
     command_service,
@@ -72,11 +72,11 @@ class DeploymentSetupError(Exception):
 
 
 def _service_name(slug: str, port: int) -> str:
-    return f"Healer-{slug}-{port}"
+    return f"Uptend-{slug}-{port}"
 
 
 def start_deployment(
-    session: Session, application: Application, config: HealerYamlV1, *, actor_id: uuid.UUID | None
+    session: Session, application: Application, config: UptendYamlV1, *, actor_id: uuid.UUID | None
 ) -> Deployment:
     """Allocates a port, creates the Release/Instance/Deployment rows, and
     moves the deployment to IN_PROGRESS. The real work (agent commands)
@@ -266,7 +266,7 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
 
 
 def _build_deploy_release_payload(
-    session: Session, application: Application, release: Release, config: HealerYamlV1
+    session: Session, application: Application, release: Release, config: UptendYamlV1
 ) -> dict:
     payload: dict[str, Any] = {
         "adapter": config.adapter,
@@ -324,7 +324,7 @@ def _shared_log_dir(release_dir: str) -> str:
 
 
 def _build_start_instance_payload(
-    session: Session, release: Release, instance: Instance, config: HealerYamlV1
+    session: Session, release: Release, instance: Instance, config: UptendYamlV1
 ) -> dict:
     payload: dict[str, Any] = {
         "adapter": config.adapter,
@@ -374,7 +374,7 @@ def _build_start_instance_payload(
     return payload
 
 
-def _build_stop_instance_payload(instance: Instance, config: HealerYamlV1) -> dict:
+def _build_stop_instance_payload(instance: Instance, config: UptendYamlV1) -> dict:
     return {"adapter": config.adapter, "service_name": instance.service_name}
 
 
@@ -383,7 +383,7 @@ async def ensure_release_artifact(
     deployment: Deployment,
     application: Application,
     release: Release,
-    config: HealerYamlV1,
+    config: UptendYamlV1,
     agent,
     server_id: uuid.UUID,
 ) -> bool:

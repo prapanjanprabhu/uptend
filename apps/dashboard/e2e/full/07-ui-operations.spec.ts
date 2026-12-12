@@ -128,7 +128,7 @@ test.describe("reports", () => {
       page.waitForEvent("download"),
       page.getByRole("button", { name: "Download CSV" }).click(),
     ]);
-    expect(dl.suggestedFilename()).toBe("healer-report.csv");
+    expect(dl.suggestedFilename()).toBe("uptend-report.csv");
     const csv = fs.readFileSync((await dl.path())!, "utf8");
     const lines = csv.split(/\r\n/).filter(Boolean);
     expect(lines[0]).toBe(
@@ -283,7 +283,7 @@ test.describe("reports", () => {
         page.waitForEvent("download"),
         page.getByRole("button", { name: "Download CSV" }).click(),
       ]);
-      expect(dl.suggestedFilename()).toBe("healer-costs.csv");
+      expect(dl.suggestedFilename()).toBe("uptend-costs.csv");
       const csv = fs.readFileSync((await dl.path())!, "utf8");
       expect(csv.split(/\r\n/)[0]).toBe("type,name,monthly_cost,currency,running_instances,flag");
       expect(csv).toMatch(
@@ -347,7 +347,7 @@ test.describe("reports", () => {
       (n: any) => !n.read_at,
     ).length;
     const card = page
-      .locator(".healer-card")
+      .locator(".uptend-card")
       .filter({ has: page.getByText("Unread notifications", { exact: true }) });
     await expect(card).toBeVisible();
     expect(Math.abs((await numberIn(card.locator("div").nth(1))) - unread)).toBeLessThanOrEqual(5);

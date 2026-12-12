@@ -13,8 +13,8 @@ def _domain(hostname: str = "erp.ritrjpm.edu.in") -> list[dict]:
     return [
         {
             "hostname": hostname,
-            "cert_path": "/etc/healer/certs/a.crt",
-            "key_path": "/etc/healer/certs/a.key",
+            "cert_path": "/etc/uptend/certs/a.crt",
+            "key_path": "/etc/uptend/certs/a.key",
         }
     ]
 
@@ -25,7 +25,7 @@ def _upstream(host: str = "10.0.0.5", port: int = 9034) -> list[dict]:
 
 @pytest.fixture()
 def managed_dir(tmp_path, monkeypatch) -> Path:
-    managed = tmp_path / "healer"
+    managed = tmp_path / "uptend"
     managed.mkdir()
     monkeypatch.setattr(settings, "nginx_managed_dir", str(managed))
     return managed
@@ -43,14 +43,14 @@ def test_render_returns_none_without_a_domain_or_without_a_healthy_upstream():
 def test_render_produces_a_least_conn_upstream_and_matching_ssl_server_blocks():
     content = nginx_manager.render("acme-app", _domain(), _upstream())
 
-    assert "upstream healer_acme_app {" in content
+    assert "upstream uptend_acme_app {" in content
     assert "least_conn;" in content
     assert "server 10.0.0.5:9034;" in content
     assert "keepalive 32;" in content
     assert "server_name erp.ritrjpm.edu.in;" in content
-    assert "ssl_certificate     /etc/healer/certs/a.crt;" in content
-    assert "ssl_certificate_key /etc/healer/certs/a.key;" in content
-    assert "proxy_pass http://healer_acme_app;" in content
+    assert "ssl_certificate     /etc/uptend/certs/a.crt;" in content
+    assert "ssl_certificate_key /etc/uptend/certs/a.key;" in content
+    assert "proxy_pass http://uptend_acme_app;" in content
     assert "return 301 https://$host$request_uri;" in content
 
 
@@ -184,7 +184,7 @@ def test_apply_against_a_real_nginx_rejects_a_missing_certificate_and_restores()
             slug,
             [
                 {
-                    "hostname": f"{slug}.healer.test",
+                    "hostname": f"{slug}.uptend.test",
                     "cert_path": "/nonexistent/a.crt",
                     "key_path": "/nonexistent/a.key",
                 }

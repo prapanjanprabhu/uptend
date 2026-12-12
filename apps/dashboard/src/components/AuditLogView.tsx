@@ -106,7 +106,7 @@ export function AuditLogView() {
               render: (e: AuditLogEntry) => (
                 <button
                   type="button"
-                  className="healer-btn-danger healer-icon-button"
+                  className="uptend-btn-danger uptend-icon-button"
                   aria-label={`Delete entry ${e.action}`}
                   title="Delete this entry"
                   onClick={() => setDialog({ kind: "ids", ids: [e.id] })}
@@ -130,14 +130,14 @@ export function AuditLogView() {
 
   if (forbidden) {
     return (
-      <p className="healer-card-description" style={{ marginTop: 20 }}>
+      <p className="uptend-card-description" style={{ marginTop: 20 }}>
         Viewing the audit log requires the Administrator role.
       </p>
     );
   }
   if (loadError) {
     return (
-      <div className="healer-error" style={{ marginTop: 20 }}>
+      <div className="uptend-error" style={{ marginTop: 20 }}>
         Could not reach the Control Plane — the audit log is unavailable right now.
       </div>
     );
@@ -150,7 +150,7 @@ export function AuditLogView() {
     <div style={{ marginTop: 20 }}>
       {notice && (
         <div
-          className="healer-issue healer-issue-success"
+          className="uptend-issue uptend-issue-success"
           role="status"
           style={{ marginBottom: 12 }}
         >
@@ -159,13 +159,13 @@ export function AuditLogView() {
       )}
       <div aria-live="polite">
         {verifyError && (
-          <div className="healer-error" style={{ marginBottom: 12 }}>
+          <div className="uptend-error" style={{ marginBottom: 12 }}>
             {verifyError}
           </div>
         )}
         {verifyResult?.ok && (
           <div
-            className="healer-issue healer-issue-success"
+            className="uptend-issue uptend-issue-success"
             style={{ marginBottom: 12, overflowWrap: "anywhere" }}
           >
             <div>
@@ -186,7 +186,7 @@ export function AuditLogView() {
           </div>
         )}
         {verifyResult && !verifyResult.ok && (
-          <div className="healer-error" style={{ marginBottom: 12, overflowWrap: "anywhere" }}>
+          <div className="uptend-error" style={{ marginBottom: 12, overflowWrap: "anywhere" }}>
             Integrity problem after {verifyResult.checked} verified{" "}
             {verifyResult.checked === 1 ? "entry" : "entries"}
             {verifyResult.problem && (
@@ -205,7 +205,7 @@ export function AuditLogView() {
         label="Audit log"
         searchPlaceholder="Search the audit log…"
         initialPageSize={25}
-        exportName="healer-audit-log"
+        exportName="uptend-audit-log"
         emptyText="No audit entries yet."
         selection={canManage ? { selected, onChange: setSelected } : undefined}
         toolbarExtra={
@@ -213,7 +213,7 @@ export function AuditLogView() {
             <>
               <button
                 type="button"
-                className="healer-ghost-button"
+                className="uptend-ghost-button"
                 onClick={verifyIntegrity}
                 disabled={verifying}
               >
@@ -221,7 +221,7 @@ export function AuditLogView() {
               </button>
               <button
                 type="button"
-                className="healer-btn-danger"
+                className="uptend-btn-danger"
                 disabled={selected.size === 0}
                 onClick={() => setDialog({ kind: "ids", ids: [...selected] })}
               >
@@ -229,14 +229,14 @@ export function AuditLogView() {
               </button>
               <button
                 type="button"
-                className="healer-ghost-button"
+                className="uptend-ghost-button"
                 onClick={() => setDialog({ kind: "range" })}
               >
                 Delete by date…
               </button>
               <button
                 type="button"
-                className="healer-btn-danger"
+                className="uptend-btn-danger"
                 onClick={() => setDialog({ kind: "all" })}
               >
                 Delete all
@@ -245,7 +245,7 @@ export function AuditLogView() {
           ) : undefined
         }
       />
-      <p className="healer-card-description" style={{ marginTop: 10, fontSize: 12 }}>
+      <p className="uptend-card-description" style={{ marginTop: 10, fontSize: 12 }}>
         Showing the latest {entries.length} entries. Deleting is permanent, and each deletion is
         itself recorded as an <code>audit.deleted</code> entry.
       </p>
@@ -342,9 +342,9 @@ function DeleteDialog({
         : "Delete the entire audit log?";
 
   return (
-    <div className="healer-modal-overlay" role="presentation" onClick={onCancel}>
+    <div className="uptend-modal-overlay" role="presentation" onClick={onCancel}>
       <div
-        className="healer-modal"
+        className="uptend-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="audit-delete-title"
@@ -354,18 +354,18 @@ function DeleteDialog({
 
         {dialog.kind === "range" && (
           <>
-            <p className="healer-card-description">
+            <p className="uptend-card-description">
               Pick a range (either end can be left empty), or use a shortcut.
             </p>
-            <div className="healer-modal-presets">
+            <div className="uptend-modal-presets">
               {PRESETS.map((p) => (
                 <button key={p.days} type="button" onClick={() => applyPreset(p.days)}>
                   {p.label}
                 </button>
               ))}
             </div>
-            <div className="healer-modal-grid">
-              <label className="healer-field">
+            <div className="uptend-modal-grid">
+              <label className="uptend-field">
                 From
                 <input
                   type="datetime-local"
@@ -373,7 +373,7 @@ function DeleteDialog({
                   onChange={(e) => setFrom(e.target.value)}
                 />
               </label>
-              <label className="healer-field">
+              <label className="uptend-field">
                 To
                 <input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} />
               </label>
@@ -382,13 +382,13 @@ function DeleteDialog({
         )}
 
         {dialog.kind === "all" && (
-          <p className="healer-card-description">
+          <p className="uptend-card-description">
             This removes every entry in the audit log. One new entry will remain, recording who
             cleared it.
           </p>
         )}
 
-        <p className="healer-modal-count" aria-live="polite">
+        <p className="uptend-modal-count" aria-live="polite">
           {count === null
             ? dialog.kind === "range"
               ? "Choose at least one date to see how many entries match."
@@ -397,7 +397,7 @@ function DeleteDialog({
         </p>
 
         {needsTyping && (
-          <label className="healer-field">
+          <label className="uptend-field">
             Type <strong>DELETE</strong> to confirm
             <input
               value={typed}
@@ -408,15 +408,15 @@ function DeleteDialog({
           </label>
         )}
 
-        {error && <div className="healer-error">{error}</div>}
+        {error && <div className="uptend-error">{error}</div>}
 
-        <div className="healer-modal-actions">
-          <button type="button" className="healer-ghost-button" onClick={onCancel} disabled={busy}>
+        <div className="uptend-modal-actions">
+          <button type="button" className="uptend-ghost-button" onClick={onCancel} disabled={busy}>
             Cancel
           </button>
           <button
             type="button"
-            className="healer-btn-danger"
+            className="uptend-btn-danger"
             onClick={submit}
             disabled={!canDelete}
           >

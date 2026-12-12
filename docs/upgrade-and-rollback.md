@@ -1,8 +1,8 @@
-# Upgrading and rolling back Healer itself
+# Upgrading and rolling back Uptend itself
 
 Distinguish this from an *application's* blue-green release/rollback
 (`docs/blue-green-deployment.md`) — this document is about upgrading the
-Healer platform's own components (Control Plane, dashboard, Gateway
+Uptend platform's own components (Control Plane, dashboard, Gateway
 Manager, worker, and the Agent binaries), not an application deployed
 through it.
 
@@ -19,7 +19,7 @@ through it.
    `docs/blue-green-deployment.md` documents for application deploys, so a
    plain `alembic upgrade head` is expected to be safe, but always check.
 3. **Control Plane / dashboard / Gateway Manager / worker**: on an installed
-   server, check out the new source tag, set `HEALER_VERSION` to match it,
+   server, check out the new source tag, set `UPTEND_VERSION` to match it,
    and use `deploy/docker-compose.release.yml`. Build its locally tagged
    images, run migrations, then recreate the services:
    ```
@@ -46,11 +46,11 @@ through it.
    you have a non-critical application to spare — a real deploy/scale
    round trip through the dashboard.
 
-## Rolling back a Healer upgrade
+## Rolling back an Uptend upgrade
 
 There is no single `make rollback` for the platform itself (unlike an
 application's blue-green rollback, which V1 automates). Check out the
-previous source tag, set `HEALER_VERSION` to match, and run the release
+previous source tag, set `UPTEND_VERSION` to match, and run the release
 Compose file against its retained local images. Check migrations first:
 if the newer schema is incompatible, downgrade deliberately. If a migration
 cannot be reversed cleanly, restore the pre-upgrade backup

@@ -3,7 +3,7 @@ import uuid
 
 from app.db.models.application import Instance
 from app.db.models.enums import AgentStatus, InstanceStatus
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import application_service, deployment_service, gateway_service
 from app.services.deployment_service import DeploymentSetupError
 from app.services.gateway_service import GatewaySyncResult
@@ -16,7 +16,7 @@ WINDOWS_CONFIG = {
     "version": 1,
     "name": "RIT Academic ERP",
     "adapter": "windows-waitress-service",
-    "source": {"type": "folder", "location": "C:\\HealerTest\\erp"},
+    "source": {"type": "folder", "location": "C:\\UptendTest\\erp"},
     "windows": {
         "python_executable": "C:\\Python\\python.exe",
         "wsgi_module": "erp.wsgi",
@@ -51,7 +51,7 @@ def _register_server(client, db_session, *, os: str = "windows") -> str:
 def test_start_deployment_rejects_a_disconnected_agent(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.DISCONNECTED)
-    config = HealerYamlV1.model_validate(_config_for(str(server.id)))
+    config = UptendYamlV1.model_validate(_config_for(str(server.id)))
     application = application_service.create_application(db_session, config)
 
     try:
@@ -69,7 +69,7 @@ def test_start_deployment_allocates_the_next_free_port(db_session):
         status=AgentStatus.CONNECTED,
         capabilities={"os": "windows", "adapters": ["windows-waitress-service"]},
     )
-    config = HealerYamlV1.model_validate(
+    config = UptendYamlV1.model_validate(
         _config_for(str(server.id), ports={"start": 9034, "end": 9036})
     )
     application = application_service.create_application(db_session, config)
@@ -77,7 +77,7 @@ def test_start_deployment_allocates_the_next_free_port(db_session):
     # Occupy the first port in the range with another application's instance.
     other_app = application_service.create_application(
         db_session,
-        HealerYamlV1.model_validate(
+        UptendYamlV1.model_validate(
             _config_for(str(server.id), name="Other App", ports={"start": 9034, "end": 9036})
         ),
     )
@@ -87,7 +87,7 @@ def test_start_deployment_allocates_the_next_free_port(db_session):
             server_id=server.id,
             port=9034,
             status=InstanceStatus.RUNNING,
-            service_name="Healer-other-app-9034",
+            service_name="Uptend-other-app-9034",
         )
     )
     db_session.flush()
@@ -98,13 +98,13 @@ def test_start_deployment_allocates_the_next_free_port(db_session):
     )
     assert len(instances) == 1
     assert instances[0].port == 9035, "9034 is taken, so allocation should skip to the next port"
-    assert instances[0].service_name == f"Healer-{application.slug}-9035"
+    assert instances[0].service_name == f"Uptend-{application.slug}-9035"
 
 
 def test_start_deployment_fails_when_the_port_range_is_full(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(
+    config = UptendYamlV1.model_validate(
         _config_for(str(server.id), ports={"start": 9034, "end": 9034})
     )
     application = application_service.create_application(db_session, config)
@@ -141,9 +141,9 @@ def _deploy_release_success_result() -> dict:
             {"name": "migrate", "status": "succeeded", "message": "applied 18 migrations"},
             {"name": "collectstatic", "status": "succeeded", "message": "127 files copied"},
         ],
-        "release_dir": "C:\\ProgramData\\Healer\\apps\\rit-academic-erp\\releases\\20260923050000",
+        "release_dir": "C:\\ProgramData\\Uptend\\apps\\rit-academic-erp\\releases\\20260923050000",
         "venv_python": (
-            "C:\\ProgramData\\Healer\\apps\\rit-academic-erp\\releases\\20260923050000"
+            "C:\\ProgramData\\Uptend\\apps\\rit-academic-erp\\releases\\20260923050000"
             "\\.venv\\Scripts\\python.exe"
         ),
     }

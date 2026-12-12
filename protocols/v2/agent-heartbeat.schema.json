@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://healer.internal/protocols/v2/agent-heartbeat.schema.json",
+  "$id": "https://uptend.internal/protocols/v2/agent-heartbeat.schema.json",
   "title": "agent.heartbeat payload v2",
   "description": "Periodic basic metrics snapshot pushed directly from an Agent to the Control Plane over the open WebSocket. Also what proves the connection is alive — see docs/agent-protocol.md's online/offline rules.",
   "type": "object",

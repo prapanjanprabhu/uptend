@@ -62,15 +62,15 @@ function Card({
   // suite reads them by position. The whole tile is one link, so there is a single
   // click target per number instead of a number plus a separate link.
   return (
-    <Link href={href} title={hint} className="healer-card healer-metric" data-tone={tone}>
-      <div className="healer-card-title">
-        <span className="healer-metric-icon" aria-hidden="true">
+    <Link href={href} title={hint} className="uptend-card uptend-metric" data-tone={tone}>
+      <div className="uptend-card-title">
+        <span className="uptend-metric-icon" aria-hidden="true">
           <Icon width={14} height={14} />
         </span>
         {label}
       </div>
-      <div className="healer-metric-value">{value}</div>
-      <ArrowRightIcon className="healer-metric-go" width={14} height={14} aria-hidden="true" />
+      <div className="uptend-metric-value">{value}</div>
+      <ArrowRightIcon className="uptend-metric-go" width={14} height={14} aria-hidden="true" />
     </Link>
   );
 }
@@ -131,28 +131,28 @@ export default async function OverviewPage() {
 
   return (
     <div>
-      <section className="healer-hero" data-tone={status.tone} aria-label="System status">
+      <section className="uptend-hero" data-tone={status.tone} aria-label="System status">
         <div>
-          <p className="healer-hero-eyebrow">
+          <p className="uptend-hero-eyebrow">
             {greeting()}
             {user ? `, ${user.username}` : ""}
           </p>
-          <h1 className="healer-page-title healer-hero-title">Overview</h1>
-          <p className="healer-hero-status">
-            <span className="healer-hero-dot" aria-hidden="true" />
+          <h1 className="uptend-page-title uptend-hero-title">Overview</h1>
+          <p className="uptend-hero-status">
+            <span className="uptend-hero-dot" aria-hidden="true" />
             <strong>{status.title}</strong>
             <span>— {status.text}</span>
           </p>
         </div>
         {canCreate && (
-          <div className="healer-hero-actions">
-            <Link href="/servers/new" className="healer-hero-action">
+          <div className="uptend-hero-actions">
+            <Link href="/servers/new" className="uptend-hero-action">
               <PlusIcon width={14} height={14} aria-hidden="true" /> Add server
             </Link>
-            <Link href="/applications/new" className="healer-hero-action">
+            <Link href="/applications/new" className="uptend-hero-action">
               <PlusIcon width={14} height={14} aria-hidden="true" /> New application
             </Link>
-            <Link href="/deployments" className="healer-hero-action healer-hero-action-primary">
+            <Link href="/deployments" className="uptend-hero-action uptend-hero-action-primary">
               <RocketIcon width={14} height={14} aria-hidden="true" /> Deploy
             </Link>
           </div>
@@ -160,12 +160,12 @@ export default async function OverviewPage() {
       </section>
 
       {offline && (
-        <div className="healer-error" style={{ marginTop: 12 }}>
+        <div className="uptend-error" style={{ marginTop: 12 }}>
           Could not reach the Control Plane — the numbers below may be incomplete.
         </div>
       )}
 
-      <div className="healer-metric-grid">
+      <div className="uptend-metric-grid">
         <Card
           label="Servers online"
           value={servers ? `${onlineServers} / ${servers.length}` : "—"}
@@ -207,49 +207,49 @@ export default async function OverviewPage() {
         />
       </div>
 
-      <div className="healer-overview-grid">
-        <div className="healer-card">
-          <div className="healer-card-title">Recent deployments</div>
+      <div className="uptend-overview-grid">
+        <div className="uptend-card">
+          <div className="uptend-card-title">Recent deployments</div>
           {!deployments || deployments.length === 0 ? (
-            <p className="healer-card-description">
+            <p className="uptend-card-description">
               No deployments yet. Connect an application, then deploy it from the Deployments page.
             </p>
           ) : (
-            <ul className="healer-issue-list">
+            <ul className="uptend-issue-list">
               {deployments.slice(0, 8).map((d) => (
                 <li
                   key={d.id}
-                  className={`healer-issue healer-feed-item`}
+                  className={`uptend-issue uptend-feed-item`}
                   data-tone={DEPLOYMENT_TONE[d.status] ?? "info"}
                 >
-                  <Link href={`/deployments/${d.id}`} className="healer-feed-link">
-                    <span className="healer-issue-field">{d.application_name}</span>
+                  <Link href={`/deployments/${d.id}`} className="uptend-feed-link">
+                    <span className="uptend-issue-field">{d.application_name}</span>
                     {d.kind} — {d.status}
                   </Link>
-                  <span className="healer-feed-time">{timeAgo(d.updated_at)}</span>
+                  <span className="uptend-feed-time">{timeAgo(d.updated_at)}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className="healer-overview-side">
-          <div className="healer-card">
-            <div className="healer-card-title">Fleet</div>
+        <div className="uptend-overview-side">
+          <div className="uptend-card">
+            <div className="uptend-card-title">Fleet</div>
             {!servers || servers.length === 0 ? (
-              <p className="healer-card-description">No servers registered yet.</p>
+              <p className="uptend-card-description">No servers registered yet.</p>
             ) : (
-              <ul className="healer-fleet">
+              <ul className="uptend-fleet">
                 {servers.slice(0, 6).map((s) => (
                   <li key={s.id}>
-                    <Link href={`/servers/${s.id}`} className="healer-fleet-row">
+                    <Link href={`/servers/${s.id}`} className="uptend-fleet-row">
                       <span
-                        className="healer-fleet-dot"
+                        className="uptend-fleet-dot"
                         data-online={s.online || undefined}
                         aria-hidden="true"
                       />
-                      <span className="healer-fleet-name">{s.name}</span>
-                      <span className="healer-fleet-meta">
+                      <span className="uptend-fleet-name">{s.name}</span>
+                      <span className="uptend-fleet-meta">
                         {s.os} · {s.online ? "online" : "offline"}
                       </span>
                     </Link>
@@ -259,18 +259,18 @@ export default async function OverviewPage() {
             )}
           </div>
 
-          <div className="healer-card">
-            <div className="healer-card-title">
+          <div className="uptend-card">
+            <div className="uptend-card-title">
               <ActivityLogIcon width={14} height={14} aria-hidden="true" /> Latest alerts
             </div>
             {unread.length === 0 ? (
-              <p className="healer-card-description">You&apos;re all caught up.</p>
+              <p className="uptend-card-description">You&apos;re all caught up.</p>
             ) : (
-              <ul className="healer-fleet">
+              <ul className="uptend-fleet">
                 {unread.slice(0, 4).map((n) => (
-                  <li key={n.id} className="healer-alert-row">
+                  <li key={n.id} className="uptend-alert-row">
                     <span>{n.message}</span>
-                    <span className="healer-feed-time">{timeAgo(n.created_at)}</span>
+                    <span className="uptend-feed-time">{timeAgo(n.created_at)}</span>
                   </li>
                 ))}
               </ul>

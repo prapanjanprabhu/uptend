@@ -1,6 +1,6 @@
-# Healer V1 — Application Validation (Phase 6)
+# Uptend V1 — Application Validation (Phase 6)
 
-`POST /applications/{id}/validate` checks a saved [`healer.yaml`](healer-yaml.md)
+`POST /applications/{id}/validate` checks a saved [`uptend.yaml`](uptend-yaml.md)
 config and returns a structured list of issues (`error` / `warning` / `info`
 severity) — it never deploys anything, runs a migration, starts a process,
 or touches Nginx. It also never accepts or runs an arbitrary shell command
@@ -14,11 +14,11 @@ Control Plane state, or one of the ten fixed structured commands
 |---|---|---|
 | Domain hostname uniqueness | Control Plane (`app/domain/app_validation.py`) | Just a DB query against `domains`. |
 | Secret references exist | Control Plane | Just a DB query against `secret_records` — never returns a value, see [`docs/data-model.md`](data-model.md). |
-| Port range vs. Healer's own instance bookkeeping | Control Plane | Cross-checks `instances.port` for the target server — catches conflicts Healer itself already knows about. |
+| Port range vs. Uptend's own instance bookkeeping | Control Plane | Cross-checks `instances.port` for the target server — catches conflicts Uptend itself already knows about. |
 | Certificate/key pair | Gateway Manager, called by the Control Plane | The restricted Gateway Manager is the only thing that reads certificate files — see [`docs/security-boundaries.md`](security-boundaries.md). |
-| Source path / Python executable / requirements file / manage.py / WSGI + settings modules / Healer data-dir writability | **The target server's Agent** | These are facts about that specific machine's filesystem — the Control Plane has no way to know them. |
+| Source path / Python executable / requirements file / manage.py / WSGI + settings modules / Uptend data-dir writability | **The target server's Agent** | These are facts about that specific machine's filesystem — the Control Plane has no way to know them. |
 | Docker availability / Dockerfile / internal port | **The target server's Agent** | Same reasoning, for the Linux adapter. |
-| Real OS-level port-range availability | **The target server's Agent** | A port can be occupied by something Healer doesn't know about — only the machine itself can say for sure. |
+| Real OS-level port-range availability | **The target server's Agent** | A port can be occupied by something Uptend doesn't know about — only the machine itself can say for sure. |
 
 The Agent-run checks all go through one existing structured command,
 `validate_app` (`protocols/v2/command-envelope.schema.json`), described more

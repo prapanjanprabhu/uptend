@@ -1,7 +1,7 @@
 # Troubleshooting guide
 
 Organized by symptom. Every entry here reflects a real issue hit while
-building and live-verifying Healer across its 15 phases, not a
+building and live-verifying Uptend across its 15 phases, not a
 hypothetical.
 
 ## "My dashboard/control-plane code changes aren't showing up"
@@ -20,7 +20,7 @@ with a host-installed Node toolchain against the real source, and
 `docker compose build dashboard && docker compose up -d dashboard` to
 refresh the actual running container before any live/e2e verification.
 
-## Postgres "password authentication failed for user healer"
+## Postgres "password authentication failed for user uptend"
 
 You (or a script) ran `docker compose` from inside `deploy/` directly,
 or without `--env-file`, instead of from the repo root using the root
@@ -42,7 +42,7 @@ from the repo root (exactly what `make up`/`make migrate`/etc. already do
 Windows-only, Git Bash specific: `/tmp/foo`, `/var/run/docker.sock`, or
 `/CN=...` (an openssl subject) passed to a command Git Bash thinks is a
 Windows program gets silently rewritten to a `C:\Program Files\Git\...`
-path. Prefix the command with `MSYS_NO_PATHCONV=1`. Not a Healer bug —
+path. Prefix the command with `MSYS_NO_PATHCONV=1`. Not an Uptend bug —
 purely a Windows dev-environment quirk; a real Linux deployment target
 never sees this.
 

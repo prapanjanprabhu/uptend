@@ -1,4 +1,4 @@
-# Healer V1 — Active Health Checks and Bounded Self-Healing (Phase 10)
+# Uptend V1 — Active Health Checks and Bounded Self-Healing (Phase 10)
 
 Turns the on-demand, scale-up-only health checking from Phase 9 into a
 continuous background loop that detects a failing instance on its own and
@@ -17,7 +17,7 @@ the WebSocket connection.
 
 ## Configurable health check
 
-`HealthCheck` (one row per application, from `healer.yaml`'s `health:`
+`HealthCheck` (one row per application, from `uptend.yaml`'s `health:`
 section) now also carries:
 
 - `expected_status` — if set, the health check requires this exact HTTP
@@ -100,7 +100,7 @@ broadcast one.
   scheduler — matches this whole V1's "one Control Plane instance" model
   (see `docs/agent-protocol.md`).
 - A replacement is attempted exactly once per healing event; if the
-  replacement itself fails to start or never becomes healthy, Healer gives
+  replacement itself fails to start or never becomes healthy, Uptend gives
   up on it immediately rather than trying a second replacement in the same
   event (the overall `max_restart_attempts` bound still applies across
   ticks if it later fails again).

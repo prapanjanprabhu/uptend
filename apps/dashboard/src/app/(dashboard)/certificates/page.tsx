@@ -28,11 +28,11 @@ export default async function CertificatesPage() {
     <div>
       <PageHeader
         title="Certificates"
-        description="Existing CRT/KEY filesystem paths referenced by each application's domain — Sentrix never generates or uploads certificate material (no ACME). See docs/security-boundaries.md."
+        description="Existing CRT/KEY filesystem paths referenced by each application's domain — Uptend never generates or uploads certificate material (no ACME). See docs/security-boundaries.md."
       />
 
       {applications === null ? (
-        <div className="healer-error">
+        <div className="uptend-error">
           Could not reach the Control Plane — certificate references are unavailable right now.
         </div>
       ) : withDomains.length === 0 ? (

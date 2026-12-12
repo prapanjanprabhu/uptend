@@ -1,6 +1,6 @@
 # The Linux Docker adapter (Phase 13)
 
-The second of Healer's two V1 adapters, parallel to the Windows Django/
+The second of Uptend's two V1 adapters, parallel to the Windows Django/
 Waitress adapter (`docs/app-deployment.md`) — same Deployment/Release/
 Instance state machines, same blue-green/rollback flow
 (`docs/blue-green-deployment.md`), same scaling and self-healing, same
@@ -37,7 +37,7 @@ Phase 6). See `deployment_service._build_deploy_release_payload` /
 `_build_start_instance_payload` / `_build_stop_instance_payload`.
 
 **`Release.image_ref`** (migration 0010) is the Docker adapter's sibling to
-`release_dir`/`venv_python` — the built (tagged `healer-<slug>:<version>`)
+`release_dir`/`venv_python` — the built (tagged `uptend-<slug>:<version>`)
 or pulled (immutable reference, used as-is) image this release runs from.
 `start_rollback` checks it instead of `release_dir`/`venv_python` when the
 application's adapter is `linux-docker`.
@@ -65,12 +65,12 @@ version-control/cache junk the Windows snapshot step already excludes),
 pull, create/start/stop/remove a container, inspect its state, and a
 bounded recent-logs read (used for start failure diagnostics, not exposed
 through Phase 12's log viewer — see "Known simplifications" below).
-`HEALER_DOCKER_SOCKET` overrides the socket path for tests.
+`UPTEND_DOCKER_SOCKET` overrides the socket path for tests.
 
 **Dispatcher handlers** (`deploy_release.go`, `start_instance.go`,
 `stop_instance.go`) now branch on the payload's `adapter` field:
 `deployLinuxRelease` builds/pulls and reports `image_ref`;
-`startLinuxInstance` ensures the shared `healer-apps` bridge network exists,
+`startLinuxInstance` ensures the shared `uptend-apps` bridge network exists,
 then creates and starts a container (converging: any existing container
 under the same name is removed first, mirroring `start_instance`'s
 Windows-Service-install convergence), waiting for it to reach a genuine
@@ -84,7 +84,7 @@ hosts (`docker_available`/`docker_version`) — net-new; nothing reported this
 before.
 
 **Retention cleanup** uses a constrained `deploy_release` operation for
-Dockerfile-built `healer-<slug>:<version>` tags only. The Agent reconstructs
+Dockerfile-built `uptend-<slug>:<version>` tags only. The Agent reconstructs
 the tag from validated slug and version fields, and Docker refuses removal
 while a container still uses the image. Failed cleanup leaves the release
 record in place for a later retry. Pulled digest references are shared
@@ -93,7 +93,7 @@ cache entries and are left on the host.
 ## Known simplifications
 
 - No per-application network isolation — every container joins one shared
-  `healer-apps` bridge network. See `docs/security-boundaries.md` §6a.
+  `uptend-apps` bridge network. See `docs/security-boundaries.md` §6a.
 - Container stdout/stderr is available through the log-source registry and
   live-tail API. The Agent asks Docker for one stream at a time and caps the
   response to 1 MiB / 5000 lines. Its offset tracks a bounded recent

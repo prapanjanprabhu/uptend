@@ -1,4 +1,4 @@
-# Healer V1 — Agent Runtime (Phase 5)
+# Uptend V1 — Agent Runtime (Phase 5)
 
 This is the real cross-platform Go Agent — see
 [`docs/agent-protocol.md`](agent-protocol.md) for the wire contract it
@@ -8,8 +8,8 @@ speaks and [`agent/README.md`](../agent/README.md) for the CLI.
 
 | OS | Path |
 |---|---|
-| Windows | `C:\ProgramData\Healer` |
-| Linux | `/var/lib/healer` |
+| Windows | `C:\ProgramData\Uptend` |
+| Linux | `/var/lib/uptend` |
 
 Contains `config.json` (control plane URLs, heartbeat interval),
 `credential.json` (the long-lived connection credential — 0600 on Unix;
@@ -70,12 +70,12 @@ from "it errored."
 
 ## Clean shutdown
 
-`cmd/healer-agent run` builds its context with
+`cmd/uptend-agent run` builds its context with
 `signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)`.
 Cancelling that context is the one signal every layer understands: the
 transport client's blocked `ReadJSON` is unblocked by closing the
 connection from a goroutine watching `ctx.Done()`, `Client.Run` returns
-`ctx.Err()`, and `healer-agent` logs "shut down cleanly" and exits 0. The
+`ctx.Err()`, and `uptend-agent` logs "shut down cleanly" and exits 0. The
 same context is what a Windows Service stop request or `systemctl stop`
 ultimately cancels — see below.
 
@@ -86,16 +86,16 @@ Both platforms expose the same `internal/service` API
 mechanism entirely different per OS:
 
 - **Windows** (`service_windows.go`): `golang.org/x/sys/windows/svc` +
-  `svc/mgr`. `healer-agent service install` calls `mgr.CreateService`;
-  `healer-agent run`, when it detects it was launched by the Service
+  `svc/mgr`. `uptend-agent service install` calls `mgr.CreateService`;
+  `uptend-agent run`, when it detects it was launched by the Service
   Control Manager (`svc.IsWindowsService()`), calls `svc.Run` with a
   handler that starts the Agent, reports `Running` to the SCM, and turns a
   `Stop`/`Shutdown` control request into cancelling the Agent's context.
 - **Linux** (`service_linux.go`): a systemd unit
-  (`agent/systemd/healer-agent.service`, `Type=simple`) that just runs
-  `healer-agent run` directly — systemd tracks the process itself and
+  (`agent/systemd/uptend-agent.service`, `Type=simple`) that just runs
+  `uptend-agent run` directly — systemd tracks the process itself and
   sends `SIGTERM` on stop, which the signal-handling described above
-  already covers. `healer-agent service install/uninstall/start/stop` shell
+  already covers. `uptend-agent service install/uninstall/start/stop` shell
   out to `systemctl`; `agent/systemd/install.sh`/`uninstall.sh` are the
   standalone equivalent for bootstrapping a server without the binary
   already having run once.

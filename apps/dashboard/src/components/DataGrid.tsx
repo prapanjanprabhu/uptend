@@ -27,7 +27,7 @@ function csvEscape(value: unknown): string {
  * selector, live search across every column, click-to-sort headers (numbers
  * sort numerically), numbered pagination, "Showing x to y of z" info line and
  * CSV export. Built as a React component (the jQuery plugin fights React's
- * rendering) and styled with the shared `.healer-dt-*` classes.
+ * rendering) and styled with the shared `.uptend-dt-*` classes.
  */
 export function DataGrid<T>({
   rows,
@@ -159,8 +159,8 @@ export function DataGrid<T>({
 
   return (
     <div>
-      <div className="healer-dt-toolbar">
-        <label className="healer-dt-length">
+      <div className="uptend-dt-toolbar">
+        <label className="uptend-dt-length">
           Show
           <select
             value={pageSize}
@@ -177,10 +177,10 @@ export function DataGrid<T>({
         </label>
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           {toolbarExtra}
-          <button type="button" className="healer-ghost-button" onClick={exportCsv}>
+          <button type="button" className="uptend-ghost-button" onClick={exportCsv}>
             Export CSV
           </button>
-          <label className="healer-dt-search">
+          <label className="uptend-dt-search">
             Search
             <input
               type="search"
@@ -194,7 +194,7 @@ export function DataGrid<T>({
       </div>
 
       {selection && selection.selected.size > 0 && (
-        <div className="healer-dt-selection" role="status">
+        <div className="uptend-dt-selection" role="status">
           <strong>{selection.selected.size}</strong> selected
           {sorted.length > visibleKeys.length && selection.selected.size < sorted.length && (
             <button type="button" onClick={selectAllFiltered}>
@@ -208,7 +208,7 @@ export function DataGrid<T>({
         </div>
       )}
 
-      <div className="healer-dt-wrap">
+      <div className="uptend-dt-wrap">
         <table aria-label={label}>
           <thead>
             <tr>
@@ -231,14 +231,14 @@ export function DataGrid<T>({
                 return (
                   <th
                     key={c.key}
-                    className={sortable ? "healer-dt-sortable" : undefined}
+                    className={sortable ? "uptend-dt-sortable" : undefined}
                     style={c.align === "right" ? { textAlign: "right" } : undefined}
                     onClick={sortable ? () => toggleSort(c.key) : undefined}
                     aria-sort={active ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
                   >
                     {c.header}
                     {sortable && (
-                      <span className="healer-dt-sort-arrow" data-active={active}>
+                      <span className="uptend-dt-sort-arrow" data-active={active}>
                         {active ? (sortDir === "asc" ? "▲" : "▼") : "↕"}
                       </span>
                     )}
@@ -288,15 +288,15 @@ export function DataGrid<T>({
         </table>
       </div>
 
-      <div className="healer-dt-footer">
-        <span className="healer-dt-footer-info" aria-live="polite">
+      <div className="uptend-dt-footer">
+        <span className="uptend-dt-footer-info" aria-live="polite">
           {total === 0
             ? "No entries"
             : `Showing ${rangeStart} to ${rangeEnd} of ${total} entries${
                 search && total !== rows.length ? ` (filtered from ${rows.length})` : ""
               }`}
         </span>
-        <nav className="healer-dt-pager" aria-label={`${label} pages`}>
+        <nav className="uptend-dt-pager" aria-label={`${label} pages`}>
           <button type="button" onClick={() => setPage(1)} disabled={currentPage === 1}>
             « First
           </button>

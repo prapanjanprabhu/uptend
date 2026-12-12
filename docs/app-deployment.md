@@ -1,7 +1,7 @@
 # Application deployment (Windows / Django+Waitress)
 
 Phase 7 turns a saved, validated application into one running instance, and
-never runs more than one instance per deploy — see `docs/healer-yaml.md` and
+never runs more than one instance per deploy — see `docs/uptend-yaml.md` and
 `docs/app-validation.md` for what came before. It does not itself touch
 Nginx; a successful deploy separately triggers a `gateway_sync` step (Phase
 8) if the application has a domain configured — see
@@ -49,8 +49,8 @@ persisted verbatim into `DeploymentStep`/`DeploymentLog` rows:
 2. **`start_instance`** — only sent if (1) fully succeeded. Grants the
    low-privilege `NT AUTHORITY\LocalService` account access to the app's
    data directory, then installs and starts a Windows Service named
-   deterministically as `Healer-<app-slug>-<port>` (e.g.
-   `Healer-rit-academic-erp-9034`) running Waitress against the release's
+   deterministically as `Uptend-<app-slug>-<port>` (e.g.
+   `Uptend-rit-academic-erp-9034`) running Waitress against the release's
    own venv, with stdout/stderr captured into managed log files under the
    shared `logs` directory.
 
@@ -71,7 +71,7 @@ its own `exec.Command` argument arrays locally. See
 - Only `source.type: folder` is implemented on the Agent; a `git` source
   reports a clean `ok: false` "not yet implemented" result rather than an
   error.
-- The Windows Service Healer installs to host Waitress is a hard `Kill()`
+- The Windows Service Uptend installs to host Waitress is a hard `Kill()`
   on stop, not a graceful drain.
 - No zero-downtime rollout, no rollback, no health-check-gated promotion —
   `Deployment.zero_downtime`/`instance_count` exist in the schema for a

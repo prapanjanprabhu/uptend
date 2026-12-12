@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services.deployment_service import _build_start_instance_payload
 from app.services.placement_service import (
     artifact_for,
@@ -34,7 +34,7 @@ def _config(**extra):
         "replicas": {"min": 1, "max": 4},
     }
     data.update(extra)
-    return HealerYamlV1.model_validate(data)
+    return UptendYamlV1.model_validate(data)
 
 
 def test_legacy_server_id_remains_a_one_server_configuration():
@@ -78,7 +78,7 @@ def test_instance_payload_uses_its_own_servers_release_artifact(monkeypatch):
         )
     monkeypatch.setattr(deployment_service.secret_service, "get_secret_dict", lambda *_: {})
     instance = SimpleNamespace(
-        server_id=second, application_id=uuid.uuid4(), service_name="Healer-erp-9300", port=9300
+        server_id=second, application_id=uuid.uuid4(), service_name="Uptend-erp-9300", port=9300
     )
     payload = _build_start_instance_payload(None, release, instance, config)
     assert payload["release_dir"] == "/srv/b"

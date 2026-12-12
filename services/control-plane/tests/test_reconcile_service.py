@@ -59,21 +59,21 @@ def test_reconcile_fails_instances_stuck_in_a_transient_state(db_session):
         server_id=server.id,
         port=9800,
         status=InstanceStatus.STARTING,
-        service_name="Healer-x-9800",
+        service_name="Uptend-x-9800",
     )
     stuck_draining = Instance(
         application_id=application.id,
         server_id=server.id,
         port=9801,
         status=InstanceStatus.DRAINING,
-        service_name="Healer-x-9801",
+        service_name="Uptend-x-9801",
     )
     running = Instance(
         application_id=application.id,
         server_id=server.id,
         port=9802,
         status=InstanceStatus.RUNNING,
-        service_name="Healer-x-9802",
+        service_name="Uptend-x-9802",
     )
     db_session.add_all([stuck_starting, stuck_draining, running])
     db_session.flush()

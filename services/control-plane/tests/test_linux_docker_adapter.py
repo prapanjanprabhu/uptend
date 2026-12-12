@@ -16,7 +16,7 @@ from sqlalchemy import select
 from app.db.models.application import Instance, Release
 from app.db.models.deployment import Deployment
 from app.db.models.enums import AgentCommandType, AgentStatus, InstanceStatus, ReleaseStatus
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import application_service, deployment_service, release_service, secret_service
 from app.services.deployment_service import (
     DeploymentSetupError,
@@ -66,7 +66,7 @@ def _docker_config(server_id, **overrides) -> dict:
 
 def test_build_deploy_release_payload_for_linux_docker_has_no_windows_key(db_session):
     server = make_server(db_session)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = make_application(
         db_session, server_id=server.id, config=_docker_config(server.id)
     )
@@ -85,7 +85,7 @@ def test_build_deploy_release_payload_for_linux_docker_has_no_windows_key(db_ses
 
 def test_build_start_instance_payload_injects_secrets_as_env_vars(db_session):
     server = make_server(db_session)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = make_application(
         db_session, server_id=server.id, config=_docker_config(server.id)
     )
@@ -101,7 +101,7 @@ def test_build_start_instance_payload_injects_secrets_as_env_vars(db_session):
         release_id=release.id,
         port=9200,
         status=InstanceStatus.STARTING,
-        service_name="Healer-phase13-9200",
+        service_name="Uptend-phase13-9200",
     )
     db_session.add(instance)
     db_session.flush()
@@ -121,7 +121,7 @@ def test_build_start_instance_payload_injects_secrets_as_env_vars(db_session):
 
 def test_build_stop_instance_payload_includes_the_adapter(db_session):
     server = make_server(db_session)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = make_application(
         db_session, server_id=server.id, config=_docker_config(server.id)
     )
@@ -130,20 +130,20 @@ def test_build_stop_instance_payload_includes_the_adapter(db_session):
         server_id=server.id,
         port=9200,
         status=InstanceStatus.RUNNING,
-        service_name="Healer-phase13-9200",
+        service_name="Uptend-phase13-9200",
     )
     db_session.add(instance)
     db_session.flush()
 
     payload = _build_stop_instance_payload(instance, config)
 
-    assert payload == {"adapter": "linux-docker", "service_name": "Healer-phase13-9200"}
+    assert payload == {"adapter": "linux-docker", "service_name": "Uptend-phase13-9200"}
 
 
 def test_start_deployment_accepts_a_linux_docker_application(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = application_service.create_application(db_session, config)
 
     deployment = deployment_service.start_deployment(db_session, application, config, actor_id=None)
@@ -154,7 +154,7 @@ def test_start_deployment_accepts_a_linux_docker_application(db_session):
 def test_start_deployment_rejects_a_linux_docker_config_missing_its_linux_section(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = application_service.create_application(db_session, config)
     config.linux = None  # simulate a corrupted/partial config reaching start_deployment directly
 
@@ -168,7 +168,7 @@ def test_start_deployment_rejects_a_linux_docker_config_missing_its_linux_sectio
 def test_run_deployment_sets_image_ref_and_starts_a_container(db_session, monkeypatch):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = application_service.create_application(db_session, config)
     deployment = deployment_service.start_deployment(db_session, application, config, actor_id=None)
 
@@ -217,7 +217,7 @@ def test_run_deployment_sets_image_ref_and_starts_a_container(db_session, monkey
 def test_start_rollback_rejects_a_linux_release_with_no_image_ref(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = application_service.create_application(db_session, config)
     active = make_release(db_session, application=application, ref="active", image_ref="nginx:1.24")
     application.active_release_id = active.id
@@ -244,7 +244,7 @@ def test_start_rollback_rejects_a_linux_release_with_no_image_ref(db_session):
 def test_start_rollback_accepts_a_linux_release_with_an_image_ref(db_session):
     server = make_server(db_session)
     make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = application_service.create_application(db_session, config)
     active = make_release(db_session, application=application, ref="active", image_ref="nginx:1.24")
     application.active_release_id = active.id
@@ -270,17 +270,17 @@ def test_start_rollback_accepts_a_linux_release_with_an_image_ref(db_session):
 def test_retention_removes_only_unused_built_image_after_agent_success(db_session, monkeypatch):
     server = make_server(db_session)
     agent = make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = application_service.create_application(db_session, config)
     application.release_retention_count = 1
     old = make_release(
-        db_session, application=application, ref="old", image_ref=f"healer-{application.slug}:old"
+        db_session, application=application, ref="old", image_ref=f"uptend-{application.slug}:old"
     )
     active = make_release(
         db_session,
         application=application,
         ref="active",
-        image_ref=f"healer-{application.slug}:active",
+        image_ref=f"uptend-{application.slug}:active",
     )
     old.created_at = active.created_at - timedelta(days=1)
     application.active_release_id = active.id
@@ -313,11 +313,11 @@ def test_retention_removes_only_unused_built_image_after_agent_success(db_sessio
 def test_retention_keeps_release_when_image_cleanup_fails(db_session, monkeypatch):
     server = make_server(db_session)
     agent = make_agent(db_session, server=server, status=AgentStatus.CONNECTED)
-    config = HealerYamlV1.model_validate(_docker_config(server.id))
+    config = UptendYamlV1.model_validate(_docker_config(server.id))
     application = application_service.create_application(db_session, config)
     application.release_retention_count = 1
     old = make_release(
-        db_session, application=application, ref="old", image_ref=f"healer-{application.slug}:old"
+        db_session, application=application, ref="old", image_ref=f"uptend-{application.slug}:old"
     )
     active = make_release(
         db_session, application=application, ref="active", image_ref="another@sha256:" + "a" * 64

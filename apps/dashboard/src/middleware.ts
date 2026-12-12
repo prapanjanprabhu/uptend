@@ -47,7 +47,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Anything with a file extension (icon.png, healer-logo-dark.png,
+  // Anything with a file extension (icon.png, uptend-logo-dark.png,
   // robots.txt, ...) is a static asset, not a page — exclude those, not
   // just the couple of names this list used to hard-code. That previous
   // list only excluded _next/static, _next/image and favicon.ico, so any

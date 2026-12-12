@@ -75,7 +75,7 @@ def _setup(session, created, *, port: int, **hc_overrides):
         server_id=server.id,
         port=port,
         status=InstanceStatus.RUNNING,
-        service_name=f"Healer-{application.slug}-{port}",
+        service_name=f"Uptend-{application.slug}-{port}",
     )
     session.add(instance)
     session.flush()

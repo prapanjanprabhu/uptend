@@ -62,7 +62,7 @@ async function makeServer(label: string, os: "windows" | "linux" = "windows") {
   );
 }
 
-/** The "Healer" page title is the h1 of every screen. */
+/** The "Uptend" page title is the h1 of every screen. */
 const heading = (p: Page, text: string | RegExp) =>
   p.getByRole("heading", { level: 1, name: text });
 
@@ -158,7 +158,7 @@ test.describe("1. servers", () => {
     await page.goto(`/servers/${state().serverId}`);
     await expect(heading(page, state().serverName)).toBeVisible();
     const server = await api.json(await api.get(`/servers/${state().serverId}`));
-    const card = page.locator(".healer-card").filter({ hasText: "Connection" }).first();
+    const card = page.locator(".uptend-card").filter({ hasText: "Connection" }).first();
     await expect(
       card
         .getByText("Online", { exact: true })
@@ -176,13 +176,13 @@ test.describe("1. servers", () => {
 
   test("a never-enrolled server shows 'not enrolled yet' and issues its install command by itself", async () => {
     await page.goto(`/servers/${created.windows.id}`);
-    const card = page.locator(".healer-card").filter({ hasText: "Connection" }).first();
+    const card = page.locator(".uptend-card").filter({ hasText: "Connection" }).first();
     await expect(card.locator("dd").nth(1)).toHaveText("not enrolled yet");
     await expect(card.locator("dd").nth(2)).toHaveText("never");
     await expect(card.getByRole("button", { name: "Revoke agent" })).toHaveCount(0);
     await expect(page.getByText("Agent not installed")).toBeVisible();
     // the token is issued automatically for a server with no agent
-    await expect(page.locator("pre.healer-code-block").first()).toContainText(
+    await expect(page.locator("pre.uptend-code-block").first()).toContainText(
       "/install/agent.ps1?token=",
     );
     expectNoProblems();
@@ -194,14 +194,14 @@ test.describe("1. servers", () => {
       await api.get(`/servers/${created.windows.id}/enrollment-tokens`),
     );
     await page.goto(`/servers/${created.windows.id}`);
-    const block = page.locator("pre.healer-code-block").first();
+    const block = page.locator("pre.uptend-code-block").first();
     await expect(block).toContainText("| iex");
     const cmd = (await block.textContent())!;
     expect(cmd).toMatch(/^irm "http[^"]+\/install\/agent\.ps1\?token=[^"]+" \| iex$/);
     expect(cmd).not.toContain("curl");
     expect(cmd).not.toContain("sudo");
     await expect(page.getByText("Run this one command in an elevated PowerShell")).toBeVisible();
-    await expect(page.getByText("Get-Service HealerAgent")).toBeVisible();
+    await expect(page.getByText("Get-Service UptendAgent")).toBeVisible();
     await expect(page.getByText("Single-use, valid for 60 minutes")).toBeVisible();
     // the token in the command is a real, serving enrollment token
     const token = /token=([^"]+)"/.exec(cmd)![1];
@@ -227,13 +227,13 @@ test.describe("1. servers", () => {
   test("Linux server: 'Get install command' generates a shell command (not PowerShell)", async () => {
     await page.goto(`/servers/${created.linux.id}`);
     await expect(page.getByText("Agent not installed")).toBeVisible();
-    const block = page.locator("pre.healer-code-block").first();
+    const block = page.locator("pre.uptend-code-block").first();
     await expect(block).toContainText("/install/agent.sh?token=");
     const cmd = (await block.textContent())!;
     expect(cmd).toMatch(/^curl -fsSL "http[^"]+\/install\/agent\.sh\?token=[^"]+" \| sudo sh$/);
     expect(cmd).not.toContain("irm");
     await expect(page.getByText("Run this one command as root")).toBeVisible();
-    await expect(page.getByText("systemctl status healer-agent")).toBeVisible();
+    await expect(page.getByText("systemctl status uptend-agent")).toBeVisible();
     expectNoProblems();
   });
 
@@ -247,19 +247,19 @@ test.describe("1. servers", () => {
 
     await page.goto(`/servers/${spare.id}`);
     await expect(page.getByText("Agent disconnected")).toBeVisible();
-    await expect(page.getByText("Get-Service HealerAgent").first()).toBeVisible();
-    const card = page.locator(".healer-card").filter({ hasText: "Connection" }).first();
+    await expect(page.getByText("Get-Service UptendAgent").first()).toBeVisible();
+    const card = page.locator(".uptend-card").filter({ hasText: "Connection" }).first();
     await expect(card.locator("dd").nth(1)).toHaveText("unknown");
     // collapsed by default: no command and no token button until asked
     await expect(
-      page.locator("pre.healer-code-block").filter({ hasText: "/install/" }),
+      page.locator("pre.uptend-code-block").filter({ hasText: "/install/" }),
     ).toHaveCount(0);
     await page.getByRole("button", { name: "Re-install this Agent" }).click();
     await expect(page.getByRole("button", { name: "Hide install command" })).toBeVisible();
     const before = (await api.json(await api.get(`/servers/${spare.id}/enrollment-tokens`))).length;
     await page.getByRole("button", { name: "Get install command" }).click();
     await expect(
-      page.locator("pre.healer-code-block").filter({ hasText: "agent.ps1?token=" }),
+      page.locator("pre.uptend-code-block").filter({ hasText: "agent.ps1?token=" }),
     ).toBeVisible();
     expect((await api.json(await api.get(`/servers/${spare.id}/enrollment-tokens`))).length).toBe(
       before + 1,
@@ -284,11 +284,11 @@ test.describe("1. servers", () => {
   test("Control Plane address field: editing it rewrites the command; a localhost address warns", async () => {
     await page.goto(`/servers/${created.windows.id}`);
     const field = page.getByLabel("Control Plane address");
-    const block = page.locator("pre.healer-code-block").first();
+    const block = page.locator("pre.uptend-code-block").first();
     await expect(block).toContainText("/install/agent.ps1?token=");
-    await field.fill("https://healer.corp.example:8443");
+    await field.fill("https://uptend.corp.example:8443");
     await expect(block).toContainText(
-      'irm "https://healer.corp.example:8443/install/agent.ps1?token=',
+      'irm "https://uptend.corp.example:8443/install/agent.ps1?token=',
     );
     await expect(page.getByText("which only works on this same machine")).toHaveCount(0);
     await field.fill("http://localhost:8021");
@@ -636,7 +636,7 @@ test.describe("2. add / edit application", () => {
       await c.tweak(page);
       await page.getByRole("button", { name: "Save application" }).click();
       await expect(
-        page.locator(".healer-form-actions-status .healer-error"),
+        page.locator(".uptend-form-actions-status .uptend-error"),
         c.label,
       ).toBeVisible();
       await expect(page).toHaveURL(/\/applications\/new$/);
@@ -673,7 +673,7 @@ test.describe("2. add / edit application", () => {
     await fillRuntime(page);
     await page.getByLabel("Domain hostname (optional)").fill(taken);
     await page.getByRole("button", { name: "Save application" }).click();
-    await expect(page.locator(".healer-form-actions-status .healer-error")).toBeVisible();
+    await expect(page.locator(".uptend-form-actions-status .uptend-error")).toBeVisible();
     await expect(page).toHaveURL(/\/applications\/new$/);
     expectNoProblems([/http 4\d\d POST .*\/applications$/]);
   });
@@ -721,7 +721,7 @@ test.describe("2. add / edit application", () => {
     await page.goto("/applications/new");
     await pickServer(page, state().serverName);
     await page.getByLabel("Folder path").fill(`C:\\definitely\\not\\here-${RUN}`);
-    const err = page.locator(".healer-analysis .healer-issue-error");
+    const err = page.locator(".uptend-analysis .uptend-issue-error");
     await expect(err).toBeVisible({ timeout: 20_000 });
     await expect(err).toContainText("is not a folder on this server");
     await expect(page.getByRole("button", { name: "Analyze folder" })).toBeEnabled();
@@ -762,7 +762,7 @@ test.describe("2. add / edit application", () => {
       "DEFAULT_DB_PASSWORD",
       "DEFAULT_DB_HOST",
     ];
-    const rows = page.locator(".healer-env-row");
+    const rows = page.locator(".uptend-env-row");
     await expect(rows).toHaveCount(keys.length);
     expect((await rows.locator("code").allTextContents()).sort()).toEqual([...keys].sort());
     await expect(rows.filter({ hasText: "in .env" })).toHaveCount(keys.length);
@@ -848,7 +848,7 @@ test.describe("2. add / edit application", () => {
       "DJANGO_SECRET_KEY",
     ]);
     expect(JSON.stringify(secrets)).not.toMatch(/value|abc123secret|pw-from-env|ui-typed/);
-    const cfg = page.locator(".healer-card").filter({ hasText: "Configuration" }).first();
+    const cfg = page.locator(".uptend-card").filter({ hasText: "Configuration" }).first();
     await expect(page.getByText(hostName).first()).toBeVisible();
     await expect(page.getByText("ports 9410-9413").first()).toBeVisible();
     await expect(cfg).toContainText(state().serverName);
@@ -984,7 +984,7 @@ test.describe("2. add / edit application", () => {
     await page.goto(`/applications/${ui.app.id}/edit`);
     await page.getByLabel("Port range end").fill("9405");
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.locator(".healer-form-actions-status .healer-error")).toBeVisible();
+    await expect(page.locator(".uptend-form-actions-status .uptend-error")).toBeVisible();
     const app = await api.json(await api.get(`/applications/${ui.app.id}`));
     expect(app.port_range_end).toBe(9414);
     expectNoProblems([/http 422 PATCH .*\/applications\//]);
@@ -1011,8 +1011,8 @@ test.describe("2. add / edit application", () => {
 // ---------------------------------------------------------------------------------------------
 const cardOf = (title: string) =>
   page
-    .locator(".healer-card")
-    .filter({ has: page.locator(".healer-card-title", { hasText: new RegExp(`^${title}$`) }) });
+    .locator(".uptend-card")
+    .filter({ has: page.locator(".uptend-card-title", { hasText: new RegExp(`^${title}$`) }) });
 const running = async (appId: string) =>
   (await api.json(await api.get(`/applications/${appId}/instances`))).filter(
     (i: any) => i.status === "running",
@@ -1040,10 +1040,10 @@ test.describe("3. application detail page", () => {
     await expect(heading(page, name("detail app"))).toBeVisible();
     await expect(page.getByText(`slug: ${app.d.slug}`)).toBeVisible();
     // Configuration card
-    const cfg = page.locator(".healer-card").filter({ hasText: "Configuration" }).first();
+    const cfg = page.locator(".uptend-card").filter({ hasText: "Configuration" }).first();
     await expect(cfg).toContainText(`${state().serverName} (${state().host})`);
     await expect(cfg).toContainText("Connected");
-    await expect(cfg).toContainText("folder: C:\\HealerTest\\erp");
+    await expect(cfg).toContainText("folder: C:\\UptendTest\\erp");
     await expect(cfg).toContainText("C:\\Python\\python.exe");
     await expect(cfg).toContainText("1–3 allowed, 1 desired · ports 9430-9434");
     await expect(
@@ -1068,7 +1068,7 @@ test.describe("3. application detail page", () => {
     );
     await page.goto(`/applications/${bad.id}`);
     await page.getByRole("button", { name: "Run validation" }).click();
-    const issue = page.locator(".healer-issue-list .healer-issue-error");
+    const issue = page.locator(".uptend-issue-list .uptend-issue-error");
     await expect(issue.first()).toBeVisible();
     await expect(issue.first()).toContainText("does not exist on this server");
     expectNoProblems();
@@ -1092,7 +1092,7 @@ test.describe("3. application detail page", () => {
     await expect(page.getByText(/Deployment .* — status:/)).toBeVisible();
     await expect(page.getByText(/status: succeeded/)).toBeVisible({ timeout: 60_000 });
     for (const stepName of ["snapshot_source", "pip_install", "migrate"])
-      await expect(page.locator(".healer-issue-list").getByText(stepName)).toBeVisible();
+      await expect(page.locator(".uptend-issue-list").getByText(stepName)).toBeVisible();
     const inst = await waitFor(async () => (await running(app.d.id))[0]);
     await expect(page.getByText(/instance running on port \d+/)).toBeVisible();
     const table = page.getByRole("table", { name: "Application instances and their health" });
@@ -1115,7 +1115,7 @@ test.describe("3. application detail page", () => {
     await expect(
       page.getByRole("option", { name: "No previous release available" }),
     ).toBeAttached();
-    const rel = cardOf("Releases").locator(".healer-issue-list li");
+    const rel = cardOf("Releases").locator(".uptend-issue-list li");
     await expect(rel).toHaveCount(1);
     await expect(rel.first()).toContainText("(active)");
     expectNoProblems();
@@ -1134,11 +1134,11 @@ test.describe("3. application detail page", () => {
     await expect(card.getByText("status: succeeded")).toBeVisible({ timeout: 90_000 });
     await expect(
       card
-        .locator(".healer-badge")
+        .locator(".uptend-badge")
         .filter({ hasText: /release|blue|switch/i })
         .first(),
     ).toBeVisible();
-    const rel = card.locator(".healer-issue-list").first().locator("li");
+    const rel = card.locator(".uptend-issue-list").first().locator("li");
     await expect(rel).toHaveCount(2, { timeout: 15_000 });
     await expect(card.locator("li").filter({ hasText: "(active)" })).toHaveCount(1);
     const releases = await api.json(await api.get(`/applications/${app.d.id}/releases`));
@@ -1291,7 +1291,7 @@ test.describe("3b. instances, logs, gateway and secrets on the application page"
     instanceControl("close", inst.port);
     // the UI shows the unhealthy / restarting state at some point...
     await expect(row).toContainText(/unhealthy|restarting|failed/, { timeout: 45_000 });
-    // ...and is back to running + healthy once Healer has restarted it
+    // ...and is back to running + healthy once Uptend has restarted it
     await waitFor(
       async () =>
         (await api.json(await api.get(`/applications/${shared.d.id}/instances`))).find(
@@ -1383,8 +1383,8 @@ test.describe("3b. instances, logs, gateway and secrets on the application page"
       /deployment/i.test(l),
     )!;
     await source.selectOption({ label: dep });
-    await expect(card.locator(".healer-issue-list li").first()).toContainText("deployment");
-    expect(await card.locator(".healer-issue-list li").count()).toBeGreaterThanOrEqual(3);
+    await expect(card.locator(".uptend-issue-list li").first()).toContainText("deployment");
+    expect(await card.locator(".uptend-issue-list li").count()).toBeGreaterThanOrEqual(3);
     await expect(card.getByRole("button", { name: "Start live tail" })).toHaveCount(0);
     expectNoProblems();
   });
@@ -1398,9 +1398,9 @@ test.describe("3b. instances, logs, gateway and secrets on the application page"
     );
     await card.getByRole("button", { name: "Sync gateway" }).click();
     const body = await (await resp).json();
-    const result = card.locator("p.healer-issue");
+    const result = card.locator("p.uptend-issue");
     await expect(result).toBeVisible();
-    await expect(result).toHaveClass(body.ok ? /healer-issue-success/ : /healer-issue-error/);
+    await expect(result).toHaveClass(body.ok ? /uptend-issue-success/ : /uptend-issue-error/);
     await expect(result).toContainText(body.message || (body.ok ? "Synced." : "Sync failed."));
     expectNoProblems();
   });
@@ -1482,7 +1482,7 @@ test.describe("4. deployments", () => {
     await page.getByRole("button", { name: "Deploy", exact: true }).click();
     await page.getByRole("button", { name: "Confirm" }).click();
     await expect(page.getByText(/status: failed/)).toBeVisible({ timeout: 60_000 });
-    const failedStep = page.locator(".healer-issue-list .healer-issue-error");
+    const failedStep = page.locator(".uptend-issue-list .uptend-issue-error");
     await expect(failedStep.first()).toBeVisible();
     await expect(failedStep.first()).toContainText("failed");
     // the panel must also say WHY (the reason is only on the deployment page otherwise)
@@ -1507,10 +1507,10 @@ test.describe("4. deployments", () => {
     ]);
     const failedRow = table.getByRole("row").filter({ hasText: name("failing app") });
     await expect(failedRow).toContainText("deploy");
-    await expect(failedRow.locator(".healer-issue-error")).toHaveText("failed");
+    await expect(failedRow.locator(".uptend-issue-error")).toHaveText("failed");
     const okRows = table.getByRole("row").filter({ hasText: name("detail app") });
     expect(await okRows.count()).toBeGreaterThanOrEqual(4); // deploy, release switch, rollback, scale
-    await expect(okRows.locator(".healer-issue-success").first()).toHaveText("succeeded");
+    await expect(okRows.locator(".uptend-issue-success").first()).toHaveText("succeeded");
     const kinds = (
       await okRows.evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText))
     ).join("\n");
@@ -1533,16 +1533,16 @@ test.describe("4. deployments", () => {
     expect(await steps.count()).toBe(detail.steps.length);
     const failedName = detail.steps.find((s: any) => s.status === "failed").name;
     const failedStep = steps.filter({ hasText: failedName }).filter({ hasText: "failed" });
-    await expect(failedStep.first()).toHaveClass(/healer-issue-error/);
+    await expect(failedStep.first()).toHaveClass(/uptend-issue-error/);
     // the earlier steps are green and carry a time
-    await expect(steps.first()).toHaveClass(/healer-issue-success/);
+    await expect(steps.first()).toHaveClass(/uptend-issue-success/);
     expect(detail.failure_reason).toBeTruthy();
     await expect(
-      page.locator(".healer-error").filter({ hasText: detail.failure_reason }),
+      page.locator(".uptend-error").filter({ hasText: detail.failure_reason }),
     ).toBeVisible();
     await expect(page.getByText("Instances touched")).toBeVisible();
     await expect(
-      page.locator(".healer-issue-list li").filter({ hasText: `port ${ports(99, 1).start}` }),
+      page.locator(".uptend-issue-list li").filter({ hasText: `port ${ports(99, 1).start}` }),
     ).toBeVisible();
     await expect(page.getByText("Log", { exact: true })).toBeVisible();
     await expect(page.locator("pre")).toContainText(/\[(info|error|warning)\]/i);
@@ -1557,11 +1557,11 @@ test.describe("4. deployments", () => {
     const detail = await api.json(await api.get(`/deployments/${dep.id}`));
     await expect(page.getByText("status: succeeded")).toBeVisible();
     await expect(page.locator("ol > li")).toHaveCount(detail.steps.length);
-    await expect(page.locator("ol > li.healer-issue-success")).toHaveCount(detail.steps.length);
-    await expect(page.locator(".healer-error")).toHaveCount(0);
+    await expect(page.locator("ol > li.uptend-issue-success")).toHaveCount(detail.steps.length);
+    await expect(page.locator(".uptend-error")).toHaveCount(0);
     await expect(
       page
-        .locator(".healer-issue-list li")
+        .locator(".uptend-issue-list li")
         .filter({ hasText: /port \d+/ })
         .first(),
     ).toContainText(/running|stopped/);
@@ -1580,7 +1580,7 @@ test.describe("5. health, certificates and overview", () => {
   test("Health page: per-server metric cards come from the agent heartbeats", async () => {
     await page.goto("/health");
     await expect(heading(page, "Health")).toBeVisible();
-    const card = page.locator(".healer-card").filter({ hasText: state().serverName }).first();
+    const card = page.locator(".uptend-card").filter({ hasText: state().serverName }).first();
     await expect(card.getByText("online", { exact: true })).toBeVisible();
     await expect(card.getByText("CPU").locator("xpath=following-sibling::dd[1]")).toContainText(
       "12%",
@@ -1594,7 +1594,7 @@ test.describe("5. health, certificates and overview", () => {
     await expect(card.locator("svg").first()).toBeVisible();
     // a server whose agent never reported shows the empty state
     const never = page
-      .locator(".healer-card")
+      .locator(".uptend-card")
       .filter({ hasText: host("pick-win") })
       .first();
     await expect(never.getByText("offline", { exact: true })).toBeVisible();
@@ -1611,9 +1611,9 @@ test.describe("5. health, certificates and overview", () => {
     );
     shared.notifyApp = incApp;
     await page.goto("/health");
-    const item = page.locator(".healer-issue-list li").filter({ hasText: incApp.name }).first();
+    const item = page.locator(".uptend-issue-list li").filter({ hasText: incApp.name }).first();
     await expect(item).toBeVisible({ timeout: 30_000 });
-    await expect(item).toHaveClass(/healer-issue-error/);
+    await expect(item).toHaveClass(/uptend-issue-error/);
     const mine = (await api.json(await api.get("/notifications"))).filter((n: any) =>
       String(n.message).includes(incApp.name),
     );
@@ -1624,14 +1624,14 @@ test.describe("5. health, certificates and overview", () => {
     expect((await resp).status()).toBe(204);
     await expect(
       page
-        .locator(".healer-issue-list li")
+        .locator(".uptend-issue-list li")
         .filter({ hasText: incApp.name })
         .first()
         .getByRole("button", { name: "Mark read" }),
     ).toHaveCount(0);
     await expect(
       page
-        .locator(".healer-issue-list li.healer-issue-info")
+        .locator(".uptend-issue-list li.uptend-issue-info")
         .filter({ hasText: incApp.name })
         .first(),
     ).toBeVisible();
@@ -1673,7 +1673,7 @@ test.describe("5. health, certificates and overview", () => {
     await row.getByRole("link", { name: name("cert app") }).click();
     await expect(page).toHaveURL(new RegExp(`/applications/${withCert.id}$`));
     await expect(
-      page.locator(".healer-card").filter({ hasText: "Configuration" }).first(),
+      page.locator(".uptend-card").filter({ hasText: "Configuration" }).first(),
     ).toContainText("/etc/ssl/ui2.crt");
     expectNoProblems();
   });
@@ -1684,8 +1684,8 @@ test.describe("5. health, certificates and overview", () => {
     const servers = await api.json(await api.get("/servers"));
     const card = (label: string) =>
       page
-        .locator(".healer-card")
-        .filter({ has: page.locator(".healer-card-title", { hasText: label }) });
+        .locator(".uptend-card")
+        .filter({ has: page.locator(".uptend-card-title", { hasText: label }) });
     await expect(async () => {
       const apps = await api.json(await api.get("/applications"));
       const srv = await api.json(await api.get("/servers"));
@@ -1712,7 +1712,7 @@ test.describe("5. health, certificates and overview", () => {
       await page.goto("/");
       const list = (await api.json(await api.get("/deployments"))).slice(0, 8);
       const items = page
-        .locator(".healer-card")
+        .locator(".uptend-card")
         .filter({ hasText: "Recent deployments" })
         .locator("li");
       await expect(items).toHaveCount(list.length);

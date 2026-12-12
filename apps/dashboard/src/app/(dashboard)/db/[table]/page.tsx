@@ -166,8 +166,8 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
   if (forbidden) {
     return (
       <div>
-        <h1 className="healer-page-title">Database</h1>
-        <p className="healer-card-description">
+        <h1 className="uptend-page-title">Database</h1>
+        <p className="uptend-card-description">
           Database management requires the Administrator role.
         </p>
       </div>
@@ -181,8 +181,8 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
   if (tableInfo === null) {
     return (
       <div>
-        <h1 className="healer-page-title">Database</h1>
-        <p className="healer-error">No table named &quot;{tableName}&quot;.</p>
+        <h1 className="uptend-page-title">Database</h1>
+        <p className="uptend-error">No table named &quot;{tableName}&quot;.</p>
         <Link href="/db">Back to tables</Link>
       </div>
     );
@@ -192,12 +192,12 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
   const hasActionsColumn = tableInfo.editable || tableInfo.deletable;
 
   return (
-    <div className="healer-wide-page">
+    <div className="uptend-wide-page">
       <Link href="/db">← All tables</Link>
-      <h1 className="healer-page-title" style={{ marginTop: 8 }}>
+      <h1 className="uptend-page-title" style={{ marginTop: 8 }}>
         {tableName}
       </h1>
-      <p className="healer-page-description">
+      <p className="uptend-page-description">
         {tableInfo.editable
           ? "Every column is editable except the primary key (id) and any redacted column below."
           : "This table has a composite primary key, so individual rows can't be addressed for edit/delete here — browse only."}
@@ -206,13 +206,13 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
       </p>
 
       {error && (
-        <div className="healer-error" style={{ marginBottom: 12 }}>
+        <div className="uptend-error" style={{ marginBottom: 12 }}>
           {error}
         </div>
       )}
 
-      <div className="healer-dt-toolbar">
-        <label className="healer-dt-length">
+      <div className="uptend-dt-toolbar">
+        <label className="uptend-dt-length">
           Show
           <select
             value={limit}
@@ -229,7 +229,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
           </select>
           entries
         </label>
-        <label className="healer-dt-search">
+        <label className="uptend-dt-search">
           Search
           <input
             type="search"
@@ -245,7 +245,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
         <SkeletonLines />
       ) : (
         <>
-          <div className="healer-dt-wrap">
+          <div className="uptend-dt-wrap">
             <table>
               <thead>
                 <tr>
@@ -254,7 +254,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                     return (
                       <th
                         key={col.name}
-                        className="healer-dt-sortable"
+                        className="uptend-dt-sortable"
                         onClick={() => toggleSort(col.name)}
                         aria-sort={
                           active ? (sortDir === "asc" ? "ascending" : "descending") : "none"
@@ -262,7 +262,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                       >
                         {col.name}
                         {col.primary_key && " (pk)"}
-                        <span className="healer-dt-sort-arrow" data-active={active}>
+                        <span className="uptend-dt-sort-arrow" data-active={active}>
                           {active ? (sortDir === "asc" ? "▲" : "▼") : "↕"}
                         </span>
                       </th>
@@ -359,8 +359,8 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                           );
                         })}
                         {hasActionsColumn && (
-                          <td className="healer-dt-actions">
-                            <div className="healer-dt-actions-inner">
+                          <td className="uptend-dt-actions">
+                            <div className="uptend-dt-actions-inner">
                               {tableInfo.editable &&
                                 (isEditing ? (
                                   <>
@@ -393,7 +393,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                               {tableInfo.deletable && !isEditing && (
                                 <button
                                   type="button"
-                                  className="healer-btn-danger"
+                                  className="uptend-btn-danger"
                                   onClick={() => deleteRow(row)}
                                   disabled={deletingId === rowId}
                                 >
@@ -412,15 +412,15 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
             </table>
           </div>
 
-          <div className="healer-dt-footer">
-            <span className="healer-dt-footer-info" aria-live="polite">
+          <div className="uptend-dt-footer">
+            <span className="uptend-dt-footer-info" aria-live="polite">
               {loading
                 ? "Loading…"
                 : total === 0
                   ? "No entries"
                   : `Showing ${rangeStart} to ${rangeEnd} of ${total} entries`}
             </span>
-            <nav className="healer-dt-pager" aria-label="Table pages">
+            <nav className="uptend-dt-pager" aria-label="Table pages">
               <button type="button" onClick={() => setOffset(0)} disabled={currentPage === 1}>
                 « First
               </button>

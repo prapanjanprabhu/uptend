@@ -26,7 +26,7 @@ function mockApi(initial: Record<string, unknown>, overrides: Record<string, () 
       if (key === "POST /auth/mfa/setup") {
         return json({
           secret: "JBSWY3DPEHPK3PXP",
-          otpauth_uri: "otpauth://totp/Healer:ada?secret=JBSWY3DPEHPK3PXP&issuer=Healer",
+          otpauth_uri: "otpauth://totp/Uptend:ada?secret=JBSWY3DPEHPK3PXP&issuer=Uptend",
         });
       }
       if (key === "POST /auth/mfa/enable") {
@@ -50,7 +50,7 @@ describe("SecuritySettings", () => {
     mockApi({ enabled: false, setup_required: true, recovery_codes_remaining: 0 });
     render(<SecuritySettings />);
     expect(
-      await screen.findByText(/requires a second factor before you can use Sentrix/),
+      await screen.findByText(/requires a second factor before you can use Uptend/),
     ).toBeInTheDocument();
   });
 

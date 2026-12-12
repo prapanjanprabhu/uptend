@@ -1,14 +1,14 @@
-# Healer V1 — Authentication, Roles, Audit
+# Uptend V1 — Authentication, Roles, Audit
 
 ## Sessions
 
 - **Access token**: a short-lived (15 min default) JWT, HMAC-signed with
-  `CONTROL_PLANE_SECRET_KEY`, carried in the `healer_access` cookie
+  `CONTROL_PLANE_SECRET_KEY`, carried in the `uptend_access` cookie
   (HttpOnly, `Secure` per `COOKIE_SECURE`, `SameSite=Lax`). Stateless — not
   individually revocable, but expires quickly, so revocation happens at the
   refresh boundary.
 - **Refresh session**: a random opaque token (only its SHA-256 hash is
-  stored, in `refresh_sessions`), carried in the `healer_refresh` cookie
+  stored, in `refresh_sessions`), carried in the `uptend_refresh` cookie
   (HttpOnly, scoped to `/auth`), default 14-day TTL. Fully revocable — the
   DB row is the source of truth.
 - **Rotation**: every `POST /auth/refresh` revokes the presented refresh
@@ -21,7 +21,7 @@
 
 ## CSRF
 
-The `healer_csrf` cookie is deliberately **not** HttpOnly — same-origin JS
+The `uptend_csrf` cookie is deliberately **not** HttpOnly — same-origin JS
 (the dashboard) reads it and echoes it back as the `X-CSRF-Token` header on
 every mutating request; a cross-site page can trigger a cookie-bearing
 request but can't read the cookie to produce a matching header
@@ -56,7 +56,7 @@ The first Administrator account can't be created through the API (there's
 no user yet to authorize it), so it's a CLI command instead:
 
 ```bash
-make bootstrap-admin   # reads HEALER_BOOTSTRAP_ADMIN_USERNAME / _PASSWORD from .env
+make bootstrap-admin   # reads UPTEND_BOOTSTRAP_ADMIN_USERNAME / _PASSWORD from .env
 # or
 cd services/control-plane && python -m app.cli.bootstrap_admin --username admin --password '...'
 ```

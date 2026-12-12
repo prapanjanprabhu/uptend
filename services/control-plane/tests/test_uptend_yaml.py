@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.healer_yaml import HealerYamlParseError, parse_healer_yaml
+from app.domain.uptend_yaml import UptendYamlParseError, parse_uptend_yaml
 
 WINDOWS_YAML = """
 version: 1
@@ -20,8 +20,8 @@ ports:
   end: 9039
 domain:
   hostname: erp.ritrjpm.edu.in
-  cert_path: /etc/healer/certs/ritrjpm.edu.in.crt
-  key_path: /etc/healer/certs/ritrjpm.edu.in.key
+  cert_path: /etc/uptend/certs/ritrjpm.edu.in.crt
+  key_path: /etc/uptend/certs/ritrjpm.edu.in.key
 secrets:
   - DB_PASSWORD
 """
@@ -44,7 +44,7 @@ ports:
 
 
 def test_parses_a_valid_windows_config():
-    config = parse_healer_yaml(WINDOWS_YAML)
+    config = parse_uptend_yaml(WINDOWS_YAML)
     assert config.name == "rit-academic-erp"
     assert config.adapter == "windows-waitress-service"
     assert config.windows.wsgi_module == "erp.wsgi"
@@ -53,7 +53,7 @@ def test_parses_a_valid_windows_config():
 
 
 def test_parses_a_valid_linux_config():
-    config = parse_healer_yaml(LINUX_YAML)
+    config = parse_uptend_yaml(LINUX_YAML)
     assert config.adapter == "linux-docker"
     assert config.linux.internal_port == 8000
     assert config.source.type == "dockerfile"
@@ -61,27 +61,27 @@ def test_parses_a_valid_linux_config():
 
 def test_linux_image_source_requires_sha256_digest():
     image_yaml = LINUX_YAML.replace("type: dockerfile", "type: image")
-    with pytest.raises(HealerYamlParseError):
-        parse_healer_yaml(image_yaml.replace("./Dockerfile", "nginx:latest"))
+    with pytest.raises(UptendYamlParseError):
+        parse_uptend_yaml(image_yaml.replace("./Dockerfile", "nginx:latest"))
     digest = "a" * 64
-    config = parse_healer_yaml(image_yaml.replace("./Dockerfile", f"nginx@sha256:{digest}"))
+    config = parse_uptend_yaml(image_yaml.replace("./Dockerfile", f"nginx@sha256:{digest}"))
     assert config.source.location.endswith(digest)
 
 
 def test_rejects_invalid_yaml_syntax():
-    with pytest.raises(HealerYamlParseError) as exc_info:
-        parse_healer_yaml("not: valid: yaml: [")
+    with pytest.raises(UptendYamlParseError) as exc_info:
+        parse_uptend_yaml("not: valid: yaml: [")
     assert exc_info.value.errors[0]["field"] == "<yaml>"
 
 
 def test_rejects_non_mapping_top_level():
-    with pytest.raises(HealerYamlParseError):
-        parse_healer_yaml("- just\n- a\n- list\n")
+    with pytest.raises(UptendYamlParseError):
+        parse_uptend_yaml("- just\n- a\n- list\n")
 
 
 def test_rejects_unsupported_version():
-    with pytest.raises(HealerYamlParseError) as exc_info:
-        parse_healer_yaml("version: 2\nname: x\n")
+    with pytest.raises(UptendYamlParseError) as exc_info:
+        parse_uptend_yaml("version: 2\nname: x\n")
     assert "version" in exc_info.value.errors[0]["field"]
 
 
@@ -99,8 +99,8 @@ ports:
   start: 9000
   end: 9001
 """
-    with pytest.raises(HealerYamlParseError) as exc_info:
-        parse_healer_yaml(yaml_text)
+    with pytest.raises(UptendYamlParseError) as exc_info:
+        parse_uptend_yaml(yaml_text)
     assert any("windows" in e["message"] for e in exc_info.value.errors)
 
 
@@ -122,30 +122,30 @@ ports:
   start: 9000
   end: 9001
 """
-    with pytest.raises(HealerYamlParseError):
-        parse_healer_yaml(yaml_text)
+    with pytest.raises(UptendYamlParseError):
+        parse_uptend_yaml(yaml_text)
 
 
 def test_health_path_must_be_absolute():
     yaml_text = LINUX_YAML.replace("path: /healthz", "path: healthz")
-    with pytest.raises(HealerYamlParseError) as exc_info:
-        parse_healer_yaml(yaml_text)
+    with pytest.raises(UptendYamlParseError) as exc_info:
+        parse_uptend_yaml(yaml_text)
     assert any("health" in e["field"] for e in exc_info.value.errors)
 
 
 def test_port_range_end_must_be_gte_start():
     yaml_text = LINUX_YAML.replace("start: 9100\n  end: 9104", "start: 9104\n  end: 9100")
-    with pytest.raises(HealerYamlParseError):
-        parse_healer_yaml(yaml_text)
+    with pytest.raises(UptendYamlParseError):
+        parse_uptend_yaml(yaml_text)
 
 
 def test_domain_accepts_windows_certificate_paths():
-    from app.schemas.healer_yaml import DomainConfig
+    from app.schemas.uptend_yaml import DomainConfig
 
     domain = DomainConfig(
         hostname="erp.ritrjpm.edu.in",
-        cert_path="C:\healer-certs\site.crt",
-        key_path="C:/healer-certs/site.key",
+        cert_path=r"C:\uptend-certs\site.crt",
+        key_path="C:/uptend-certs/site.key",
     )
-    assert domain.cert_path == "C:/healer-certs/site.crt"
-    assert domain.key_path == "C:/healer-certs/site.key"
+    assert domain.cert_path == "C:/uptend-certs/site.crt"
+    assert domain.key_path == "C:/uptend-certs/site.key"

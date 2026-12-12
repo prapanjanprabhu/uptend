@@ -40,18 +40,18 @@ export default function NewServerPage() {
 
   return (
     <div>
-      <h1 className="healer-page-title">Add Server</h1>
-      <p className="healer-page-description">
+      <h1 className="uptend-page-title">Add Server</h1>
+      <p className="uptend-page-description">
         Register a Windows or Linux server, then issue an enrollment token to install the Agent on
         it.
       </p>
 
-      <form className="healer-card" style={{ maxWidth: 420 }} onSubmit={handleSubmit}>
-        <label className="healer-field">
+      <form className="uptend-card" style={{ maxWidth: 420 }} onSubmit={handleSubmit}>
+        <label className="uptend-field">
           Name
           <input required value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Hostname
           <input
             required
@@ -60,7 +60,7 @@ export default function NewServerPage() {
             onChange={(e) => setHostname(e.target.value)}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Operating system
           <select value={os} onChange={(e) => setOs(e.target.value as "linux" | "windows")}>
             <option value="linux">Linux</option>
@@ -68,7 +68,7 @@ export default function NewServerPage() {
           </select>
         </label>
 
-        {error && <div className="healer-error">{error}</div>}
+        {error && <div className="uptend-error">{error}</div>}
 
         <button type="submit" disabled={submitting}>
           {submitting ? "Registering…" : "Register server"}

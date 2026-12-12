@@ -48,7 +48,7 @@ export default async function ServerDetailPage({ params }: { params: { id: strin
         chip={
           <span
             className={
-              server.online ? "healer-badge healer-badge-ok" : "healer-badge healer-badge-off"
+              server.online ? "uptend-badge uptend-badge-ok" : "uptend-badge uptend-badge-off"
             }
           >
             {server.online ? "Online" : "Offline"}
@@ -62,9 +62,9 @@ export default async function ServerDetailPage({ params }: { params: { id: strin
         }
       />
 
-      <div className="healer-card" style={{ maxWidth: 480, marginBottom: 24 }}>
-        <div className="healer-card-title">Connection</div>
-        <dl className="healer-definition-list">
+      <div className="uptend-card" style={{ maxWidth: 480, marginBottom: 24 }}>
+        <div className="uptend-card-title">Connection</div>
+        <dl className="uptend-definition-list">
           <dt>Status</dt>
           <dd>{server.status}</dd>
           <dt>Agent version</dt>
@@ -86,7 +86,7 @@ export default async function ServerDetailPage({ params }: { params: { id: strin
           initialTokens={tokens}
         />
       ) : (
-        <div className="healer-empty-state">
+        <div className="uptend-empty-state">
           Enrollment token management requires the Administrator role.
         </div>
       )}

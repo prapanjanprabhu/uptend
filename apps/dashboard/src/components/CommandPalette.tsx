@@ -85,23 +85,23 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
       }}
     >
       <Dialog.Trigger>
-        <button type="button" className="healer-commandbar-search" aria-label="Search pages">
+        <button type="button" className="uptend-commandbar-search" aria-label="Search pages">
           <MagnifyingGlassIcon width={14} height={14} />
-          <span className="healer-commandbar-search-label">Search pages</span>
-          <kbd className="healer-kbd">Ctrl K</kbd>
+          <span className="uptend-commandbar-search-label">Search pages</span>
+          <kbd className="uptend-kbd">Ctrl K</kbd>
         </button>
       </Dialog.Trigger>
-      <Dialog.Content className="healer-palette" size="1" aria-describedby={undefined}>
-        <Dialog.Title className="healer-visually-hidden">Search pages</Dialog.Title>
-        <div className="healer-palette-input">
+      <Dialog.Content className="uptend-palette" size="1" aria-describedby={undefined}>
+        <Dialog.Title className="uptend-visually-hidden">Search pages</Dialog.Title>
+        <div className="uptend-palette-input">
           <MagnifyingGlassIcon width={16} height={16} />
           <input
             autoFocus
             type="text"
             role="combobox"
             aria-expanded="true"
-            aria-controls="healer-palette-list"
-            aria-activedescendant={matches[active] ? `healer-palette-${active}` : undefined}
+            aria-controls="uptend-palette-list"
+            aria-activedescendant={matches[active] ? `uptend-palette-${active}` : undefined}
             aria-label="Search pages"
             placeholder="Go to a page…"
             value={query}
@@ -110,21 +110,21 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
           />
         </div>
         {matches.length === 0 ? (
-          <p className="healer-palette-empty">No pages match “{query}”.</p>
+          <p className="uptend-palette-empty">No pages match “{query}”.</p>
         ) : (
-          <ul id="healer-palette-list" role="listbox" className="healer-palette-list" ref={listRef}>
+          <ul id="uptend-palette-list" role="listbox" className="uptend-palette-list" ref={listRef}>
             {matches.map((item, index) => (
               <li
                 key={item.href}
-                id={`healer-palette-${index}`}
+                id={`uptend-palette-${index}`}
                 role="option"
                 aria-selected={index === active}
                 data-active={index === active || undefined}
                 onMouseEnter={() => setActive(index)}
                 onClick={() => go(item)}
               >
-                <span className="healer-palette-label">{item.label}</span>
-                <span className="healer-palette-description">{item.description}</span>
+                <span className="uptend-palette-label">{item.label}</span>
+                <span className="uptend-palette-description">{item.description}</span>
               </li>
             ))}
           </ul>

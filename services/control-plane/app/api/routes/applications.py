@@ -13,7 +13,7 @@ from app.db.models.enums import InstanceStatus, ServerOS
 from app.db.models.server import Server
 from app.db.session import get_db
 from app.domain.app_validation import validate_application
-from app.domain.healer_yaml import HealerYamlParseError, parse_healer_yaml
+from app.domain.uptend_yaml import UptendYamlParseError, parse_uptend_yaml
 from app.repositories.application_repository import ApplicationRepository
 from app.schemas.applications import (
     AnalyzeRequest,
@@ -30,7 +30,7 @@ from app.schemas.applications import (
 )
 from app.schemas.deployments import DeployTriggerResponse
 from app.schemas.gateway import GatewaySyncResponse
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.schemas.releases import ReleaseOut, ReleaseTriggerResponse, RollbackRequest
 from app.schemas.scale import InstanceOut, ScaleTriggerRequest, ScaleTriggerResponse
 from app.services import (
@@ -58,7 +58,7 @@ def _application_or_404(db: Session, application_id: uuid.UUID):
 
 
 def _check_target_servers(
-    db: Session, config: HealerYamlV1, current_user: CurrentUser | None = None
+    db: Session, config: UptendYamlV1, current_user: CurrentUser | None = None
 ) -> None:
     expected_os = (
         ServerOS.WINDOWS if config.adapter == "windows-waitress-service" else ServerOS.LINUX
@@ -87,13 +87,13 @@ def _check_target_servers(
 def parse_yaml(
     payload: ParseYamlRequest, _current_user: CurrentUser = Depends(require_permission("view"))
 ) -> ParseYamlResponse:
-    """Parses (but never saves) a pasted/uploaded healer.yaml — the
-    dashboard wizard's "paste your healer.yaml" step, and a quick way to
+    """Parses (but never saves) a pasted/uploaded uptend.yaml — the
+    dashboard wizard's "paste your uptend.yaml" step, and a quick way to
     check a file is well-formed before filling in the form manually.
     """
     try:
-        config = parse_healer_yaml(payload.yaml_text)
-    except HealerYamlParseError as exc:
+        config = parse_uptend_yaml(payload.yaml_text)
+    except UptendYamlParseError as exc:
         return ParseYamlResponse(
             ok=False,
             errors=[ParseErrorOut(field=e["field"], message=e["message"]) for e in exc.errors],
@@ -125,7 +125,7 @@ def get_application(
 
 @router.post("", response_model=ApplicationOut, status_code=status.HTTP_201_CREATED)
 def create_application(
-    config: HealerYamlV1,
+    config: UptendYamlV1,
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("deploy")),
     _csrf: None = Depends(verify_csrf),
@@ -155,7 +155,7 @@ def create_application(
 @router.patch("/{application_id}", response_model=ApplicationOut)
 def update_application(
     application_id: uuid.UUID,
-    config: HealerYamlV1,
+    config: UptendYamlV1,
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(require_permission("deploy")),
     _csrf: None = Depends(verify_csrf),

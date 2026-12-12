@@ -54,10 +54,10 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Healer Control Plane",
+    title="Uptend Control Plane",
     version=settings.service_version,
     description=(
-        "Source of truth for Healer: owns application/server state, issues jobs "
+        "Source of truth for Uptend: owns application/server state, issues jobs "
         "to the worker, holds agent connections, and is the only caller of the "
         "Gateway Manager. See docs/architecture.md."
     ),

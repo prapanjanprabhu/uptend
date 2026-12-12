@@ -2,7 +2,7 @@
 
     python -m app.cli.bootstrap_admin --username admin --password 'a strong password'
 
-Reads HEALER_BOOTSTRAP_ADMIN_USERNAME / HEALER_BOOTSTRAP_ADMIN_PASSWORD if the
+Reads UPTEND_BOOTSTRAP_ADMIN_USERNAME / UPTEND_BOOTSTRAP_ADMIN_PASSWORD if the
 flags are omitted. Idempotent: does nothing if a user with that username
 already exists. Requires `alembic upgrade head` to have run first (the
 Administrator role must already be seeded).
@@ -44,14 +44,14 @@ def bootstrap(username: str, password: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--username", default=os.environ.get("HEALER_BOOTSTRAP_ADMIN_USERNAME"))
-    parser.add_argument("--password", default=os.environ.get("HEALER_BOOTSTRAP_ADMIN_PASSWORD"))
+    parser.add_argument("--username", default=os.environ.get("UPTEND_BOOTSTRAP_ADMIN_USERNAME"))
+    parser.add_argument("--password", default=os.environ.get("UPTEND_BOOTSTRAP_ADMIN_PASSWORD"))
     args = parser.parse_args()
 
     if not args.username or not args.password:
         parser.error(
-            "--username/--password (or HEALER_BOOTSTRAP_ADMIN_USERNAME/"
-            "HEALER_BOOTSTRAP_ADMIN_PASSWORD) are required"
+            "--username/--password (or UPTEND_BOOTSTRAP_ADMIN_USERNAME/"
+            "UPTEND_BOOTSTRAP_ADMIN_PASSWORD) are required"
         )
 
     bootstrap(args.username, args.password)

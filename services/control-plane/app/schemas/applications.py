@@ -4,7 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 
 
 class ApplicationOut(BaseModel):
@@ -56,7 +56,7 @@ class ParseErrorOut(BaseModel):
 
 class ParseYamlResponse(BaseModel):
     ok: bool
-    config: HealerYamlV1 | None = None
+    config: UptendYamlV1 | None = None
     errors: list[ParseErrorOut] = []
 
 

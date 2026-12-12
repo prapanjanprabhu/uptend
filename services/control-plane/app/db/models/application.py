@@ -36,17 +36,17 @@ class Application(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     server_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("servers.id", ondelete="SET NULL"), nullable=True
     )
-    # The full parsed healer.yaml descriptor (adapter-specific fields like
+    # The full parsed uptend.yaml descriptor (adapter-specific fields like
     # python_executable/wsgi_module or internal_port live here rather than as
     # a dozen nullable columns that only apply to one adapter). See
-    # app/schemas/healer_yaml.py — this is that schema's .model_dump().
+    # app/schemas/uptend_yaml.py — this is that schema's .model_dump().
     config: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     port_range_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
     port_range_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    # Replica bounds from healer.yaml (kept in sync by application_service,
+    # Replica bounds from uptend.yaml (kept in sync by application_service,
     # same pattern as port_range_start/end) and the live scaling target,
     # which changes independently via app/services/scale_service.py —
-    # never part of the healer.yaml config blob itself.
+    # never part of the uptend.yaml config blob itself.
     min_replicas: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     max_replicas: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     desired_replicas: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
@@ -178,7 +178,7 @@ class Instance(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     status: Mapped[InstanceStatus] = mapped_column(
         Enum(InstanceStatus, name="instance_status"), nullable=False, default=InstanceStatus.PENDING
     )
-    # Deterministic, e.g. "Healer-rit-academic-erp-9034" — see
+    # Deterministic, e.g. "Uptend-rit-academic-erp-9034" — see
     # app/services/deployment_service.py. Assigned at Instance creation time
     # since it's derived from the (stable) application slug and the
     # allocated port, not from anything the Agent reports back.

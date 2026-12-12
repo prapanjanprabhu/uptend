@@ -64,9 +64,9 @@ export function ValidatePanel({
 
   return (
     <div>
-      <div className="healer-card" style={{ maxWidth: 640, marginBottom: 20 }}>
-        <div className="healer-card-title">Validate</div>
-        <p className="healer-card-description" style={{ marginBottom: 12 }}>
+      <div className="uptend-card" style={{ maxWidth: 640, marginBottom: 20 }}>
+        <div className="uptend-card-title">Validate</div>
+        <p className="uptend-card-description" style={{ marginBottom: 12 }}>
           Checks paths, the interpreter, Docker, port availability, the certificate pair, domain
           uniqueness, and secret references. Never deploys, migrates, or touches Nginx.
         </p>
@@ -75,13 +75,13 @@ export function ValidatePanel({
         </button>
 
         {result && (
-          <ul className="healer-issue-list" style={{ marginTop: 16 }}>
+          <ul className="uptend-issue-list" style={{ marginTop: 16 }}>
             {result.issues.length === 0 ? (
-              <li className="healer-issue healer-issue-info">No issues found.</li>
+              <li className="uptend-issue uptend-issue-info">No issues found.</li>
             ) : (
               result.issues.map((issue, index) => (
-                <li key={index} className={`healer-issue healer-issue-${issue.severity}`}>
-                  <span className="healer-issue-field">{issue.field}</span>
+                <li key={index} className={`uptend-issue uptend-issue-${issue.severity}`}>
+                  <span className="uptend-issue-field">{issue.field}</span>
                   {issue.message}
                 </li>
               ))
@@ -91,11 +91,11 @@ export function ValidatePanel({
       </div>
 
       {secretNames.length > 0 && (
-        <div className="healer-card" style={{ maxWidth: 640 }}>
-          <div className="healer-card-title">Secrets</div>
+        <div className="uptend-card" style={{ maxWidth: 640 }}>
+          <div className="uptend-card-title">Secrets</div>
           <div style={{ maxHeight: 360, overflowY: "auto", marginBottom: 12 }}>
-            <table className="healer-table">
-              <caption className="healer-visually-hidden">
+            <table className="uptend-table">
+              <caption className="uptend-visually-hidden">
                 Secret keys and whether a value is stored
               </caption>
               <thead>
@@ -110,7 +110,7 @@ export function ValidatePanel({
                   const isSet = knownKeys.has(name);
                   return (
                     <tr key={name}>
-                      <td className="healer-mono">{name}</td>
+                      <td className="uptend-mono">{name}</td>
                       <td>
                         <StatusBadge
                           state={isSet ? "healthy" : "unknown"}
@@ -122,7 +122,7 @@ export function ValidatePanel({
                           {isSet && (
                             <button
                               type="button"
-                              className="healer-btn-danger"
+                              className="uptend-btn-danger"
                               onClick={() => deleteSecret(name)}
                             >
                               Delete
@@ -139,7 +139,7 @@ export function ValidatePanel({
 
           {canManageSecrets ? (
             <form onSubmit={saveSecret}>
-              <label className="healer-field">
+              <label className="uptend-field">
                 Key
                 <select value={secretKey} onChange={(e) => setSecretKey(e.target.value)}>
                   {secretNames.map((name) => (
@@ -149,7 +149,7 @@ export function ValidatePanel({
                   ))}
                 </select>
               </label>
-              <label className="healer-field">
+              <label className="uptend-field">
                 Value
                 <input
                   type="password"
@@ -163,7 +163,7 @@ export function ValidatePanel({
               </button>
             </form>
           ) : (
-            <p className="healer-card-description">
+            <p className="uptend-card-description">
               Managing secrets requires the Operator or Administrator role.
             </p>
           )}

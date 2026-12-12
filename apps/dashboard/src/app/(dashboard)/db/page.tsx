@@ -48,8 +48,8 @@ export default function DatabaseTablesPage() {
   if (forbidden) {
     return (
       <div>
-        <h1 className="healer-page-title">Database</h1>
-        <p className="healer-card-description">
+        <h1 className="uptend-page-title">Database</h1>
+        <p className="uptend-card-description">
           Database management requires the Administrator role.
         </p>
       </div>
@@ -57,9 +57,9 @@ export default function DatabaseTablesPage() {
   }
 
   return (
-    <div className="healer-wide-page">
-      <h1 className="healer-page-title">Database</h1>
-      <p className="healer-page-description">
+    <div className="uptend-wide-page">
+      <h1 className="uptend-page-title">Database</h1>
+      <p className="uptend-page-description">
         Browse, edit and delete rows in any table, including users, deployments, secrets and the
         audit log. Primary keys are never editable, password/credential/token hashes and encrypted
         secret values are always redacted, and every edit and delete is recorded in the audit log.
@@ -75,7 +75,7 @@ export default function DatabaseTablesPage() {
           label="Database tables"
           searchPlaceholder="Search tables…"
           initialPageSize={25}
-          exportName="healer-database-tables"
+          exportName="uptend-database-tables"
         />
       )}
     </div>

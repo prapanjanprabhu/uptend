@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
-import type { AdapterName, HealerYamlConfig, Server } from "@/lib/types";
+import type { AdapterName, UptendYamlConfig, Server } from "@/lib/types";
 import { StatusBadge, type HealthState } from "@/components/StatusBadge";
 import {
   FolderAnalysis,
@@ -15,7 +15,7 @@ import {
   type FolderAnalysisResult,
 } from "@/components/FolderAnalysis";
 
-const DEFAULT_WINDOWS: NonNullable<HealerYamlConfig["windows"]> = {
+const DEFAULT_WINDOWS: NonNullable<UptendYamlConfig["windows"]> = {
   python_executable: "",
   requirements_file: "requirements.txt",
   manage_py: "manage.py",
@@ -28,7 +28,7 @@ const DEFAULT_WINDOWS: NonNullable<HealerYamlConfig["windows"]> = {
 // from) differs.
 const LINUX_SYSTEM_PYTHON = "/usr/bin/python3";
 
-const DEFAULT_LINUX: NonNullable<HealerYamlConfig["linux"]> = {
+const DEFAULT_LINUX: NonNullable<UptendYamlConfig["linux"]> = {
   internal_port: 8000,
   env: {},
   cpu_limit: null,
@@ -47,7 +47,7 @@ export function ApplicationForm({
 }: {
   /** Present only in edit mode — PATCHes this application instead of POSTing a new one. */
   applicationId?: string;
-  initialConfig?: HealerYamlConfig;
+  initialConfig?: UptendYamlConfig;
 }) {
   const router = useRouter();
   const isEdit = Boolean(applicationId);
@@ -185,7 +185,7 @@ export function ApplicationForm({
     setSubmitting(true);
     setError(null);
 
-    const config: HealerYamlConfig = {
+    const config: UptendYamlConfig = {
       version: 1,
       name,
       adapter,
@@ -279,15 +279,15 @@ export function ApplicationForm({
   const osLabel = isWindowsAdapter ? "Windows" : "Linux";
 
   const basicsCard = (
-    <section className="healer-form-card" aria-labelledby="sec-basics">
+    <section className="uptend-form-card" aria-labelledby="sec-basics">
       <h2 id="sec-basics">Basics</h2>
-      <div className="healer-form-grid">
-        <label className="healer-field span-2">
+      <div className="uptend-form-grid">
+        <label className="uptend-field span-2">
           Name
           <input required value={name} onChange={(e) => setName(e.target.value)} />
         </label>
 
-        <fieldset className="healer-choice-group span-2">
+        <fieldset className="uptend-choice-group span-2">
           <legend>Adapter</legend>
           {(
             [
@@ -298,7 +298,7 @@ export function ApplicationForm({
           ).map(([value, text]) => (
             <label
               key={value}
-              className="healer-choice"
+              className="uptend-choice"
               data-checked={adapter === value || undefined}
             >
               <input
@@ -318,13 +318,13 @@ export function ApplicationForm({
         </fieldset>
 
         <div className="span-2">
-          <div className="healer-server-picker-head">
-            <span className="healer-field-title" id="server-picker-label">
+          <div className="uptend-server-picker-head">
+            <span className="uptend-field-title" id="server-picker-label">
               Target servers
             </span>
             <input
               type="search"
-              className="healer-server-filter"
+              className="uptend-server-filter"
               placeholder={`Filter ${osLabel} servers…`}
               aria-label="Filter servers"
               value={serverFilter}
@@ -332,16 +332,16 @@ export function ApplicationForm({
             />
           </div>
           {matchingServers.length === 0 ? (
-            <div className="healer-empty-state" style={{ margin: 0 }}>
+            <div className="uptend-empty-state" style={{ margin: 0 }}>
               No {osLabel} servers registered yet — add one and install the Agent on it first.
             </div>
           ) : (
             <div
-              className="healer-server-picker"
+              className="uptend-server-picker"
               role="group"
               aria-labelledby="server-picker-label"
             >
-              <table className="healer-table healer-table-compact">
+              <table className="uptend-table uptend-table-compact">
                 <thead>
                   <tr>
                     <th aria-label="Select" style={{ width: 34 }} />
@@ -354,7 +354,7 @@ export function ApplicationForm({
                   {visibleServers.map((s) => (
                     <tr
                       key={s.id}
-                      className="healer-pick-row"
+                      className="uptend-pick-row"
                       data-selected={serverIds.includes(s.id) || undefined}
                       onClick={() => toggleServer(s.id)}
                     >
@@ -401,7 +401,7 @@ export function ApplicationForm({
         )}
 
         {selectedServer && selectedServerAgentStatus !== "connected" && (
-          <div className="healer-issue healer-issue-warning span-2">
+          <div className="uptend-issue uptend-issue-warning span-2">
             {selectedServerAgentStatus === "not_installed" ? (
               <>
                 The Agent isn&apos;t installed on <strong>{selectedServer.name}</strong> yet — the
@@ -440,10 +440,10 @@ export function ApplicationForm({
   );
 
   const sourceCard = (
-    <section className="healer-form-card" aria-labelledby="sec-source">
+    <section className="uptend-form-card" aria-labelledby="sec-source">
       <h2 id="sec-source">Source</h2>
-      <div className="healer-form-grid">
-        <fieldset className="healer-choice-group span-2">
+      <div className="uptend-form-grid">
+        <fieldset className="uptend-choice-group span-2">
           <legend>Source type</legend>
           {(isNativePython
             ? ([
@@ -457,7 +457,7 @@ export function ApplicationForm({
           ).map(([value, text]) => (
             <label
               key={value}
-              className="healer-choice"
+              className="uptend-choice"
               data-checked={sourceType === value || undefined}
             >
               <input
@@ -472,12 +472,12 @@ export function ApplicationForm({
           ))}
         </fieldset>
         {sourceType === "git" && (
-          <p className="span-2 healer-issue healer-issue-warning" style={{ margin: 0 }}>
+          <p className="span-2 uptend-issue uptend-issue-warning" style={{ margin: 0 }}>
             The Agent does not deploy Git sources yet. Use an existing folder on each selected
             server for a native Django application.
           </p>
         )}
-        <label className="healer-field span-2">
+        <label className="uptend-field span-2">
           {sourceType === "folder" && "Folder path"}
           {sourceType === "git" && "Git URL"}
           {sourceType === "dockerfile" && "Dockerfile path"}
@@ -505,7 +505,7 @@ export function ApplicationForm({
   // reads that folder and fills in the runtime settings below, so it comes before them.
   const analysisCard =
     isNativePython && sourceType === "folder" && (sourceLocation.trim() || isEdit) ? (
-      <section className="healer-form-card healer-form-wide" aria-labelledby="sec-analysis">
+      <section className="uptend-form-card uptend-form-wide" aria-labelledby="sec-analysis">
         <h2 id="sec-analysis">Folder analysis &amp; environment</h2>
         <FolderAnalysis
           serverId={serverId}
@@ -522,10 +522,10 @@ export function ApplicationForm({
     ) : null;
 
   const runtimeCard = isNativePython ? (
-    <section className="healer-form-card" aria-labelledby="sec-runtime">
+    <section className="uptend-form-card" aria-labelledby="sec-runtime">
       <h2 id="sec-runtime">{isWindowsAdapter ? "Windows runtime" : "Linux runtime (systemd)"}</h2>
-      <div className="healer-form-grid">
-        <label className="healer-field span-2">
+      <div className="uptend-form-grid">
+        <label className="uptend-field span-2">
           Python executable
           <input
             required
@@ -536,21 +536,21 @@ export function ApplicationForm({
             onChange={(e) => setWindows({ ...windows, python_executable: e.target.value })}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Requirements file (relative to source)
           <input
             value={windows.requirements_file}
             onChange={(e) => setWindows({ ...windows, requirements_file: e.target.value })}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           manage.py (relative to source)
           <input
             value={windows.manage_py}
             onChange={(e) => setWindows({ ...windows, manage_py: e.target.value })}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           WSGI module
           <input
             required
@@ -559,7 +559,7 @@ export function ApplicationForm({
             onChange={(e) => setWindows({ ...windows, wsgi_module: e.target.value })}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Settings module
           <input
             required
@@ -571,10 +571,10 @@ export function ApplicationForm({
       </div>
     </section>
   ) : (
-    <section className="healer-form-card" aria-labelledby="sec-runtime">
+    <section className="uptend-form-card" aria-labelledby="sec-runtime">
       <h2 id="sec-runtime">Linux container</h2>
-      <div className="healer-form-grid">
-        <label className="healer-field">
+      <div className="uptend-form-grid">
+        <label className="uptend-field">
           Internal container port
           <input
             type="number"
@@ -584,7 +584,7 @@ export function ApplicationForm({
           />
         </label>
         <span />
-        <label className="healer-field">
+        <label className="uptend-field">
           CPU limit (fractional CPUs, optional)
           <input
             type="number"
@@ -595,7 +595,7 @@ export function ApplicationForm({
             onChange={(e) => setCpuLimit(e.target.value)}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Memory limit (MB, optional)
           <input
             type="number"
@@ -605,7 +605,7 @@ export function ApplicationForm({
             onChange={(e) => setMemoryLimitMb(e.target.value)}
           />
         </label>
-        <label className="healer-field span-2">
+        <label className="uptend-field span-2">
           Environment variables (one per line, KEY=value — literal, non-secret config only)
           <textarea
             rows={3}
@@ -619,14 +619,14 @@ export function ApplicationForm({
   );
 
   const healthCard = (
-    <section className="healer-form-card" aria-labelledby="sec-health">
+    <section className="uptend-form-card" aria-labelledby="sec-health">
       <h2 id="sec-health">Health check</h2>
-      <div className="healer-form-grid">
-        <label className="healer-field span-2">
+      <div className="uptend-form-grid">
+        <label className="uptend-field span-2">
           Health check path
           <input required value={healthPath} onChange={(e) => setHealthPath(e.target.value)} />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Health check interval (seconds)
           <input
             type="number"
@@ -636,7 +636,7 @@ export function ApplicationForm({
             onChange={(e) => setHealthIntervalSeconds(Number(e.target.value))}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Health check timeout (seconds)
           <input
             type="number"
@@ -646,7 +646,7 @@ export function ApplicationForm({
             onChange={(e) => setHealthTimeoutSeconds(Number(e.target.value))}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Healthy threshold (consecutive passes)
           <input
             type="number"
@@ -656,7 +656,7 @@ export function ApplicationForm({
             onChange={(e) => setHealthyThreshold(Number(e.target.value))}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Unhealthy threshold (consecutive failures — allow more for a slow-starting app)
           <input
             type="number"
@@ -671,13 +671,13 @@ export function ApplicationForm({
   );
 
   const recoveryCard = (
-    <section className="healer-form-card" aria-labelledby="sec-recovery">
+    <section className="uptend-form-card" aria-labelledby="sec-recovery">
       <h2 id="sec-recovery">Automatic recovery</h2>
-      <p className="healer-card-description">
-        What Sentrix does by itself when an instance stops passing its health check.
+      <p className="uptend-card-description">
+        What Uptend does by itself when an instance stops passing its health check.
       </p>
-      <div className="healer-form-grid">
-        <label className="healer-field">
+      <div className="uptend-form-grid">
+        <label className="uptend-field">
           Restart attempts (0–10)
           <input
             type="number"
@@ -688,7 +688,7 @@ export function ApplicationForm({
             onChange={(e) => setMaxRestartAttempts(Number(e.target.value))}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Cooldown between restarts (seconds, 0–3600)
           <input
             type="number"
@@ -715,10 +715,10 @@ export function ApplicationForm({
   );
 
   const scalingCard = (
-    <section className="healer-form-card" aria-labelledby="sec-scaling">
+    <section className="uptend-form-card" aria-labelledby="sec-scaling">
       <h2 id="sec-scaling">Ports &amp; replicas</h2>
-      <div className="healer-form-grid">
-        <label className="healer-field">
+      <div className="uptend-form-grid">
+        <label className="uptend-field">
           Port range start
           <input
             type="number"
@@ -727,7 +727,7 @@ export function ApplicationForm({
             onChange={(e) => setPortStart(Number(e.target.value))}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Port range end
           <input
             type="number"
@@ -736,7 +736,7 @@ export function ApplicationForm({
             onChange={(e) => setPortEnd(Number(e.target.value))}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Minimum replicas
           <input
             type="number"
@@ -746,7 +746,7 @@ export function ApplicationForm({
             onChange={(e) => setMinReplicas(Number(e.target.value))}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Maximum replicas
           <input
             type="number"
@@ -761,10 +761,10 @@ export function ApplicationForm({
   );
 
   const accessCard = (
-    <section className="healer-form-card" aria-labelledby="sec-access">
+    <section className="uptend-form-card" aria-labelledby="sec-access">
       <h2 id="sec-access">Domain &amp; secrets</h2>
-      <div className="healer-form-grid">
-        <label className="healer-field span-2">
+      <div className="uptend-form-grid">
+        <label className="uptend-field span-2">
           Domain hostname (optional)
           <input
             placeholder="erp.ritrjpm.edu.in"
@@ -774,17 +774,17 @@ export function ApplicationForm({
         </label>
         {hostname && (
           <>
-            <label className="healer-field">
+            <label className="uptend-field">
               Existing certificate (.crt) path
               <input value={certPath ?? ""} onChange={(e) => setCertPath(e.target.value)} />
             </label>
-            <label className="healer-field">
+            <label className="uptend-field">
               Existing key (.key) path
               <input value={keyPath ?? ""} onChange={(e) => setKeyPath(e.target.value)} />
             </label>
           </>
         )}
-        <label className="healer-field span-2">
+        <label className="uptend-field span-2">
           Secret keys needed (one per line — values are set afterward, never here)
           <textarea
             rows={3}
@@ -799,42 +799,42 @@ export function ApplicationForm({
 
   return (
     <div>
-      <h1 className="healer-page-title">{isEdit ? "Edit Application" : "Add Application"}</h1>
-      <p className="healer-page-description">
-        Describe an application the way <code>healer.yaml</code> would —{" "}
+      <h1 className="uptend-page-title">{isEdit ? "Edit Application" : "Add Application"}</h1>
+      <p className="uptend-page-description">
+        Describe an application the way <code>uptend.yaml</code> would —{" "}
         {isEdit ? "changes are saved and can be re-validated" : "this saves and can be validated"},
         but does not deploy anything by itself.
       </p>
 
       <form onSubmit={handleSubmit}>
-        <div className="healer-form-shell">
+        <div className="uptend-form-shell">
           {basicsCard}
           {sourceCard}
           {analysisCard}
-          <div className="healer-form-col">
+          <div className="uptend-form-col">
             {runtimeCard}
             {scalingCard}
           </div>
-          <div className="healer-form-col">
+          <div className="uptend-form-col">
             {healthCard}
             {recoveryCard}
             {accessCard}
           </div>
         </div>
 
-        <div className="healer-form-actions">
-          <div className="healer-form-actions-status">
-            {error && <span className="healer-error">{error}</span>}
+        <div className="uptend-form-actions">
+          <div className="uptend-form-actions-status">
+            {error && <span className="uptend-error">{error}</span>}
           </div>
           <Link
-            className="healer-ghost-button"
+            className="uptend-ghost-button"
             href={isEdit ? `/applications/${applicationId}` : "/applications"}
           >
             Cancel
           </Link>
           <button
             type="submit"
-            className="healer-primary-button"
+            className="uptend-primary-button"
             disabled={submitting || (needsAcknowledgement && !acknowledgeNoAgent)}
           >
             {submitting ? "Saving…" : isEdit ? "Save changes" : "Save application"}

@@ -16,10 +16,10 @@
 
 .period select {
   padding: 6px 10px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: 6px;
-  background: var(--healer-input-bg);
-  color: var(--healer-text);
+  background: var(--uptend-input-bg);
+  color: var(--uptend-text);
   font: inherit;
 }
 
@@ -27,7 +27,7 @@
   display: flex;
   gap: 4px;
   margin-bottom: 16px;
-  border-bottom: 1px solid var(--healer-border);
+  border-bottom: 1px solid var(--uptend-border);
   overflow-x: auto;
 }
 
@@ -36,26 +36,26 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--healer-text);
+  color: var(--uptend-text);
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .tab[aria-selected="true"] {
-  border-bottom-color: var(--healer-accent);
+  border-bottom-color: var(--uptend-accent);
   font-weight: 700;
 }
 
 .tab:focus-visible,
 .sortButton:focus-visible {
-  outline: 2px solid var(--healer-focus);
+  outline: 2px solid var(--uptend-focus);
   outline-offset: -2px;
 }
 
 .help {
   margin: 0 0 12px;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-size: 0.85rem;
 }
 
@@ -68,15 +68,15 @@
 
 .stat {
   padding: 14px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: 8px;
-  background: var(--healer-card-bg);
+  background: var(--uptend-card-bg);
   min-width: 0;
 }
 
 .statLabel {
   margin: 0;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-size: 0.8rem;
 }
 
@@ -90,18 +90,18 @@
 
 .statNote {
   margin: 0;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-size: 0.8rem;
 }
 
 .good {
-  color: var(--healer-success);
+  color: var(--uptend-success);
 }
 .warn {
-  color: var(--healer-warning);
+  color: var(--uptend-warning);
 }
 .bad {
-  color: var(--healer-danger);
+  color: var(--uptend-danger);
 }
 
 .section {
@@ -125,7 +125,7 @@
 
 .tableWrap {
   overflow-x: auto;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: 8px;
 }
 
@@ -138,7 +138,7 @@
 .table th,
 .table td {
   padding: 8px 12px;
-  border-bottom: 1px solid var(--healer-border-soft);
+  border-bottom: 1px solid var(--uptend-border-soft);
   text-align: left;
   vertical-align: middle;
 }
@@ -148,7 +148,7 @@
 }
 
 .table th {
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -180,14 +180,14 @@
   height: 6px;
   min-width: 40px;
   border-radius: 3px;
-  background: var(--healer-border);
+  background: var(--uptend-border);
   overflow: hidden;
 }
 
 .barFill {
   display: block;
   height: 100%;
-  background: var(--healer-info);
+  background: var(--uptend-info);
 }
 
 .rows {
@@ -201,9 +201,9 @@
   gap: 16px;
   align-items: center;
   padding: 12px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: 8px;
-  background: var(--healer-card-bg);
+  background: var(--uptend-card-bg);
 }
 
 .rowCard h3 {
@@ -214,7 +214,7 @@
 
 .meta {
   margin: 0;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-size: 0.82rem;
 }
 
@@ -227,15 +227,15 @@
 .chartTitle {
   margin: 0 0 2px;
   font-size: 0.8rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
 .alert {
   margin: 8px 0 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--healer-warning);
+  border-left: 3px solid var(--uptend-warning);
   border-radius: 4px;
-  background: var(--healer-warning-a3);
+  background: var(--uptend-warning-a3);
   font-size: 0.9rem;
 }
 
@@ -243,7 +243,7 @@
   margin: 8px 0 0;
   padding-left: 18px;
   font-size: 0.85rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
 .skeleton {
@@ -252,14 +252,14 @@
   height: 72px;
   margin-bottom: 12px;
   border-radius: 8px;
-  background: var(--healer-card-bg);
+  background: var(--uptend-card-bg);
 }
 
 .skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, var(--healer-surface-raised), transparent);
+  background: linear-gradient(90deg, transparent, var(--uptend-surface-raised), transparent);
   animation: shimmer 1.4s linear infinite;
 }
 
@@ -281,9 +281,9 @@
 .idle {
   display: inline-block;
   padding: 1px 8px;
-  border: 1px solid var(--healer-warning);
+  border: 1px solid var(--uptend-warning);
   border-radius: 999px;
-  color: var(--healer-warning);
+  color: var(--uptend-warning);
   font-size: 0.75rem;
 }
 
@@ -302,10 +302,10 @@
   width: 100%;
   margin-top: 4px;
   padding: 8px 10px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: 6px;
-  background: var(--healer-input-bg);
-  color: var(--healer-text);
+  background: var(--uptend-input-bg);
+  color: var(--uptend-text);
   font: inherit;
 }
 

@@ -1,12 +1,12 @@
 # Native (no-Docker) platform install
 
-`healer-platform-setup` stands up the Healer platform's own stack —
+`uptend-platform-setup` stands up the Uptend platform's own stack —
 control-plane, worker, dashboard, PostgreSQL — directly on a Windows or Linux
 machine, with no Docker involved anywhere. It's the platform's own equivalent
 of the Go Agent's Windows-Service Django deploys: real OS services instead of
 containers.
 
-This is a separate binary from `healer-agent` on purpose. `healer-agent`
+This is a separate binary from `uptend-agent` on purpose. `uptend-agent`
 enrolls with and is managed by a control plane; this tool installs the
 control plane itself, and has no reason to ship Postgres/Python/Node
 installer logic to every server it manages.
@@ -49,7 +49,7 @@ when installing or updating the bundled version.
 
 **Opening the dashboard is a real embedded browser, not a separate
 browser process** — on both OSes, "Open Dashboard" (and a successful
-Install) shows the actual Healer dashboard using a real embedded browser
+Install) shows the actual Uptend dashboard using a real embedded browser
 engine that's part of this same process, not `xdg-open`/an external
 `msedge.exe`/`chrome.exe`. The two platforms do this differently, and it's
 worth knowing why:
@@ -85,7 +85,7 @@ below.
 
 ## Distribution: one binary, no repo checkout needed
 
-`healer-platform-setup` bundles its own copy of `services/control-plane`,
+`uptend-platform-setup` bundles its own copy of `services/control-plane`,
 `services/worker`, and `apps/dashboard` inside the binary (via Go's
 `go:embed`) — the person running `install` needs nothing but this one
 `.exe`/ELF binary, never a git clone or zip of the source.
@@ -93,14 +93,14 @@ below.
 To build a release binary (maintainers only), from `agent/`:
 
 ```
-go run ./cmd/embed-prep --repo-root .. --embed-dir ./cmd/healer-platform-setup/embedded
+go run ./cmd/embed-prep --repo-root .. --embed-dir ./cmd/uptend-platform-setup/embedded
 go install github.com/akavel/rsrc@latest
-rsrc -manifest cmd/healer-platform-setup/app.manifest -ico cmd/healer-platform-setup/app.ico -o cmd/healer-platform-setup/rsrc.syso
-go build -ldflags="-H=windowsgui" -o healer-platform-setup.exe ./cmd/healer-platform-setup    # Windows
-rm cmd/healer-platform-setup/rsrc.syso    # see why below
+rsrc -manifest cmd/uptend-platform-setup/app.manifest -ico cmd/uptend-platform-setup/app.ico -o cmd/uptend-platform-setup/rsrc.syso
+go build -ldflags="-H=windowsgui" -o uptend-platform-setup.exe ./cmd/uptend-platform-setup    # Windows
+rm cmd/uptend-platform-setup/rsrc.syso    # see why below
 ```
 
-`-ico app.ico` embeds the Healer icon (reused from `apps/dashboard/public/favicon.ico`) as the
+`-ico app.ico` embeds the Uptend icon (reused from `apps/dashboard/public/favicon.ico`) as the
 `.exe`'s file/taskbar/title-bar icon. **The order of `-manifest` then `-ico`
 matters**: `rsrc` hands out resource IDs sequentially as it embeds things,
 so the manifest becomes resource 1 and the icon group becomes resource 2 —
@@ -154,11 +154,11 @@ installed inside it:
 apt-get install -y build-essential pkg-config libgtk-3-dev libglib2.0-dev \
   libcairo2-dev libgdk-pixbuf2.0-dev libpango1.0-dev libatk1.0-dev policykit-1
 # install Go from go.dev/dl (matching the go.mod version), then:
-go build -o healer-platform-setup ./cmd/healer-platform-setup
+go build -o uptend-platform-setup ./cmd/uptend-platform-setup
 ```
 
 `embed-prep` copies the three source trees into
-`cmd/healer-platform-setup/embedded/` (gitignored — regenerated per build,
+`cmd/uptend-platform-setup/embedded/` (gitignored — regenerated per build,
 never committed as a second copy of the source), applying the same
 exclusions `install` itself uses when copying source at runtime (no
 `.venv`/`node_modules`/`.git`/`.env` ever gets bundled in). Skipping this
@@ -170,13 +170,13 @@ binary has no embedded source and `install` will require an explicit
 ## Usage
 
 ```
-healer-platform-setup install
-healer-platform-setup install --skip-bootstrap-admin
-healer-platform-setup status
-healer-platform-setup uninstall
+uptend-platform-setup install
+uptend-platform-setup install --skip-bootstrap-admin
+uptend-platform-setup status
+uptend-platform-setup uninstall
 ```
 
-`--source-dir /path/to/healer/checkout` is also accepted, but it's a
+`--source-dir /path/to/uptend/checkout` is also accepted, but it's a
 developer-only override for testing local source changes without
 rebuilding the installer — a real install never needs it.
 
@@ -195,10 +195,10 @@ the run.
 
 | | Windows | Linux |
 |---|---|---|
-| Managed state | `C:\ProgramData\Healer\platform\` | `/var/lib/healer/platform/` |
+| Managed state | `C:\ProgramData\Uptend\platform\` | `/var/lib/uptend/platform/` |
 | Generated config | `...\platform\platform.env` | `.../platform/platform.env` |
 | What's provisioned | `...\platform\state.json` | `.../platform/state.json` |
-| Services | Windows Services (`Healer-control-plane`, `Healer-worker`, `Healer-dashboard`, plus `Healer-nginx` and `Healer-gateway` — see [gateway routing](gateway-routing.md#native-windows-install-no-docker)) | systemd units of the first three names |
+| Services | Windows Services (`Uptend-control-plane`, `Uptend-worker`, `Uptend-dashboard`, plus `Uptend-nginx` and `Uptend-gateway` — see [gateway routing](gateway-routing.md#native-windows-install-no-docker)) | systemd units of the first three names |
 
 `state.json` records only what this tool itself installed. If it finds
 something already listening on Postgres's port that it didn't provision,
@@ -209,7 +209,7 @@ Postgres/Python/Node it didn't install.
 
 **Two Postgres services on the same machine.** On a re-run, `ensure_postgres`
 doesn't just check that *something* answers on port 5432 — it authenticates
-as the actual `healer` app role, because a bare TCP check can't tell this
+as the actual `uptend` app role, because a bare TCP check can't tell this
 tool's own PostgreSQL 16 service apart from a second, unrelated Postgres
 instance someone already had installed (a real scenario this project hit:
 Windows happily runs two same-named-purpose services both set to Automatic,
@@ -232,12 +232,12 @@ Docker-based install's data — it always starts from a fresh Postgres.
 
 ## Linux (one file: window on a desktop, terminal on a server)
 
-`healer-platform-setup-linux` is one static binary. `chmod +x` it, then:
+`uptend-platform-setup-linux` is one static binary. `chmod +x` it, then:
 
-- **Ubuntu/Linux desktop:** double-click (or run) it. On the first launch, create the admin username/password and install the platform. Later launches open the dashboard login page in a regular window without a root password prompt. A newer bundled version still requests elevation to update the installation. If GTK3/WebKitGTK 4.1 are missing, the launcher installs them first (a polkit password prompt). `HEALER_NO_GUI=1` forces the terminal installer instead.
+- **Ubuntu/Linux desktop:** double-click (or run) it. On the first launch, create the admin username/password and install the platform. Later launches open the dashboard login page in a regular window without a root password prompt. A newer bundled version still requests elevation to update the installation. If GTK3/WebKitGTK 4.1 are missing, the launcher installs them first (a polkit password prompt). `UPTEND_NO_GUI=1` forces the terminal installer instead.
 - **Ubuntu Server / SSH (no display):** it runs a guided terminal installer: server address, admin username and password, install (existing components are updated in place), opens ports 3000/18081 in `ufw` if active, and prints `http://<server-ip>:3000` to open from another PC. `--public-host <ip-or-dns>` does the same non-interactively via `install`.
 
-Release build order (the window build is embedded in the static binary): build with `-tags gui` into `agent/cmd/healer-platform-setup/gui-payload/healer-setup-gui`, then build with `CGO_ENABLED=0 -tags withgui`.
+Release build order (the window build is embedded in the static binary): build with `-tags gui` into `agent/cmd/uptend-platform-setup/gui-payload/uptend-setup-gui`, then build with `CGO_ENABLED=0 -tags withgui`.
 
 ### Two PostgreSQL services on one machine
 

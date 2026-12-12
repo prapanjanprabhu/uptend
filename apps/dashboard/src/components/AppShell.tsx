@@ -105,11 +105,11 @@ function NavList({
   return (
     <nav aria-label="Main navigation">
       {groups.map((group, index) => (
-        <div key={group.label} className="healer-nav-group">
+        <div key={group.label} className="uptend-nav-group">
           {collapsed ? (
-            index > 0 && <div className="healer-nav-group-divider" role="presentation" />
+            index > 0 && <div className="uptend-nav-group-divider" role="presentation" />
           ) : (
-            <p className="healer-nav-group-label">{group.label}</p>
+            <p className="uptend-nav-group-label">{group.label}</p>
           )}
           <Flex direction="column" gap="1">
             {group.items.map((item) => {
@@ -124,7 +124,7 @@ function NavList({
                   <Link
                     href={item.href}
                     onClick={onNavigate}
-                    className="healer-rail-link"
+                    className="uptend-rail-link"
                     data-active={active || undefined}
                     aria-current={active ? "page" : undefined}
                   >
@@ -133,7 +133,7 @@ function NavList({
                       <Text
                         size="2"
                         weight={active ? "bold" : "regular"}
-                        className="healer-rail-link-label"
+                        className="uptend-rail-link-label"
                       >
                         {item.label}
                       </Text>
@@ -154,7 +154,7 @@ function NavList({
 function UserCard({ user }: { user: CurrentUser }) {
   const initial = user.username.charAt(0).toUpperCase();
   return (
-    <Box className="healer-user-card">
+    <Box className="uptend-user-card">
       <Flex align="center" gap="3" mb="3">
         <Avatar size="3" radius="full" fallback={initial} variant="solid" />
         <Box style={{ minWidth: 0, flex: 1 }}>
@@ -180,13 +180,13 @@ function UserCard({ user }: { user: CurrentUser }) {
   );
 }
 
-/** The Sentrix app shell: a command bar across the top (brand, page search, home,
+/** The Uptend app shell: a command bar across the top (brand, page search, home,
  * account menu), a grouped navigation sidebar on large screens, and the page
  * canvas. Below 1024px the sidebar becomes a slide-in drawer opened from the
  * command bar. The username icon at the top right opens the account card with
  * Log out, so the sidebar carries navigation only.
  */
-const RAIL_COLLAPSE_KEY = "healer.rail.collapsed";
+const RAIL_COLLAPSE_KEY = "uptend.rail.collapsed";
 
 export function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -215,20 +215,20 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
   const initial = user.username.charAt(0).toUpperCase();
 
   return (
-    <div className="healer-shell">
-      <Flex asChild align="center" className="healer-commandbar">
+    <div className="uptend-shell">
+      <Flex asChild align="center" className="uptend-commandbar">
         <header>
           <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
             <Dialog.Trigger>
               <button
                 type="button"
-                className="healer-commandbar-icon healer-hamburger"
+                className="uptend-commandbar-icon uptend-hamburger"
                 aria-label="Open navigation menu"
               >
                 <HamburgerMenuIcon width="18" height="18" />
               </button>
             </Dialog.Trigger>
-            <Dialog.Content className="healer-drawer" aria-describedby={undefined}>
+            <Dialog.Content className="uptend-drawer" aria-describedby={undefined}>
               <Flex justify="between" align="center" mb="4">
                 <Dialog.Title size="4" mb="0">
                   <Logo iconSize={34} />
@@ -245,10 +245,10 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
             </Dialog.Content>
           </Dialog.Root>
 
-          <Link href="/" className="healer-commandbar-brand" aria-label="Sentrix home">
+          <Link href="/" className="uptend-commandbar-brand" aria-label="Uptend home">
             <Logo iconSize={32} />
-            <span className="healer-commandbar-divider" aria-hidden="true" />
-            <span className="healer-commandbar-product">Console</span>
+            <span className="uptend-commandbar-divider" aria-hidden="true" />
+            <span className="uptend-commandbar-product">Console</span>
           </Link>
 
           <CommandPalette
@@ -259,21 +259,21 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
             }))}
           />
 
-          <div className="healer-commandbar-actions">
-            <Link href="/welcome" className="healer-commandbar-link">
+          <div className="uptend-commandbar-actions">
+            <Link href="/welcome" className="uptend-commandbar-link">
               Home
             </Link>
             <Popover.Root>
               <Popover.Trigger>
                 <button
                   type="button"
-                  className="healer-commandbar-avatar"
+                  className="uptend-commandbar-avatar"
                   aria-label={`Account menu for ${user.username}`}
                 >
                   {initial}
                 </button>
               </Popover.Trigger>
-              <Popover.Content className="healer-account-pop" align="end" sideOffset={8}>
+              <Popover.Content className="uptend-account-pop" align="end" sideOffset={8}>
                 <UserCard user={user} />
               </Popover.Content>
             </Popover.Root>
@@ -281,13 +281,13 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
         </header>
       </Flex>
 
-      <div className="healer-body">
-        <Box className="healer-rail" data-collapsed={collapsed || undefined} asChild>
+      <div className="uptend-body">
+        <Box className="uptend-rail" data-collapsed={collapsed || undefined} asChild>
           <aside aria-label="Sidebar">
             <Flex direction="column" style={{ height: "100%" }}>
-              <Flex align="center" justify="between" className="healer-brand-block">
+              <Flex align="center" justify="between" className="uptend-brand-block">
                 {!collapsed && (
-                  <span className="healer-rail-caption">V1 — deployment &amp; app management</span>
+                  <span className="uptend-rail-caption">V1 — deployment &amp; app management</span>
                 )}
                 <Tooltip content={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="right">
                   <IconButton
@@ -314,8 +314,8 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
           </aside>
         </Box>
 
-        <div className="healer-content-column">
-          <main id="main-content" className="healer-main">
+        <div className="uptend-content-column">
+          <main id="main-content" className="uptend-main">
             <Breadcrumbs />
             {children}
           </main>

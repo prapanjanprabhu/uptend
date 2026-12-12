@@ -1,6 +1,6 @@
 # Organisations (customers)
 
-Healer separates customers from the platform operator.
+Uptend separates customers from the platform operator.
 
 ## Who is who
 

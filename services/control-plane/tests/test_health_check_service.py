@@ -74,7 +74,7 @@ def _instance(session, application: Application, *, port: int = 9034) -> Instanc
         server_id=server.id,
         port=port,
         status=InstanceStatus.STARTING,
-        service_name=f"Healer-{application.slug}-{port}",
+        service_name=f"Uptend-{application.slug}-{port}",
     )
     session.add(instance)
     session.flush()

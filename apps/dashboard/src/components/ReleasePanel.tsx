@@ -98,9 +98,9 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
   const inProgress = detail !== null && detail.status === "in_progress";
 
   return (
-    <div className="healer-card" style={{ maxWidth: 720, marginTop: 20 }}>
-      <div className="healer-card-title">Releases</div>
-      <p className="healer-card-description" style={{ marginBottom: 12 }}>
+    <div className="uptend-card" style={{ maxWidth: 720, marginTop: 20 }}>
+      <div className="uptend-card-title">Releases</div>
+      <p className="uptend-card-description" style={{ marginBottom: 12 }}>
         Blue-green update: builds a new release, health-gates it on freshly reserved ports, then
         atomically switches Nginx — the current release keeps serving until the new one proves
         healthy. See docs/blue-green-deployment.md.
@@ -115,7 +115,7 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
               </button>
             ) : (
               <>
-                <span className="healer-card-description">Start a new release switch?</span>
+                <span className="uptend-card-description">Start a new release switch?</span>
                 <button onClick={deployNewRelease} disabled={busy}>
                   {busy ? "Starting…" : "Confirm"}
                 </button>
@@ -158,7 +158,7 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
               </button>
             ) : (
               <>
-                <span className="healer-card-description">Roll back to the selected release?</span>
+                <span className="uptend-card-description">Roll back to the selected release?</span>
                 <button onClick={rollback} disabled={busy}>
                   {busy ? "Starting…" : "Confirm"}
                 </button>
@@ -171,7 +171,7 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
         )}
 
         {!canDeploy && !canRollback && (
-          <p className="healer-card-description">
+          <p className="uptend-card-description">
             Deploying and rolling back require the Operator or Administrator role.
           </p>
         )}
@@ -179,26 +179,26 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
 
 
       {error && (
-        <div className="healer-error" style={{ marginTop: 12 }}>
+        <div className="uptend-error" style={{ marginTop: 12 }}>
           {error}
         </div>
       )}
       {warnings.map((w, i) => (
-        <div key={i} className="healer-issue healer-issue-warning" style={{ marginTop: 12 }}>
+        <div key={i} className="uptend-issue uptend-issue-warning" style={{ marginTop: 12 }}>
           {w}
         </div>
       ))}
 
       {releases.length > 0 && (
-        <ul className="healer-issue-list" style={{ marginTop: 12 }}>
+        <ul className="uptend-issue-list" style={{ marginTop: 12 }}>
           {releases.map((r) => (
             <li
               key={r.id}
-              className={`healer-issue healer-issue-${
+              className={`uptend-issue uptend-issue-${
                 r.status === "failed" ? "error" : r.is_active ? "success" : "info"
               }`}
             >
-              <span className="healer-issue-field">{r.ref}</span>
+              <span className="uptend-issue-field">{r.ref}</span>
               {r.status}
               {r.is_active && " (active)"}
             </li>

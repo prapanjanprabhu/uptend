@@ -7,14 +7,14 @@ usable on the Agent that built them. Keep those two facts together here.
 import uuid
 from collections import Counter
 
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 
 
-def target_server_ids(config: HealerYamlV1) -> list[uuid.UUID]:
+def target_server_ids(config: UptendYamlV1) -> list[uuid.UUID]:
     return list(config.server_ids or ([config.server_id] if config.server_id else []))
 
 
-def next_server_id(config: HealerYamlV1, instances: list, port_capacity: int) -> uuid.UUID:
+def next_server_id(config: UptendYamlV1, instances: list, port_capacity: int) -> uuid.UUID:
     """Place the next replica on the least-used eligible server."""
     targets = target_server_ids(config)
     counts = Counter(i.server_id for i in instances)

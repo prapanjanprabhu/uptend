@@ -19,7 +19,7 @@ WINDOWS_CONFIG = {
     "version": 1,
     "name": "Instance Action Test",
     "adapter": "windows-waitress-service",
-    "source": {"type": "folder", "location": "C:\\HealerTest\\erp"},
+    "source": {"type": "folder", "location": "C:\\UptendTest\\erp"},
     "windows": {
         "python_executable": "C:\\Python\\python.exe",
         "wsgi_module": "erp.wsgi",
@@ -60,8 +60,8 @@ def _setup(session, *, instance_status=InstanceStatus.RUNNING):
     release = make_release(
         session,
         application=application,
-        release_dir="C:\\ProgramData\\Healer\\apps\\instance-action-test\\releases\\v1",
-        venv_python="C:\\ProgramData\\Healer\\apps\\instance-action-test\\releases\\v1\\.venv\\Scripts\\python.exe",
+        release_dir="C:\\ProgramData\\Uptend\\apps\\instance-action-test\\releases\\v1",
+        venv_python="C:\\ProgramData\\Uptend\\apps\\instance-action-test\\releases\\v1\\.venv\\Scripts\\python.exe",
     )
     instance = Instance(
         application_id=application.id,
@@ -69,7 +69,7 @@ def _setup(session, *, instance_status=InstanceStatus.RUNNING):
         release_id=release.id,
         port=9400,
         status=instance_status,
-        service_name=f"Healer-{application.slug}-9400",
+        service_name=f"Uptend-{application.slug}-9400",
     )
     session.add(instance)
     session.flush()
@@ -141,7 +141,7 @@ def test_restart_instance_rejects_a_disconnected_agent(db_session, monkeypatch):
         release_id=release.id,
         port=9400,
         status=InstanceStatus.RUNNING,
-        service_name="Healer-x-9400",
+        service_name="Uptend-x-9400",
     )
     db_session.add(instance)
     db_session.flush()

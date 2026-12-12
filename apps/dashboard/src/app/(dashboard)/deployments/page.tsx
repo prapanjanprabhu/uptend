@@ -34,7 +34,7 @@ export default async function DeploymentsPage() {
       />
 
       {deployments === null ? (
-        <div className="healer-error">
+        <div className="uptend-error">
           Could not reach the Control Plane — deployment history is unavailable right now.
         </div>
       ) : deployments.length === 0 ? (

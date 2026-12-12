@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    healer_env: str = "development"
+    uptend_env: str = "development"
     gateway_manager_host: str = "127.0.0.1"
     gateway_manager_port: int = 8100
     gateway_manager_shared_secret: str = "change-me-internal-secret"
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     # The one central Nginx installation this service is colocated with and
     # exclusively permitted to manage — see app/services/nginx_manager.py.
     nginx_binary: str = "nginx"
-    nginx_managed_dir: str = "/etc/nginx/conf.d/healer"
+    nginx_managed_dir: str = "/etc/nginx/conf.d/uptend"
     # Where nginx keeps its conf/, logs/ and temp/ when it is not installed in
     # the system's default location (the native Windows install). Empty means
     # "nginx's own default", as in the Docker image.

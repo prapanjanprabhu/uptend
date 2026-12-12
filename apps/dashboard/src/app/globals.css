@@ -1,15 +1,15 @@
-/* Sentrix design system.
+/* Uptend design system.
  *
  * One source of truth. Every colour, size, space, radius, shadow and motion value
  * used by the dashboard and the website comes from the tokens below.
  *
- *   Colour    --healer-*   violet brand accent, cool neutrals, semantic status colours
+ *   Colour    --uptend-*   violet brand accent, cool neutrals, semantic status colours
  *   Type      --text-*     12 / 14 / 16 / 20 / 24 / 32 / 48 / 64 / 80
  *   Space     --sp-*       4 / 8 / 16 / 24 / 32 / 48 / 64 / 96 / 128 (8px grid)
  *   Radius    --r-*        8 / 12 / 20 / 28 / pill
  *   Motion    --dur-*, --ease
  *
- * To re-brand, change --healer-accent, -hover, -pressed and -text in :root and
+ * To re-brand, change --uptend-accent, -hover, -pressed and -text in :root and
  * nothing else.
  */
 
@@ -29,8 +29,8 @@ html {
 }
 
 body {
-  background: var(--healer-bg);
-  color: var(--healer-text);
+  background: var(--uptend-bg);
+  color: var(--uptend-text);
   font-size: var(--text-14);
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
@@ -100,72 +100,72 @@ body {
   --dur-slow: 400ms;
 
   /* Surfaces */
-  --healer-bg: #f6f5fb; /* app canvas */
-  --healer-sidebar-bg: #faf9fd; /* navigation rail */
-  --healer-card-bg: #ffffff; /* cards, command bar, tables */
-  --healer-surface-raised: #ffffff; /* drawer, dialog, menus */
-  --healer-input-bg: #ffffff;
-  --healer-border: #e4e1ef; /* hairline dividers, card outlines */
-  --healer-border-strong: #cdc9e0; /* input and button outlines */
+  --uptend-bg: #f6f5fb; /* app canvas */
+  --uptend-sidebar-bg: #faf9fd; /* navigation rail */
+  --uptend-card-bg: #ffffff; /* cards, command bar, tables */
+  --uptend-surface-raised: #ffffff; /* drawer, dialog, menus */
+  --uptend-input-bg: #ffffff;
+  --uptend-border: #e4e1ef; /* hairline dividers, card outlines */
+  --uptend-border-strong: #cdc9e0; /* input and button outlines */
 
   /* Text */
-  --healer-text: #17132b;
-  --healer-text-secondary: #475569;
-  --healer-text-placeholder: #94a3b8;
-  --healer-text-disabled: #b6c0cf;
+  --uptend-text: #17132b;
+  --uptend-text-secondary: #475569;
+  --uptend-text-placeholder: #94a3b8;
+  --uptend-text-disabled: #b6c0cf;
 
-  /* Brand: Sentrix violet. --healer-accent is the fill behind white text (primary
-     buttons, selected states); --healer-accent-text is for text and icons. */
-  --healer-accent: #6633cc;
-  --healer-accent-hover: #5629ad;
-  --healer-accent-pressed: #451f8c;
-  --healer-accent-text: #5b2db8;
-  --healer-on-accent: #ffffff;
+  /* Brand: Uptend violet. --uptend-accent is the fill behind white text (primary
+     buttons, selected states); --uptend-accent-text is for text and icons. */
+  --uptend-accent: #6633cc;
+  --uptend-accent-hover: #5629ad;
+  --uptend-accent-pressed: #451f8c;
+  --uptend-accent-text: #5b2db8;
+  --uptend-on-accent: #ffffff;
 
   /* Keyboard focus ring */
-  --healer-focus: #3b82f6;
+  --uptend-focus: #3b82f6;
 
   /* Semantic health states. Teal "healing" sits outside the red/amber/green set
      so an auto-remediation in progress is never read as a warning. */
-  --healer-success: #107c10;
-  --healer-warning: #b45309;
-  --healer-healing: #0891b2;
-  --healer-danger: #c4314b;
-  --healer-offline: #64748b;
-  --healer-unknown: #94a3b8;
-  --healer-info: #0369a1;
+  --uptend-success: #107c10;
+  --uptend-warning: #b45309;
+  --uptend-healing: #0891b2;
+  --uptend-danger: #c4314b;
+  --uptend-offline: #64748b;
+  --uptend-unknown: #94a3b8;
+  --uptend-info: #0369a1;
 
   /* Solid fill behind white text on destructive buttons. */
-  --healer-danger-solid: #c4314b;
-  --healer-danger-solid-hover: #a4262c;
+  --uptend-danger-solid: #c4314b;
+  --uptend-danger-solid-hover: #a4262c;
 
   /* Environment strips: defined for future use. */
-  --healer-env-prod: #c4314b;
-  --healer-env-staging: #b45309;
-  --healer-env-dev: #0369a1;
+  --uptend-env-prod: #c4314b;
+  --uptend-env-staging: #b45309;
+  --uptend-env-dev: #0369a1;
 
   /* Elevation */
-  --healer-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.08);
-  --healer-shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 1px rgba(0, 0, 0, 0.12);
-  --healer-shadow-popup: 0 16px 40px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.2);
-  --healer-scrim: rgba(23, 19, 43, 0.45);
+  --uptend-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.08);
+  --uptend-shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 1px rgba(0, 0, 0, 0.12);
+  --uptend-shadow-popup: 0 16px 40px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.2);
+  --uptend-scrim: rgba(23, 19, 43, 0.45);
 
   /* Derived translucent tints. */
-  --healer-border-soft: color-mix(in srgb, var(--healer-border) 70%, transparent);
-  --healer-surface-hover: color-mix(in srgb, var(--healer-text) 5%, transparent);
-  --healer-surface-subtle: color-mix(in srgb, var(--healer-text) 3%, var(--healer-card-bg));
-  --healer-accent-a2: color-mix(in srgb, var(--healer-accent) 6%, transparent);
-  --healer-accent-a3: color-mix(in srgb, var(--healer-accent) 10%, transparent);
-  --healer-accent-a4: color-mix(in srgb, var(--healer-accent) 18%, transparent);
-  --healer-accent-active-bg: color-mix(in srgb, var(--healer-accent) 9%, var(--healer-card-bg));
-  --healer-danger-a3: color-mix(in srgb, var(--healer-danger) 12%, transparent);
-  --healer-warning-a3: color-mix(in srgb, var(--healer-warning) 13%, transparent);
-  --healer-info-a3: color-mix(in srgb, var(--healer-info) 11%, transparent);
-  --healer-info-a4: color-mix(in srgb, var(--healer-info) 20%, transparent);
-  --healer-success-a3: color-mix(in srgb, var(--healer-success) 12%, transparent);
-  --healer-offline-a3: color-mix(in srgb, var(--healer-offline) 14%, transparent);
-  --healer-healing-a3: color-mix(in srgb, var(--healer-healing) 13%, transparent);
-  --healer-unknown-a3: color-mix(in srgb, var(--healer-unknown) 14%, transparent);
+  --uptend-border-soft: color-mix(in srgb, var(--uptend-border) 70%, transparent);
+  --uptend-surface-hover: color-mix(in srgb, var(--uptend-text) 5%, transparent);
+  --uptend-surface-subtle: color-mix(in srgb, var(--uptend-text) 3%, var(--uptend-card-bg));
+  --uptend-accent-a2: color-mix(in srgb, var(--uptend-accent) 6%, transparent);
+  --uptend-accent-a3: color-mix(in srgb, var(--uptend-accent) 10%, transparent);
+  --uptend-accent-a4: color-mix(in srgb, var(--uptend-accent) 18%, transparent);
+  --uptend-accent-active-bg: color-mix(in srgb, var(--uptend-accent) 9%, var(--uptend-card-bg));
+  --uptend-danger-a3: color-mix(in srgb, var(--uptend-danger) 12%, transparent);
+  --uptend-warning-a3: color-mix(in srgb, var(--uptend-warning) 13%, transparent);
+  --uptend-info-a3: color-mix(in srgb, var(--uptend-info) 11%, transparent);
+  --uptend-info-a4: color-mix(in srgb, var(--uptend-info) 20%, transparent);
+  --uptend-success-a3: color-mix(in srgb, var(--uptend-success) 12%, transparent);
+  --uptend-offline-a3: color-mix(in srgb, var(--uptend-offline) 14%, transparent);
+  --uptend-healing-a3: color-mix(in srgb, var(--uptend-healing) 13%, transparent);
+  --uptend-unknown-a3: color-mix(in srgb, var(--uptend-unknown) 14%, transparent);
 }
 
 /* Headings share one face, tight tracking and a tight line height. */
@@ -225,7 +225,7 @@ a {
 }
 
 ::placeholder {
-  color: var(--healer-text-placeholder);
+  color: var(--uptend-text-placeholder);
   opacity: 1;
 }
 
@@ -236,13 +236,13 @@ a {
    1024px the rail moves into a slide-in drawer opened from the command bar.
    --------------------------------------------------------------------- */
 
-.healer-shell {
+.uptend-shell {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-.healer-commandbar {
+.uptend-commandbar {
   position: sticky;
   top: 0;
   z-index: 30;
@@ -253,40 +253,40 @@ a {
   gap: 8px;
   padding: 0 var(--sp-16) 0 var(--sp-8);
   /* Translucent with a blur, so content passes softly beneath it. */
-  background: color-mix(in srgb, var(--healer-card-bg) 80%, transparent);
+  background: color-mix(in srgb, var(--uptend-card-bg) 80%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--healer-border);
+  border-bottom: 1px solid var(--uptend-border);
 }
 
-.healer-commandbar-brand {
+.uptend-commandbar-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   height: 36px;
   padding: 0 10px 0 8px;
   border-radius: var(--radius-2);
-  color: var(--healer-text);
+  color: var(--uptend-text);
   white-space: nowrap;
 }
 
-.healer-commandbar-brand:hover {
-  background: var(--healer-surface-hover);
+.uptend-commandbar-brand:hover {
+  background: var(--uptend-surface-hover);
 }
 
-.healer-commandbar-divider {
+.uptend-commandbar-divider {
   width: 1px;
   height: 18px;
-  background: var(--healer-border-strong);
+  background: var(--uptend-border-strong);
 }
 
-.healer-commandbar-product {
+.uptend-commandbar-product {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-commandbar-search {
+.uptend-commandbar-search {
   flex: 0 1 440px;
   min-width: 0;
   margin: 0 auto;
@@ -295,10 +295,10 @@ a {
   align-items: center;
   gap: 8px;
   padding: 0 6px 0 10px;
-  border: 1px solid var(--healer-border-strong);
+  border: 1px solid var(--uptend-border-strong);
   border-radius: var(--radius-2);
-  background: var(--healer-surface-subtle);
-  color: var(--healer-text-placeholder);
+  background: var(--uptend-surface-subtle);
+  color: var(--uptend-text-placeholder);
   font-family: inherit;
   font-size: 0.8125rem;
   text-align: left;
@@ -308,17 +308,17 @@ a {
     background-color var(--dur-fast) var(--ease);
 }
 
-.healer-commandbar-search:hover {
-  border-color: var(--healer-text-placeholder);
-  background: var(--healer-card-bg);
-  color: var(--healer-text-secondary);
+.uptend-commandbar-search:hover {
+  border-color: var(--uptend-text-placeholder);
+  background: var(--uptend-card-bg);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-commandbar-search svg {
+.uptend-commandbar-search svg {
   flex-shrink: 0;
 }
 
-.healer-commandbar-search-label {
+.uptend-commandbar-search-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -326,21 +326,21 @@ a {
   white-space: nowrap;
 }
 
-.healer-kbd {
+.uptend-kbd {
   font-family: inherit;
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   padding: 0 5px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-bottom-width: 2px;
   border-radius: 4px;
-  background: var(--healer-card-bg);
+  background: var(--uptend-card-bg);
   white-space: nowrap;
 }
 
-.healer-commandbar-actions {
+.uptend-commandbar-actions {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -348,7 +348,7 @@ a {
 }
 
 /* Square, quiet icon buttons in the command bar (theme, search on phones). */
-.healer-commandbar-icon {
+.uptend-commandbar-icon {
   width: 32px;
   height: 32px;
   padding: 0;
@@ -357,7 +357,7 @@ a {
   border: 1px solid transparent;
   border-radius: var(--radius-2);
   background: transparent;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease),
@@ -365,12 +365,12 @@ a {
     transform var(--dur-press) var(--ease-out);
 }
 
-.healer-commandbar-icon:hover {
-  background: var(--healer-surface-hover);
-  color: var(--healer-text);
+.uptend-commandbar-icon:hover {
+  background: var(--uptend-surface-hover);
+  color: var(--uptend-text);
 }
 
-.healer-commandbar-avatar {
+.uptend-commandbar-avatar {
   width: 32px;
   height: 32px;
   margin-left: 8px;
@@ -382,35 +382,35 @@ a {
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 700;
-  background: var(--healer-accent);
-  color: var(--healer-on-accent);
+  background: var(--uptend-accent);
+  color: var(--uptend-on-accent);
   cursor: pointer;
   transition:
     box-shadow var(--dur-fast) var(--ease),
     transform var(--dur-press) var(--ease-out);
 }
 
-.healer-commandbar-avatar:hover,
-.healer-commandbar-avatar[data-state="open"] {
-  box-shadow: 0 0 0 3px var(--healer-accent-a3);
+.uptend-commandbar-avatar:hover,
+.uptend-commandbar-avatar[data-state="open"] {
+  box-shadow: 0 0 0 3px var(--uptend-accent-a3);
 }
 
-.healer-account-pop {
+.uptend-account-pop {
   width: 280px;
   padding: 16px;
 }
 
-.healer-hamburger {
+.uptend-hamburger {
   display: none;
 }
 
-.healer-body {
+.uptend-body {
   flex: 1;
   display: flex;
   min-height: 0;
 }
 
-.healer-rail {
+.uptend-rail {
   width: 248px;
   flex-shrink: 0;
   position: sticky;
@@ -418,66 +418,66 @@ a {
   height: calc(100vh - 56px);
   display: flex;
   flex-direction: column;
-  background: var(--healer-sidebar-bg);
-  border-right: 1px solid var(--healer-border);
+  background: var(--uptend-sidebar-bg);
+  border-right: 1px solid var(--uptend-border);
   transition: width var(--dur-fast) var(--ease);
 }
 
-.healer-rail[data-collapsed="true"] {
+.uptend-rail[data-collapsed="true"] {
   width: 56px;
 }
 
-.healer-brand-block {
+.uptend-brand-block {
   min-height: 46px;
   padding: 8px 8px 4px 16px;
   gap: 8px;
 }
 
-.healer-rail-caption {
+.uptend-rail-caption {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.6875rem;
   line-height: 1.35;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-rail[data-collapsed="true"] .healer-brand-block {
+.uptend-rail[data-collapsed="true"] .uptend-brand-block {
   padding: 8px 0 4px;
   justify-content: center;
 }
 
-/* Inside the desktop app (healer-platform-setup.exe) the native title bar
-   already shows the Sentrix logo and name, so the command bar's brand is
-   hidden to avoid showing it twice. The installer sets data-healer-desktop
+/* Inside the desktop app (uptend-platform-setup.exe) the native title bar
+   already shows the Uptend logo and name, so the command bar's brand is
+   hidden to avoid showing it twice. The installer sets data-uptend-desktop
    on <html>. */
-html[data-healer-desktop] .healer-commandbar-brand,
-html[data-healer-desktop] .healer-commandbar-divider {
+html[data-uptend-desktop] .uptend-commandbar-brand,
+html[data-uptend-desktop] .uptend-commandbar-divider {
   display: none;
 }
 
-.healer-nav-group-label {
+.uptend-nav-group-label {
   margin: 0;
   padding: 14px 12px 6px;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-nav-group:first-child .healer-nav-group-label {
+.uptend-nav-group:first-child .uptend-nav-group-label {
   padding-top: 4px;
 }
 
-.healer-nav-group-divider {
+.uptend-nav-group-divider {
   height: 1px;
   margin: 8px 10px;
-  background: var(--healer-border);
+  background: var(--uptend-border);
 }
 
-.healer-rail-link {
+.uptend-rail-link {
   position: relative;
   display: flex;
   align-items: center;
@@ -485,27 +485,27 @@ html[data-healer-desktop] .healer-commandbar-divider {
   min-height: 36px;
   padding: 0 12px;
   border-radius: var(--radius-2);
-  color: var(--healer-text);
+  color: var(--uptend-text);
   font-size: 0.875rem;
   transition: background-color var(--dur-fast) var(--ease);
 }
 
-.healer-rail[data-collapsed="true"] .healer-rail-link {
+.uptend-rail[data-collapsed="true"] .uptend-rail-link {
   justify-content: center;
   padding: 0;
 }
 
-.healer-rail-link:hover {
-  background: var(--healer-surface-hover);
+.uptend-rail-link:hover {
+  background: var(--uptend-surface-hover);
 }
 
-.healer-rail-link[data-active] {
-  background: var(--healer-accent-active-bg);
+.uptend-rail-link[data-active] {
+  background: var(--uptend-accent-active-bg);
 }
 
 /* The Fluent selection indicator: a short brand-coloured bar on the leading
    edge of the selected item. */
-.healer-rail-link[data-active]::before {
+.uptend-rail-link[data-active]::before {
   content: "";
   position: absolute;
   left: 0;
@@ -513,39 +513,39 @@ html[data-healer-desktop] .healer-commandbar-divider {
   bottom: 9px;
   width: 3px;
   border-radius: 2px;
-  background: var(--healer-accent);
+  background: var(--uptend-accent);
 }
 
-.healer-rail-link svg {
+.uptend-rail-link svg {
   flex-shrink: 0;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-rail-link:hover svg {
-  color: var(--healer-text);
+.uptend-rail-link:hover svg {
+  color: var(--uptend-text);
 }
 
-.healer-rail-link[data-active] svg {
-  color: var(--healer-accent-text);
+.uptend-rail-link[data-active] svg {
+  color: var(--uptend-accent-text);
 }
 
-.healer-user-card {
+.uptend-user-card {
   padding: 4px 2px 0;
 }
 
-.healer-user-card .rt-AvatarFallback {
-  background: var(--healer-accent);
-  color: var(--healer-on-accent);
+.uptend-user-card .rt-AvatarFallback {
+  background: var(--uptend-accent);
+  color: var(--uptend-on-accent);
 }
 
-.healer-content-column {
+.uptend-content-column {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.healer-drawer {
+.uptend-drawer {
   width: min(300px, 86vw);
   max-width: none;
   height: 100vh;
@@ -558,11 +558,11 @@ html[data-healer-desktop] .healer-commandbar-divider {
   margin: 0;
   display: flex;
   flex-direction: column;
-  background: var(--healer-surface-raised);
-  box-shadow: var(--healer-shadow-popup);
+  background: var(--uptend-surface-raised);
+  box-shadow: var(--uptend-shadow-popup);
 }
 
-.healer-main {
+.uptend-main {
   width: 100%;
   max-width: 1320px;
   padding: 24px 32px 48px;
@@ -571,7 +571,7 @@ html[data-healer-desktop] .healer-commandbar-divider {
 /* Opt-out for data-dense pages (the DB table browser): a reading width is
    right for forms and cards, but wastes most of a wide monitor on a table
    that already scrolls horizontally. */
-.healer-main:has(.healer-wide-page) {
+.uptend-main:has(.uptend-wide-page) {
   max-width: none;
 }
 
@@ -579,25 +579,25 @@ html[data-healer-desktop] .healer-commandbar-divider {
    comfortable room for content next to a 248px rail on a small laptop, while
    a tablet in portrait gets the compact treatment. */
 @media (max-width: 1023px) {
-  .healer-rail {
+  .uptend-rail {
     display: none;
   }
 
-  .healer-hamburger {
+  .uptend-hamburger {
     display: inline-grid;
   }
 
-  .healer-main {
+  .uptend-main {
     padding: 20px 16px 40px;
     max-width: 100%;
   }
 
-  .healer-commandbar-divider,
-  .healer-commandbar-product {
+  .uptend-commandbar-divider,
+  .uptend-commandbar-product {
     display: none;
   }
 
-  .healer-commandbar-search {
+  .uptend-commandbar-search {
     flex: 0 0 auto;
     width: 32px;
     margin: 0 0 0 auto;
@@ -605,24 +605,24 @@ html[data-healer-desktop] .healer-commandbar-divider {
     justify-content: center;
     border-color: transparent;
     background: transparent;
-    color: var(--healer-text-secondary);
+    color: var(--uptend-text-secondary);
   }
 
-  .healer-commandbar-search-label,
-  .healer-commandbar-search .healer-kbd {
+  .uptend-commandbar-search-label,
+  .uptend-commandbar-search .uptend-kbd {
     display: none;
   }
 }
 
 @media (max-width: 480px) {
-  .healer-main {
+  .uptend-main {
     padding: 16px 12px 32px;
   }
 
 }
 
 /* Breadcrumb trail above the title on nested pages (Servers › Details). */
-.healer-breadcrumbs {
+.uptend-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -631,28 +631,28 @@ html[data-healer-desktop] .healer-commandbar-divider {
   padding: 0;
   list-style: none;
   font-size: 0.8125rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-breadcrumbs a {
+.uptend-breadcrumbs a {
   padding: 2px 4px;
   border-radius: var(--radius-1);
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-breadcrumbs a:hover {
-  color: var(--healer-accent-text);
-  background: var(--healer-surface-hover);
+.uptend-breadcrumbs a:hover {
+  color: var(--uptend-accent-text);
+  background: var(--uptend-surface-hover);
 }
 
-.healer-breadcrumbs [aria-current="page"] {
+.uptend-breadcrumbs [aria-current="page"] {
   padding: 2px 4px;
-  color: var(--healer-text);
+  color: var(--uptend-text);
   font-weight: 600;
 }
 
-.healer-breadcrumbs-separator {
-  color: var(--healer-text-disabled);
+.uptend-breadcrumbs-separator {
+  color: var(--uptend-text-disabled);
   display: inline-flex;
 }
 
@@ -660,39 +660,39 @@ html[data-healer-desktop] .healer-commandbar-divider {
    Page header, cards, badges and empty states.
    --------------------------------------------------------------------- */
 
-.healer-page-title {
+.uptend-page-title {
   font-size: clamp(var(--text-24), 1.2rem + 1vw, var(--text-32));
   font-weight: 700;
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-tight);
   margin: 0 0 var(--sp-8);
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
-.healer-page-description {
-  color: var(--healer-text-secondary);
+.uptend-page-description {
+  color: var(--uptend-text-secondary);
   font-size: var(--text-14);
   margin: 0 0 var(--sp-24);
   max-width: 80ch;
 }
 
-.healer-card-grid {
+.uptend-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
 }
 
-.healer-card {
+.uptend-card {
   display: block;
   padding: var(--sp-24);
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--r-20);
-  background: var(--healer-card-bg);
-  box-shadow: var(--healer-shadow-card);
+  background: var(--uptend-card-bg);
+  box-shadow: var(--uptend-shadow-card);
 }
 
 /* Only a card that is itself a link reacts to hover: a gentle lift. */
-a.healer-card {
+a.uptend-card {
   transition:
     border-color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease),
@@ -700,34 +700,34 @@ a.healer-card {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  a.healer-card:hover {
-    border-color: var(--healer-border-strong);
-    box-shadow: var(--healer-shadow-raised);
+  a.uptend-card:hover {
+    border-color: var(--uptend-border-strong);
+    box-shadow: var(--uptend-shadow-raised);
     transform: translateY(-2px);
   }
 }
 
-.healer-card-title {
+.uptend-card-title {
   font-size: var(--text-16);
   font-weight: 600;
   margin-bottom: var(--sp-8);
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
-.healer-card-description {
+.uptend-card-description {
   font-size: var(--text-14);
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
 /* Metric tiles (Overview): a label, one large number, and a leading colour
    bar when the number needs attention. */
-.healer-metric-grid {
+.uptend-metric-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--sp-16);
 }
 
-.healer-metric {
+.uptend-metric {
   position: relative;
   display: block;
   overflow: hidden;
@@ -735,53 +735,53 @@ a.healer-card {
   color: inherit;
 }
 
-.healer-metric .healer-card-title {
+.uptend-metric .uptend-card-title {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   margin-bottom: 6px;
 }
 
-.healer-metric-value {
+.uptend-metric-value {
   font-size: var(--text-32);
   font-weight: 700;
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-heading);
-  color: var(--healer-text);
+  color: var(--uptend-text);
   font-variant-numeric: tabular-nums;
 }
 
-.healer-metric[data-tone]::before {
+.uptend-metric[data-tone]::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
   width: 3px;
 }
 
-.healer-metric[data-tone="warning"]::before {
-  background: var(--healer-warning);
+.uptend-metric[data-tone="warning"]::before {
+  background: var(--uptend-warning);
 }
 
-.healer-metric[data-tone="warning"] .healer-metric-value {
-  color: var(--healer-warning);
+.uptend-metric[data-tone="warning"] .uptend-metric-value {
+  color: var(--uptend-warning);
 }
 
-.healer-metric[data-tone="error"]::before {
-  background: var(--healer-danger);
+.uptend-metric[data-tone="error"]::before {
+  background: var(--uptend-danger);
 }
 
-.healer-metric[data-tone="error"] .healer-metric-value {
-  color: var(--healer-danger);
+.uptend-metric[data-tone="error"] .uptend-metric-value {
+  color: var(--uptend-danger);
 }
 
-.healer-section-title {
+.uptend-section-title {
   margin: var(--sp-32) 0 var(--sp-16);
   font-size: var(--text-20);
   font-weight: 600;
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
-.healer-badge {
+.uptend-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -790,30 +790,30 @@ a.healer-card {
   line-height: 1.5;
   padding: 2px var(--sp-8);
   border-radius: var(--r-pill);
-  background: var(--healer-accent-a3);
-  color: var(--healer-accent-text);
+  background: var(--uptend-accent-a3);
+  color: var(--uptend-accent-text);
   margin-bottom: var(--sp-16);
   white-space: nowrap;
 }
 
-.healer-empty-state {
-  border: 1px dashed var(--healer-border-strong);
+.uptend-empty-state {
+  border: 1px dashed var(--uptend-border-strong);
   border-radius: var(--r-20);
   padding: var(--sp-32) var(--sp-24);
-  background: var(--healer-surface-subtle);
-  color: var(--healer-text-secondary);
+  background: var(--uptend-surface-subtle);
+  color: var(--uptend-text-secondary);
   font-size: 0.875rem;
   text-align: center;
 }
 
-.healer-logout-button {
+.uptend-logout-button {
   width: 100%;
   min-height: 44px;
   padding: 0 var(--sp-16);
   border-radius: var(--r-12);
-  border: 1px solid var(--healer-border-strong);
-  background: var(--healer-card-bg);
-  color: var(--healer-text);
+  border: 1px solid var(--uptend-border-strong);
+  background: var(--uptend-card-bg);
+  color: var(--uptend-text);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -824,27 +824,27 @@ a.healer-card {
   transition: background-color var(--dur-fast) var(--ease);
 }
 
-.healer-logout-button:hover {
-  background: color-mix(in srgb, var(--healer-text) 5%, var(--healer-card-bg));
+.uptend-logout-button:hover {
+  background: color-mix(in srgb, var(--uptend-text) 5%, var(--uptend-card-bg));
 }
 
-.healer-logout-button:disabled {
+.uptend-logout-button:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
-.healer-logo {
+.uptend-logo {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.healer-logo-text {
+.uptend-logo-text {
   font-weight: 800;
   font-size: 1.05rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
 /* ---------------------------------------------------------------------
@@ -852,15 +852,15 @@ a.healer-card {
    on the right (the Microsoft sign-in pattern). Phones get the form only.
    --------------------------------------------------------------------- */
 
-.healer-login {
+.uptend-login {
   min-height: calc(100vh - 64px - 150px);
   display: grid;
   place-items: center;
-  background: radial-gradient(800px 320px at 50% -80px, var(--healer-accent-a3), transparent 70%),
-    var(--healer-sidebar-bg);
+  background: radial-gradient(800px 320px at 50% -80px, var(--uptend-accent-a3), transparent 70%),
+    var(--uptend-sidebar-bg);
 }
 
-.healer-login-panel {
+.uptend-login-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -869,73 +869,73 @@ a.healer-card {
   padding: 40px 32px;
 }
 
-.healer-login-card {
+.uptend-login-card {
   width: 100%;
   max-width: 400px;
   display: flex;
   flex-direction: column;
   padding: var(--sp-48) var(--sp-48) var(--sp-32);
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--r-28);
-  background: var(--healer-card-bg);
-  box-shadow: var(--healer-shadow-raised);
+  background: var(--uptend-card-bg);
+  box-shadow: var(--uptend-shadow-raised);
 }
 
-.healer-login-card-logo {
+.uptend-login-card-logo {
   margin-bottom: 20px;
 }
 
-.healer-login-title {
+.uptend-login-title {
   margin: 0 0 var(--sp-8);
   font-size: var(--text-32);
   font-weight: 700;
   line-height: var(--leading-heading);
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
-.healer-login-card .healer-page-description {
+.uptend-login-card .uptend-page-description {
   margin-bottom: 24px;
 }
 
-.healer-login-card button[type="submit"] {
+.uptend-login-card button[type="submit"] {
   width: 100%;
   margin-top: var(--sp-8);
 }
 
-.healer-login-card .healer-ghost-button {
+.uptend-login-card .uptend-ghost-button {
   width: 100%;
 }
 
-.healer-login-legal {
+.uptend-login-legal {
   margin: 0;
   max-width: 400px;
   text-align: center;
   font-size: 0.75rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
 @media (max-width: 900px) {
-  .healer-login-panel {
+  .uptend-login-panel {
     padding: 24px 16px;
   }
 
-  .healer-login-card {
+  .uptend-login-card {
     padding: 32px 24px 24px;
   }
 }
 
-.healer-field {
+.uptend-field {
   display: flex;
   flex-direction: column;
   gap: var(--sp-8);
   font-size: var(--text-14);
   font-weight: 500;
-  color: var(--healer-text);
+  color: var(--uptend-text);
   margin-bottom: var(--sp-16);
 }
 
-.healer-field-error {
-  color: var(--healer-danger);
+.uptend-field-error {
+  color: var(--uptend-danger);
   font-size: var(--text-12);
   font-weight: 500;
 }
@@ -949,13 +949,13 @@ a.healer-card {
    content's intrinsic width (confirmed via a real viewport overflow —
    two number inputs previously forced this row 64px wider than a 375px
    viewport instead of wrapping). */
-.healer-field-row {
+.uptend-field-row {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.healer-field-row > .healer-field {
+.uptend-field-row > .uptend-field {
   flex: 1 1 160px;
   min-width: 0;
 }
@@ -963,7 +963,7 @@ a.healer-card {
 input:disabled,
 select:disabled,
 textarea:disabled {
-  color: var(--healer-text-disabled);
+  color: var(--uptend-text-disabled);
   cursor: default;
 }
 
@@ -977,11 +977,11 @@ select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--healer-focus);
+  outline: 2px solid var(--uptend-focus);
   outline-offset: 2px;
 }
 
-.healer-visually-hidden {
+.uptend-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -993,8 +993,8 @@ summary:focus-visible,
   border: 0;
 }
 
-.healer-error {
-  color: var(--healer-danger);
+.uptend-error {
+  color: var(--uptend-danger);
   font-size: var(--text-14);
   margin-bottom: var(--sp-16);
 }
@@ -1003,10 +1003,10 @@ summary:focus-visible,
    Button system — the Fluent hierarchy, applied the same way everywhere:
      • primary: solid violet. The one main action of a panel or form —
        Deploy, Save, Create, Sign in. Any <button> without a class is
-       primary, as is .healer-primary-button.
-     • secondary (.healer-btn-secondary, .healer-ghost-button, and every
+       primary, as is .uptend-primary-button.
+     • secondary (.uptend-btn-secondary, .uptend-ghost-button, and every
        row action in a table): neutral outlined — View, Edit, Cancel, Back.
-     • danger (.healer-btn-danger): solid red, destructive actions only —
+     • danger (.uptend-btn-danger): solid red, destructive actions only —
        Delete, Deactivate, Revoke, Stop.
    All tiers share one size and shape, so switching tiers only changes colour.
    --------------------------------------------------------------------- */
@@ -1018,11 +1018,11 @@ button {
 /* Every tier shares one size and shape (44px touch target, 12px radius) so
    switching tiers only changes colour. */
 :where(button:not([class])),
-.healer-primary-button,
-.healer-login-card button[type="submit"],
-.healer-btn-danger,
-.healer-btn-secondary,
-.healer-ghost-button {
+.uptend-primary-button,
+.uptend-login-card button[type="submit"],
+.uptend-btn-danger,
+.uptend-btn-secondary,
+.uptend-ghost-button {
   position: relative;
   min-height: 44px;
   padding: 0 var(--sp-24);
@@ -1049,63 +1049,63 @@ button {
 
 /* Primary */
 :where(button:not([class])),
-.healer-primary-button,
-.healer-login-card button[type="submit"] {
-  background: var(--healer-accent);
-  border-color: var(--healer-accent);
-  color: var(--healer-on-accent);
+.uptend-primary-button,
+.uptend-login-card button[type="submit"] {
+  background: var(--uptend-accent);
+  border-color: var(--uptend-accent);
+  color: var(--uptend-on-accent);
 }
 
 :where(button:not([class]):hover:not(:disabled)),
-.healer-primary-button:hover:not(:disabled),
-.healer-login-card button[type="submit"]:hover:not(:disabled) {
-  background: var(--healer-accent-hover);
-  border-color: var(--healer-accent-hover);
+.uptend-primary-button:hover:not(:disabled),
+.uptend-login-card button[type="submit"]:hover:not(:disabled) {
+  background: var(--uptend-accent-hover);
+  border-color: var(--uptend-accent-hover);
 }
 
 /* Secondary */
-.healer-btn-secondary,
-.healer-ghost-button {
-  background: var(--healer-card-bg);
-  border-color: var(--healer-border-strong);
-  color: var(--healer-text);
+.uptend-btn-secondary,
+.uptend-ghost-button {
+  background: var(--uptend-card-bg);
+  border-color: var(--uptend-border-strong);
+  color: var(--uptend-text);
 }
 
-.healer-btn-secondary:hover:not(:disabled),
-.healer-ghost-button:hover:not(:disabled) {
-  background: var(--healer-surface-hover);
-  border-color: var(--healer-text-placeholder);
+.uptend-btn-secondary:hover:not(:disabled),
+.uptend-ghost-button:hover:not(:disabled) {
+  background: var(--uptend-surface-hover);
+  border-color: var(--uptend-text-placeholder);
 }
 
 /* Danger */
-.healer-btn-danger {
-  background: var(--healer-danger-solid);
-  border-color: var(--healer-danger-solid);
+.uptend-btn-danger {
+  background: var(--uptend-danger-solid);
+  border-color: var(--uptend-danger-solid);
   color: #ffffff;
 }
 
-.healer-btn-danger:hover:not(:disabled) {
-  background: var(--healer-danger-solid-hover);
-  border-color: var(--healer-danger-solid-hover);
+.uptend-btn-danger:hover:not(:disabled) {
+  background: var(--uptend-danger-solid-hover);
+  border-color: var(--uptend-danger-solid-hover);
 }
 
 /* Pressed: every tier gives the same small physical response. */
 :where(button:not([class]):active:not(:disabled)),
-.healer-primary-button:active:not(:disabled),
-.healer-login-card button[type="submit"]:active:not(:disabled),
-.healer-btn-danger:active:not(:disabled),
-.healer-btn-secondary:active:not(:disabled),
-.healer-ghost-button:active:not(:disabled) {
+.uptend-primary-button:active:not(:disabled),
+.uptend-login-card button[type="submit"]:active:not(:disabled),
+.uptend-btn-danger:active:not(:disabled),
+.uptend-btn-secondary:active:not(:disabled),
+.uptend-ghost-button:active:not(:disabled) {
   transform: scale(0.97);
 }
 
 /* Disabled */
 :where(button:not([class]):disabled),
-.healer-primary-button:disabled,
-.healer-login-card button[type="submit"]:disabled,
-.healer-btn-danger:disabled,
-.healer-btn-secondary:disabled,
-.healer-ghost-button:disabled {
+.uptend-primary-button:disabled,
+.uptend-login-card button[type="submit"]:disabled,
+.uptend-btn-danger:disabled,
+.uptend-btn-secondary:disabled,
+.uptend-ghost-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -1125,10 +1125,10 @@ button[aria-busy="true"]::after {
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: var(--r-pill);
-  animation: healer-spin 700ms linear infinite;
+  animation: uptend-spin 700ms linear infinite;
 }
 
-.healer-issue-list {
+.uptend-issue-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1137,128 +1137,128 @@ button[aria-busy="true"]::after {
   gap: 8px;
 }
 
-.healer-issue {
+.uptend-issue {
   padding: var(--sp-8) var(--sp-16);
   border-radius: var(--r-12);
   font-size: var(--text-14);
-  border-left: 3px solid var(--healer-border);
-  background: var(--healer-surface-hover);
+  border-left: 3px solid var(--uptend-border);
+  background: var(--uptend-surface-hover);
 }
 
-.healer-issue-error {
-  border-left-color: var(--healer-danger);
-  background: var(--healer-danger-a3);
+.uptend-issue-error {
+  border-left-color: var(--uptend-danger);
+  background: var(--uptend-danger-a3);
 }
 
-.healer-issue-warning {
-  border-left-color: var(--healer-warning);
-  background: var(--healer-warning-a3);
+.uptend-issue-warning {
+  border-left-color: var(--uptend-warning);
+  background: var(--uptend-warning-a3);
 }
 
-.healer-issue-info {
-  border-left-color: var(--healer-info);
-  background: var(--healer-info-a3);
+.uptend-issue-info {
+  border-left-color: var(--uptend-info);
+  background: var(--uptend-info-a3);
 }
 
-.healer-issue-success {
-  border-left-color: var(--healer-success);
-  background: var(--healer-success-a3);
+.uptend-issue-success {
+  border-left-color: var(--uptend-success);
+  background: var(--uptend-success-a3);
 }
 
-.healer-issue-field {
+.uptend-issue-field {
   font-weight: 600;
   margin-right: 6px;
 }
 
-.healer-table {
+.uptend-table {
   width: 100%;
   max-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.875rem;
-  background: var(--healer-card-bg);
-  border: 1px solid var(--healer-border);
+  background: var(--uptend-card-bg);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-4);
-  box-shadow: var(--healer-shadow-card);
+  box-shadow: var(--uptend-shadow-card);
 }
 
-.healer-table thead th {
-  background: var(--healer-surface-subtle);
+.uptend-table thead th {
+  background: var(--uptend-surface-subtle);
 }
 
-.healer-table thead th:first-child {
+.uptend-table thead th:first-child {
   border-top-left-radius: calc(var(--radius-4) - 1px);
 }
 
-.healer-table thead th:last-child {
+.uptend-table thead th:last-child {
   border-top-right-radius: calc(var(--radius-4) - 1px);
 }
 
-.healer-table tbody tr:last-child td {
+.uptend-table tbody tr:last-child td {
   border-bottom: 0;
 }
 
 /* Status pills sit on the row's text baseline inside tables and grids. */
-.healer-table .healer-badge,
-.healer-dt-wrap .healer-badge {
+.uptend-table .uptend-badge,
+.uptend-dt-wrap .uptend-badge {
   margin-bottom: 0;
   vertical-align: middle;
 }
 
-.healer-table th {
+.uptend-table th {
   text-align: left;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-weight: 600;
   font-size: var(--text-12);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: var(--sp-16);
-  border-bottom: 1px solid var(--healer-border);
+  border-bottom: 1px solid var(--uptend-border);
   white-space: nowrap;
 }
 
-.healer-table td {
+.uptend-table td {
   padding: var(--sp-16);
-  border-bottom: 1px solid var(--healer-border-soft);
+  border-bottom: 1px solid var(--uptend-border-soft);
 }
 
-.healer-table tbody tr {
+.uptend-table tbody tr {
   transition: background-color var(--dur-fast) var(--ease);
 }
 
-.healer-table tbody tr:hover td {
-  background: var(--healer-surface-hover);
+.uptend-table tbody tr:hover td {
+  background: var(--uptend-surface-hover);
 }
 
-.healer-badge-ok {
-  background: var(--healer-success-a3);
-  color: var(--healer-success);
+.uptend-badge-ok {
+  background: var(--uptend-success-a3);
+  color: var(--uptend-success);
 }
 
-.healer-badge-off {
-  background: var(--healer-offline-a3);
-  color: var(--healer-offline);
+.uptend-badge-off {
+  background: var(--uptend-offline-a3);
+  color: var(--uptend-offline);
 }
 
-.healer-badge-error {
-  background: var(--healer-danger-a3);
-  color: var(--healer-danger);
+.uptend-badge-error {
+  background: var(--uptend-danger-a3);
+  color: var(--uptend-danger);
 }
 
-.healer-badge-warning {
-  background: var(--healer-warning-a3);
-  color: var(--healer-warning);
+.uptend-badge-warning {
+  background: var(--uptend-warning-a3);
+  color: var(--uptend-warning);
 }
 
 /* ---------------------------------------------------------------------
-   Semantic health-state badges — the healer story's core visual
+   Semantic health-state badges — the uptend story's core visual
    vocabulary (Healthy / Degraded / Healing / Failed / Paused / Unknown).
    Color is never the only signal: each one pairs its color with an icon
    glyph, per the design spec's usage rules. Only Healing animates, so an
    in-progress fix is the one state that visibly draws the eye.
    --------------------------------------------------------------------- */
 
-.healer-status-badge {
+.uptend-status-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1266,47 +1266,47 @@ button[aria-busy="true"]::after {
   letter-spacing: normal;
 }
 
-.healer-status-icon {
+.uptend-status-icon {
   display: inline-flex;
   font-size: 0.85em;
   line-height: 1;
 }
 
-.healer-badge-healthy {
-  background: var(--healer-success-a3);
-  color: var(--healer-success);
+.uptend-badge-healthy {
+  background: var(--uptend-success-a3);
+  color: var(--uptend-success);
 }
 
-.healer-badge-degraded {
-  background: var(--healer-warning-a3);
-  color: var(--healer-warning);
+.uptend-badge-degraded {
+  background: var(--uptend-warning-a3);
+  color: var(--uptend-warning);
 }
 
-.healer-badge-healing {
-  background: var(--healer-healing-a3);
-  color: var(--healer-healing);
+.uptend-badge-healing {
+  background: var(--uptend-healing-a3);
+  color: var(--uptend-healing);
 }
 
-.healer-badge-healing .healer-status-icon {
-  animation: healer-spin 1.4s linear infinite;
+.uptend-badge-healing .uptend-status-icon {
+  animation: uptend-spin 1.4s linear infinite;
 }
 
-.healer-badge-failed {
-  background: var(--healer-danger-a3);
-  color: var(--healer-danger);
+.uptend-badge-failed {
+  background: var(--uptend-danger-a3);
+  color: var(--uptend-danger);
 }
 
-.healer-badge-paused {
-  background: var(--healer-offline-a3);
-  color: var(--healer-offline);
+.uptend-badge-paused {
+  background: var(--uptend-offline-a3);
+  color: var(--uptend-offline);
 }
 
-.healer-badge-unknown {
-  background: var(--healer-unknown-a3);
-  color: var(--healer-unknown);
+.uptend-badge-unknown {
+  background: var(--uptend-unknown-a3);
+  color: var(--uptend-unknown);
 }
 
-@keyframes healer-spin {
+@keyframes uptend-spin {
   from {
     transform: rotate(0deg);
   }
@@ -1316,13 +1316,13 @@ button[aria-busy="true"]::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .healer-badge-healing .healer-status-icon {
+  .uptend-badge-healing .uptend-status-icon {
     animation: none;
   }
 }
 
 /* Monospace utility — IDs, ports, log lines, code/diff content. */
-.healer-mono {
+.uptend-mono {
   font-family: var(--font-mono), "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
 }
 
@@ -1335,7 +1335,7 @@ button[aria-busy="true"]::after {
    model) for the same result.
    --------------------------------------------------------------------- */
 
-.healer-dt-toolbar {
+.uptend-dt-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1344,54 +1344,54 @@ button[aria-busy="true"]::after {
   margin-bottom: 12px;
 }
 
-.healer-dt-length {
+.uptend-dt-length {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 0.85rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-dt-length select {
+.uptend-dt-length select {
   padding: 6px 8px;
   border-radius: var(--radius-2);
-  border: 1px solid var(--healer-border);
-  background: var(--healer-input-bg);
-  color: var(--healer-text);
+  border: 1px solid var(--uptend-border);
+  background: var(--uptend-input-bg);
+  color: var(--uptend-text);
   font-size: 0.85rem;
 }
 
-.healer-dt-search {
+.uptend-dt-search {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 0.85rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-dt-search input {
+.uptend-dt-search input {
   padding: 7px 10px 7px 30px;
   border-radius: var(--radius-3);
-  border: 1px solid var(--healer-border);
-  background: var(--healer-input-bg)
+  border: 1px solid var(--uptend-border);
+  background: var(--uptend-input-bg)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239a9aa5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")
     no-repeat 10px center;
-  color: var(--healer-text);
+  color: var(--uptend-text);
   font-size: 0.9rem;
   width: 220px;
   max-width: 60vw;
 }
 
-.healer-dt-search input:focus-visible {
-  outline: 2px solid var(--healer-focus);
+.uptend-dt-search input:focus-visible {
+  outline: 2px solid var(--uptend-focus);
   outline-offset: 1px;
 }
 
-.healer-dt-wrap {
-  border: 1px solid var(--healer-border);
+.uptend-dt-wrap {
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-4);
-  background: var(--healer-card-bg);
-  box-shadow: var(--healer-shadow-card);
+  background: var(--uptend-card-bg);
+  box-shadow: var(--uptend-shadow-card);
   /* Horizontal scroll only (no max-height/vertical scrollbar) — a fixed
      max-height previously boxed the table into a small pane with dead
      space below it on tall viewports. The box grows with its content and
@@ -1401,71 +1401,71 @@ button[aria-busy="true"]::after {
   overflow-x: auto;
 }
 
-.healer-dt-wrap table {
+.uptend-dt-wrap table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
 }
 
-.healer-dt-wrap thead th {
+.uptend-dt-wrap thead th {
   position: sticky;
   top: 0;
   z-index: 1;
   text-align: left;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-weight: 600;
   font-size: 0.8125rem;
   padding: 10px 14px;
-  background: var(--healer-surface-subtle);
-  border-bottom: 1px solid var(--healer-border);
+  background: var(--uptend-surface-subtle);
+  border-bottom: 1px solid var(--uptend-border);
   white-space: nowrap;
 }
 
-.healer-dt-sortable {
+.uptend-dt-sortable {
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.healer-dt-sortable:hover {
-  color: var(--healer-accent-text);
+.uptend-dt-sortable:hover {
+  color: var(--uptend-accent-text);
 }
 
-.healer-dt-sort-arrow {
+.uptend-dt-sort-arrow {
   display: inline-block;
   margin-left: 4px;
   opacity: 0.5;
 }
 
-.healer-dt-sort-arrow[data-active="true"] {
+.uptend-dt-sort-arrow[data-active="true"] {
   opacity: 1;
-  color: var(--healer-accent-text);
+  color: var(--uptend-accent-text);
 }
 
-.healer-dt-wrap tbody td {
+.uptend-dt-wrap tbody td {
   padding: 9px 14px;
-  border-bottom: 1px solid var(--healer-border-soft);
+  border-bottom: 1px solid var(--uptend-border-soft);
   max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.healer-dt-wrap tbody tr:hover td {
-  background: var(--healer-surface-hover);
+.uptend-dt-wrap tbody tr:hover td {
+  background: var(--uptend-surface-hover);
 }
 
-.healer-dt-wrap tbody td.healer-dt-actions {
+.uptend-dt-wrap tbody td.uptend-dt-actions {
   white-space: nowrap;
   display: table-cell;
 }
 
-.healer-dt-wrap tbody td.healer-dt-actions .healer-dt-actions-inner {
+.uptend-dt-wrap tbody td.uptend-dt-actions .uptend-dt-actions-inner {
   display: flex;
   gap: 6px;
 }
 
-.healer-dt-footer {
+.uptend-dt-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1474,59 +1474,59 @@ button[aria-busy="true"]::after {
   margin-top: 14px;
 }
 
-.healer-dt-footer-info {
+.uptend-dt-footer-info {
   font-size: 0.85rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-dt-pager {
+.uptend-dt-pager {
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
 }
 
-.healer-dt-pager button {
+.uptend-dt-pager button {
   min-width: 32px;
   min-height: 28px;
   padding: 3px 9px;
   border-radius: var(--radius-2);
-  border: 1px solid var(--healer-border-strong);
-  background: var(--healer-card-bg);
-  color: var(--healer-text);
+  border: 1px solid var(--uptend-border-strong);
+  background: var(--uptend-card-bg);
+  color: var(--uptend-text);
   font-size: 0.82rem;
   cursor: pointer;
 }
 
-.healer-dt-pager button:hover:not(:disabled):not([data-current="true"]) {
-  border-color: var(--healer-accent-text);
-  color: var(--healer-accent-text);
+.uptend-dt-pager button:hover:not(:disabled):not([data-current="true"]) {
+  border-color: var(--uptend-accent-text);
+  color: var(--uptend-accent-text);
 }
 
-.healer-dt-pager button:disabled {
+.uptend-dt-pager button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.healer-dt-pager button[data-current="true"] {
-  background: var(--healer-accent);
-  border-color: var(--healer-accent-text);
-  color: var(--healer-on-accent);
+.uptend-dt-pager button[data-current="true"] {
+  background: var(--uptend-accent);
+  border-color: var(--uptend-accent-text);
+  color: var(--uptend-on-accent);
   font-weight: 600;
 }
 
-.healer-dt-pager button[data-ellipsis="true"] {
+.uptend-dt-pager button[data-ellipsis="true"] {
   border-color: transparent;
   cursor: default;
 }
 
 @media (max-width: 640px) {
-  .healer-dt-search input {
+  .uptend-dt-search input {
     width: 100%;
     max-width: 100%;
   }
 }
 
-.healer-definition-list {
+.uptend-definition-list {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 6px 16px;
@@ -1534,17 +1534,17 @@ button[aria-busy="true"]::after {
   font-size: 0.9rem;
 }
 
-.healer-definition-list dt {
-  color: var(--healer-text-secondary);
+.uptend-definition-list dt {
+  color: var(--uptend-text-secondary);
 }
 
-.healer-definition-list dd {
+.uptend-definition-list dd {
   margin: 0;
 }
 
-.healer-code-block {
-  background: var(--healer-surface-subtle);
-  border: 1px solid var(--healer-border);
+.uptend-code-block {
+  background: var(--uptend-surface-subtle);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-3);
   padding: 10px 12px;
   font-size: 0.8rem;
@@ -1553,16 +1553,16 @@ button[aria-busy="true"]::after {
   font-family: var(--font-mono), "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
 }
 
-.healer-token-reveal {
+.uptend-token-reveal {
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px solid var(--healer-accent);
+  border: 1px solid var(--uptend-accent);
   border-radius: var(--radius-3);
   font-size: 0.85rem;
-  background: var(--healer-accent-a2);
+  background: var(--uptend-accent-a2);
 }
 
-.healer-token-reveal code {
+.uptend-token-reveal code {
   display: block;
   margin-top: 6px;
   overflow-wrap: anywhere;
@@ -1572,25 +1572,25 @@ button[aria-busy="true"]::after {
 /* Numbered Agent install instructions (server detail page, "not
    installed"/"disconnected" states) — a vertical list of steps, each with
    an optional runnable command block + copy button. */
-.healer-install-steps {
+.uptend-install-steps {
   display: flex;
   flex-direction: column;
   gap: 14px;
   margin: 12px 0;
 }
 
-.healer-install-step {
+.uptend-install-step {
   display: flex;
   gap: 10px;
 }
 
-.healer-install-step-number {
+.uptend-install-step-number {
   flex-shrink: 0;
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: var(--healer-accent-a3);
-  color: var(--healer-accent-text);
+  background: var(--uptend-accent-a3);
+  color: var(--uptend-accent-text);
   font-size: 0.75rem;
   font-weight: 700;
   display: flex;
@@ -1598,56 +1598,56 @@ button[aria-busy="true"]::after {
   justify-content: center;
 }
 
-.healer-install-step-body {
+.uptend-install-step-body {
   flex: 1;
   min-width: 0;
 }
 
-.healer-install-step-body p {
+.uptend-install-step-body p {
   margin: 0 0 6px;
   font-size: 0.85rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-code-block-row {
+.uptend-code-block-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
 
-.healer-code-block-row .healer-code-block {
+.uptend-code-block-row .uptend-code-block {
   flex: 1;
   margin: 0;
 }
 
-.healer-copy-button {
+.uptend-copy-button {
   flex-shrink: 0;
   padding: 5px 10px;
   border-radius: var(--radius-2);
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   background: transparent;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.healer-copy-button:hover {
-  border-color: var(--healer-info);
-  color: var(--healer-info);
+.uptend-copy-button:hover {
+  border-color: var(--uptend-info);
+  color: var(--uptend-info);
 }
 
-.healer-stepper {
+.uptend-stepper {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-3);
   padding: 4px 10px;
 }
 
-.healer-stepper button {
+.uptend-stepper button {
   width: 28px;
   height: 28px;
   padding: 0;
@@ -1655,10 +1655,10 @@ button[aria-busy="true"]::after {
   font-size: 1rem;
 }
 
-.healer-field-label {
+.uptend-field-label {
   display: block;
   font-size: 0.85rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   margin-bottom: 6px;
   padding: 0;
 }
@@ -1669,16 +1669,16 @@ button[aria-busy="true"]::after {
    grid of cards drops to one column, and any table wrapped for horizontal
    scroll keeps its own scroll affordance rather than being force-fit. */
 @media (max-width: 640px) {
-  .healer-card-grid {
+  .uptend-card-grid {
     grid-template-columns: 1fr;
   }
 
-  .healer-card,
-  .healer-login-card {
+  .uptend-card,
+  .uptend-login-card {
     max-width: 100% !important;
   }
 
-  .healer-table {
+  .uptend-table {
     display: block;
     overflow-x: auto;
     /* Deliberately NOT white-space: nowrap here (an earlier version had
@@ -1699,7 +1699,7 @@ button[aria-busy="true"]::after {
    option cards for adapter/source type, and a sticky action bar.
    --------------------------------------------------------------------- */
 
-.healer-form-shell {
+.uptend-form-shell {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -1707,11 +1707,11 @@ button[aria-busy="true"]::after {
   max-width: 1180px;
 }
 
-.healer-form-wide {
+.uptend-form-wide {
   grid-column: 1 / -1;
 }
 
-.healer-settings-grid {
+.uptend-settings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -1720,24 +1720,24 @@ button[aria-busy="true"]::after {
   margin-top: 20px;
 }
 
-.healer-settings-grid > .healer-card {
+.uptend-settings-grid > .uptend-card {
   display: flex;
   flex-direction: column;
   margin: 0;
   max-width: none;
 }
 
-.healer-settings-grid .healer-field:first-of-type {
+.uptend-settings-grid .uptend-field:first-of-type {
   margin-top: 0;
 }
 
 @media (max-width: 760px) {
-  .healer-settings-grid {
+  .uptend-settings-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.healer-form-col {
+.uptend-form-col {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1745,63 +1745,63 @@ button[aria-busy="true"]::after {
 }
 
 @media (max-width: 980px) {
-  .healer-form-shell {
+  .uptend-form-shell {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.healer-form-card {
-  border: 1px solid var(--healer-border);
-  background: var(--healer-card-bg);
+.uptend-form-card {
+  border: 1px solid var(--uptend-border);
+  background: var(--uptend-card-bg);
   border-radius: var(--radius-4);
-  box-shadow: var(--healer-shadow-card);
+  box-shadow: var(--uptend-shadow-card);
   padding: 16px 20px 20px;
   min-width: 0;
 }
 
-.healer-form-card h2 {
+.uptend-form-card h2 {
   margin: 0 0 14px;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
-.healer-form-grid {
+.uptend-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 12px;
 }
 
-.healer-form-grid > .span-2 {
+.uptend-form-grid > .span-2 {
   grid-column: 1 / -1;
 }
 
-.healer-form-grid .healer-field {
+.uptend-form-grid .uptend-field {
   margin-bottom: 0;
   gap: 4px;
   font-size: 0.76rem;
   min-width: 0;
 }
 
-.healer-form-card input:not([type="radio"]):not([type="checkbox"]),
-.healer-form-card select,
-.healer-form-card textarea {
+.uptend-form-card input:not([type="radio"]):not([type="checkbox"]),
+.uptend-form-card select,
+.uptend-form-card textarea {
   font-size: 0.88rem;
   padding: 6px 9px;
   min-width: 0;
-  border: 1px solid var(--healer-border);
-  background: var(--healer-input-bg);
-  color: var(--healer-text);
+  border: 1px solid var(--uptend-border);
+  background: var(--uptend-input-bg);
+  color: var(--uptend-text);
   border-radius: var(--radius-3);
   font-family: inherit;
 }
 
-.healer-form-card textarea {
+.uptend-form-card textarea {
   resize: vertical;
 }
 
 /* Option cards (radio buttons drawn as segmented choices). */
-.healer-choice-group {
+.uptend-choice-group {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1811,44 +1811,44 @@ button[aria-busy="true"]::after {
   min-width: 0;
 }
 
-.healer-choice-group legend,
-.healer-field-title {
+.uptend-choice-group legend,
+.uptend-field-title {
   padding: 0;
   margin-bottom: 4px;
   font-size: 0.76rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-choice {
+.uptend-choice {
   flex: 1 1 150px;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-3);
-  background: var(--healer-input-bg);
-  color: var(--healer-text);
+  background: var(--uptend-input-bg);
+  color: var(--uptend-text);
   font-size: 0.85rem;
   cursor: pointer;
 }
 
-.healer-choice:hover {
-  border-color: var(--healer-text-secondary);
+.uptend-choice:hover {
+  border-color: var(--uptend-text-secondary);
 }
 
-.healer-choice[data-checked] {
-  border-color: var(--healer-accent-text);
-  background: color-mix(in srgb, var(--healer-accent) 14%, var(--healer-input-bg));
+.uptend-choice[data-checked] {
+  border-color: var(--uptend-accent-text);
+  background: color-mix(in srgb, var(--uptend-accent) 14%, var(--uptend-input-bg));
 }
 
-.healer-choice input {
-  accent-color: var(--healer-accent-text);
+.uptend-choice input {
+  accent-color: var(--uptend-accent-text);
   margin: 0;
 }
 
 /* Searchable, scroll-contained server table. */
-.healer-server-picker-head {
+.uptend-server-picker-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1856,56 +1856,56 @@ button[aria-busy="true"]::after {
   margin-bottom: 6px;
 }
 
-.healer-server-filter {
+.uptend-server-filter {
   width: 190px;
   max-width: 55%;
 }
 
-.healer-server-picker {
+.uptend-server-picker {
   max-height: 176px;
   overflow: auto;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-3);
-  background: var(--healer-input-bg);
+  background: var(--uptend-input-bg);
 }
 
-.healer-table-compact {
+.uptend-table-compact {
   margin: 0;
   width: 100%;
 }
 
-.healer-table-compact th,
-.healer-table-compact td {
+.uptend-table-compact th,
+.uptend-table-compact td {
   padding: 6px 10px;
   font-size: 0.82rem;
 }
 
-.healer-table-compact thead th {
+.uptend-table-compact thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--healer-card-bg);
+  background: var(--uptend-card-bg);
 }
 
-.healer-pick-row {
+.uptend-pick-row {
   cursor: pointer;
 }
 
-.healer-pick-row:hover {
-  background: var(--healer-surface-hover);
+.uptend-pick-row:hover {
+  background: var(--uptend-surface-hover);
 }
 
-.healer-pick-row[data-selected] {
-  background: color-mix(in srgb, var(--healer-accent) 16%, transparent);
+.uptend-pick-row[data-selected] {
+  background: color-mix(in srgb, var(--uptend-accent) 16%, transparent);
 }
 
-.healer-pick-row input {
-  accent-color: var(--healer-accent-text);
+.uptend-pick-row input {
+  accent-color: var(--uptend-accent-text);
   margin: 0;
 }
 
 /* Sticky save bar. */
-.healer-form-actions {
+.uptend-form-actions {
   position: sticky;
   bottom: 0;
   z-index: 5;
@@ -1915,33 +1915,33 @@ button[aria-busy="true"]::after {
   max-width: 1180px;
   margin-top: 16px;
   padding: 12px 0;
-  border-top: 1px solid var(--healer-border);
-  background: var(--healer-bg);
+  border-top: 1px solid var(--uptend-border);
+  background: var(--uptend-bg);
 }
 
-.healer-form-actions-status {
+.uptend-form-actions-status {
   flex: 1;
   min-width: 0;
 }
 
-.healer-form-actions .healer-error {
+.uptend-form-actions .uptend-error {
   margin: 0;
   display: inline-block;
 }
 
-.healer-ghost-button {
+.uptend-ghost-button {
   padding: 9px 16px;
   border-radius: var(--radius-3);
-  border: 1px solid var(--healer-border);
-  color: var(--healer-text-secondary);
+  border: 1px solid var(--uptend-border);
+  color: var(--uptend-text-secondary);
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
 }
 
-.healer-ghost-button:hover {
-  border-color: var(--healer-text-secondary);
-  color: var(--healer-text);
+.uptend-ghost-button:hover {
+  border-color: var(--uptend-text-secondary);
+  color: var(--uptend-text);
 }
 
 /* ---------------------------------------------------------------------
@@ -1949,199 +1949,199 @@ button[aria-busy="true"]::after {
    environment variables instead of a wide table.
    --------------------------------------------------------------------- */
 
-.healer-analysis {
+.uptend-analysis {
   min-width: 0;
 }
 
-.healer-analysis table {
+.uptend-analysis table {
   width: 100%;
   table-layout: auto;
 }
 
-.healer-env-title {
+.uptend-env-title {
   margin: 18px 0 4px;
   font-size: 0.95rem;
 }
 
-.healer-env-hint {
+.uptend-env-hint {
   margin: 0 0 10px;
   opacity: 0.75;
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
-.healer-env-list {
+.uptend-env-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 @media (max-width: 760px) {
-  .healer-env-list {
+  .uptend-env-list {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.healer-env-row {
+.uptend-env-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   align-items: start;
   align-content: start;
   padding: 10px 12px;
-  border: 1px solid var(--healer-border-soft);
+  border: 1px solid var(--uptend-border-soft);
   border-radius: var(--radius-3);
-  background: var(--healer-surface-hover);
+  background: var(--uptend-surface-hover);
 }
 
-.healer-env-name {
+.uptend-env-name {
   min-width: 0;
   display: grid;
   gap: 4px;
 }
 
-.healer-env-name code {
+.uptend-env-name code {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.8rem;
 }
 
-.healer-env-tags {
+.uptend-env-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }
 
-.healer-env-tag {
+.uptend-env-tag {
   font-size: 0.7rem;
   opacity: 0.75;
   padding: 1px 8px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: 999px;
 }
 
-.healer-env-action {
+.uptend-env-action {
   display: grid;
   gap: 6px;
   min-width: 0;
 }
 
-.healer-env-action select,
-.healer-env-action input {
+.uptend-env-action select,
+.uptend-env-action input {
   width: 100%;
   min-width: 0;
 }
 
-.healer-env-more {
+.uptend-env-more {
   margin-top: 12px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-3);
 }
 
-.healer-env-more > summary {
+.uptend-env-more > summary {
   cursor: pointer;
   padding: 10px 12px;
   font-size: 0.85rem;
   font-weight: 600;
 }
 
-.healer-env-more > summary small {
+.uptend-env-more > summary small {
   font-weight: 400;
   opacity: 0.7;
 }
 
-.healer-env-more > .healer-env-bulk,
-.healer-env-more > .healer-env-list {
+.uptend-env-more > .uptend-env-bulk,
+.uptend-env-more > .uptend-env-list {
   margin: 0 10px 10px;
 }
 
-.healer-env-bulk {
+.uptend-env-bulk {
   display: flex;
   gap: 8px;
 }
 
 /* DataGrid row selection bar + selected-row highlight */
-.healer-dt-selection {
+.uptend-dt-selection {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
   padding: 8px 12px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-3);
-  background: var(--healer-accent-a2);
+  background: var(--uptend-accent-a2);
   font-size: 0.85rem;
 }
 
-.healer-dt-wrap tbody tr[data-selected="true"] td {
-  background: var(--healer-accent-a2);
+.uptend-dt-wrap tbody tr[data-selected="true"] td {
+  background: var(--uptend-accent-a2);
 }
 
-.healer-dt-wrap input[type="checkbox"] {
-  accent-color: var(--healer-accent-text);
+.uptend-dt-wrap input[type="checkbox"] {
+  accent-color: var(--uptend-accent-text);
   width: 16px;
   height: 16px;
   cursor: pointer;
 }
 
 /* Confirm / delete dialogs (audit log) */
-.healer-modal-overlay {
+.uptend-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 50;
   display: grid;
   place-items: center;
   padding: 20px;
-  background: var(--healer-scrim);
+  background: var(--uptend-scrim);
 }
 
-.healer-modal {
+.uptend-modal {
   width: min(520px, 100%);
   max-height: 90vh;
   overflow-y: auto;
   display: grid;
   gap: 12px;
   padding: 24px;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-4);
-  background: var(--healer-surface-raised);
-  box-shadow: var(--healer-shadow-popup);
+  background: var(--uptend-surface-raised);
+  box-shadow: var(--uptend-shadow-popup);
 }
 
-.healer-modal h3 {
+.uptend-modal h3 {
   margin: 0;
   font-size: 1.05rem;
 }
 
-.healer-modal-presets {
+.uptend-modal-presets {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.healer-modal-grid {
+.uptend-modal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
-.healer-modal-count {
+.uptend-modal-count {
   margin: 0;
   min-height: 1.2em;
   font-size: 0.88rem;
   font-weight: 600;
 }
 
-.healer-modal-actions {
+.uptend-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
 
-.healer-icon-button {
+.uptend-icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2149,7 +2149,7 @@ button[aria-busy="true"]::after {
 }
 
 @media (max-width: 520px) {
-  .healer-modal-grid {
+  .uptend-modal-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -2161,18 +2161,18 @@ button[aria-busy="true"]::after {
    of View/Edit buttons stays calm and the panel's primary action stands out.
    Destructive row actions keep the danger tier.
    --------------------------------------------------------------------- */
-.healer-table button:not(.healer-btn-danger),
-.healer-table a.healer-btn-secondary,
-.healer-dt-actions-inner button:not(.healer-btn-danger),
-.healer-dt-selection button:not(.healer-btn-danger),
-.healer-env-bulk button:not(.healer-btn-danger),
-.healer-modal-presets button {
+.uptend-table button:not(.uptend-btn-danger),
+.uptend-table a.uptend-btn-secondary,
+.uptend-dt-actions-inner button:not(.uptend-btn-danger),
+.uptend-dt-selection button:not(.uptend-btn-danger),
+.uptend-env-bulk button:not(.uptend-btn-danger),
+.uptend-modal-presets button {
   min-height: 36px;
   padding: 0 var(--sp-16);
   border-radius: var(--r-12);
-  border: 1px solid var(--healer-border-strong);
-  background: var(--healer-card-bg);
-  color: var(--healer-text);
+  border: 1px solid var(--uptend-border-strong);
+  background: var(--uptend-card-bg);
+  color: var(--uptend-text);
   font-size: var(--text-14);
   font-weight: 600;
   line-height: 1.25;
@@ -2186,21 +2186,21 @@ button[aria-busy="true"]::after {
     border-color var(--dur-fast) var(--ease);
 }
 
-.healer-table button:not(.healer-btn-danger):hover:not(:disabled),
-.healer-table a.healer-btn-secondary:hover,
-.healer-dt-actions-inner button:not(.healer-btn-danger):hover:not(:disabled),
-.healer-dt-selection button:not(.healer-btn-danger):hover:not(:disabled),
-.healer-env-bulk button:not(.healer-btn-danger):hover:not(:disabled),
-.healer-modal-presets button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--healer-text) 5%, var(--healer-card-bg));
-  border-color: var(--healer-text-placeholder);
-  color: var(--healer-text);
+.uptend-table button:not(.uptend-btn-danger):hover:not(:disabled),
+.uptend-table a.uptend-btn-secondary:hover,
+.uptend-dt-actions-inner button:not(.uptend-btn-danger):hover:not(:disabled),
+.uptend-dt-selection button:not(.uptend-btn-danger):hover:not(:disabled),
+.uptend-env-bulk button:not(.uptend-btn-danger):hover:not(:disabled),
+.uptend-modal-presets button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--uptend-text) 5%, var(--uptend-card-bg));
+  border-color: var(--uptend-text-placeholder);
+  color: var(--uptend-text);
 }
 
-.healer-table button.healer-btn-danger,
-.healer-dt-actions-inner button.healer-btn-danger,
-.healer-dt-selection button.healer-btn-danger,
-.healer-env-bulk button.healer-btn-danger {
+.uptend-table button.uptend-btn-danger,
+.uptend-dt-actions-inner button.uptend-btn-danger,
+.uptend-dt-selection button.uptend-btn-danger,
+.uptend-env-bulk button.uptend-btn-danger {
   min-height: 36px;
   padding: 0 var(--sp-16);
   font-size: var(--text-14);
@@ -2208,14 +2208,14 @@ button[aria-busy="true"]::after {
 
 /* Touch screens get the full 44px target even in dense tables. */
 @media (pointer: coarse) {
-  .healer-table button,
-  .healer-table a.healer-btn-secondary,
-  .healer-dt-actions-inner button,
-  .healer-dt-selection button,
-  .healer-env-bulk button,
-  .healer-modal-presets button,
-  .healer-table select,
-  .healer-dt-toolbar :is(input, select) {
+  .uptend-table button,
+  .uptend-table a.uptend-btn-secondary,
+  .uptend-dt-actions-inner button,
+  .uptend-dt-selection button,
+  .uptend-env-bulk button,
+  .uptend-modal-presets button,
+  .uptend-table select,
+  .uptend-dt-toolbar :is(input, select) {
     min-height: 44px;
   }
 }
@@ -2224,11 +2224,11 @@ button svg {
   flex-shrink: 0;
 }
 
-.healer-table button:disabled,
-.healer-dt-actions-inner button:disabled,
-.healer-dt-selection button:disabled,
-.healer-env-bulk button:disabled,
-.healer-modal-presets button:disabled {
+.uptend-table button:disabled,
+.uptend-dt-actions-inner button:disabled,
+.uptend-dt-selection button:disabled,
+.uptend-env-bulk button:disabled,
+.uptend-modal-presets button:disabled {
   opacity: 0.45;
   cursor: default;
 }
@@ -2238,162 +2238,162 @@ button svg {
    field. 44px touch target, 12px radius, hairline border, and a soft ring on
    focus. Invalid fields turn red after the user has typed in them.
    --------------------------------------------------------------------- */
-.healer-field
+.uptend-field
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ),
-.healer-card
+.uptend-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ),
-.healer-form-card
+.uptend-form-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ),
-.healer-dt-toolbar :is(input, select),
-.healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
-.healer-table select,
-.healer-server-filter {
+.uptend-dt-toolbar :is(input, select),
+.uptend-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.uptend-table select,
+.uptend-server-filter {
   min-height: 44px;
   padding: 0 var(--sp-16);
   font-size: var(--input-font-size, var(--text-14));
   font-weight: 400;
-  border: 1px solid var(--healer-border-strong);
+  border: 1px solid var(--uptend-border-strong);
   border-radius: var(--r-12);
-  background-color: var(--healer-input-bg);
-  color: var(--healer-text);
+  background-color: var(--uptend-input-bg);
+  color: var(--uptend-text);
   font-family: inherit;
   transition:
     border-color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
 }
 
-.healer-field textarea,
-.healer-card textarea,
-.healer-form-card textarea,
-.healer-modal textarea {
+.uptend-field textarea,
+.uptend-card textarea,
+.uptend-form-card textarea,
+.uptend-modal textarea {
   padding: var(--sp-8) var(--sp-16);
   resize: vertical;
 }
 
-.healer-field
+.uptend-field
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):hover:not(:disabled):not(:focus),
-.healer-card
+.uptend-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):hover:not(:disabled):not(:focus),
-.healer-form-card
+.uptend-form-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):hover:not(:disabled):not(:focus),
-.healer-dt-toolbar :is(input, select):hover:not(:disabled):not(:focus),
-.healer-modal
+.uptend-dt-toolbar :is(input, select):hover:not(:disabled):not(:focus),
+.uptend-modal
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover:not(:disabled):not(
     :focus
   ),
-.healer-table select:hover:not(:disabled):not(:focus),
-.healer-server-filter:hover:not(:disabled):not(:focus) {
-  border-color: var(--healer-text-placeholder);
+.uptend-table select:hover:not(:disabled):not(:focus),
+.uptend-server-filter:hover:not(:disabled):not(:focus) {
+  border-color: var(--uptend-text-placeholder);
 }
 
-.healer-field
+.uptend-field
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):focus,
-.healer-card
+.uptend-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):focus,
-.healer-form-card
+.uptend-form-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):focus,
-.healer-dt-toolbar :is(input, select):focus,
-.healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus,
-.healer-table select:focus,
-.healer-server-filter:focus {
+.uptend-dt-toolbar :is(input, select):focus,
+.uptend-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus,
+.uptend-table select:focus,
+.uptend-server-filter:focus {
   outline: none;
-  border-color: var(--healer-accent);
-  box-shadow: 0 0 0 4px var(--healer-accent-a4);
+  border-color: var(--uptend-accent);
+  box-shadow: 0 0 0 4px var(--uptend-accent-a4);
 }
 
-.healer-field
+.uptend-field
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):user-invalid,
-.healer-card
+.uptend-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):user-invalid,
-.healer-form-card
+.uptend-form-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):user-invalid,
-.healer-dt-toolbar :is(input, select):user-invalid,
-.healer-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):user-invalid,
-.healer-table select:user-invalid,
-.healer-server-filter:user-invalid,
-.healer-field [aria-invalid="true"] {
-  border-color: var(--healer-danger);
+.uptend-dt-toolbar :is(input, select):user-invalid,
+.uptend-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):user-invalid,
+.uptend-table select:user-invalid,
+.uptend-server-filter:user-invalid,
+.uptend-field [aria-invalid="true"] {
+  border-color: var(--uptend-danger);
 }
 
-.healer-field
+.uptend-field
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):user-invalid:focus,
-.healer-card
+.uptend-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):user-invalid:focus,
-.healer-form-card
+.uptend-form-card
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
     select,
     textarea
   ):user-invalid:focus,
-.healer-dt-toolbar :is(input, select):user-invalid:focus,
-.healer-modal
+.uptend-dt-toolbar :is(input, select):user-invalid:focus,
+.uptend-modal
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):user-invalid:focus,
-.healer-table select:user-invalid:focus,
-.healer-server-filter:user-invalid:focus {
-  box-shadow: 0 0 0 4px var(--healer-danger-a3);
+.uptend-table select:user-invalid:focus,
+.uptend-server-filter:user-invalid:focus {
+  box-shadow: 0 0 0 4px var(--uptend-danger-a3);
 }
 
 /* On a mouse, controls inside dense tables and toolbars are 36px; touch
    keeps the full 44px target. */
 @media (pointer: fine) {
-  .healer-table select,
-  .healer-dt-toolbar :is(input, select) {
+  .uptend-table select,
+  .uptend-dt-toolbar :is(input, select) {
     min-height: 36px;
   }
 }
@@ -2403,7 +2403,7 @@ input[type="radio"] {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  accent-color: var(--healer-accent);
+  accent-color: var(--uptend-accent);
 }
 
 /* --- Narrow screens ----------------------------------------------------------
@@ -2417,7 +2417,7 @@ input[type="radio"] {
 }
 
 /* Form controls and cards never grow wider than the column they sit in. */
-.healer-card {
+.uptend-card {
   min-width: 0;
   max-width: 100%;
 }
@@ -2429,7 +2429,7 @@ select {
 /* ---------------------------------------------------------------------
    Command palette (Ctrl/⌘+K): a centred search box over a result list.
    --------------------------------------------------------------------- */
-.healer-palette {
+.uptend-palette {
   max-width: 560px;
   padding: 0;
   overflow: hidden;
@@ -2438,32 +2438,32 @@ select {
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  background: var(--healer-surface-raised);
-  box-shadow: var(--healer-shadow-popup);
+  background: var(--uptend-surface-raised);
+  box-shadow: var(--uptend-shadow-popup);
 }
 
-.healer-palette-input {
+.uptend-palette-input {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--healer-border);
-  color: var(--healer-text-secondary);
+  border-bottom: 1px solid var(--uptend-border);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-palette-input input {
+.uptend-palette-input input {
   flex: 1;
   min-width: 0;
   height: 48px;
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--healer-text);
+  color: var(--uptend-text);
   font-family: inherit;
   font-size: 1rem;
 }
 
-.healer-palette-list {
+.uptend-palette-list {
   list-style: none;
   margin: 0;
   padding: 6px;
@@ -2471,7 +2471,7 @@ select {
   overflow-y: auto;
 }
 
-.healer-palette-list li {
+.uptend-palette-list li {
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -2480,28 +2480,28 @@ select {
   cursor: pointer;
 }
 
-.healer-palette-list li[data-active] {
-  background: var(--healer-accent-active-bg);
-  box-shadow: inset 3px 0 0 var(--healer-accent);
+.uptend-palette-list li[data-active] {
+  background: var(--uptend-accent-active-bg);
+  box-shadow: inset 3px 0 0 var(--uptend-accent);
 }
 
-.healer-palette-label {
+.uptend-palette-label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
-.healer-palette-description {
+.uptend-palette-description {
   font-size: 0.75rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-palette-empty {
+.uptend-palette-empty {
   margin: 0;
   padding: 24px 16px;
   text-align: center;
   font-size: 0.875rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
 /* ---------------------------------------------------------------------
@@ -2511,27 +2511,27 @@ select {
 
 /* Page entrance. Moving between console pages happens many times a day, so this is a brief
    fade with no movement: enough to soften the swap, too short to ever make the app feel slow. */
-@keyframes healer-fade {
+@keyframes uptend-fade {
   from {
     opacity: 0;
   }
 }
 
-.healer-main > * {
-  animation: healer-fade 120ms var(--ease-out) both;
+.uptend-main > * {
+  animation: uptend-fade 120ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .healer-main > *,
-  .healer-metric,
-  .healer-hero-action {
+  .uptend-main > *,
+  .uptend-metric,
+  .uptend-hero-action {
     animation: none !important;
     transition: none !important;
   }
 }
 
-.healer-hero {
-  --hero-tone: var(--healer-success);
+.uptend-hero {
+  --hero-tone: var(--uptend-success);
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -2541,22 +2541,22 @@ select {
   margin-bottom: 14px;
   padding: 16px 20px;
   overflow: hidden;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-4);
-  background: radial-gradient(520px 200px at 100% 0%, var(--healer-accent-a3), transparent 70%),
-    var(--healer-card-bg);
-  box-shadow: var(--healer-shadow-card);
+  background: radial-gradient(520px 200px at 100% 0%, var(--uptend-accent-a3), transparent 70%),
+    var(--uptend-card-bg);
+  box-shadow: var(--uptend-shadow-card);
 }
 
-.healer-hero[data-tone="danger"] {
-  --hero-tone: var(--healer-danger);
+.uptend-hero[data-tone="danger"] {
+  --hero-tone: var(--uptend-danger);
 }
 
-.healer-hero[data-tone="warning"] {
-  --hero-tone: var(--healer-warning);
+.uptend-hero[data-tone="warning"] {
+  --hero-tone: var(--uptend-warning);
 }
 
-.healer-hero::before {
+.uptend-hero::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -2564,34 +2564,34 @@ select {
   background: var(--hero-tone);
 }
 
-.healer-hero-eyebrow {
+.uptend-hero-eyebrow {
   margin: 0 0 2px;
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-hero-title {
+.uptend-hero-title {
   font-size: clamp(1.375rem, 1.15rem + 1vw, 1.75rem);
   margin-bottom: 4px;
 }
 
-.healer-hero-status {
+.uptend-hero-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin: 0;
   font-size: 0.875rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-hero-status strong {
-  color: var(--healer-text);
+.uptend-hero-status strong {
+  color: var(--uptend-text);
 }
 
-.healer-hero-dot {
+.uptend-hero-dot {
   width: 9px;
   height: 9px;
   border-radius: 999px;
@@ -2599,22 +2599,22 @@ select {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--hero-tone) 20%, transparent);
 }
 
-.healer-hero-actions {
+.uptend-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.healer-hero-action {
+.uptend-hero-action {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 34px;
   padding: 0 14px;
-  border: 1px solid var(--healer-border-strong);
+  border: 1px solid var(--uptend-border-strong);
   border-radius: var(--radius-3);
-  background: var(--healer-card-bg);
-  color: var(--healer-text);
+  background: var(--uptend-card-bg);
+  color: var(--uptend-text);
   font-size: 0.8125rem;
   font-weight: 600;
   transition:
@@ -2624,25 +2624,25 @@ select {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .healer-hero-action:hover {
-    background: var(--healer-surface-hover);
+  .uptend-hero-action:hover {
+    background: var(--uptend-surface-hover);
     transform: translateY(-1px);
-    box-shadow: var(--healer-shadow-raised);
+    box-shadow: var(--uptend-shadow-raised);
   }
 }
 
-.healer-hero-action-primary {
+.uptend-hero-action-primary {
   border-color: transparent;
-  background: var(--healer-accent);
-  color: var(--healer-on-accent);
+  background: var(--uptend-accent);
+  color: var(--uptend-on-accent);
 }
 
-.healer-hero-action-primary:hover {
-  background: var(--healer-accent-hover);
+.uptend-hero-action-primary:hover {
+  background: var(--uptend-accent-hover);
 }
 
 /* Metric tiles: lift on hover, success tone, icon chip and drill-in link. */
-.healer-metric {
+.uptend-metric {
   transition:
     transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease),
@@ -2650,88 +2650,88 @@ select {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .healer-metric:hover {
+  .uptend-metric:hover {
     transform: translateY(-2px);
-    border-color: var(--healer-border-strong);
-    box-shadow: var(--healer-shadow-raised);
+    border-color: var(--uptend-border-strong);
+    box-shadow: var(--uptend-shadow-raised);
   }
 }
 
-.healer-metric[data-tone="success"]::before {
-  background: var(--healer-success);
+.uptend-metric[data-tone="success"]::before {
+  background: var(--uptend-success);
 }
 
-.healer-metric[data-tone="success"] .healer-metric-value {
-  color: var(--healer-success);
+.uptend-metric[data-tone="success"] .uptend-metric-value {
+  color: var(--uptend-success);
 }
 
-.healer-metric .healer-card-title {
+.uptend-metric .uptend-card-title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.healer-metric-icon {
+.uptend-metric-icon {
   display: inline-grid;
   place-items: center;
   width: 24px;
   height: 24px;
   border-radius: var(--radius-2);
-  background: var(--healer-accent-a3);
-  color: var(--healer-accent-text);
+  background: var(--uptend-accent-a3);
+  color: var(--uptend-accent-text);
 }
 
-.healer-metric-go {
+.uptend-metric-go {
   position: absolute;
   top: var(--sp-16);
   right: var(--sp-16);
-  color: var(--healer-text-placeholder);
+  color: var(--uptend-text-placeholder);
   transition:
     color var(--dur-fast) var(--ease),
     transform var(--dur-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .healer-metric:hover .healer-metric-go {
-    color: var(--healer-accent-text);
+  .uptend-metric:hover .uptend-metric-go {
+    color: var(--uptend-accent-text);
     transform: translateX(2px);
   }
 }
 
 /* Pressed: the same small physical response on everything clickable that is not a form
    button. Declared after the hover rules so a press wins over a hover. */
-.healer-hero-action:active,
-.healer-commandbar-avatar:active,
-.healer-commandbar-icon:active {
+.uptend-hero-action:active,
+.uptend-commandbar-avatar:active,
+.uptend-commandbar-icon:active {
   transform: scale(0.97);
 }
 
-a.healer-card:active,
-.healer-metric:active {
+a.uptend-card:active,
+.uptend-metric:active {
   transform: scale(0.985);
 }
 
 /* Phones: stat tiles two across, so the numbers do not turn into a long column. */
 @media (max-width: 560px) {
-  .healer-metric-grid {
+  .uptend-metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-8);
   }
 
-  .healer-metric {
+  .uptend-metric {
     padding: 12px;
   }
 
-  .healer-metric-value {
+  .uptend-metric-value {
     font-size: var(--text-24);
   }
 
-  .healer-metric-go {
+  .uptend-metric-go {
     display: none;
   }
 }
 
-.healer-overview-grid {
+.uptend-overview-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--sp-16);
@@ -2739,61 +2739,61 @@ a.healer-card:active,
   align-items: start;
 }
 
-.healer-overview-side {
+.uptend-overview-side {
   display: flex;
   flex-direction: column;
   gap: var(--sp-16);
 }
 
 @media (max-width: 960px) {
-  .healer-overview-grid {
+  .uptend-overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.healer-feed-item {
+.uptend-feed-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.healer-feed-item[data-tone="success"] {
-  border-left-color: var(--healer-success);
-  background: var(--healer-success-a3);
+.uptend-feed-item[data-tone="success"] {
+  border-left-color: var(--uptend-success);
+  background: var(--uptend-success-a3);
 }
 
-.healer-feed-item[data-tone="danger"] {
-  border-left-color: var(--healer-danger);
-  background: var(--healer-danger-a3);
+.uptend-feed-item[data-tone="danger"] {
+  border-left-color: var(--uptend-danger);
+  background: var(--uptend-danger-a3);
 }
 
-.healer-feed-item[data-tone="warning"] {
-  border-left-color: var(--healer-warning);
-  background: var(--healer-warning-a3);
+.uptend-feed-item[data-tone="warning"] {
+  border-left-color: var(--uptend-warning);
+  background: var(--uptend-warning-a3);
 }
 
-.healer-feed-item[data-tone="info"] {
-  border-left-color: var(--healer-info);
-  background: var(--healer-info-a3);
+.uptend-feed-item[data-tone="info"] {
+  border-left-color: var(--uptend-info);
+  background: var(--uptend-info-a3);
 }
 
-.healer-feed-link {
+.uptend-feed-link {
   flex: 1;
   min-width: 0;
 }
 
-.healer-feed-link:hover {
-  color: var(--healer-accent-text);
+.uptend-feed-link:hover {
+  color: var(--uptend-accent-text);
 }
 
-.healer-feed-time {
+.uptend-feed-time {
   flex-shrink: 0;
   font-size: 0.75rem;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-fleet {
+.uptend-fleet {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2802,7 +2802,7 @@ a.healer-card:active,
   gap: 2px;
 }
 
-.healer-fleet-row {
+.uptend-fleet-row {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2811,24 +2811,24 @@ a.healer-card:active,
   font-size: 0.8125rem;
 }
 
-.healer-fleet-row:hover {
-  background: var(--healer-surface-hover);
+.uptend-fleet-row:hover {
+  background: var(--uptend-surface-hover);
 }
 
-.healer-fleet-dot {
+.uptend-fleet-dot {
   width: 8px;
   height: 8px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--healer-offline);
+  background: var(--uptend-offline);
 }
 
-.healer-fleet-dot[data-online] {
-  background: var(--healer-success);
-  box-shadow: 0 0 0 3px var(--healer-success-a3);
+.uptend-fleet-dot[data-online] {
+  background: var(--uptend-success);
+  box-shadow: 0 0 0 3px var(--uptend-success-a3);
 }
 
-.healer-fleet-name {
+.uptend-fleet-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -2837,23 +2837,23 @@ a.healer-card:active,
   font-weight: 600;
 }
 
-.healer-fleet-meta {
-  color: var(--healer-text-secondary);
+.uptend-fleet-meta {
+  color: var(--uptend-text-secondary);
   font-size: 0.75rem;
 }
 
-.healer-alert-row {
+.uptend-alert-row {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 7px 8px;
   border-radius: var(--radius-2);
   font-size: 0.8125rem;
-  border-left: 3px solid var(--healer-warning);
-  background: var(--healer-warning-a3);
+  border-left: 3px solid var(--uptend-warning);
+  background: var(--uptend-warning-a3);
 }
 
-.healer-card-title svg {
+.uptend-card-title svg {
   vertical-align: -2px;
   margin-right: 4px;
 }
@@ -2862,7 +2862,7 @@ a.healer-card:active,
    Shared page chrome: PageHeader, StatStrip, EmptyState, segmented control.
    --------------------------------------------------------------------- */
 
-.healer-page-header {
+.uptend-page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -2870,120 +2870,120 @@ a.healer-card:active,
   gap: 12px 20px;
   margin-bottom: 20px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--healer-border);
+  border-bottom: 1px solid var(--uptend-border);
 }
 
-.healer-page-header-text {
+.uptend-page-header-text {
   min-width: 0;
   flex: 1 1 320px;
 }
 
-.healer-page-header-title {
+.uptend-page-header-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
-.healer-page-header .healer-page-description {
+.uptend-page-header .uptend-page-description {
   margin: 4px 0 0;
 }
 
-.healer-page-header .healer-badge {
+.uptend-page-header .uptend-badge {
   margin-bottom: 0;
 }
 
-.healer-page-header-actions {
+.uptend-page-header-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
-.healer-primary-button {
+.uptend-primary-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.healer-stat-strip {
+.uptend-stat-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
 
-.healer-stat {
+.uptend-stat {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 12px 16px;
   overflow: hidden;
-  border: 1px solid var(--healer-border);
+  border: 1px solid var(--uptend-border);
   border-radius: var(--radius-3);
-  background: var(--healer-card-bg);
-  box-shadow: var(--healer-shadow-card);
+  background: var(--uptend-card-bg);
+  box-shadow: var(--uptend-shadow-card);
 }
 
-.healer-stat-value {
+.uptend-stat-value {
   font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
-.healer-stat-label {
+.uptend-stat-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-stat[data-tone]::before {
+.uptend-stat[data-tone]::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
   width: 3px;
 }
 
-.healer-stat[data-tone="success"]::before {
-  background: var(--healer-success);
+.uptend-stat[data-tone="success"]::before {
+  background: var(--uptend-success);
 }
-.healer-stat[data-tone="warning"]::before {
-  background: var(--healer-warning);
+.uptend-stat[data-tone="warning"]::before {
+  background: var(--uptend-warning);
 }
-.healer-stat[data-tone="error"]::before {
-  background: var(--healer-danger);
+.uptend-stat[data-tone="error"]::before {
+  background: var(--uptend-danger);
 }
-.healer-stat[data-tone="success"] .healer-stat-value {
-  color: var(--healer-success);
+.uptend-stat[data-tone="success"] .uptend-stat-value {
+  color: var(--uptend-success);
 }
-.healer-stat[data-tone="warning"] .healer-stat-value {
-  color: var(--healer-warning);
+.uptend-stat[data-tone="warning"] .uptend-stat-value {
+  color: var(--uptend-warning);
 }
-.healer-stat[data-tone="error"] .healer-stat-value {
-  color: var(--healer-danger);
+.uptend-stat[data-tone="error"] .uptend-stat-value {
+  color: var(--uptend-danger);
 }
 
-.healer-empty-rich {
+.uptend-empty-rich {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   padding: 40px 20px;
   text-align: center;
-  border: 1px dashed var(--healer-border-strong);
+  border: 1px dashed var(--uptend-border-strong);
   border-radius: var(--radius-4);
-  background: var(--healer-surface-subtle);
-  color: var(--healer-text-secondary);
+  background: var(--uptend-surface-subtle);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-empty-rich strong {
+.uptend-empty-rich strong {
   font-size: 1rem;
-  color: var(--healer-text);
+  color: var(--uptend-text);
 }
 
-.healer-card-toolbar {
+.uptend-card-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2991,59 +2991,59 @@ a.healer-card:active,
   margin-bottom: 14px;
 }
 
-.healer-card-toolbar > .healer-ghost-button {
+.uptend-card-toolbar > .uptend-ghost-button {
   margin-left: auto;
 }
 
-.healer-segmented {
+.uptend-segmented {
   display: inline-flex;
   padding: 2px;
-  border: 1px solid var(--healer-border-strong);
+  border: 1px solid var(--uptend-border-strong);
   border-radius: var(--radius-3);
-  background: var(--healer-surface-subtle);
+  background: var(--uptend-surface-subtle);
 }
 
-.healer-segmented button {
+.uptend-segmented button {
   height: 26px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--radius-2);
   background: transparent;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.healer-segmented button[data-active] {
-  background: var(--healer-card-bg);
-  color: var(--healer-text);
-  box-shadow: var(--healer-shadow-card);
+.uptend-segmented button[data-active] {
+  background: var(--uptend-card-bg);
+  color: var(--uptend-text);
+  box-shadow: var(--uptend-shadow-card);
 }
 
-.healer-commandbar-link {
+.uptend-commandbar-link {
   padding: 6px 12px;
   border-radius: var(--radius-2);
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
-.healer-commandbar-link:hover {
-  background: var(--healer-surface-hover);
-  color: var(--healer-text);
+.uptend-commandbar-link:hover {
+  background: var(--uptend-surface-hover);
+  color: var(--uptend-text);
 }
 
 /* Website: sections settle into view one screen at a time (desktop only,
    "proximity" so free scrolling is never trapped). */
 @media (min-width: 981px) and (min-height: 600px) {
-  html:has(.healer-welcome) {
+  html:has(.uptend-welcome) {
     scroll-snap-type: y proximity;
     scroll-padding-top: 64px;
   }
 
-  .healer-welcome .healer-snap {
+  .uptend-welcome .uptend-snap {
     scroll-snap-align: start;
   }
 }
@@ -3055,7 +3055,7 @@ a.healer-card:active,
 
 /* The sheen is its own layer that slides across (transform only). Animating
    background-position instead would repaint the skeleton on every frame. */
-@keyframes healer-shimmer {
+@keyframes uptend-shimmer {
   from {
     transform: translateX(-100%);
   }
@@ -3064,50 +3064,50 @@ a.healer-card:active,
   }
 }
 
-.healer-skeleton {
+.uptend-skeleton {
   position: relative;
   display: block;
   overflow: hidden;
   height: 16px;
   border-radius: var(--r-8);
-  background: color-mix(in srgb, var(--healer-text) 7%, var(--healer-card-bg));
+  background: color-mix(in srgb, var(--uptend-text) 7%, var(--uptend-card-bg));
 }
 
-.healer-skeleton::after {
+.uptend-skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--healer-card-bg) 70%, transparent) 50%,
+    color-mix(in srgb, var(--uptend-card-bg) 70%, transparent) 50%,
     transparent 100%
   );
-  animation: healer-shimmer 1.6s linear infinite;
+  animation: uptend-shimmer 1.6s linear infinite;
 }
 
-.healer-skeleton[data-size="title"] {
+.uptend-skeleton[data-size="title"] {
   height: 32px;
   width: min(320px, 60%);
 }
 
-.healer-skeleton[data-size="block"] {
+.uptend-skeleton[data-size="block"] {
   height: 96px;
   border-radius: var(--r-20);
 }
 
-.healer-skeleton-stack {
+.uptend-skeleton-stack {
   display: grid;
   gap: var(--sp-16);
 }
 
-.healer-skeleton-grid {
+.uptend-skeleton-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
   gap: var(--sp-16);
 }
 
-.healer-state {
+.uptend-state {
   display: grid;
   justify-items: center;
   gap: var(--sp-16);
@@ -3117,34 +3117,34 @@ a.healer-card:active,
   text-align: center;
 }
 
-.healer-state h1 {
+.uptend-state h1 {
   margin: 0;
   font-size: var(--text-32);
   font-weight: 700;
 }
 
-.healer-state p {
+.uptend-state p {
   margin: 0;
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
   font-size: var(--text-16);
 }
 
-.healer-state-code {
+.uptend-state-code {
   font-size: var(--text-12);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--healer-text-placeholder);
+  color: var(--uptend-text-placeholder);
 }
 
 /* A data table wider than its column scrolls inside a wrapper, never the page. */
-.healer-table-scroll {
+.uptend-table-scroll {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: var(--r-20);
 }
 
-.healer-table-scroll > .healer-table {
+.uptend-table-scroll > .uptend-table {
   min-width: 640px;
 }

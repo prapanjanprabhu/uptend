@@ -1,10 +1,10 @@
 """Operations reports — see docs/operations-reports.md.
 
-Everything here is read from data Healer already records: deployments,
+Everything here is read from data Uptend already records: deployments,
 health-check results and server metrics. Raw health results and
 metrics are pruned after days, so a daily roll-up keeps the history that uptime
 and capacity trends need. Availability is "the share of health checks that
-passed" — a measurement of what Healer could see, not of what users experienced.
+passed" — a measurement of what Uptend could see, not of what users experienced.
 """
 
 import uuid

@@ -10,8 +10,8 @@ from tests.factories import make_server
 
 @pytest.fixture
 def agent_dir(tmp_path, monkeypatch):
-    (tmp_path / "healer-agent-windows-amd64.exe").write_bytes(b"win-binary")
-    (tmp_path / "healer-agent-linux-amd64").write_bytes(b"linux-binary")
+    (tmp_path / "uptend-agent-windows-amd64.exe").write_bytes(b"win-binary")
+    (tmp_path / "uptend-agent-linux-amd64").write_bytes(b"linux-binary")
     monkeypatch.setattr(agent_install.settings, "agent_binary_dir", str(tmp_path))
     return tmp_path
 
@@ -29,7 +29,7 @@ def test_powershell_script_embeds_token_checksum_and_url(client, db_session, age
     assert response.status_code == 200
     assert f"$token = '{token}'" in response.text
     assert "$cp = 'http://testserver'" in response.text
-    assert agent_install._sha256(agent_dir / "healer-agent-windows-amd64.exe") in response.text
+    assert agent_install._sha256(agent_dir / "uptend-agent-windows-amd64.exe") in response.text
 
 
 def test_shell_script_for_linux_server(client, db_session, agent_dir):

@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Sentrix Console", template: "%s · Sentrix Console" },
+  title: { default: "Uptend Console", template: "%s · Uptend Console" },
   description: "Self-hosted deployment and application-management platform.",
 };
 

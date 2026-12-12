@@ -33,30 +33,30 @@ function ServerMetricsCard({ server }: { server: Server }) {
   const disk = rows ? rows.map((r) => r.disk_percent) : [];
 
   return (
-    <div className="healer-card" style={{ minWidth: 220 }}>
-      <div className="healer-card-title">
-        {server.name} <span className="healer-badge">{server.online ? "online" : "offline"}</span>
+    <div className="uptend-card" style={{ minWidth: 220 }}>
+      <div className="uptend-card-title">
+        {server.name} <span className="uptend-badge">{server.online ? "online" : "offline"}</span>
       </div>
       {rows === null ? (
         <SkeletonLines />
       ) : rows.length === 0 ? (
-        <p className="healer-card-description">No metrics reported yet.</p>
+        <p className="uptend-card-description">No metrics reported yet.</p>
       ) : (
-        <dl className="healer-definition-list">
+        <dl className="uptend-definition-list">
           <dt>CPU</dt>
           <dd>
             {latestValue(rows, "cpu_percent")}%{" "}
-            <Sparkline values={cpu} color="var(--healer-info)" />
+            <Sparkline values={cpu} color="var(--uptend-info)" />
           </dd>
           <dt>RAM</dt>
           <dd>
             {latestValue(rows, "memory_percent")}%{" "}
-            <Sparkline values={memory} color="var(--healer-success)" />
+            <Sparkline values={memory} color="var(--uptend-success)" />
           </dd>
           <dt>Disk</dt>
           <dd>
             {latestValue(rows, "disk_percent")}%{" "}
-            <Sparkline values={disk} color="var(--healer-warning)" />
+            <Sparkline values={disk} color="var(--uptend-warning)" />
           </dd>
         </dl>
       )}
@@ -76,9 +76,9 @@ export function MetricsSummary() {
     });
   }, []);
 
-  if (servers === null) return <p className="healer-card-description">Loading servers…</p>;
+  if (servers === null) return <p className="uptend-card-description">Loading servers…</p>;
   if (servers.length === 0)
-    return <p className="healer-card-description">No servers registered yet.</p>;
+    return <p className="uptend-card-description">No servers registered yet.</p>;
 
   return (
     <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>

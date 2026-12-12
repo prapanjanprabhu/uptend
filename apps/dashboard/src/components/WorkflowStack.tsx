@@ -4,29 +4,29 @@ import w from "@/components/welcome.module.css";
 const STEPS = [
   {
     title: "Enroll a server",
-    text: "Register a Windows or Linux host and run the one-time command it shows you. The agent connects outward to Sentrix, so no inbound ports are opened.",
+    text: "Register a Windows or Linux host and run the one-time command it shows you. The agent connects outward to Uptend, so no inbound ports are opened.",
     points: [
       "One-time enrollment token",
       "Outbound secure WebSocket",
       "Works on Windows and Linux",
     ],
     file: "terminal",
-    code: "$ healer-agent enroll \\\n    --token ••••-••••\n\n✓ agent connected\n✓ heartbeat every 5s",
+    code: "$ uptend-agent enroll \\\n    --token ••••-••••\n\n✓ agent connected\n✓ heartbeat every 5s",
   },
   {
     title: "Connect your application",
-    text: "Point Sentrix at a folder or Git repository and describe it in a small healer.yaml. It is validated before anything is deployed.",
+    text: "Point Uptend at a folder or Git repository and describe it in a small uptend.yaml. It is validated before anything is deployed.",
     points: [
       "Folder, Git, Dockerfile or image",
       "Validation before release",
       "Secrets stay encrypted",
     ],
-    file: "healer.yaml",
+    file: "uptend.yaml",
     code: "name: erp-web\nadapter: linux-docker\ndomain:\n  hostname: erp.example.com\nhealth:\n  path: /health",
   },
   {
     title: "Deploy a release",
-    text: "Choose how many instances to run. Sentrix starts the new release beside the old one and switches traffic only once it is healthy.",
+    text: "Choose how many instances to run. Uptend starts the new release beside the old one and switches traffic only once it is healthy.",
     points: ["Blue-green switching", "Set the instance count", "Instant rollback if needed"],
     file: "deployment",
     code: "✓ release 2.4.1 built\n✓ 3/3 instances started\n✓ health checks passing\n✓ traffic switched",

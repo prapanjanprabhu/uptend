@@ -50,7 +50,7 @@ export default function HealthPage() {
     <div>
       <PageHeader
         title="Health"
-        description="Self-healing alerts — instances Sentrix could not automatically recover. Per-instance health, state, and failure reason are on each application's own page."
+        description="Self-healing alerts — instances Uptend could not automatically recover. Per-instance health, state, and failure reason are on each application's own page."
       />
 
       <StatStrip
@@ -62,12 +62,12 @@ export default function HealthPage() {
 
       <MetricsSummary />
 
-      <div className="healer-card" style={{ maxWidth: 820, marginTop: 20 }}>
-        <div className="healer-card-toolbar">
-          <div className="healer-card-title" style={{ marginBottom: 0 }}>
+      <div className="uptend-card" style={{ maxWidth: 820, marginTop: 20 }}>
+        <div className="uptend-card-toolbar">
+          <div className="uptend-card-title" style={{ marginBottom: 0 }}>
             Notifications
           </div>
-          <div className="healer-segmented" role="group" aria-label="Filter notifications">
+          <div className="uptend-segmented" role="group" aria-label="Filter notifications">
             {(["all", "unread"] as Filter[]).map((f) => (
               <button
                 key={f}
@@ -81,7 +81,7 @@ export default function HealthPage() {
             ))}
           </div>
           {unread > 0 && (
-            <button type="button" className="healer-ghost-button" onClick={markAllRead}>
+            <button type="button" className="uptend-ghost-button" onClick={markAllRead}>
               Mark all read
             </button>
           )}
@@ -92,15 +92,15 @@ export default function HealthPage() {
             text="Alerts appear here when an instance can't be recovered automatically."
           />
         ) : (
-          <ul className="healer-issue-list">
+          <ul className="uptend-issue-list">
             {visible.map((n) => (
               <li
                 key={n.id}
-                className={`healer-issue healer-issue-${n.read_at ? "info" : "error"}`}
+                className={`uptend-issue uptend-issue-${n.read_at ? "info" : "error"}`}
                 style={{ display: "flex", justifyContent: "space-between", gap: 12 }}
               >
                 <span>
-                  <span className="healer-issue-field">
+                  <span className="uptend-issue-field">
                     {notificationLabel(n.notification_type)}
                   </span>{" "}
                   {n.message}

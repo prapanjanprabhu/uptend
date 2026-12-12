@@ -7,7 +7,7 @@ Two layers, both applied to every line returned by log_service:
    secret_service's own docstring) is replaced outright if it appears
    verbatim in a line.
 2. Pattern redaction: common "key=value"/"key: value" credential shapes are
-   masked even when the value isn't one Healer already knows about (a
+   masked even when the value isn't one Uptend already knows about (a
    stray database password in a traceback, an API key logged by the
    application itself).
 

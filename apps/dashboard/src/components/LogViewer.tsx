@@ -116,9 +116,9 @@ export function LogViewer({ applicationId }: { applicationId: string }) {
   });
 
   return (
-    <div className="healer-card" style={{ marginTop: 20 }}>
-      <div className="healer-card-title">Logs</div>
-      <p className="healer-card-description" style={{ marginBottom: 12 }}>
+    <div className="uptend-card" style={{ marginTop: 20 }}>
+      <div className="uptend-card-title">Logs</div>
+      <p className="uptend-card-description" style={{ marginBottom: 12 }}>
         Bounded recent view and live tail of one instance&apos;s stdout/stderr, or this
         application&apos;s deployment logs. Secrets and credentials are redacted before they leave
         the server.
@@ -161,32 +161,32 @@ export function LogViewer({ applicationId }: { applicationId: string }) {
       </div>
 
       {error && (
-        <div className="healer-error" style={{ marginTop: 12 }}>
+        <div className="uptend-error" style={{ marginTop: 12 }}>
           {error}
         </div>
       )}
 
       {source && source.type === "deployment" ? (
-        <ul className="healer-issue-list" style={{ marginTop: 12 }}>
+        <ul className="uptend-issue-list" style={{ marginTop: 12 }}>
           {deployments.length === 0 && (
-            <p className="healer-card-description">No deployments yet.</p>
+            <p className="uptend-card-description">No deployments yet.</p>
           )}
           {deployments.map((d) => (
-            <li key={d.id} className="healer-issue healer-issue-info">
-              <span className="healer-issue-field">{d.status}</span>
-              deployment <span className="healer-mono">{d.id}</span>
+            <li key={d.id} className="uptend-issue uptend-issue-info">
+              <span className="uptend-issue-field">{d.status}</span>
+              deployment <span className="uptend-mono">{d.id}</span>
             </li>
           ))}
         </ul>
       ) : (
         <pre
-          className="healer-mono"
+          className="uptend-mono"
           style={{
             marginTop: 12,
             maxHeight: 360,
             overflowY: "auto",
-            background: "var(--healer-input-bg)",
-            color: "var(--healer-text)",
+            background: "var(--uptend-input-bg)",
+            color: "var(--uptend-text)",
             padding: 12,
             borderRadius: 6,
             fontSize: 12,
@@ -198,7 +198,7 @@ export function LogViewer({ applicationId }: { applicationId: string }) {
         </pre>
       )}
       {chunk?.truncated && (
-        <p className="healer-card-description" style={{ marginTop: 8 }}>
+        <p className="uptend-card-description" style={{ marginTop: 8 }}>
           Showing the most recent lines only — the file has more.
         </p>
       )}

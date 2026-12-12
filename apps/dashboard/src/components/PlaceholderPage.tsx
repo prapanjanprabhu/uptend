@@ -11,11 +11,11 @@ export function PlaceholderPage({
 }) {
   return (
     <div>
-      <span className="healer-badge">Phase 1 placeholder</span>
-      <h1 className="healer-page-title">{title}</h1>
-      <p className="healer-page-description">{description}</p>
+      <span className="uptend-badge">Phase 1 placeholder</span>
+      <h1 className="uptend-page-title">{title}</h1>
+      <p className="uptend-page-description">{description}</p>
       {children ?? (
-        <div className="healer-empty-state">
+        <div className="uptend-empty-state">
           No data yet — this view is wired up once deployment behavior is implemented.
         </div>
       )}

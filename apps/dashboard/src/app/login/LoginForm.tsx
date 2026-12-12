@@ -20,13 +20,13 @@ async function post(path: string, body: unknown): Promise<Response> {
  * login page itself). */
 function LoginShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="healer-login">
-      <div className="healer-login-panel">
+    <main className="uptend-login">
+      <div className="uptend-login-panel">
         {children}
-        <p className="healer-login-legal">
+        <p className="uptend-login-legal">
           New here? <Link href="/signup">Request an account</Link>
         </p>
-        <p className="healer-login-legal">
+        <p className="uptend-login-legal">
           Authorised use only. Sign-in attempts and administrative actions are recorded in the audit
           log.
         </p>
@@ -134,14 +134,14 @@ export function LoginForm() {
   if (mfaToken) {
     return (
       <LoginShell>
-        <form className="healer-login-card" onSubmit={handleCode}>
-          <h1 className="healer-login-title">Two-step verification</h1>
-          <p className="healer-page-description">
+        <form className="uptend-login-card" onSubmit={handleCode}>
+          <h1 className="uptend-login-title">Two-step verification</h1>
+          <p className="uptend-page-description">
             Two-step sign-in. Enter the 6-digit code from your authenticator app, or one of your
             recovery codes.
           </p>
 
-          <label className="healer-field">
+          <label className="uptend-field">
             Verification code
             <input
               ref={codeRef}
@@ -156,7 +156,7 @@ export function LoginForm() {
             />
           </label>
 
-          <div className="healer-error" role="alert" hidden={!error}>
+          <div className="uptend-error" role="alert" hidden={!error}>
             {error}
           </div>
 
@@ -165,7 +165,7 @@ export function LoginForm() {
           </button>
           <button
             type="button"
-            className="healer-ghost-button"
+            className="uptend-ghost-button"
             style={{ marginTop: 8 }}
             onClick={() => backToPassword(null)}
           >
@@ -178,11 +178,11 @@ export function LoginForm() {
 
   return (
     <LoginShell>
-      <form className="healer-login-card" onSubmit={handlePassword}>
-        <h1 className="healer-login-title">Sign in</h1>
-        <p className="healer-page-description">Sign in to manage servers and deployments.</p>
+      <form className="uptend-login-card" onSubmit={handlePassword}>
+        <h1 className="uptend-login-title">Sign in</h1>
+        <p className="uptend-page-description">Sign in to manage servers and deployments.</p>
 
-        <label className="healer-field">
+        <label className="uptend-field">
           Username or email
           <input
             type="text"
@@ -193,7 +193,7 @@ export function LoginForm() {
           />
         </label>
 
-        <label className="healer-field">
+        <label className="uptend-field">
           Password
           <input
             type="password"
@@ -204,7 +204,7 @@ export function LoginForm() {
           />
         </label>
 
-        <div className="healer-error" role="alert" hidden={!error}>
+        <div className="uptend-error" role="alert" hidden={!error}>
           {error}
         </div>
 

@@ -10,7 +10,7 @@ WINDOWS_CONFIG = {
     "version": 1,
     "name": "RIT Academic ERP",
     "adapter": "windows-waitress-service",
-    "source": {"type": "folder", "location": "C:\\HealerTest\\erp"},
+    "source": {"type": "folder", "location": "C:\\UptendTest\\erp"},
     "windows": {
         "python_executable": "C:\\Python\\python.exe",
         "wsgi_module": "erp.wsgi",
@@ -84,7 +84,7 @@ def test_log_sources_lists_stdout_stderr_once_an_instance_exists(client, db_sess
         server_id=uuid.UUID(server_id),
         port=9034,
         status=InstanceStatus.RUNNING,
-        service_name=f"Healer-{application.slug}-9034",
+        service_name=f"Uptend-{application.slug}-9034",
     )
     db_session.add(instance)
     db_session.flush()
@@ -107,7 +107,7 @@ def test_get_instance_log_409s_when_agent_not_connected(client, db_session):
         release_id=None,
         port=9034,
         status=InstanceStatus.RUNNING,
-        service_name=f"Healer-{application.slug}-9034",
+        service_name=f"Uptend-{application.slug}-9034",
     )
     db_session.add(instance)
     db_session.flush()

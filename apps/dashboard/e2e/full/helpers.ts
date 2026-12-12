@@ -13,7 +13,7 @@ export const PORT_BASE = Number(process.env.E2E_PORT_BASE ?? 9100);
 /** A block of `count` instance ports starting `offset` above this run's base. */
 export const ports = (offset: number, count = 3) => ({ start: PORT_BASE + offset, end: PORT_BASE + offset + count - 1 });
 export const STATE_FILE = path.join(__dirname, `.state-${NS}.json`);
-export const CONTROL_DIR = path.join(os.tmpdir(), `healer-e2e-control-${NS}`);
+export const CONTROL_DIR = path.join(os.tmpdir(), `uptend-e2e-control-${NS}`);
 
 export interface E2EState {
   serverId: string;
@@ -40,7 +40,7 @@ export class Api {
     if (!res.ok()) throw new Error(`login ${username}: ${res.status()} ${await res.text()}`);
     const csrf = async () => {
       const cookies = (await ctx.storageState()).cookies;
-      return cookies.find((c) => c.name === "healer_csrf")?.value ?? "";
+      return cookies.find((c) => c.name === "uptend_csrf")?.value ?? "";
     };
     return new Api(ctx, csrf);
   }
@@ -98,7 +98,7 @@ export function appConfig(serverId: string, over: Record<string, any> = {}) {
     name,
     adapter: "windows-waitress-service",
     server_id: serverId,
-    source: { type: "folder", location: over.location ?? "C:\\HealerTest\\erp", ref: null },
+    source: { type: "folder", location: over.location ?? "C:\\UptendTest\\erp", ref: null },
     windows: {
       python_executable: "C:\\Python\\python.exe",
       requirements_file: "requirements.txt",
@@ -197,7 +197,7 @@ export function psql(sql: string): string {
   const { execFileSync } = require("node:child_process");
   return execFileSync(
     process.env.E2E_PSQL ?? "C:/Program Files/PostgreSQL/17/bin/psql.exe",
-    ["-h", "127.0.0.1", "-p", "5440", "-U", "postgres", "-d", "healer_e2e", "-tAc", sql],
+    ["-h", "127.0.0.1", "-p", "5440", "-U", "postgres", "-d", "uptend_e2e", "-tAc", sql],
     { encoding: "utf8" },
   ).trim();
 }

@@ -11,6 +11,6 @@
 # `include:` (Compose v2.20+) pulls in the real service definitions while
 # keeping this directory — where .env actually lives — as the project
 # directory, so the values in .env are always the ones used.
-name: healer
+name: uptend
 include:
   - deploy/docker-compose.yml

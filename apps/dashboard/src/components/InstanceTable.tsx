@@ -96,29 +96,29 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
     : (instances ?? []).filter((i) => i.status !== "stopped");
 
   return (
-    <div className="healer-card" style={{ maxWidth: 900, marginTop: 20 }}>
-      <div className="healer-card-title">Instances</div>
+    <div className="uptend-card" style={{ maxWidth: 900, marginTop: 20 }}>
+      <div className="uptend-card-title">Instances</div>
       {error && (
-        <div className="healer-error" style={{ marginBottom: 12 }}>
+        <div className="uptend-error" style={{ marginBottom: 12 }}>
           {error}
         </div>
       )}
       {!instances || instances.length === 0 ? (
-        <p className="healer-card-description">No instances yet.</p>
+        <p className="uptend-card-description">No instances yet.</p>
       ) : visible.length === 0 ? (
-        <p className="healer-card-description">
+        <p className="uptend-card-description">
           No running instances. {stoppedCount} stopped.{" "}
           <button
             type="button"
-            className="healer-ghost-button"
+            className="uptend-ghost-button"
             onClick={() => setShowStopped(true)}
           >
             Show stopped
           </button>
         </p>
       ) : (
-        <table className="healer-table">
-          <caption className="healer-visually-hidden">
+        <table className="uptend-table">
+          <caption className="uptend-visually-hidden">
             Application instances and their health
           </caption>
           <thead>
@@ -138,7 +138,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
               const actionable = ACTIONABLE_STATUSES.has(instance.status);
               return (
                 <tr key={instance.id}>
-                  <td className="healer-mono">{instance.port}</td>
+                  <td className="uptend-mono">{instance.port}</td>
                   <td>{instance.server_name}</td>
                   <td>
                     <StatusBadge state={instanceHealthState(instance)} label={instance.status} />
@@ -167,7 +167,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
                       )}
                       {canStop && (
                         <button
-                          className="healer-btn-danger"
+                          className="uptend-btn-danger"
                           onClick={() => act(instance, "stop")}
                           disabled={!actionable || busyId === instance.id}
                         >
@@ -185,7 +185,7 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
       {stoppedCount > 0 && visible.length > 0 && (
         <button
           type="button"
-          className="healer-ghost-button"
+          className="uptend-ghost-button"
           style={{ marginTop: 12 }}
           onClick={() => setShowStopped((v) => !v)}
         >

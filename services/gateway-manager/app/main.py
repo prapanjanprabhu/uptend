@@ -4,7 +4,7 @@ from app.api.routes import certificates, gateway, health
 from app.core.config import settings
 
 app = FastAPI(
-    title="Healer Gateway Manager",
+    title="Uptend Gateway Manager",
     version=settings.service_version,
     description=(
         "Restricted, internal-only service. The only component permitted to "

@@ -17,7 +17,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   }
 
   return (
-    <button type="button" className="healer-copy-button" onClick={copy}>
+    <button type="button" className="uptend-copy-button" onClick={copy}>
       {copied ? "Copied" : label}
     </button>
   );

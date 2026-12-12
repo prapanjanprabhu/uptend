@@ -39,7 +39,7 @@ export function ReportChart({
   kind = "line",
   markers,
   markersLabel = "max",
-  color = "var(--healer-info)",
+  color = "var(--uptend-info)",
   digits = 1,
 }: ReportChartProps) {
   const uid = useId();
@@ -109,14 +109,14 @@ export function ReportChart({
           x2={WIDTH - PAD.right}
           y1={PAD.top + plotH}
           y2={PAD.top + plotH}
-          stroke="var(--healer-border)"
+          stroke="var(--uptend-border)"
         />
         <line
           x1={PAD.left}
           x2={WIDTH - PAD.right}
           y1={PAD.top}
           y2={PAD.top}
-          stroke="var(--healer-border-soft)"
+          stroke="var(--uptend-border-soft)"
           strokeDasharray="2 3"
         />
         <text
@@ -124,7 +124,7 @@ export function ReportChart({
           y={PAD.top + 4}
           textAnchor="end"
           fontSize={10}
-          fill="var(--healer-text-secondary)"
+          fill="var(--uptend-text-secondary)"
         >
           {fmt(max, digits)}
           {unit}
@@ -134,7 +134,7 @@ export function ReportChart({
           y={PAD.top + plotH}
           textAnchor="end"
           fontSize={10}
-          fill="var(--healer-text-secondary)"
+          fill="var(--uptend-text-secondary)"
         >
           {fmt(min, digits)}
           {unit}
@@ -146,7 +146,7 @@ export function ReportChart({
               y={height - 5}
               textAnchor="start"
               fontSize={10}
-              fill="var(--healer-text-secondary)"
+              fill="var(--uptend-text-secondary)"
             >
               {series[0]!.label.slice(5)}
             </text>
@@ -156,7 +156,7 @@ export function ReportChart({
                 y={height - 5}
                 textAnchor="end"
                 fontSize={10}
-                fill="var(--healer-text-secondary)"
+                fill="var(--uptend-text-secondary)"
               >
                 {series[n - 1]!.label.slice(5)}
               </text>
@@ -174,7 +174,7 @@ export function ReportChart({
               x2={xAt(i)}
               y1={PAD.top + plotH - 3}
               y2={PAD.top + plotH}
-              stroke="var(--healer-unknown)"
+              stroke="var(--uptend-unknown)"
               strokeWidth={1}
             />
           ) : null,
@@ -242,11 +242,11 @@ export function ReportChart({
         )}
       </svg>
       {markers && (
-        <figcaption style={{ fontSize: "0.75rem", color: "var(--healer-text-secondary)" }}>
+        <figcaption style={{ fontSize: "0.75rem", color: "var(--uptend-text-secondary)" }}>
           Solid: daily average. Faint dashes: daily {markersLabel}.
         </figcaption>
       )}
-      <table className="healer-visually-hidden">
+      <table className="uptend-visually-hidden">
         <caption>{title}</caption>
         <thead>
           <tr>

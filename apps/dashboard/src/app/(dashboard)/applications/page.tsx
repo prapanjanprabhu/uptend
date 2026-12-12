@@ -25,7 +25,7 @@ export default async function ApplicationsPage() {
   const applications = await getApplications();
   const addButton = (
     <Can permission="deploy">
-      <Link className="healer-primary-button" href="/applications/new">
+      <Link className="uptend-primary-button" href="/applications/new">
         <PlusIcon width={14} height={14} aria-hidden="true" /> Add Application
       </Link>
     </Can>
@@ -41,13 +41,13 @@ export default async function ApplicationsPage() {
       />
 
       {applications === null ? (
-        <div className="healer-error">
+        <div className="uptend-error">
           Could not reach the Control Plane — applications are unavailable right now.
         </div>
       ) : applications.length === 0 ? (
         <EmptyState
           title="No applications yet."
-          text="Connect a folder or repository and Sentrix will validate, deploy and heal it."
+          text="Connect a folder or repository and Uptend will validate, deploy and heal it."
           action={addButton}
         />
       ) : (

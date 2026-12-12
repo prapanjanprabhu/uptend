@@ -90,7 +90,7 @@ def _load_private_key(path: str):
             severity="error",
             passed=False,
             message=(
-                "the key file is password-protected — Healer only supports " "unencrypted key files"
+                "the key file is password-protected — Uptend only supports " "unencrypted key files"
             ),
         )
     except ValueError:

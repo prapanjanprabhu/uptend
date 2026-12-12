@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://healer.internal/protocols/v2/command-event.schema.json",
+  "$id": "https://uptend.internal/protocols/v2/command-event.schema.json",
   "title": "agent.command_event payload v2",
   "description": "Reported by the Agent as it progresses through a command: acknowledged when received, running once execution starts, then exactly one of succeeded/failed/timed_out. Multiple events are sent per command (a full history is kept in agent_command_events).",
   "type": "object",

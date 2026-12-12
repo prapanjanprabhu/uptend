@@ -13,7 +13,7 @@
 ## 1. Get the binary and its checksum
 
 ```bash
-sha256sum -c healer-agent-linux-amd64.sha256
+sha256sum -c uptend-agent-linux-amd64.sha256
 ```
 
 ## 2. Register the server and get an enrollment token
@@ -24,27 +24,27 @@ token from that server's detail page (Administrator role).
 ## 3. Enroll
 
 ```bash
-sudo ./healer-agent enroll --control-plane https://<your-control-plane-host>:18081 --token <the-token>
+sudo ./uptend-agent enroll --control-plane https://<your-control-plane-host>:18081 --token <the-token>
 ```
 
-Saves the config and long-lived credential under `/var/lib/healer` by
+Saves the config and long-lived credential under `/var/lib/uptend` by
 default.
 
 ## 4. Install as a systemd service
 
 ```bash
-sudo ./agent/systemd/install.sh ./healer-agent
+sudo ./agent/systemd/install.sh ./uptend-agent
 ```
 
 This is a real, runnable script (`agent/systemd/install.sh`) — not just
-documentation. It copies the binary to `/usr/local/bin/healer-agent`,
-installs `agent/systemd/healer-agent.service`, and runs
-`systemctl enable --now healer-agent`. The unit restarts the Agent
+documentation. It copies the binary to `/usr/local/bin/uptend-agent`,
+installs `agent/systemd/uptend-agent.service`, and runs
+`systemctl enable --now uptend-agent`. The unit restarts the Agent
 automatically on failure (`Restart=on-failure`).
 
 ```bash
-systemctl status healer-agent
-journalctl -u healer-agent -f
+systemctl status uptend-agent
+journalctl -u uptend-agent -f
 ```
 
 Confirm the server shows **online** on its dashboard page.
@@ -56,7 +56,7 @@ sudo ./agent/systemd/uninstall.sh
 ```
 
 Stops and removes the systemd unit. It deliberately does **not** delete
-`/var/lib/healer` (journal, credential, local logs) — remove that by hand
+`/var/lib/uptend` (journal, credential, local logs) — remove that by hand
 for a clean slate. As on Windows, this doesn't touch application
 containers the Agent was managing or revoke the server's enrollment on the
 Control Plane side — do those first/separately (scale the application to
@@ -66,9 +66,9 @@ credential).
 ## Upgrading in place
 
 ```bash
-sudo systemctl stop healer-agent
-sudo install -Dm755 ./healer-agent-new /usr/local/bin/healer-agent
-sudo systemctl start healer-agent
+sudo systemctl stop uptend-agent
+sudo install -Dm755 ./uptend-agent-new /usr/local/bin/uptend-agent
+sudo systemctl start uptend-agent
 ```
 
 No re-enrollment needed. See `docs/upgrade-and-rollback.md`.

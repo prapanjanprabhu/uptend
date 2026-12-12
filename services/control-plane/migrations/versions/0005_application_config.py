@@ -1,6 +1,6 @@
-"""application config for healer.yaml
+"""application config for uptend.yaml
 
-Adds the target server, the full parsed healer.yaml descriptor (JSONB), and
+Adds the target server, the full parsed uptend.yaml descriptor (JSONB), and
 a port allocation range to applications; a git ref to sources; and two new
 source types (dockerfile, image) for the linux/docker adapter.
 

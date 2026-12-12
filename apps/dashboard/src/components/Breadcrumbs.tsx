@@ -33,14 +33,14 @@ export function Breadcrumbs() {
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="healer-breadcrumbs">
+      <ol className="uptend-breadcrumbs">
         {segments.map((segment, index) => {
           const href = `/${segments.slice(0, index + 1).join("/")}`;
           const last = index === segments.length - 1;
           return (
             <Fragment key={href}>
               {index > 0 && (
-                <li className="healer-breadcrumbs-separator" aria-hidden="true">
+                <li className="uptend-breadcrumbs-separator" aria-hidden="true">
                   <ChevronRightIcon width={12} height={12} />
                 </li>
               )}

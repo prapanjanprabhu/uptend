@@ -79,7 +79,7 @@ function useReport<T>(path: string | null): Fetched<T> {
 function Loading() {
   return (
     <div role="status" aria-live="polite">
-      <span className="healer-visually-hidden">Loading report…</span>
+      <span className="uptend-visually-hidden">Loading report…</span>
       <div className={styles.skeleton} aria-hidden="true" />
       <div className={styles.skeleton} aria-hidden="true" />
       <div className={styles.skeleton} aria-hidden="true" />
@@ -89,9 +89,9 @@ function Loading() {
 
 function LoadError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="healer-error" role="alert">
+    <div className="uptend-error" role="alert">
       Could not load report.{" "}
-      <button type="button" className="healer-btn-secondary" onClick={onRetry}>
+      <button type="button" className="uptend-btn-secondary" onClick={onRetry}>
         Try again
       </button>
     </div>
@@ -111,7 +111,7 @@ function ToneMark({ tone }: { tone: Tone }) {
   return (
     <span className={cls}>
       <span aria-hidden="true">{glyph}</span>
-      <span className="healer-visually-hidden">{TONE_LABEL[tone]}</span>
+      <span className="uptend-visually-hidden">{TONE_LABEL[tone]}</span>
     </span>
   );
 }
@@ -204,22 +204,22 @@ function Overview({ summary }: { summary: ReportSummary }) {
           <h2 id="reports-apps-h">Applications</h2>
           <button
             type="button"
-            className="healer-btn-secondary"
+            className="uptend-btn-secondary"
             disabled={summary.applications.length === 0}
-            onClick={() => downloadCsv("healer-report.csv", summaryCsv(summary))}
+            onClick={() => downloadCsv("uptend-report.csv", summaryCsv(summary))}
           >
             Download CSV
           </button>
         </div>
         {noData ? (
-          <div className="healer-empty-state">
+          <div className="uptend-empty-state">
             No health checks recorded yet — numbers appear once applications are deployed and
             monitored.
           </div>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <caption className="healer-visually-hidden">
+              <caption className="uptend-visually-hidden">
                 Per-application availability and deployments
               </caption>
               <thead>
@@ -277,7 +277,7 @@ function AvailabilityTab({ days, summary }: { days: number; summary: ReportSumma
   const entries = Object.entries(report.data);
   if (entries.length === 0) {
     return (
-      <div className="healer-empty-state">
+      <div className="uptend-empty-state">
         No health checks recorded yet — numbers appear once applications are deployed and monitored.
       </div>
     );
@@ -309,7 +309,7 @@ function AvailabilityTab({ days, summary }: { days: number; summary: ReportSumma
               unit="%"
               domain={[low, 100]}
               kind="bar"
-              color="var(--healer-info)"
+              color="var(--uptend-info)"
               digits={low ? 1 : 0}
             />
           </div>
@@ -327,7 +327,7 @@ function CapacityTab({ days }: { days: number }) {
   if (report.error || !report.data) return <LoadError onRetry={report.reload} />;
   if (report.data.length === 0) {
     return (
-      <div className="healer-empty-state">
+      <div className="uptend-empty-state">
         No server metrics recorded yet — capacity trends appear once servers report in.
       </div>
     );
@@ -448,9 +448,9 @@ function CostDialog({
   }
 
   return (
-    <div className="healer-modal-overlay" role="presentation" onClick={onClose}>
+    <div className="uptend-modal-overlay" role="presentation" onClick={onClose}>
       <form
-        className="healer-modal"
+        className="uptend-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cost-dialog-title"
@@ -479,12 +479,12 @@ function CostDialog({
         </label>
         <p className={styles.help}>Leave the amount empty to clear the cost.</p>
         {error && (
-          <div className="healer-error" role="alert">
+          <div className="uptend-error" role="alert">
             {error}
           </div>
         )}
-        <div className="healer-modal-actions">
-          <button type="button" className="healer-btn-secondary" onClick={onClose}>
+        <div className="uptend-modal-actions">
+          <button type="button" className="uptend-btn-secondary" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" disabled={busy}>
@@ -517,18 +517,18 @@ function CostTab() {
           <h2 id="cost-servers-h">Servers</h2>
           <button
             type="button"
-            className="healer-btn-secondary"
-            onClick={() => downloadCsv("healer-costs.csv", costCsv(data))}
+            className="uptend-btn-secondary"
+            onClick={() => downloadCsv("uptend-costs.csv", costCsv(data))}
           >
             Download CSV
           </button>
         </div>
         {data.servers.length === 0 ? (
-          <div className="healer-empty-state">No servers registered yet.</div>
+          <div className="uptend-empty-state">No servers registered yet.</div>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <caption className="healer-visually-hidden">Monthly cost per server</caption>
+              <caption className="uptend-visually-hidden">Monthly cost per server</caption>
               <thead>
                 <tr>
                   <th scope="col">Server</th>
@@ -541,7 +541,7 @@ function CostTab() {
                   <th scope="col">Status</th>
                   {canEdit && (
                     <th scope="col">
-                      <span className="healer-visually-hidden">Actions</span>
+                      <span className="uptend-visually-hidden">Actions</span>
                     </th>
                   )}
                 </tr>
@@ -563,7 +563,7 @@ function CostTab() {
                       <td>
                         <button
                           type="button"
-                          className="healer-btn-secondary"
+                          className="uptend-btn-secondary"
                           onClick={() => setEditing(s)}
                           aria-label={`Edit cost for ${s.name}`}
                         >
@@ -588,11 +588,11 @@ function CostTab() {
           A server&apos;s cost is split across the applications running on it.
         </p>
         {data.applications.length === 0 ? (
-          <div className="healer-empty-state">No application costs yet.</div>
+          <div className="uptend-empty-state">No application costs yet.</div>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <caption className="healer-visually-hidden">Monthly cost per application</caption>
+              <caption className="uptend-visually-hidden">Monthly cost per application</caption>
               <thead>
                 <tr>
                   <th scope="col">Application</th>
@@ -680,7 +680,7 @@ export function ReportsView() {
         </label>
       </div>
       <p className={styles.help}>
-        Availability is the share of health checks that passed — what Sentrix could see, not
+        Availability is the share of health checks that passed — what Uptend could see, not
         necessarily what every user experienced.
       </p>
 

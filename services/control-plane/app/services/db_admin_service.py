@@ -34,7 +34,7 @@ MAX_LIMIT = 200
 
 REDACTED = "[REDACTED]"
 
-# alembic_version isn't a Healer table — it's Alembic's own bookkeeping row
+# alembic_version isn't an Uptend table — it's Alembic's own bookkeeping row
 # and has no primary key SQLAlchemy would recognize, so exclude it from the
 # browsable set rather than special-casing it throughout.
 _EXCLUDED_TABLES = frozenset({"alembic_version"})

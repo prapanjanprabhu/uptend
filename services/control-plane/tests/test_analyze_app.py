@@ -3,7 +3,7 @@
 import types
 
 from app.db.models.enums import AgentStatus, ServerOS
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import analyze_service, application_service, secret_service
 from tests.factories import make_agent, make_application, make_server
 from tests.support.auth import login_as
@@ -122,7 +122,7 @@ def test_import_env_stores_values_and_wipes_them_from_the_command_log(
     server = make_server(db_session, os=ServerOS.WINDOWS)
     agent = make_agent(db_session, server)
     agent.status = AgentStatus.CONNECTED
-    config = HealerYamlV1.model_validate(
+    config = UptendYamlV1.model_validate(
         {
             "version": 1,
             "name": "import-test",

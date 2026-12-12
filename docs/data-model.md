@@ -1,4 +1,4 @@
-# Healer V1 — Data Model
+# Uptend V1 — Data Model
 
 PostgreSQL is the single source of truth. All access goes through the
 repository/service layer in `services/control-plane/app/repositories` and

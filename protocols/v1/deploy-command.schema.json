@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://healer.internal/protocols/v1/deploy-command.schema.json",
+  "$id": "https://uptend.internal/protocols/v1/deploy-command.schema.json",
   "title": "control.deploy_command payload v1",
   "description": "Instructs an Agent to deploy a release of an application using the adapter appropriate to its OS. Contract only in Phase 1 — not yet sent or acted on.",
   "type": "object",

@@ -31,7 +31,7 @@ export interface EnrollmentToken {
 
 export type AdapterName = "windows-waitress-service" | "linux-docker" | "linux-systemd";
 
-export interface HealerYamlConfig {
+export interface UptendYamlConfig {
   version: 1;
   name: string;
   adapter: AdapterName;
@@ -101,7 +101,7 @@ export interface Application {
   slug: string;
   adapter_type: AdapterName;
   server_id: string | null;
-  config: HealerYamlConfig;
+  config: UptendYamlConfig;
   port_range_start: number | null;
   port_range_end: number | null;
   min_replicas: number;

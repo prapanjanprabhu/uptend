@@ -1,4 +1,4 @@
-const CSRF_COOKIE_NAME = "healer_csrf";
+const CSRF_COOKIE_NAME = "uptend_csrf";
 
 // The CSRF cookie is deliberately not HttpOnly (see the control plane's
 // app/core/cookies.py) specifically so same-origin JS can read it here and

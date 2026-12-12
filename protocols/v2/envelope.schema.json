@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://healer.internal/protocols/v2/envelope.schema.json",
-  "title": "Healer Message Envelope v2",
+  "$id": "https://uptend.internal/protocols/v2/envelope.schema.json",
+  "title": "Uptend Message Envelope v2",
   "description": "Common envelope wrapping every message exchanged between the Control Plane and an Agent over the WebSocket connection.",
   "type": "object",
   "required": ["protocol_version", "message_id", "type", "timestamp", "payload"],

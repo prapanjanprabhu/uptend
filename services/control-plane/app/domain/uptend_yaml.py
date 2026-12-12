@@ -1,16 +1,16 @@
-"""Parser for the versioned healer.yaml application descriptor.
+"""Parser for the versioned uptend.yaml application descriptor.
 
-See app/schemas/healer_yaml.py for the schema and docs/healer-yaml.md for
+See app/schemas/uptend_yaml.py for the schema and docs/uptend-yaml.md for
 the format itself.
 """
 
 import yaml
 from pydantic import ValidationError
 
-from app.schemas.healer_yaml import HEALER_YAML_VERSION, HealerYamlV1
+from app.schemas.uptend_yaml import UPTEND_YAML_VERSION, UptendYamlV1
 
 
-class HealerYamlParseError(Exception):
+class UptendYamlParseError(Exception):
     """Raised for any parse/validation failure. `errors` is a list of
     {"field": "dotted.path", "message": "..."} — never a raw traceback,
     since this is meant to be shown directly to an administrator.
@@ -18,43 +18,43 @@ class HealerYamlParseError(Exception):
 
     def __init__(self, errors: list[dict[str, str]]):
         self.errors = errors
-        super().__init__("failed to parse healer.yaml: " + "; ".join(e["message"] for e in errors))
+        super().__init__("failed to parse uptend.yaml: " + "; ".join(e["message"] for e in errors))
 
 
-def parse_healer_yaml(raw_text: str) -> HealerYamlV1:
+def parse_uptend_yaml(raw_text: str) -> UptendYamlV1:
     try:
         data = yaml.safe_load(raw_text)
     except yaml.YAMLError as exc:
-        raise HealerYamlParseError(
+        raise UptendYamlParseError(
             [{"field": "<yaml>", "message": f"invalid YAML: {exc}"}]
         ) from exc
 
     if not isinstance(data, dict):
-        raise HealerYamlParseError(
+        raise UptendYamlParseError(
             [
                 {
                     "field": "<root>",
-                    "message": "healer.yaml must be a mapping (YAML object) at the top level",
+                    "message": "uptend.yaml must be a mapping (YAML object) at the top level",
                 }
             ]
         )
 
     version = data.get("version")
-    if version != HEALER_YAML_VERSION:
-        raise HealerYamlParseError(
+    if version != UPTEND_YAML_VERSION:
+        raise UptendYamlParseError(
             [
                 {
                     "field": "version",
                     "message": (
-                        f"unsupported healer.yaml version {version!r} — "
-                        f"only {HEALER_YAML_VERSION} is supported"
+                        f"unsupported uptend.yaml version {version!r} — "
+                        f"only {UPTEND_YAML_VERSION} is supported"
                     ),
                 }
             ]
         )
 
     try:
-        return HealerYamlV1.model_validate(data)
+        return UptendYamlV1.model_validate(data)
     except ValidationError as exc:
         errors = [
             {
@@ -63,4 +63,4 @@ def parse_healer_yaml(raw_text: str) -> HealerYamlV1:
             }
             for error in exc.errors()
         ]
-        raise HealerYamlParseError(errors) from exc
+        raise UptendYamlParseError(errors) from exc

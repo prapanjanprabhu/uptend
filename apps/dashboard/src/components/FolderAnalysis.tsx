@@ -142,21 +142,21 @@ function EnvRow({
 }) {
   const current = entry ?? { action: "skip" as EnvAction, value: "" };
   return (
-    <div className="healer-env-row">
-      <div className="healer-env-name">
+    <div className="uptend-env-row">
+      <div className="uptend-env-name">
         <code title={v.name}>{v.name}</code>
-        <span className="healer-env-tags">
+        <span className="uptend-env-tags">
           {v.required ? (
-            <span className="healer-badge healer-badge-warning">
+            <span className="uptend-badge uptend-badge-warning">
               {v.conditional ? "required in production" : "required"}
             </span>
           ) : (
-            <span className="healer-env-tag">optional</span>
+            <span className="uptend-env-tag">optional</span>
           )}
-          {v.in_dotenv && <span className="healer-env-tag">in .env</span>}
+          {v.in_dotenv && <span className="uptend-env-tag">in .env</span>}
         </span>
       </div>
-      <div className="healer-env-action">
+      <div className="uptend-env-action">
         <select
           aria-label={`Action for ${v.name}`}
           value={current.action}
@@ -183,9 +183,9 @@ function EnvRow({
 }
 
 const STATUS_MARK: Record<FieldStatus, { mark: string; className: string }> = {
-  detected: { mark: "✓ found", className: "healer-badge healer-badge-ok" },
-  guess: { mark: "! check", className: "healer-badge healer-badge-warning" },
-  missing: { mark: "✗ not found", className: "healer-badge healer-badge-off" },
+  detected: { mark: "✓ found", className: "uptend-badge uptend-badge-ok" },
+  guess: { mark: "! check", className: "uptend-badge uptend-badge-warning" },
+  missing: { mark: "✗ not found", className: "uptend-badge uptend-badge-off" },
 };
 
 export function FolderAnalysis({
@@ -280,11 +280,11 @@ export function FolderAnalysis({
   }
 
   return (
-    <div className="span-2 healer-analysis" data-testid="folder-analysis">
+    <div className="span-2 uptend-analysis" data-testid="folder-analysis">
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <button
           type="button"
-          className="healer-ghost-button"
+          className="uptend-ghost-button"
           onClick={() => analyze()}
           disabled={!canAnalyze}
         >
@@ -297,7 +297,7 @@ export function FolderAnalysis({
         </span>
       </div>
       {error && (
-        <div className="healer-issue healer-issue-error" style={{ marginTop: 8 }}>
+        <div className="uptend-issue uptend-issue-error" style={{ marginTop: 8 }}>
           {error}
         </div>
       )}
@@ -305,14 +305,14 @@ export function FolderAnalysis({
       {analysis && (
         <div style={{ marginTop: 10 }}>
           {analysis.nested && (
-            <div className="healer-issue healer-issue-warning" style={{ marginBottom: 8 }}>
+            <div className="uptend-issue uptend-issue-warning" style={{ marginBottom: 8 }}>
               manage.py is inside <code>{analysis.project_dir}</code>.{" "}
               <button type="button" onClick={() => onUsePath(analysis.project_dir)}>
                 Use that folder as the source path
               </button>
             </div>
           )}
-          <table className="healer-table healer-table-compact">
+          <table className="uptend-table uptend-table-compact">
             <tbody>
               {FIELD_LABELS.map(([key, label]) => {
                 const field = analysis.fields[key];
@@ -335,7 +335,7 @@ export function FolderAnalysis({
           </table>
 
           {analysis.python_candidates.length > 1 && (
-            <label className="healer-field" style={{ marginTop: 8 }}>
+            <label className="uptend-field" style={{ marginTop: 8 }}>
               Python to use
               <select
                 value={analysis.fields.python_executable?.value ?? ""}
@@ -350,18 +350,18 @@ export function FolderAnalysis({
             </label>
           )}
 
-          <h3 className="healer-env-title">Environment variables &amp; secrets</h3>
-          <p className="healer-env-hint">
+          <h3 className="uptend-env-title">Environment variables &amp; secrets</h3>
+          <p className="uptend-env-hint">
             Stored encrypted and never shown. <strong>Import</strong> reads the value from the
             project&apos;s <code>.env</code> on the server; <strong>Generate</strong> creates a
             strong random one.
           </p>
           {mainVars.length === 0 ? (
-            <div className="healer-empty-state" style={{ margin: 0 }}>
+            <div className="uptend-empty-state" style={{ margin: 0 }}>
               No required environment variables were found.
             </div>
           ) : (
-            <div className="healer-env-list">
+            <div className="uptend-env-list">
               {mainVars.map((v) => (
                 <EnvRow
                   key={v.name}
@@ -374,13 +374,13 @@ export function FolderAnalysis({
             </div>
           )}
           {otherVars.length > 0 && (
-            <details className="healer-env-more" open>
+            <details className="uptend-env-more" open>
               <summary>
                 {otherVars.length} other setting{otherVars.length === 1 ? "" : "s"} found in your
                 .env <small>(skipped by default)</small>
               </summary>
               {analysis.has_dotenv && (
-                <div className="healer-env-bulk">
+                <div className="uptend-env-bulk">
                   <button type="button" onClick={() => setAll(otherVars, "import")}>
                     Import all from .env
                   </button>
@@ -389,7 +389,7 @@ export function FolderAnalysis({
                   </button>
                 </div>
               )}
-              <div className="healer-env-list">
+              <div className="uptend-env-list">
                 {otherVars.map((v) => (
                   <EnvRow
                     key={v.name}
@@ -403,13 +403,13 @@ export function FolderAnalysis({
             </details>
           )}
           {hiddenCount > 0 && (
-            <p className="healer-env-hint" style={{ marginTop: 6 }}>
+            <p className="uptend-env-hint" style={{ marginTop: 6 }}>
               {hiddenCount} optional variable{hiddenCount === 1 ? "" : "s"} with defaults in your
               settings are not listed.
             </p>
           )}
           {analysis.warnings?.map((w) => (
-            <div key={w} className="healer-issue healer-issue-warning" style={{ marginTop: 8 }}>
+            <div key={w} className="uptend-issue uptend-issue-warning" style={{ marginTop: 8 }}>
               {w}
             </div>
           ))}

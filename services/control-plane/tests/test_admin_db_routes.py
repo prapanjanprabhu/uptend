@@ -159,7 +159,7 @@ def test_domain_cert_path_edit_rejects_path_traversal(client, db_session):
 
     response = client.patch(
         f"/admin/db/tables/domains/rows/{domain.id}",
-        json={"changes": {"cert_path": "/etc/healer/certs/../../../etc/shadow"}},
+        json={"changes": {"cert_path": "/etc/uptend/certs/../../../etc/shadow"}},
         headers=csrf_headers(client),
     )
     assert response.status_code == 400

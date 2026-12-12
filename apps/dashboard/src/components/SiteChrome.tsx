@@ -12,7 +12,7 @@ export async function SiteNav() {
   return (
     <header className={styles.nav}>
       <div className={`${styles.wrap} ${styles.navInner}`}>
-        <Link href="/" aria-label="Sentrix home" className={styles.navBrand}>
+        <Link href="/" aria-label="Uptend home" className={styles.navBrand}>
           <Logo iconSize={32} />
         </Link>
         <nav className={styles.navLinks} aria-label="Website">
@@ -68,7 +68,7 @@ export function SiteFooter() {
               Self-hosted deployment and application management for Windows and Linux servers.
             </p>
             {social.length > 0 && (
-              <ul className={styles.footerSocial} aria-label="Sentrix on social media">
+              <ul className={styles.footerSocial} aria-label="Uptend on social media">
                 {social.map((link) => (
                   <li key={link.kind}>
                     <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
@@ -105,7 +105,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className={styles.footerBar}>
-          <p>© {new Date().getFullYear()} Sentrix. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Uptend. All rights reserved.</p>
           <nav className={styles.footerLegal} aria-label="Legal">
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>

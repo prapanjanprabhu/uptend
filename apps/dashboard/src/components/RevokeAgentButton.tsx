@@ -40,11 +40,11 @@ export function RevokeAgentButton({ serverId }: { serverId: string }) {
 
   return (
     <div style={{ marginTop: 8 }}>
-      <button className="healer-btn-danger" onClick={revoke} disabled={busy}>
+      <button className="uptend-btn-danger" onClick={revoke} disabled={busy}>
         {busy ? "Revoking…" : "Revoke agent"}
       </button>
       {error && (
-        <div className="healer-error" style={{ marginTop: 8 }}>
+        <div className="uptend-error" style={{ marginTop: 8 }}>
           {error}
         </div>
       )}

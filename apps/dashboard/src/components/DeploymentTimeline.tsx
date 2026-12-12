@@ -11,9 +11,9 @@ function durationLabel(started: string | null, finished: string | null): string 
 }
 
 const STEP_CLASS: Record<string, string> = {
-  succeeded: "healer-issue-success",
-  failed: "healer-issue-error",
-  skipped: "healer-issue-warning",
+  succeeded: "uptend-issue-success",
+  failed: "uptend-issue-error",
+  skipped: "uptend-issue-warning",
 };
 
 /** A chronological view of one deployment's steps — used for a plain deploy,
@@ -24,12 +24,12 @@ const STEP_CLASS: Record<string, string> = {
 export function DeploymentTimeline({ detail }: { detail: DeploymentDetail }) {
   return (
     <div>
-      <p className="healer-card-description">
-        <span className="healer-badge">{detail.kind}</span> — status:{" "}
+      <p className="uptend-card-description">
+        <span className="uptend-badge">{detail.kind}</span> — status:{" "}
         <strong>{detail.status}</strong>
       </p>
       {detail.failure_reason && (
-        <div className="healer-error" style={{ marginTop: 8 }}>
+        <div className="uptend-error" style={{ marginTop: 8 }}>
           {detail.failure_reason}
         </div>
       )}
@@ -37,14 +37,14 @@ export function DeploymentTimeline({ detail }: { detail: DeploymentDetail }) {
         {detail.steps.map((step, index) => (
           <li
             key={index}
-            className={`healer-issue ${STEP_CLASS[step.status] ?? "healer-issue-info"}`}
+            className={`uptend-issue ${STEP_CLASS[step.status] ?? "uptend-issue-info"}`}
             style={{ display: "flex", justifyContent: "space-between", gap: 12 }}
           >
             <span>
-              <span className="healer-issue-field">{step.name}</span>
+              <span className="uptend-issue-field">{step.name}</span>
               {step.status}
             </span>
-            <span style={{ color: "var(--healer-text-secondary)", flexShrink: 0 }}>
+            <span style={{ color: "var(--uptend-text-secondary)", flexShrink: 0 }}>
               <LocalDateTime value={step.started_at} mode="time" />
               {durationLabel(step.started_at, step.finished_at) &&
                 ` (${durationLabel(step.started_at, step.finished_at)})`}

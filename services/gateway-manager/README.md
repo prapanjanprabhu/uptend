@@ -2,7 +2,7 @@
 
 Restricted, internal-only service. It is the **only** component permitted to
 render Nginx configuration and reload the one central Nginx installation that
-Healer routes production traffic through.
+Uptend routes production traffic through.
 
 Read [`docs/security-boundaries.md`](../../docs/security-boundaries.md) before
 changing anything here. In short:

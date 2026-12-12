@@ -8,22 +8,22 @@
 export type HealthState = "healthy" | "degraded" | "healing" | "failed" | "paused" | "unknown";
 
 const STATE_META: Record<HealthState, { label: string; icon: string; className: string }> = {
-  healthy: { label: "Healthy", icon: "✓", className: "healer-badge-healthy" },
-  degraded: { label: "Degraded", icon: "▲", className: "healer-badge-degraded" },
-  healing: { label: "Healing", icon: "⟳", className: "healer-badge-healing" },
-  failed: { label: "Failed", icon: "✕", className: "healer-badge-failed" },
-  paused: { label: "Paused", icon: "⏸", className: "healer-badge-paused" },
-  unknown: { label: "Unknown", icon: "●", className: "healer-badge-unknown" },
+  healthy: { label: "Healthy", icon: "✓", className: "uptend-badge-healthy" },
+  degraded: { label: "Degraded", icon: "▲", className: "uptend-badge-degraded" },
+  healing: { label: "Healing", icon: "⟳", className: "uptend-badge-healing" },
+  failed: { label: "Failed", icon: "✕", className: "uptend-badge-failed" },
+  paused: { label: "Paused", icon: "⏸", className: "uptend-badge-paused" },
+  unknown: { label: "Unknown", icon: "●", className: "uptend-badge-unknown" },
 };
 
 export function StatusBadge({ state, label }: { state: HealthState; label?: string }) {
   const meta = STATE_META[state];
   return (
     <span
-      className={`healer-badge healer-status-badge ${meta.className}`}
+      className={`uptend-badge uptend-status-badge ${meta.className}`}
       style={{ marginBottom: 0 }}
     >
-      <span className="healer-status-icon" aria-hidden="true">
+      <span className="uptend-status-icon" aria-hidden="true">
         {meta.icon}
       </span>
       {label ?? meta.label}

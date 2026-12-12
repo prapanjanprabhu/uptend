@@ -3,7 +3,7 @@
 #
 # Runs `make backup`, restores the dump into a scratch database exactly as
 # `make restore` does, compares row counts for every table between the live
-# `healer` database and the restored copy, then cleans up (drops the scratch
+# `uptend` database and the restored copy, then cleans up (drops the scratch
 # database and deletes the dump file it made). Exits non-zero on any
 # mismatch or error, so this is safe to run in CI or by hand against a
 # running `make up` stack.
@@ -19,8 +19,8 @@ export MSYS2_ARG_CONV_EXCL="*"
 cd "$(dirname "$0")/.."
 
 COMPOSE="docker compose -f docker-compose.yml --env-file .env"
-PGUSER="${POSTGRES_USER:-healer}"
-LIVE_DB="${POSTGRES_DB:-healer}"
+PGUSER="${POSTGRES_USER:-uptend}"
+LIVE_DB="${POSTGRES_DB:-uptend}"
 
 echo "==> Snapshotting table row counts before the backup"
 # Captured now, not after backup+restore completes, because tables like

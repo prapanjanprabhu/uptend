@@ -20,7 +20,7 @@ router = APIRouter(dependencies=[Depends(require_shared_secret)])
 # to prevent. See docs/security-boundaries.md.
 _HOSTNAME_RE = re.compile(r"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$")
 # A Linux path (/etc/ssl/site.crt) or a Windows drive path written with forward
-# slashes (C:/healer-certs/site.crt). Spaces are not allowed: the path is
+# slashes (C:/uptend-certs/site.crt). Spaces are not allowed: the path is
 # written into nginx's config unquoted.
 _UNIX_PATH_RE = re.compile(r"^([A-Za-z]:)?/[A-Za-z0-9_./-]+$")
 _HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]*$")

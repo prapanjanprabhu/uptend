@@ -40,7 +40,7 @@ from app.schemas.commands import _redact as redact_json
 # Reused for the two columns (domains.hostname/cert_path, servers.hostname)
 # that flow into the Gateway Manager's Nginx config template
 # (autoescape=False — see services/gateway-manager/app/services/
-# nginx_manager.py and app/schemas/healer_yaml.py, which validate the same
+# nginx_manager.py and app/schemas/uptend_yaml.py, which validate the same
 # shape at the normal write path). This is the one place a free-text edit
 # through this admin tool could otherwise reopen that injection.
 _HOSTNAME_RE = re.compile(r"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$")

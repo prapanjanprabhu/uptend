@@ -32,7 +32,7 @@ from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.deployment_repository import DeploymentRepository
 from app.repositories.instance_repository import InstanceRepository
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import (
     application_service,
     command_service,
@@ -219,7 +219,7 @@ async def _scale_up(
     deployment: Deployment,
     application: Application,
     release: Release,
-    config: HealerYamlV1,
+    config: UptendYamlV1,
     agent,
     count: int,
     *,
@@ -321,7 +321,7 @@ async def _scale_down(
     session: Session,
     deployment: Deployment,
     application: Application,
-    config: HealerYamlV1,
+    config: UptendYamlV1,
     live_instances: list[Instance],
     count: int,
     *,

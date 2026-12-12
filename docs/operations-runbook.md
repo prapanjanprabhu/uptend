@@ -12,7 +12,7 @@ or any other expected-high-stakes, expected-high-traffic event.
       Servers page. Investigate any that don't now, not during the event.
 - [ ] Confirm the application(s) expecting peak traffic are scaled to
       their intended replica count *before* load arrives — scaling up
-      reactively during a real traffic spike works (Healer's scale-up
+      reactively during a real traffic spike works (Uptend's scale-up
       health-gates each new instance before adding it to the gateway, see
       `docs/scaling.md`), but costs you the time it takes to build/start/
       health-check each new instance meanwhile.
@@ -22,7 +22,7 @@ or any other expected-high-stakes, expected-high-traffic event.
       immediately after.
 - [ ] Confirm TLS certificates referenced by the application's domain
       config aren't expiring during or shortly after the event
-      (`docs/security-boundaries.md` §5 — Healer only reads existing
+      (`docs/security-boundaries.md` §5 — Uptend only reads existing
       CRT/KEY paths, it doesn't track expiry itself; check manually,
       e.g. `openssl x509 -enddate -noout -in <cert>`).
 - [ ] Know where the audit log is (dashboard, Administrator role) and who
@@ -40,7 +40,7 @@ or any other expected-high-stakes, expected-high-traffic event.
       "Recent failed deployments" counts.
 - [ ] If an instance needs manual intervention, use the Application
       Details page's per-instance Restart/Stop buttons (Phase 14) rather
-      than touching the managed server directly — Healer's own state
+      than touching the managed server directly — Uptend's own state
       needs to stay in sync with what's actually running.
 - [ ] If a bad release genuinely needs to come back, use the Releases
       panel's rollback control (health-gated, atomic Nginx switch,

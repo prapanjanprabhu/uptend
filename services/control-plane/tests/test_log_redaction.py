@@ -17,10 +17,10 @@ def test_redacts_bearer_token():
 
 
 def test_redacts_connection_string_password():
-    line = "connecting to postgresql://healer:changeme@postgres:5432/healer"
+    line = "connecting to postgresql://uptend:changeme@postgres:5432/uptend"
     redacted = redact_line(line)
     assert "changeme" not in redacted
-    assert "healer:[REDACTED]@postgres" in redacted
+    assert "uptend:[REDACTED]@postgres" in redacted
 
 
 def test_redacts_known_secret_value_verbatim():

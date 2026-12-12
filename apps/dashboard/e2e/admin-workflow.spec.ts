@@ -71,7 +71,7 @@ test("an administrator can describe a new application and see its detail page", 
     .first()
     .check();
   await page.getByLabel(/python executable/i).fill("C:\\Python\\python.exe");
-  await page.getByLabel(/folder path|git url/i).fill("C:\\HealerTest\\e2e");
+  await page.getByLabel(/folder path|git url/i).fill("C:\\UptendTest\\e2e");
   await page.getByLabel(/wsgi module/i).fill("erp.wsgi");
   await page.getByLabel(/settings module/i).fill("erp.settings");
   // The server registered above has no Agent yet, so saving needs the explicit

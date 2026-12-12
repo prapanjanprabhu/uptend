@@ -53,14 +53,14 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
   }
 
   return (
-    <div className="healer-card" style={{ maxWidth: 640, marginTop: 20 }}>
-      <div className="healer-card-title">Deploy</div>
-      <p className="healer-card-description" style={{ marginBottom: 12 }}>
+    <div className="uptend-card" style={{ maxWidth: 640, marginTop: 20 }}>
+      <div className="uptend-card-title">Deploy</div>
+      <p className="uptend-card-description" style={{ marginBottom: 12 }}>
         Snapshots a release, installs requirements, runs migrations and collectstatic, then starts
         one Waitress instance on an automatically allocated port.
       </p>
       {!canDeploy ? (
-        <p className="healer-card-description">
+        <p className="uptend-card-description">
           Deploying requires the Operator or Administrator role.
         </p>
       ) : !confirming ? (
@@ -72,7 +72,7 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
         </button>
       ) : (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <span className="healer-card-description">Start a new deployment?</span>
+          <span className="uptend-card-description">Start a new deployment?</span>
           <button onClick={deploy} disabled={triggering}>
             {triggering ? "Starting…" : "Confirm"}
           </button>
@@ -84,14 +84,14 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
 
 
       {error && (
-        <div className="healer-error" style={{ marginTop: 12 }}>
+        <div className="uptend-error" style={{ marginTop: 12 }}>
           {error}
         </div>
       )}
 
       {detail && (
         <div style={{ marginTop: 16 }}>
-          <p className="healer-card-description">
+          <p className="uptend-card-description">
             Deployment <code>{deploymentId}</code> — status: <strong>{detail.status}</strong>
             {(() => {
               const first = detail.instances[0];
@@ -106,11 +106,11 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
               );
             })()}
           </p>
-          <ul className="healer-issue-list">
+          <ul className="uptend-issue-list">
             {detail.steps.map((step, index) => (
               <li
                 key={index}
-                className={`healer-issue healer-issue-${
+                className={`uptend-issue uptend-issue-${
                   step.status === "failed"
                     ? "error"
                     : step.status === "skipped"
@@ -120,7 +120,7 @@ export function DeployPanel({ applicationId }: { applicationId: string }) {
                         : "info"
                 }`}
               >
-                <span className="healer-issue-field">{step.name}</span>
+                <span className="uptend-issue-field">{step.name}</span>
                 {step.status}
               </li>
             ))}

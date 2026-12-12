@@ -15,8 +15,8 @@ def _payload(**overrides) -> dict:
         "domains": [
             {
                 "hostname": "erp.ritrjpm.edu.in",
-                "cert_path": "/etc/healer/certs/ritrjpm.edu.in.crt",
-                "key_path": "/etc/healer/certs/ritrjpm.edu.in.key",
+                "cert_path": "/etc/uptend/certs/ritrjpm.edu.in.crt",
+                "key_path": "/etc/uptend/certs/ritrjpm.edu.in.key",
             }
         ],
         "upstreams": [{"host": "127.0.0.1", "port": 9034}],
@@ -58,8 +58,8 @@ def test_reload_passes_the_structured_fields_through_to_nginx_manager(monkeypatc
     assert captured["domains"] == [
         {
             "hostname": "erp.ritrjpm.edu.in",
-            "cert_path": "/etc/healer/certs/ritrjpm.edu.in.crt",
-            "key_path": "/etc/healer/certs/ritrjpm.edu.in.key",
+            "cert_path": "/etc/uptend/certs/ritrjpm.edu.in.crt",
+            "key_path": "/etc/uptend/certs/ritrjpm.edu.in.key",
         }
     ]
     assert captured["upstreams"] == [{"host": "127.0.0.1", "port": 9034}]
@@ -96,15 +96,15 @@ def test_reload_accepts_windows_certificate_paths_and_converts_backslashes(monke
     domains = [
         {
             "hostname": "erp.ritrjpm.edu.in",
-            "cert_path": "C:\healer-certs\site.crt",
-            "key_path": "C:/healer-certs/site.key",
+            "cert_path": r"C:\uptend-certs\site.crt",
+            "key_path": "C:/uptend-certs/site.key",
         }
     ]
     response = client.post("/reload", json=_payload(domains=domains), headers=AUTH_HEADERS)
 
     assert response.status_code == 200
-    assert captured["domains"][0]["cert_path"] == "C:/healer-certs/site.crt"
-    assert captured["domains"][0]["key_path"] == "C:/healer-certs/site.key"
+    assert captured["domains"][0]["cert_path"] == "C:/uptend-certs/site.crt"
+    assert captured["domains"][0]["key_path"] == "C:/uptend-certs/site.key"
 
 
 def test_reload_still_rejects_a_certificate_path_with_nginx_metacharacters() -> None:

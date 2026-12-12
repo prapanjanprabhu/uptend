@@ -10,7 +10,7 @@ WINDOWS_CONFIG = {
     "version": 1,
     "name": "Instance Route Test",
     "adapter": "windows-waitress-service",
-    "source": {"type": "folder", "location": "C:\\HealerTest\\erp"},
+    "source": {"type": "folder", "location": "C:\\UptendTest\\erp"},
     "windows": {
         "python_executable": "C:\\Python\\python.exe",
         "wsgi_module": "erp.wsgi",
@@ -84,7 +84,7 @@ def test_stop_409s_when_agent_not_connected(client, db_session):
         server_id=uuid.UUID(server_id),
         port=9500,
         status=InstanceStatus.RUNNING,
-        service_name=f"Healer-{application.slug}-9500",
+        service_name=f"Uptend-{application.slug}-9500",
     )
     db_session.add(instance)
     db_session.flush()

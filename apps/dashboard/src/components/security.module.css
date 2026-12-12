@@ -10,11 +10,11 @@
 }
 
 .banner {
-  border: 1px solid var(--healer-warning);
+  border: 1px solid var(--uptend-warning);
   border-left-width: 4px;
   border-radius: var(--radius-3);
   padding: 12px 14px;
-  background: var(--healer-warning-a3);
+  background: var(--uptend-warning-a3);
   overflow-wrap: anywhere;
 }
 
@@ -41,11 +41,11 @@
 }
 
 .on {
-  color: var(--healer-success);
+  color: var(--uptend-success);
 }
 
 .off {
-  color: var(--healer-text-secondary);
+  color: var(--uptend-text-secondary);
 }
 
 .copyBox {
@@ -64,8 +64,8 @@
   font-size: 13px;
   padding: 8px 10px;
   border-radius: var(--radius-2);
-  border: 1px solid var(--healer-border);
-  background: var(--healer-surface-subtle);
+  border: 1px solid var(--uptend-border);
+  background: var(--uptend-surface-subtle);
   overflow-wrap: anywhere;
   word-break: break-all;
 }
@@ -99,8 +99,8 @@
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   padding: 6px 10px;
   border-radius: var(--radius-2);
-  border: 1px solid var(--healer-border);
-  background: var(--healer-surface-subtle);
+  border: 1px solid var(--uptend-border);
+  background: var(--uptend-surface-subtle);
   text-align: center;
 }
 
@@ -146,6 +146,6 @@
 }
 
 .linkCard:focus-visible {
-  outline: 2px solid var(--healer-focus);
+  outline: 2px solid var(--uptend-focus);
   outline-offset: 2px;
 }

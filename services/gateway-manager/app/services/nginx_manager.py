@@ -1,8 +1,8 @@
 """Renders and activates one application's Nginx server block inside the
-dedicated Healer-managed directory, then validates and reloads the single
+dedicated Uptend-managed directory, then validates and reloads the single
 central Nginx installation this service is colocated with.
 
-This module is the only code in Healer that ever writes to the Nginx
+This module is the only code in Uptend that ever writes to the Nginx
 managed directory or invokes the nginx binary — and only ever with a fixed
 argument list (never a shell string), only ever inside
 `settings.nginx_managed_dir`, and only ever the two operations `nginx -t`
@@ -83,7 +83,7 @@ def render(app_slug: str, domains: list[dict], upstreams: list[dict]) -> str | N
     """
     if not domains or not upstreams:
         return None
-    upstream_name = f"healer_{app_slug.replace('-', '_')}"
+    upstream_name = f"uptend_{app_slug.replace('-', '_')}"
     https_port = settings.nginx_https_port
     return _TEMPLATE.render(
         upstream_name=upstream_name,

@@ -33,7 +33,7 @@ from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.deployment_repository import DeploymentRepository
 from app.repositories.instance_repository import InstanceRepository
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import (
     application_service,
     command_service,
@@ -100,7 +100,7 @@ def _require_agent(session: Session, application: Application):
 
 
 def start_new_release(
-    session: Session, application: Application, config: HealerYamlV1, *, actor_id: uuid.UUID | None
+    session: Session, application: Application, config: UptendYamlV1, *, actor_id: uuid.UUID | None
 ) -> Deployment:
     """Builds and health-gates a brand-new release, then atomically switches
     Nginx to it and drains the previous one. Caller must hold the
@@ -400,7 +400,7 @@ async def _drain_old_release(
 
 
 async def _prune_old_releases(
-    session: Session, application: Application, deployment: Deployment, agent, config: HealerYamlV1
+    session: Session, application: Application, deployment: Deployment, agent, config: UptendYamlV1
 ) -> None:
     keep = max(application.release_retention_count, 1)
     releases = session.scalars(
@@ -411,7 +411,7 @@ async def _prune_old_releases(
     for release in releases[keep:]:
         if release.id == application.active_release_id:
             continue  # defensive — should never happen, the active one is always the newest
-        built_tag = f"healer-{application.slug}:{release.ref}"
+        built_tag = f"uptend-{application.slug}:{release.ref}"
         artifacts = release.server_artifacts or (
             {str(application.server_id): {"image_ref": release.image_ref}}
             if application.server_id

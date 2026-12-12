@@ -1,4 +1,4 @@
-// Public-website settings that belong to whoever runs this Sentrix instance, not to the
+// Public-website settings that belong to whoever runs this Uptend instance, not to the
 // code: a contact address and optional social profiles. They are read at request time from
 // the server environment (the `.env` the compose stack already loads), so changing them needs
 // a restart but no rebuild. Anything left empty is simply not shown; nothing is ever invented.

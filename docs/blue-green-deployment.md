@@ -1,4 +1,4 @@
-# Healer V1 — Blue-Green Deployment and Rollback (Phase 11)
+# Uptend V1 — Blue-Green Deployment and Rollback (Phase 11)
 
 Turns "redeploy" into a health-gated, all-or-nothing switch between two full
 sets of instances, instead of Phase 7's always-exactly-one-instance replace
@@ -31,7 +31,7 @@ release's, on **separately reserved ports** — the same transactional
 allocator Phase 7/9 use (`_allocate_instance`) just skips whatever ports the
 old release's instances already hold. This means `ports.start`/`ports.end`
 must cover at least `2 × desired_replicas` ports for a switch to succeed —
-if a healer.yaml is only sized for exactly `desired_replicas` ports, a
+if an uptend.yaml is only sized for exactly `desired_replicas` ports, a
 blue-green deploy will fail outright at the port-allocation step (visible in
 the deployment's step log), by design rather than silently reusing a port
 still held by a live old instance.
@@ -79,7 +79,7 @@ connections to finish, then stopped.
 `READY` releases are kept — after each successful switch, older ones beyond
 that count are pruned (the currently active release is never pruned,
 regardless of count). For Linux Dockerfile releases, the Agent first removes
-the unused `healer-<slug>:<version>` image tag without force. A failed
+the unused `uptend-<slug>:<version>` image tag without force. A failed
 removal keeps the release record for a later retry. Pulled digest images
 remain cached because another application may use the same digest.
 
@@ -92,7 +92,7 @@ before the cutover. `POST /applications/{id}/releases` always returns a
 `warnings` array with a fixed advisory (`release_service.MIGRATION_WARNING`)
 because there is no automated way in V1 to tell whether a given migration is
 actually safe under that overlap — this is a process practice, not something
-Healer verifies for you:
+Uptend verifies for you:
 
 - **Expand**: a migration in *this* release may only ADD — a nullable
   column, a new table, a new index. Never rename or drop anything the
@@ -109,7 +109,7 @@ A migration that violates this (e.g. `DROP COLUMN` in the same release that
 stops writing to it) can break the *old* release the instant the new
 release's `migrate` step runs — before the switch even happens — since
 Django migrations apply to the one shared database immediately, not per
-release. Healer cannot detect this for you; follow the practice above.
+release. Uptend cannot detect this for you; follow the practice above.
 
 ## Known simplifications (V1)
 

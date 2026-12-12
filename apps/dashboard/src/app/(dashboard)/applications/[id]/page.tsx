@@ -62,7 +62,7 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
     <div>
       <PageHeader
         title={application.name}
-        chip={<span className="healer-badge">{application.adapter_type}</span>}
+        chip={<span className="uptend-badge">{application.adapter_type}</span>}
         description={`slug: ${application.slug}${config.domain?.hostname ? ` · ${config.domain.hostname}` : ""}${
           application.port_range_start
             ? ` · ports ${application.port_range_start}-${application.port_range_end}`
@@ -70,18 +70,18 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
         }`}
       />
 
-      <div className="healer-card" style={{ maxWidth: 640, marginBottom: 20 }}>
+      <div className="uptend-card" style={{ maxWidth: 640, marginBottom: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div className="healer-card-title">Configuration</div>
+          <div className="uptend-card-title">Configuration</div>
           <a href={`/applications/${application.id}/edit`}>Edit</a>
         </div>
         {!config.source && !config.health ? (
-          <p className="healer-error" style={{ marginBottom: 0 }}>
+          <p className="uptend-error" style={{ marginBottom: 0 }}>
             This application&apos;s stored configuration is missing or incomplete — re-save it
             through Create/Edit Application to restore it.
           </p>
         ) : (
-          <dl className="healer-definition-list">
+          <dl className="uptend-definition-list">
             <dt>Target servers</dt>
             <dd>
               {servers.length
@@ -93,7 +93,7 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
                           {server.name} ({server.hostname})
                         </a>{" "}
                         <span
-                          className={`healer-badge ${status === "connected" ? "healer-badge-ok" : "healer-badge-warning"}`}
+                          className={`uptend-badge ${status === "connected" ? "uptend-badge-ok" : "uptend-badge-warning"}`}
                           style={{ marginBottom: 0 }}
                         >
                           {AGENT_STATUS_LABEL[status]}

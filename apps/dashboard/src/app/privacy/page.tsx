@@ -3,8 +3,8 @@ import Link from "next/link";
 import { SiteArticle, type TocItem } from "@/components/SiteArticle";
 
 export const metadata: Metadata = {
-  title: { absolute: "Privacy · Sentrix" },
-  description: "What a Sentrix installation stores, which cookies it sets and who can see your data.",
+  title: { absolute: "Privacy · Uptend" },
+  description: "What an Uptend installation stores, which cookies it sets and who can see your data.",
 };
 
 const TOC: TocItem[] = [
@@ -22,16 +22,16 @@ export default function PrivacyPage() {
     <SiteArticle
       eyebrow="Privacy"
       title="Privacy"
-      lead="Sentrix is self-hosted software. This page explains what it stores and how it behaves, so you know what your organisation is asking of you."
+      lead="Uptend is self-hosted software. This page explains what it stores and how it behaves, so you know what your organisation is asking of you."
       updated="22 November 2026"
       toc={TOC}
     >
       <section id="who">
         <h2>Who holds your data</h2>
         <p>
-          Sentrix runs on servers that your organisation owns and operates. The organisation that
+          Uptend runs on servers that your organisation owns and operates. The organisation that
           installed it decides who gets an account, what is recorded and how long it is kept, and is
-          responsible for that data. The people who write Sentrix do not host your installation and
+          responsible for that data. The people who write Uptend do not host your installation and
           cannot see what is in it.
         </p>
       </section>
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
       <section id="cookies">
         <h2>Cookies</h2>
         <p>
-          Sentrix sets only the cookies it needs to keep you signed in and to protect you from
+          Uptend sets only the cookies it needs to keep you signed in and to protect you from
           cross-site requests: a short-lived access cookie, a refresh cookie and a CSRF token. They are
           removed when you sign out. There are no advertising or analytics cookies, and so no cookie
           banner.
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
       <section id="sharing">
         <h2>Sharing and third parties</h2>
         <p>
-          Sentrix does not include third-party analytics, advertising or tracking code, and it does not
+          Uptend does not include third-party analytics, advertising or tracking code, and it does not
           send your data to its authors. Your data leaves your installation only if your organisation
           sends it elsewhere, for example by deploying an application that does.
         </p>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
       <section id="choices">
         <h2>Your choices</h2>
         <p>
-          To see, correct or remove your account data, ask the administrator of your Sentrix
+          To see, correct or remove your account data, ask the administrator of your Uptend
           installation. You can turn on two-step sign-in yourself from your account settings. For questions about this page, <Link href="/contact">contact us</Link>.
         </p>
       </section>

@@ -139,7 +139,7 @@ async function enrolThroughUi(page: Page) {
   const auth = new Authenticator(secret);
   await page.getByLabel("6-digit code").fill("000000");
   await verify.click();
-  await expect(page.locator(".healer-error:visible")).toBeVisible();
+  await expect(page.locator(".uptend-error:visible")).toBeVisible();
   await page.getByLabel("6-digit code").fill(await auth.next());
   await verify.click();
   await expect(page.getByText("Save your recovery codes")).toBeVisible();
@@ -191,7 +191,7 @@ test.describe("1. login page", () => {
     await page.getByLabel("Username").fill(v.username);
     await page.getByLabel("Password", { exact: true }).fill("definitely-wrong");
     await page.getByRole("button", { name: "Sign in" }).click();
-    const err = page.locator(".healer-error");
+    const err = page.locator(".uptend-error");
     await expect(err).toHaveText("Invalid username or password.");
     await expect(page).toHaveURL(/\/login/);
     // same text for an account that does not exist: no user enumeration
@@ -231,10 +231,10 @@ test.describe("1. login page", () => {
     await signIn(page, "admin", "E2e-Password-123");
     await expect(heading(page, "Overview")).toBeVisible();
     await expect(
-      page.locator("aside.healer-rail").getByText("admin", { exact: true }),
+      page.locator("aside.uptend-rail").getByText("admin", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.locator("aside.healer-rail").getByText("Administrator", { exact: true }),
+      page.locator("aside.uptend-rail").getByText("Administrator", { exact: true }),
     ).toBeVisible();
     await page.reload();
     await expect(page).toHaveURL(`${BASE}/`);
@@ -251,7 +251,7 @@ test.describe("1. login page", () => {
   test("the login page itself has a logo and no console noise", async ({ page }) => {
     await page.goto("/login");
     await expect(
-      page.locator(".healer-login-card img, .healer-login-card svg").first(),
+      page.locator(".uptend-login-card img, .uptend-login-card svg").first(),
     ).toBeVisible();
   });
 });
@@ -279,7 +279,7 @@ test.describe("1b. two-step sign-in", () => {
       const download = page.waitForEvent("download");
       await page.getByRole("button", { name: "Download (.txt)" }).click();
       const file = await download;
-      expect(file.suggestedFilename()).toBe("healer-recovery-codes.txt");
+      expect(file.suggestedFilename()).toBe("uptend-recovery-codes.txt");
       const text = fs.readFileSync((await file.path())!, "utf8");
       for (const c of r.codes) expect(text).toContain(c);
       await page.getByRole("button", { name: "I have saved these" }).click();
@@ -329,7 +329,7 @@ test.describe("1b. two-step sign-in", () => {
       await dialog.getByLabel("Password").fill("not-my-password");
       await dialog.getByLabel("Current code").fill(await mfa.auth.next());
       await dialog.getByRole("button", { name: "Regenerate" }).click();
-      await expect(dialog.locator(".healer-error")).toContainText(/password/i);
+      await expect(dialog.locator(".uptend-error")).toContainText(/password/i);
 
       await dialog.getByLabel("Password").fill(u.password);
       await dialog.getByLabel("Current code").fill(await mfa.auth.next());
@@ -367,7 +367,7 @@ test.describe("1b. two-step sign-in", () => {
       await expect(verify).toBeDisabled();
       await page.getByLabel("Verification code").fill("000000");
       await verify.click();
-      await expect(page.locator(".healer-error")).toHaveText(
+      await expect(page.locator(".uptend-error")).toHaveText(
         "That code is not valid. Check the code and try again.",
       );
       await expect(page).toHaveURL(/\/login/);
@@ -407,7 +407,7 @@ test.describe("1b. two-step sign-in", () => {
       await expect(page).toHaveURL(`${BASE}/`);
       await logOut(page);
       await codeStep(used);
-      await expect(page.locator(".healer-error")).toHaveText(
+      await expect(page.locator(".uptend-error")).toHaveText(
         "That code is not valid. Check the code and try again.",
       );
       await expect(page).toHaveURL(/\/login/);
@@ -475,7 +475,7 @@ test.describe("1b. two-step sign-in", () => {
       await dialog.getByLabel("Password").fill("wrong-password-1");
       await dialog.getByLabel("Current code").fill(await r.auth.next());
       await dialog.getByRole("button", { name: "Turn off" }).click();
-      await expect(dialog.locator(".healer-error")).toContainText(/password/i);
+      await expect(dialog.locator(".uptend-error")).toContainText(/password/i);
       await dialog.getByLabel("Password").fill(u.password);
       await dialog.getByLabel("Current code").fill(await r.auth.next());
       await dialog.getByRole("button", { name: "Turn off" }).click();
@@ -536,7 +536,7 @@ test.describe("2. sidebar and app shell", () => {
     page,
   }) => {
     await signIn(page, "admin", "E2e-Password-123");
-    const rail = page.locator("aside.healer-rail");
+    const rail = page.locator("aside.uptend-rail");
     await expect(rail.getByText("V1 — deployment & app management")).toBeVisible();
     await expect(rail.getByText("Servers", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
@@ -544,7 +544,7 @@ test.describe("2. sidebar and app shell", () => {
     await expect(rail.getByText("Servers", { exact: true })).toHaveCount(0);
     await expect(rail.getByText("V1 — deployment & app management")).toHaveCount(0);
     await expect(rail.getByRole("button", { name: "Log out" })).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem("healer.rail.collapsed"))).toBe("1");
+    expect(await page.evaluate(() => localStorage.getItem("uptend.rail.collapsed"))).toBe("1");
     const narrow = (await rail.boundingBox())!.width;
     // icon-only links still navigate
     await mainNav(page).getByRole("link").nth(1).click();
@@ -554,7 +554,7 @@ test.describe("2. sidebar and app shell", () => {
     await page.getByRole("button", { name: "Expand sidebar" }).click();
     await expect(rail.getByText("Servers", { exact: true })).toBeVisible();
     expect((await rail.boundingBox())!.width).toBeGreaterThan(narrow + 60);
-    expect(await page.evaluate(() => localStorage.getItem("healer.rail.collapsed"))).toBe("0");
+    expect(await page.evaluate(() => localStorage.getItem("uptend.rail.collapsed"))).toBe("0");
   });
 
   test("at phone width the navigation lives in the 'Open navigation menu' drawer", async ({
@@ -565,7 +565,7 @@ test.describe("2. sidebar and app shell", () => {
       await signIn(page, "admin", "E2e-Password-123");
       const open = page.getByRole("button", { name: "Open navigation menu" });
       await expect(open).toBeVisible();
-      await expect(page.locator("aside.healer-rail")).toBeHidden();
+      await expect(page.locator("aside.uptend-rail")).toBeHidden();
       await open.click();
       const drawer = page.getByRole("dialog");
       await expect(drawer.getByRole("link", { name: "Servers" })).toBeVisible();
@@ -704,7 +704,7 @@ test.describe("3. users page", () => {
       .filter({ has: page.getByLabel("Username") })
       .evaluate((f: HTMLFormElement) => (f.noValidate = true));
     await page.getByRole("button", { name: "Create user" }).click();
-    await expect(page.locator(".healer-error")).toBeVisible();
+    await expect(page.locator(".uptend-error")).toBeVisible();
     expect(
       (await admin.json(await admin.get("/users"))).some((u: any) => u.username === name("short")),
     ).toBe(false);
@@ -712,14 +712,14 @@ test.describe("3. users page", () => {
     // duplicate
     await fill(page, name("u-viewer"), PASSWORD, ["Viewer"]);
     await page.getByRole("button", { name: "Create user" }).click();
-    await expect(page.locator(".healer-error")).toHaveText(
+    await expect(page.locator(".uptend-error")).toHaveText(
       "a user with this username already exists",
     );
     // the error clears on the next successful creation
     await fill(page, name("u-second"), PASSWORD, ["Viewer"]);
     await page.getByRole("button", { name: "Create user" }).click();
     await expect(rowOf(page, name("u-second"))).toBeVisible();
-    await expect(page.locator(".healer-error")).toHaveCount(0);
+    await expect(page.locator(".uptend-error")).toHaveCount(0);
   });
 
   test("short-password rejection explains why (UX)", async ({ page }) => {
@@ -735,7 +735,7 @@ test.describe("3. users page", () => {
       .filter({ has: page.getByLabel("Username") })
       .evaluate((f: HTMLFormElement) => (f.noValidate = true));
     await page.getByRole("button", { name: "Create user" }).click();
-    await expect(page.locator(".healer-error")).toContainText(/8 characters|too short|at least 8/i);
+    await expect(page.locator(".uptend-error")).toContainText(/8 characters|too short|at least 8/i);
   });
 
   test("role checkboxes persist; a user always keeps at least one role; you cannot demote or deactivate yourself", async ({
@@ -830,7 +830,7 @@ test.describe("3. users page", () => {
       await p2.getByLabel("Username").fill(target.username);
       await p2.getByLabel("Password", { exact: true }).fill(target.password);
       await p2.getByRole("button", { name: "Sign in" }).click();
-      await expect(p2.locator(".healer-error")).toHaveText("Invalid username or password.");
+      await expect(p2.locator(".uptend-error")).toHaveText("Invalid username or password.");
       await expect(p2).toHaveURL(/\/login/);
     } finally {
       await ctx.close();
@@ -902,7 +902,7 @@ test.describe("4. settings", () => {
       await form.getByLabel("Current password").fill("this-is-wrong-1");
       await form.getByLabel("New password").fill(NEW_PASSWORD);
       await submit.click();
-      await expect(form.locator(".healer-error")).toHaveText("current password is incorrect");
+      await expect(form.locator(".uptend-error")).toHaveText("current password is incorrect");
       await expect(page).toHaveURL(/\/settings$/);
 
       // too short: stopped by the browser
@@ -919,7 +919,7 @@ test.describe("4. settings", () => {
       // ... and by the server when the browser check is bypassed
       await form.evaluate((f: HTMLFormElement) => (f.noValidate = true));
       await submit.click();
-      await expect(form.locator(".healer-error")).toBeVisible();
+      await expect(form.locator(".uptend-error")).toBeVisible();
       await expect(page).toHaveURL(/\/settings$/);
       expect(
         (await pwRequest.newContext({ baseURL: API })).post("/auth/login", {
@@ -948,7 +948,7 @@ test.describe("4. settings", () => {
       await page.getByLabel("Username").fill(u.username);
       await page.getByLabel("Password", { exact: true }).fill(u.password);
       await page.getByRole("button", { name: "Sign in" }).click();
-      await expect(page.locator(".healer-error")).toHaveText("Invalid username or password.");
+      await expect(page.locator(".uptend-error")).toHaveText("Invalid username or password.");
       await page.getByLabel("Password", { exact: true }).fill(NEW_PASSWORD);
       await page.getByRole("button", { name: "Sign in" }).click();
       await expect(page).toHaveURL(`${BASE}/settings`);
@@ -967,7 +967,7 @@ test.describe("5. audit log", () => {
     await page.goto("/audit-log");
     await expect(heading(page, "Audit Log")).toBeVisible();
     const table = page.getByRole("table", { name: "Audit log" });
-    const info = page.locator(".healer-dt-footer-info");
+    const info = page.locator(".uptend-dt-footer-info");
     await expect(table.locator("tbody tr").first()).toBeVisible();
     await expect(table.getByRole("columnheader", { name: /^When/ })).toBeVisible();
     for (const h of ["Actor", "Action", "Target"])
@@ -1036,7 +1036,7 @@ test.describe("5. audit log", () => {
     await signIn(page, "admin", "E2e-Password-123");
     await page.goto("/audit-log");
     await page.getByRole("button", { name: "Verify integrity" }).click();
-    const banner = page.locator(".healer-issue-success", { hasText: "verified" });
+    const banner = page.locator(".uptend-issue-success", { hasText: "verified" });
     await expect(banner).toBeVisible();
     await expect(banner).toContainText(/✓ \d+ entries verified — head [0-9a-f]+/);
     await expect(banner.getByRole("button", { name: "Copy full hash" })).toBeVisible();
@@ -1056,11 +1056,11 @@ test.describe("5. audit log", () => {
     await page.reload();
     const search = page.getByRole("searchbox", { name: "Search Audit log" });
     await search.fill(csvSrv.id);
-    await expect(page.locator(".healer-dt-footer-info")).toHaveText(/^Showing 1 to 1 of 1 entries/);
+    await expect(page.locator(".uptend-dt-footer-info")).toHaveText(/^Showing 1 to 1 of 1 entries/);
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export CSV" }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe("healer-audit-log.csv");
+    expect(file.suggestedFilename()).toBe("uptend-audit-log.csv");
     const csv = fs.readFileSync((await file.path())!, "utf8");
     const lines = csv.split("\r\n");
     expect(lines[0]).toBe("When,Actor,Action,Target,");
@@ -1072,7 +1072,7 @@ test.describe("5. audit log", () => {
     await page.getByRole("button", { name: "Export CSV" }).click();
     const full = fs.readFileSync((await (await all).path())!, "utf8").split("\r\n");
     const total = Number(
-      (await page.locator(".healer-dt-footer-info").innerText()).match(/of (\d+)/)![1],
+      (await page.locator(".uptend-dt-footer-info").innerText()).match(/of (\d+)/)![1],
     );
     expect(full.length - 1).toBe(total);
   });
@@ -1087,7 +1087,7 @@ test.describe("5. audit log", () => {
     await expect(page.getByRole("status").filter({ hasText: "25 selected" })).toBeVisible();
     await page.getByRole("button", { name: /^Select all \d+$/ }).click();
     const total = Number(
-      (await page.locator(".healer-dt-footer-info").innerText()).match(/of (\d+)/)![1],
+      (await page.locator(".uptend-dt-footer-info").innerText()).match(/of (\d+)/)![1],
     );
     await expect(page.getByRole("status").filter({ hasText: `${total} selected` })).toBeVisible();
     await page.getByRole("button", { name: "Clear selection" }).click();
@@ -1116,7 +1116,7 @@ test.describe("5. audit log", () => {
     for (const p of ["Older than 7 days", "Older than 30 days", "Older than 90 days"])
       await expect(dialog.getByRole("button", { name: p })).toBeVisible();
     await dialog.getByRole("button", { name: "Older than 90 days" }).click();
-    await expect(dialog.locator(".healer-modal-count")).toHaveText(
+    await expect(dialog.locator(".uptend-modal-count")).toHaveText(
       /^\d+ (entry|entries) will be permanently deleted\.$/,
     );
     await expect(dialog.getByLabel("To")).not.toHaveValue("");
@@ -1124,7 +1124,7 @@ test.describe("5. audit log", () => {
     await expect(dialog).toHaveCount(0);
     // clicking outside the dialog also closes it
     await page.getByRole("button", { name: "Delete by date…" }).click();
-    await page.locator(".healer-modal-overlay").click({ position: { x: 5, y: 5 } });
+    await page.locator(".uptend-modal-overlay").click({ position: { x: 5, y: 5 } });
     await expect(dialog).toHaveCount(0);
 
     await page.getByRole("button", { name: "Delete all", exact: true }).click();
@@ -1144,7 +1144,7 @@ test.describe("5. audit log", () => {
 
 // ===========================================================================
 test.describe("6. database browser", () => {
-  const tableRows = (page: Page) => page.locator(".healer-dt-wrap tbody tr");
+  const tableRows = (page: Page) => page.locator(".uptend-dt-wrap tbody tr");
 
   test("table list: search, entries per page, pagination, open a table, CSV export", async ({
     page,
@@ -1153,7 +1153,7 @@ test.describe("6. database browser", () => {
     await page.goto("/db");
     await expect(heading(page, "Database")).toBeVisible();
     const grid = page.getByRole("table", { name: "Database tables" });
-    const info = page.locator(".healer-dt-footer-info");
+    const info = page.locator(".uptend-dt-footer-info");
     await expect(grid.locator("tbody tr").first()).toBeVisible();
     const tables = await admin.json(await admin.get("/admin/db/tables"));
     await expect(info).toHaveText(new RegExp(`^Showing 1 to 25 of ${tables.length} entries$`));
@@ -1211,11 +1211,11 @@ test.describe("6. database browser", () => {
     await signIn(page, "admin", "E2e-Password-123");
     await page.goto("/db/audit_logs");
     await expect(heading(page, "audit_logs")).toBeVisible();
-    const info = page.locator(".healer-dt-footer-info");
+    const info = page.locator(".uptend-dt-footer-info");
     await expect(info).toHaveText(/^Showing 1 to 25 of \d+ entries$/);
     const total = Number((await info.innerText()).match(/of (\d+)/)![1]);
     await expect(tableRows(page)).toHaveCount(25);
-    await page.locator(".healer-dt-length select").selectOption("10");
+    await page.locator(".uptend-dt-length select").selectOption("10");
     await expect(tableRows(page)).toHaveCount(10);
     await expect(info).toHaveText(new RegExp(`^Showing 1 to 10 of ${total} entries$`));
     const pager = page.getByRole("navigation", { name: "Table pages" });
@@ -1245,7 +1245,7 @@ test.describe("6. database browser", () => {
       .poll(
         async () =>
           await page
-            .locator(`.healer-dt-wrap tbody tr td:nth-child(${actionCol})`)
+            .locator(`.uptend-dt-wrap tbody tr td:nth-child(${actionCol})`)
             .first()
             .innerText(),
       )
@@ -1261,7 +1261,7 @@ test.describe("6. database browser", () => {
       .poll(
         async () =>
           await page
-            .locator(`.healer-dt-wrap tbody tr td:nth-child(${actionCol})`)
+            .locator(`.uptend-dt-wrap tbody tr td:nth-child(${actionCol})`)
             .first()
             .innerText(),
       )
@@ -1310,7 +1310,7 @@ test.describe("6. database browser", () => {
     const inputs = row.locator('input[type="text"]');
     await inputs.nth(1).fill("not a hostname!");
     await row.getByRole("button", { name: "Save" }).click();
-    await expect(page.locator(".healer-error")).toContainText(/hostname/i);
+    await expect(page.locator(".uptend-error")).toContainText(/hostname/i);
     expect((await admin.json(await admin.get(`/servers/${srv.id}`))).hostname).toBe(
       `${srvName}.e2e.test`,
     );
@@ -1322,7 +1322,7 @@ test.describe("6. database browser", () => {
     const renamed = `${srvName}-renamed`;
     await inputs.first().fill(renamed);
     await row.getByRole("button", { name: "Save" }).click();
-    await expect(page.locator(".healer-error")).toHaveCount(0);
+    await expect(page.locator(".uptend-error")).toHaveCount(0);
     await expect
       .poll(async () => (await admin.json(await admin.get(`/servers/${srv.id}`))).name)
       .toBe(renamed);
@@ -1366,14 +1366,14 @@ test.describe("6. database browser", () => {
         ) + 1,
     );
     expect(col).toBeGreaterThan(0);
-    await expect(page.locator(`.healer-dt-wrap tbody tr td:nth-child(${col})`).first()).toHaveText(
+    await expect(page.locator(`.uptend-dt-wrap tbody tr td:nth-child(${col})`).first()).toHaveText(
       "[REDACTED]",
     );
-    const text = await page.locator(".healer-dt-wrap").innerText();
+    const text = await page.locator(".uptend-dt-wrap").innerText();
     expect(text).not.toMatch(/\$argon2|\$2[aby]\$|pbkdf2/i);
     await tableRows(page).first().getByRole("button", { name: "Edit" }).click();
     // password_hash is not among the editable inputs: the row's cell stays redacted text
-    await expect(page.locator(`.healer-dt-wrap tbody tr td:nth-child(${col})`).first()).toHaveText(
+    await expect(page.locator(`.uptend-dt-wrap tbody tr td:nth-child(${col})`).first()).toHaveText(
       "[REDACTED]",
     );
     await tableRows(page).first().getByRole("button", { name: "Cancel" }).click();
@@ -1397,7 +1397,7 @@ test.describe("6. database browser", () => {
       expect(idx, `${table}.${column} column`).toBeGreaterThan(0);
       await expect(tableRows(page).first()).toBeVisible();
       const cells = await page
-        .locator(`.healer-dt-wrap tbody tr td:nth-child(${idx})`)
+        .locator(`.uptend-dt-wrap tbody tr td:nth-child(${idx})`)
         .allInnerTexts();
       expect(cells.length).toBeGreaterThan(0);
       for (const c of cells) expect(c).toBe("[REDACTED]");
@@ -1710,7 +1710,7 @@ test.describe("5b. audit log deletion", () => {
     for (const e of keep) expect(after.some((x: any) => x.id === e.id)).toBe(true);
 
     await page.getByRole("button", { name: "Verify integrity" }).click();
-    await expect(page.locator(".healer-issue-success", { hasText: "verified" })).toBeVisible();
+    await expect(page.locator(".uptend-issue-success", { hasText: "verified" })).toBeVisible();
     expect((await admin.json(await admin.get("/audit-log/verify"))).ok).toBe(true);
   });
 

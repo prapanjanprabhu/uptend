@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://healer.internal/protocols/v2/command-envelope.schema.json",
+  "$id": "https://uptend.internal/protocols/v2/command-envelope.schema.json",
   "title": "control.command payload v2",
   "description": "A single structured instruction sent from the Control Plane to an Agent. Supersedes v1's separate deploy_command/instance_command payloads with one generic envelope whose `type` selects the command — see the closed AgentCommandType enum. There is no shell/free-form command message anywhere in this protocol.",
   "type": "object",

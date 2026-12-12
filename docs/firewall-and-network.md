@@ -1,11 +1,11 @@
 # Firewall and network checklist
 
-Healer's traffic flows are deliberately asymmetric — see
+Uptend's traffic flows are deliberately asymmetric — see
 `docs/security-boundaries.md` §2 and the README's "Two paths, kept
 separate." This checklist follows directly from that shape; nothing here
 is a new rule, just what it implies for firewall configuration.
 
-## Inbound to the Healer server (where control-plane/dashboard/gateway-manager run)
+## Inbound to the Uptend server (where control-plane/dashboard/gateway-manager run)
 
 | Port | From | Purpose |
 |---|---|---|
@@ -27,7 +27,7 @@ so an operator can't accidentally widen it without noticing — see
 | The Control Plane's WebSocket port (8000 by default) | The Agent's one outbound connection — enrollment, heartbeat, commands, metrics. **No inbound rule is ever needed on a managed server** — this is the whole point of the outbound-only design (`docs/security-boundaries.md` §2). |
 | Whatever registries/package indexes a deployed application's build step needs | `pip install` (Windows adapter) reaches PyPI (or your internal mirror); `docker build`/`docker pull` (Linux adapter) reaches your container registry. Neither goes through the Control Plane — the Agent does this directly on the managed server. |
 
-## Inside the Docker network (`healer-net`) — no firewall configuration needed, just awareness
+## Inside the Docker network (`uptend-net`) — no firewall configuration needed, just awareness
 
 Control Plane <-> Postgres, Worker <-> Postgres,
 Control Plane <-> Gateway Manager (authenticated with
@@ -45,7 +45,7 @@ opening 8100 to the internet would let anyone push arbitrary Nginx config
 through it; it's guarded by a shared secret specifically because it's
 meant to be reachable *only* from the Control Plane's container.
 
-## Quick verification after standing up a new Healer server
+## Quick verification after standing up a new Uptend server
 
 ```bash
 # From a managed server, confirm it can reach the Control Plane (should
@@ -53,7 +53,7 @@ meant to be reachable *only* from the Control Plane's container.
 curl -v http://<control-plane-host>:18081/health
 
 # From outside, confirm the Gateway Manager's management port is NOT reachable:
-curl -v http://<healer-server-host>:8100/health   # should time out / connection refused
+curl -v http://<uptend-server-host>:8100/health   # should time out / connection refused
 
 # From outside, confirm the actual gateway IS reachable for a configured domain:
 curl -vk https://<your-app-domain>/

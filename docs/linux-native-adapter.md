@@ -1,6 +1,6 @@
 # Linux native adapter (`linux-systemd`)
 
-Healer runs applications on Linux servers two ways:
+Uptend runs applications on Linux servers two ways:
 
 | Adapter | How the app runs | Needs |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ virtualenv per release, `pip install -r requirements.txt`, then Django's
 `check`, `migrate` and `collectstatic`. Releases are blue-green and
 rollback-able exactly like the other adapters.
 
-## healer.yaml
+## uptend.yaml
 
 ```yaml
 version: 1
@@ -34,19 +34,19 @@ ports: { start: 9300, end: 9305 }
 
 ## What the Agent does on the server
 
-- **Deploy**: builds the release under `/var/lib/healer/apps/<slug>/releases/<version>`.
+- **Deploy**: builds the release under `/var/lib/uptend/apps/<slug>/releases/<version>`.
   On Debian/Ubuntu, if Python was installed without the `venv` module, the
   Agent (running as root) installs `python3-venv` once and retries.
-- **Start**: creates a dedicated unprivileged account `healer-app` (if missing),
+- **Start**: creates a dedicated unprivileged account `uptend-app` (if missing),
   gives it the app directory, and registers one systemd unit per instance
-  (`User=healer-app`, `Restart=on-failure`, started on boot). Secrets are
+  (`User=uptend-app`, `Restart=on-failure`, started on boot). Secrets are
   passed to the process as environment variables, never written into the unit.
   Each instance has its own `.instance-launch-<service-name>.json` in the
   release directory, so replicas keep their ports and log paths across restarts.
   `linux_systemd.settings_module` sets `DJANGO_SETTINGS_MODULE` for both
   deployment commands and the running app.
 - **Stop / remove**: stops and deletes the unit.
-- **Logs**: stdout/stderr go to `/var/lib/healer/apps/<slug>/shared/logs`
+- **Logs**: stdout/stderr go to `/var/lib/uptend/apps/<slug>/shared/logs`
   and are read through the dashboard like the Windows adapter's.
 
 ## Requirements and limits
@@ -55,13 +55,13 @@ ports: { start: 9300, end: 9305 }
   not implement Git checkout yet; check out the repository on the server
   and point the folder source at it.
 - After upgrading from the shared launch-file implementation, recreate
-  existing instances through Healer so their units use individual launch files.
+  existing instances through Uptend so their units use individual launch files.
 
 - The Agent on the server must be a version that reports `linux-systemd`
   among its adapters (this release or newer) — an older Agent still only
   offers `linux-docker`. Update the Agent binary first.
 - The Agent binary must be somewhere every user can execute it (e.g.
-  `/usr/local/bin`), since the instance service runs it as `healer-app`.
+  `/usr/local/bin`), since the instance service runs it as `uptend-app`.
 - The interpreter the virtualenv is built from must be readable by every
   user (system Python under `/usr` is).
 - Apps run with no CPU/memory limits and no container isolation; use

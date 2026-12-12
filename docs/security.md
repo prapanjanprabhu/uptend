@@ -1,6 +1,6 @@
 # Accounts and access
 
-Healer can restart and stop the applications an organisation runs on, so the
+Uptend can restart and stop the applications an organisation runs on, so the
 account layer is deliberately stricter than "username and password".
 
 ## Roles

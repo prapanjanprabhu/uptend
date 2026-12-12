@@ -44,7 +44,7 @@ every permission.
 ## Applications (`docs/app-deployment.md`, `docs/scaling.md`, `docs/blue-green-deployment.md`)
 
 - `POST /applications/parse-yaml` (`view`) — validates a pasted
-  `healer.yaml` without saving it.
+  `uptend.yaml` without saving it.
 - `GET /applications` (`view`)
 - `GET /applications/{id}` (`view`)
 - `POST /applications` (`deploy`)

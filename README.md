@@ -1,6 +1,6 @@
 <div align="center">
 
-# Sentrix
+# Uptend
 
 **Deploy, scale and heal your applications from one place.**
 
@@ -14,11 +14,8 @@ Register your servers, connect application code, deploy it, control how many ins
 traffic through one central Nginx gateway, watch health, and roll back bad releases, all from one web
 dashboard.
 
-> **Sentrix is the management system. It never sits in the normal application request path.** If the
+> **Uptend is the management system. It never sits in the normal application request path.** If the
 > control plane goes offline, applications that are already deployed keep serving traffic.
->
-> *Naming note: the product is called Sentrix. Internal binaries, the Docker network and config keys
-> keep their original `healer-*` names (for example `healer-agent`, `healer-net`, `healer.yaml`).*
 
 ## Contents
 
@@ -36,7 +33,7 @@ dashboard.
 
 ## Architecture
 
-Two paths run side by side and never mix: the **management path** (how Sentrix decides and acts) and
+Two paths run side by side and never mix: the **management path** (how Uptend decides and acts) and
 the **user-traffic path** (how your users reach your applications).
 
 ```mermaid
@@ -44,7 +41,7 @@ flowchart TB
     ADMIN(["Administrator"])
     USER(["End user"])
 
-    subgraph PLATFORM["Sentrix platform (your server) - management path"]
+    subgraph PLATFORM["Uptend platform (your server) - management path"]
         direction TB
         DASH["Dashboard<br/>Next.js"]
         CP["Control Plane API<br/>FastAPI"]
@@ -136,7 +133,7 @@ already-built code.
 | **Worker** | `services/worker` | Celery worker with a PostgreSQL broker and result backend. Wired in and connected, with only a health-ping task so far; deployments, health checks and self-healing run inside the Control Plane. |
 | **Gateway Manager** | `services/gateway-manager` | Restricted service that owns the central Nginx config (templates, validation, atomic activation, restore). |
 | **Agent** | `agent` | Go agent on each managed server. Enrols once, keeps an outbound WebSocket, runs structured commands, reports CPU, RAM, disk, health and logs. Runs as a Windows Service or a systemd unit. |
-| **Platform setup** | `agent/cmd/healer-platform-setup` | Installer that stands up the whole platform natively (no Docker) as OS services. |
+| **Platform setup** | `agent/cmd/uptend-platform-setup` | Installer that stands up the whole platform natively (no Docker) as OS services. |
 | **Protocols** | `protocols` | Versioned JSON schemas for control-plane and agent messages. |
 | **Deploy** | `deploy` | Docker Compose stack and release compose file. |
 
@@ -168,8 +165,8 @@ already-built code.
 │   └── gateway-manager/           restricted Nginx config owner
 │       └── app/templates/         Nginx config templates (Jinja2)
 ├── agent/                         Go agent and installers
-│   ├── cmd/healer-agent/          the agent binary
-│   ├── cmd/healer-platform-setup/ native platform installer (GUI and CLI)
+│   ├── cmd/uptend-agent/          the agent binary
+│   ├── cmd/uptend-platform-setup/ native platform installer (GUI and CLI)
 │   ├── internal/                  config, enroll, transport, dispatcher, journal, metrics,
 │   │                              dockerengine, instancehost, service, platformsetup, ...
 │   └── systemd/                   Linux unit file and install scripts
@@ -249,7 +246,7 @@ Details: [`docs/security.md`](docs/security.md), [`docs/auth.md`](docs/auth.md),
 ## Deploy one application on multiple servers
 
 Register and connect each server, then select multiple target servers in the application form. Set the
-replica bounds and use **Scale** to choose the live replica count. Sentrix places replicas across the
+replica bounds and use **Scale** to choose the live replica count. Uptend places replicas across the
 selected servers, builds the release on each host that needs one, and routes healthy instances through
 the same gateway. Release updates and rollbacks use the selected hosts too. Existing single-server
 applications continue to work without configuration changes.
@@ -421,7 +418,7 @@ V1 is feature-complete per the master plan. The phase-by-phase record is below.
   token tests close a gap where only auth routes were checked. A real
   `make backup`/`make restore` rehearsal round-tripped the live database;
   a real concurrent load test sustained peak traffic with every instance
-  staying healthy, while confirming user traffic never touches Healer's
+  staying healthy, while confirming user traffic never touches Uptend's
   own database (the "two paths, kept separate" design, observed under
   load, not just asserted). Versioned, checksummed Agent release binaries
   for both platforms. Full install/uninstall, firewall, upgrade/rollback,

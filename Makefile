@@ -14,7 +14,7 @@ ENV_FILE := .env
 	backup restore backup-restore-test release-agent load-test
 
 help:
-	@echo "Healer V1 — common tasks"
+	@echo "Uptend V1 — common tasks"
 	@echo "  make setup            Install dependencies for every service"
 	@echo "  make format           Format all code (dashboard, python services, agent)"
 	@echo "  make lint             Lint all code"
@@ -123,10 +123,10 @@ bootstrap-admin:
 ## --- agent --------------------------------------------------------------------
 
 build-agent:
-	cd agent && go build -o bin/healer-agent ./cmd/healer-agent
+	cd agent && go build -o bin/uptend-agent ./cmd/uptend-agent
 
 agent-version: build-agent
-	./agent/bin/healer-agent -version
+	./agent/bin/uptend-agent -version
 
 # Cross-compiles the Agent for both V1 target platforms, injecting the real
 # release version from ./VERSION (see internal/version/version.go), and
@@ -137,10 +137,10 @@ agent-version: build-agent
 release-agent:
 	@mkdir -p agent/bin
 	$(eval VERSION := $(shell cat VERSION))
-	cd agent && GOOS=windows GOARCH=amd64 go build -ldflags "-X github.com/healer-platform/agent/internal/version.Version=$(VERSION)" -o bin/healer-agent-windows-amd64.exe ./cmd/healer-agent
-	cd agent && GOOS=linux GOARCH=amd64 go build -ldflags "-X github.com/healer-platform/agent/internal/version.Version=$(VERSION)" -o bin/healer-agent-linux-amd64 ./cmd/healer-agent
-	cd agent/bin && shasum -a 256 healer-agent-windows-amd64.exe > healer-agent-windows-amd64.exe.sha256 2>/dev/null || sha256sum healer-agent-windows-amd64.exe > healer-agent-windows-amd64.exe.sha256
-	cd agent/bin && shasum -a 256 healer-agent-linux-amd64 > healer-agent-linux-amd64.sha256 2>/dev/null || sha256sum healer-agent-linux-amd64 > healer-agent-linux-amd64.sha256
+	cd agent && GOOS=windows GOARCH=amd64 go build -ldflags "-X github.com/uptend-platform/agent/internal/version.Version=$(VERSION)" -o bin/uptend-agent-windows-amd64.exe ./cmd/uptend-agent
+	cd agent && GOOS=linux GOARCH=amd64 go build -ldflags "-X github.com/uptend-platform/agent/internal/version.Version=$(VERSION)" -o bin/uptend-agent-linux-amd64 ./cmd/uptend-agent
+	cd agent/bin && shasum -a 256 uptend-agent-windows-amd64.exe > uptend-agent-windows-amd64.exe.sha256 2>/dev/null || sha256sum uptend-agent-windows-amd64.exe > uptend-agent-windows-amd64.exe.sha256
+	cd agent/bin && shasum -a 256 uptend-agent-linux-amd64 > uptend-agent-linux-amd64.sha256 2>/dev/null || sha256sum uptend-agent-linux-amd64 > uptend-agent-linux-amd64.sha256
 	@echo "release $(VERSION) built in agent/bin/"
 
 ## --- database backup/restore (docs/backup-and-restore.md) -------------------
@@ -149,33 +149,33 @@ backup:
 	@mkdir -p backups
 	$(eval STAMP := $(shell date +%Y%m%d%H%M%S))
 	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) exec -T postgres \
-		pg_dump -U $${POSTGRES_USER:-healer} -d $${POSTGRES_DB:-healer} -F c \
-		-f /tmp/healer_backup_$(STAMP).dump
+		pg_dump -U $${POSTGRES_USER:-uptend} -d $${POSTGRES_DB:-uptend} -F c \
+		-f /tmp/uptend_backup_$(STAMP).dump
 	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) cp \
-		postgres:/tmp/healer_backup_$(STAMP).dump backups/healer_backup_$(STAMP).dump
+		postgres:/tmp/uptend_backup_$(STAMP).dump backups/uptend_backup_$(STAMP).dump
 	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) exec -T postgres \
-		rm -f /tmp/healer_backup_$(STAMP).dump
-	@echo "backup written to backups/healer_backup_$(STAMP).dump"
+		rm -f /tmp/uptend_backup_$(STAMP).dump
+	@echo "backup written to backups/uptend_backup_$(STAMP).dump"
 
-# Restores FILE into a NEW database named healer_restore_<timestamp> —
-# never over the live `healer` database — so a restore rehearsal can be run
+# Restores FILE into a NEW database named uptend_restore_<timestamp> —
+# never over the live `uptend` database — so a restore rehearsal can be run
 # safely at any time without risking the running system. Promoting a
 # restored copy to be the live database is a deliberate, separate,
 # documented step (docs/backup-and-restore.md), not something this target
 # does for you.
 restore:
-	@test -n "$(FILE)" || (echo "usage: make restore FILE=backups/healer_backup_<timestamp>.dump" && exit 1)
+	@test -n "$(FILE)" || (echo "usage: make restore FILE=backups/uptend_backup_<timestamp>.dump" && exit 1)
 	$(eval STAMP := $(shell date +%Y%m%d%H%M%S))
 	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) cp \
-		$(FILE) postgres:/tmp/healer_restore_$(STAMP).dump
+		$(FILE) postgres:/tmp/uptend_restore_$(STAMP).dump
 	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) exec -T postgres \
-		createdb -U $${POSTGRES_USER:-healer} healer_restore_$(STAMP)
+		createdb -U $${POSTGRES_USER:-uptend} uptend_restore_$(STAMP)
 	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) exec -T postgres \
-		pg_restore -U $${POSTGRES_USER:-healer} -d healer_restore_$(STAMP) /tmp/healer_restore_$(STAMP).dump
+		pg_restore -U $${POSTGRES_USER:-uptend} -d uptend_restore_$(STAMP) /tmp/uptend_restore_$(STAMP).dump
 	docker compose -f $(COMPOSE_FILE) --env-file $(ENV_FILE) exec -T postgres \
-		rm -f /tmp/healer_restore_$(STAMP).dump
-	@echo "restored into database healer_restore_$(STAMP) — inspect it, then drop it when done:"
-	@echo "  docker compose exec postgres dropdb -U healer healer_restore_$(STAMP)"
+		rm -f /tmp/uptend_restore_$(STAMP).dump
+	@echo "restored into database uptend_restore_$(STAMP) — inspect it, then drop it when done:"
+	@echo "  docker compose exec postgres dropdb -U uptend uptend_restore_$(STAMP)"
 
 # Automated rehearsal: backs up the live DB, restores it into a scratch
 # database, asserts every table's row count matches, then drops the scratch

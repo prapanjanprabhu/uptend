@@ -163,7 +163,7 @@ async def handle(command: dict) -> dict:
     if kind == "deploy_release":
         slug = payload.get("app_slug", "app")
         version = payload.get("release_version", "1")
-        release_dir = f"C:\\ProgramData\\Healer\\apps\\{slug}\\releases\\{version}"
+        release_dir = f"C:\\ProgramData\\Uptend\\apps\\{slug}\\releases\\{version}"
         return {
             "ok": True,
             "release_dir": release_dir,

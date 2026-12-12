@@ -15,7 +15,7 @@ const LOGS = [
 ] as const;
 
 /** Use cases as three equal cards. Each has an illustrated top that shows what that
- * kind of workload looks like on Sentrix, then the title, a line of description and
+ * kind of workload looks like on Uptend, then the title, a line of description and
  * the three things it gets. */
 export function UseCases() {
   return (

@@ -1,4 +1,4 @@
-/** The Sentrix mark: a single green "S" whose ends taper to feather-like tips (a quiet nod
+/** The Uptend mark: a single green "S" whose ends taper to feather-like tips (a quiet nod
  * to wings). Drawn as a vector so it stays crisp at any size. */
 export function LogoMark({
   size = 26,
@@ -17,7 +17,7 @@ export function LogoMark({
       aria-label={title}
       aria-hidden={title ? undefined : true}
       focusable="false"
-      className="healer-logo-mark"
+      className="uptend-logo-mark"
     >
       <defs>
         <linearGradient id="sx-green" x1="0" y1="0" x2="1" y2="1">
@@ -42,9 +42,9 @@ export function Logo({
   textClassName?: string;
 }) {
   return (
-    <span className="healer-logo">
-      <LogoMark size={Math.round(iconSize * 1.1)} title={iconOnly ? "Sentrix" : undefined} />
-      {!iconOnly && <span className={`healer-logo-text ${textClassName}`}>Sentrix</span>}
+    <span className="uptend-logo">
+      <LogoMark size={Math.round(iconSize * 1.1)} title={iconOnly ? "Uptend" : undefined} />
+      {!iconOnly && <span className={`uptend-logo-text ${textClassName}`}>Uptend</span>}
     </span>
   );
 }

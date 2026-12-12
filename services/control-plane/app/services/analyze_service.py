@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.db.models.application import Application
 from app.db.models.enums import AgentCommandType, AgentStatus
 from app.repositories.agent_repository import AgentRepository
-from app.schemas.healer_yaml import HealerYamlV1
+from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import command_service, secret_service
 from app.services.placement_service import target_server_ids
 
@@ -60,7 +60,7 @@ async def analyze_folder(session: Session, server_id: uuid.UUID, path: str) -> d
 
 
 def _source_of(application: Application) -> tuple[uuid.UUID, str]:
-    config = HealerYamlV1.model_validate(application.config)
+    config = UptendYamlV1.model_validate(application.config)
     targets = target_server_ids(config)
     if not targets:
         raise AnalyzeError("the application has no target server")

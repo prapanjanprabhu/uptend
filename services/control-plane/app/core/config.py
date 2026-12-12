@@ -10,9 +10,9 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    healer_env: str = "development"
+    uptend_env: str = "development"
 
-    database_url: str = "postgresql+psycopg2://healer:changeme@localhost:5432/healer"
+    database_url: str = "postgresql+psycopg2://uptend:changeme@localhost:5432/uptend"
 
     control_plane_host: str = "0.0.0.0"
     control_plane_port: int = 18081
@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     # "Administrator,Operator") must enrol a second factor before they can use
     # anything but the account-security pages. Empty = optional for everyone.
     mfa_required_roles: str = ""
-    mfa_issuer: str = "Sentrix"
+    mfa_issuer: str = "Uptend"
     # Cookies must be Secure in any real deployment; defaults to False only
     # so local http://localhost dev works without TLS. Set true in prod.
     cookie_secure: bool = False

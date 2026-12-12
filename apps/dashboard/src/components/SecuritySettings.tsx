@@ -52,7 +52,7 @@ export function SecuritySettings() {
 
   if (loadError) {
     return (
-      <div className="healer-error" role="alert">
+      <div className="uptend-error" role="alert">
         Could not load your two-step sign-in status.
       </div>
     );
@@ -79,9 +79,9 @@ export function SecuritySettings() {
     <div className={styles.page}>
       <MfaPolicyBanner setupRequired={status.setup_required && !status.enabled} />
 
-      <div className="healer-card">
-        <div className="healer-card-title">Two-step sign-in</div>
-        <p className="healer-card-description">
+      <div className="uptend-card">
+        <div className="uptend-card-title">Two-step sign-in</div>
+        <p className="uptend-card-description">
           Status:{" "}
           <span className={`${styles.status} ${status.enabled ? styles.on : styles.off}`}>
             {status.enabled ? "On" : "Off"}
@@ -89,7 +89,7 @@ export function SecuritySettings() {
         </p>
         {status.enabled ? (
           <>
-            <p className="healer-card-description">
+            <p className="uptend-card-description">
               {status.recovery_codes_remaining} recovery{" "}
               {status.recovery_codes_remaining === 1 ? "code" : "codes"} remaining.
             </p>
@@ -99,7 +99,7 @@ export function SecuritySettings() {
               </button>
               <button
                 type="button"
-                className="healer-btn-danger"
+                className="uptend-btn-danger"
                 onClick={() => setDialog("disable")}
               >
                 Turn off two-step sign-in
@@ -108,12 +108,12 @@ export function SecuritySettings() {
           </>
         ) : !setup ? (
           <>
-            <p className="healer-card-description">
+            <p className="uptend-card-description">
               Protect your account with a code from an authenticator app (such as Aegis, 1Password
               or Google Authenticator) in addition to your password.
             </p>
             {error && (
-              <div className="healer-error" role="alert">
+              <div className="uptend-error" role="alert">
                 {error}
               </div>
             )}
@@ -196,9 +196,9 @@ function EnrolPanel({
   }
 
   return (
-    <div className="healer-card">
-      <div className="healer-card-title">Set up an authenticator app</div>
-      <ol className="healer-card-description" style={{ paddingLeft: 18 }}>
+    <div className="uptend-card">
+      <div className="uptend-card-title">Set up an authenticator app</div>
+      <ol className="uptend-card-description" style={{ paddingLeft: 18 }}>
         <li>Scan the QR code with your authenticator app, or enter the secret manually.</li>
         <li>Type the 6-digit code the app shows to finish.</li>
       </ol>
@@ -213,7 +213,7 @@ function EnrolPanel({
         />
       )}
 
-      <div className="healer-field-label">Secret</div>
+      <div className="uptend-field-label">Secret</div>
       <div className={styles.copyBox}>
         <code aria-label="Authenticator secret">{setup.secret}</code>
         <CopyButton text={setup.secret} label="Copy secret" />
@@ -223,7 +223,7 @@ function EnrolPanel({
       </p>
 
       <form onSubmit={submit}>
-        <label className="healer-field">
+        <label className="uptend-field">
           6-digit code
           <input
             type="text"
@@ -234,14 +234,14 @@ function EnrolPanel({
             onChange={(e) => setCode(e.target.value)}
           />
         </label>
-        <div className="healer-error" role="alert" hidden={!error}>
+        <div className="uptend-error" role="alert" hidden={!error}>
           {error}
         </div>
         <div className={styles.row}>
           <button type="submit" disabled={busy || code.replace(/\s+/g, "").length < 6}>
             {busy ? "Verifying…" : "Verify and turn on"}
           </button>
-          <button type="button" className="healer-ghost-button" onClick={onCancel}>
+          <button type="button" className="uptend-ghost-button" onClick={onCancel}>
             Cancel
           </button>
         </div>
@@ -256,15 +256,15 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "healer-recovery-codes.txt";
+    link.download = "uptend-recovery-codes.txt";
     link.click();
     URL.revokeObjectURL(url);
   }
 
   return (
-    <div className="healer-card">
-      <div className="healer-card-title">Save your recovery codes</div>
-      <div className="healer-issue healer-issue-warning" role="alert">
+    <div className="uptend-card">
+      <div className="uptend-card-title">Save your recovery codes</div>
+      <div className="uptend-issue uptend-issue-warning" role="alert">
         These codes are shown only once. Each can be used one time if you lose your authenticator.
         Store them somewhere safe.
       </div>
@@ -275,7 +275,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
       </ul>
       <div className={styles.row}>
         <CopyButton text={codes.join("\n")} label="Copy codes" />
-        <button type="button" className="healer-ghost-button" onClick={download}>
+        <button type="button" className="uptend-ghost-button" onClick={download}>
           Download (.txt)
         </button>
         <button type="button" onClick={onDone}>
@@ -327,9 +327,9 @@ function CodeDialog({
   }
 
   return (
-    <div className="healer-modal-overlay" role="presentation" onClick={onCancel}>
+    <div className="uptend-modal-overlay" role="presentation" onClick={onCancel}>
       <form
-        className="healer-modal"
+        className="uptend-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mfa-dialog-title"
@@ -342,13 +342,13 @@ function CodeDialog({
         <h3 id="mfa-dialog-title">
           {disabling ? "Turn off two-step sign-in?" : "Regenerate recovery codes"}
         </h3>
-        <p className="healer-card-description">
+        <p className="uptend-card-description">
           {disabling
             ? "Your account will only need a password to sign in."
             : "This replaces all of your existing recovery codes."}{" "}
           Confirm with your password and a current code.
         </p>
-        <label className="healer-field">
+        <label className="uptend-field">
           Password
           <input
             ref={firstRef}
@@ -359,7 +359,7 @@ function CodeDialog({
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <label className="healer-field">
+        <label className="uptend-field">
           Current code
           <input
             type="text"
@@ -370,16 +370,16 @@ function CodeDialog({
             onChange={(e) => setCode(e.target.value)}
           />
         </label>
-        <div className="healer-error" role="alert" hidden={!error}>
+        <div className="uptend-error" role="alert" hidden={!error}>
           {error}
         </div>
-        <div className="healer-modal-actions">
-          <button type="button" className="healer-ghost-button" onClick={onCancel} disabled={busy}>
+        <div className="uptend-modal-actions">
+          <button type="button" className="uptend-ghost-button" onClick={onCancel} disabled={busy}>
             Cancel
           </button>
           <button
             type="submit"
-            className={disabling ? "healer-btn-danger" : undefined}
+            className={disabling ? "uptend-btn-danger" : undefined}
             disabled={busy || !password || !code.trim()}
           >
             {busy ? "Working…" : disabling ? "Turn off" : "Regenerate"}

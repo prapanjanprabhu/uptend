@@ -175,7 +175,7 @@ export function PathsDiagram() {
         </div>
 
         <p className={w.hubNote}>
-          Sentrix is never in this path, so users never wait on the console.
+          Uptend is never in this path, so users never wait on the console.
         </p>
         <div />
         <p className={w.hubNote}>
@@ -187,7 +187,7 @@ export function PathsDiagram() {
         <Lane
           kind="traffic"
           title="User-traffic path"
-          note="Sentrix is never in this path, so users never wait on the console."
+          note="Uptend is never in this path, so users never wait on the console."
           nodes={TRAFFIC}
           offline={offline}
         />

@@ -36,7 +36,7 @@ const COLUMNS: DataGridColumn<DeploymentSummary>[] = [
     sortable: false,
     value: () => "",
     render: (d) => (
-      <Link href={`/deployments/${d.id}`} className="healer-btn-secondary">
+      <Link href={`/deployments/${d.id}`} className="uptend-btn-secondary">
         <EyeOpenIcon width={14} height={14} />
         View
       </Link>

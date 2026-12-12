@@ -1,4 +1,4 @@
-# Healer Protocols
+# Uptend Protocols
 
 This directory is the shared contract between the Control Plane and the Agent
 (and, where noted, the Gateway Manager). It is versioned independently of any

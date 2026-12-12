@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://healer.internal/protocols/v1/agent-register.schema.json",
+  "$id": "https://uptend.internal/protocols/v1/agent-register.schema.json",
   "title": "agent.register payload v1",
   "description": "Sent by an Agent immediately after establishing its outbound WebSocket connection, so the Control Plane can identify the server and its capabilities.",
   "type": "object",

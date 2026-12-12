@@ -16,7 +16,7 @@ test.describe.configure({ mode: "serial" });
 
 let api: Api;
 const ctx: Record<string, any> = {};
-const certDir = path.join(fs.realpathSync.native(os.tmpdir()), "healer-e2e-certs").replace(/\\/g, "/");
+const certDir = path.join(fs.realpathSync.native(os.tmpdir()), "uptend-e2e-certs").replace(/\\/g, "/");
 const certs = { crt: `${certDir}/site.crt`, key: `${certDir}/site.key`, otherKey: `${certDir}/other.key` };
 // The gateway only publishes domains that have a certificate, so every routed app gets one.
 const lower = (v: unknown) => String(v).toLowerCase();

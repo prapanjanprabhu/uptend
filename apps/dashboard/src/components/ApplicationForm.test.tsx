@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApplicationForm } from "./ApplicationForm";
-import type { HealerYamlConfig } from "@/lib/types";
+import type { UptendYamlConfig } from "@/lib/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -17,7 +17,7 @@ const SERVER = {
 };
 
 function mockApi() {
-  const saved: { body: HealerYamlConfig | null } = { body: null };
+  const saved: { body: UptendYamlConfig | null } = { body: null };
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -37,7 +37,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const BASE: HealerYamlConfig = {
+const BASE: UptendYamlConfig = {
   version: 1,
   name: "shop",
   adapter: "windows-waitress-service",

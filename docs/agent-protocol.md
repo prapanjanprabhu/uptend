@@ -1,4 +1,4 @@
-# Healer V1 — Server Registration and Agent Protocol
+# Uptend V1 — Server Registration and Agent Protocol
 
 ## Flow
 
@@ -26,7 +26,7 @@ an install script and a server uses exactly once. The connection credential
 is **long-lived** and **reusable** — exactly what you want for a service
 that reconnects on every reboot or network blip without needing a human to
 re-issue anything. Conflating them would force a choice between "safe to
-paste into a script" and "safe to use for the next two years," so Healer
+paste into a script" and "safe to use for the next two years," so Uptend
 uses two: the token exists only to bootstrap the credential.
 
 Both are opaque random tokens; only their SHA-256 hash is ever stored

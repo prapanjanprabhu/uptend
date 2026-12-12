@@ -1,4 +1,4 @@
-# Healer V1 — Development Guide
+# Uptend V1 — Development Guide
 
 ## Prerequisites
 
@@ -45,7 +45,7 @@ matters: without it, running `docker compose -f deploy/docker-compose.yml ...`
 by hand (without also remembering `--env-file .env`) makes Compose look for
 `deploy/.env` instead, silently fall back to every hardcoded
 `${VAR:-default}` in the compose file, and produce a very confusing
-"password authentication failed for user healer" — the database keeps its
+"password authentication failed for user uptend" — the database keeps its
 real password, but the app containers pick up the wrong one. Always run
 `docker compose` from the repo root (using the root `docker-compose.yml`),
 not from inside `deploy/`.
@@ -54,7 +54,7 @@ Once up:
 
 - Dashboard: http://localhost:3000
 - Control Plane health check: http://localhost:18081/health
-- Postgres: localhost:5432 (`healer` / see `.env`)
+- Postgres: localhost:5432 (`uptend` / see `.env`)
 
 The Gateway Manager is intentionally **not** started by default — see
 [`docs/security-boundaries.md`](security-boundaries.md). Start it explicitly (for
@@ -84,7 +84,7 @@ exists.
 ## Logging in
 
 ```bash
-make bootstrap-admin   # creates the first Administrator from HEALER_BOOTSTRAP_ADMIN_USERNAME/_PASSWORD in .env
+make bootstrap-admin   # creates the first Administrator from UPTEND_BOOTSTRAP_ADMIN_USERNAME/_PASSWORD in .env
 ```
 
 Then open http://localhost:3000 — you'll land on `/login`. See
@@ -94,8 +94,8 @@ fit together.
 ## Building and running the Agent
 
 ```bash
-make build-agent      # produces agent/bin/healer-agent
-make agent-version    # builds, then runs `healer-agent -version`
+make build-agent      # produces agent/bin/uptend-agent
+make agent-version    # builds, then runs `uptend-agent -version`
 ```
 
 The agent is a standalone Go binary distributed to managed Windows/Linux servers;
@@ -116,7 +116,7 @@ apps/dashboard/           Next.js + TypeScript admin dashboard
 services/control-plane/   FastAPI control plane API (Postgres + Alembic)
 services/worker/          Celery worker (Postgres broker/backend)
 services/gateway-manager/ Restricted Nginx-management service skeleton
-agent/                    Go agent (cmd/healer-agent)
+agent/                    Go agent (cmd/uptend-agent)
 protocols/                Versioned JSON message schemas (control plane <-> agent)
 deploy/                   Docker Compose + Nginx config templates
 docs/                     Architecture, security boundaries, this guide

@@ -55,7 +55,7 @@ def _valid_config(server_id) -> dict:
         "name": "BG Test ERP",
         "adapter": "windows-waitress-service",
         "server_id": str(server_id),
-        "source": {"type": "folder", "location": "C:\\HealerTest\\erp", "ref": None},
+        "source": {"type": "folder", "location": "C:\\UptendTest\\erp", "ref": None},
         "windows": {
             "python_executable": "C:\\Python\\python.exe",
             "requirements_file": "requirements.txt",
@@ -100,7 +100,7 @@ def _setup(session, *, replicas: int = 2, retention: int = 5):
         Source(
             application_id=application.id,
             source_type=SourceType.FOLDER,
-            location="C:\\HealerTest\\erp",
+            location="C:\\UptendTest\\erp",
         )
     )
     session.flush()
@@ -108,8 +108,8 @@ def _setup(session, *, replicas: int = 2, retention: int = 5):
         session,
         application=application,
         ref="v1",
-        release_dir="C:\\ProgramData\\Healer\\apps\\bg-test-erp\\releases\\v1",
-        venv_python="C:\\ProgramData\\Healer\\apps\\bg-test-erp\\releases\\v1\\.venv\\Scripts\\python.exe",
+        release_dir="C:\\ProgramData\\Uptend\\apps\\bg-test-erp\\releases\\v1",
+        venv_python="C:\\ProgramData\\Uptend\\apps\\bg-test-erp\\releases\\v1\\.venv\\Scripts\\python.exe",
     )
     application.active_release_id = old_release.id
     session.add(
@@ -131,7 +131,7 @@ def _setup(session, *, replicas: int = 2, retention: int = 5):
             release_id=old_release.id,
             port=port,
             status=InstanceStatus.RUNNING,
-            service_name=f"Healer-bg-test-erp-{port}",
+            service_name=f"Uptend-bg-test-erp-{port}",
         )
         session.add(instance)
         old_instances.append(instance)

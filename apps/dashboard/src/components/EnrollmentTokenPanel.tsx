@@ -31,7 +31,7 @@ export function EnrollmentTokenPanel({
 
   const status = agentStatus(agentVersion, online);
   const verifyCommand =
-    os === "windows" ? "Get-Service HealerAgent" : "systemctl status healer-agent";
+    os === "windows" ? "Get-Service UptendAgent" : "systemctl status uptend-agent";
   // The target machine must reach the Control Plane, so a localhost URL is
   // swapped for the address this dashboard was opened with.
   const [cpUrl, setCpUrl] = useState(CONTROL_PLANE_URL);
@@ -105,13 +105,13 @@ export function EnrollmentTokenPanel({
 
   return (
     <div>
-      <div className="healer-card" style={{ maxWidth: 640, marginBottom: 16 }}>
-        <div className="healer-card-title">Agent</div>
+      <div className="uptend-card" style={{ maxWidth: 640, marginBottom: 16 }}>
+        <div className="uptend-card-title">Agent</div>
 
         {status === "connected" && (
           <>
-            <span className="healer-badge healer-badge-ok">Agent connected</span>
-            <p className="healer-card-description" style={{ marginBottom: 12 }}>
+            <span className="uptend-badge uptend-badge-ok">Agent connected</span>
+            <p className="uptend-card-description" style={{ marginBottom: 12 }}>
               Version {agentVersion} is running and reachable. The Control Plane can send it
               commands.
             </p>
@@ -123,13 +123,13 @@ export function EnrollmentTokenPanel({
 
         {status === "disconnected" && (
           <>
-            <span className="healer-badge healer-badge-warning">Agent disconnected</span>
-            <p className="healer-card-description" style={{ marginBottom: 12 }}>
+            <span className="uptend-badge uptend-badge-warning">Agent disconnected</span>
+            <p className="uptend-card-description" style={{ marginBottom: 12 }}>
               Version {agentVersion} was enrolled but hasn&apos;t sent a heartbeat recently — check
               that the service is still running on the server:
             </p>
-            <div className="healer-code-block-row" style={{ marginBottom: 12 }}>
-              <pre className="healer-code-block">{verifyCommand}</pre>
+            <div className="uptend-code-block-row" style={{ marginBottom: 12 }}>
+              <pre className="uptend-code-block">{verifyCommand}</pre>
               <CopyButton text={verifyCommand} />
             </div>
             <button type="button" onClick={() => setShowSteps((v) => !v)}>
@@ -140,8 +140,8 @@ export function EnrollmentTokenPanel({
 
         {status === "not_installed" && (
           <>
-            <span className="healer-badge healer-badge-warning">Agent not installed</span>
-            <p className="healer-card-description" style={{ marginBottom: 4 }}>
+            <span className="uptend-badge uptend-badge-warning">Agent not installed</span>
+            <p className="uptend-card-description" style={{ marginBottom: 4 }}>
               This server can&apos;t be targeted by an application or controlled from the dashboard
               until the Agent is installed and connected.
             </p>
@@ -150,13 +150,13 @@ export function EnrollmentTokenPanel({
 
         {(status !== "connected" || showSteps) && (
           <div style={{ marginTop: 12 }}>
-            <p className="healer-card-description" style={{ marginBottom: 8 }}>
+            <p className="uptend-card-description" style={{ marginBottom: 8 }}>
               Run this one command {os === "windows" ? "in an elevated PowerShell" : "as root"} on
               the server. It downloads the Agent, enrolls it and starts the service � nothing else
               to do.
             </p>
             <label
-              className="healer-card-description"
+              className="uptend-card-description"
               style={{ display: "block", marginBottom: 8 }}
             >
               Control Plane address the server will use:{" "}
@@ -169,11 +169,11 @@ export function EnrollmentTokenPanel({
             </label>
             {issuedToken ? (
               <>
-                <div className="healer-code-block-row">
-                  <pre className="healer-code-block">{installCommand}</pre>
+                <div className="uptend-code-block-row">
+                  <pre className="uptend-code-block">{installCommand}</pre>
                   <CopyButton text={installCommand} />
                 </div>
-                <p className="healer-card-description" style={{ marginTop: 8 }}>
+                <p className="uptend-card-description" style={{ marginTop: 8 }}>
                   Single-use, valid for 60 minutes. Waiting for the Agent to connect � this page
                   updates by itself.
                 </p>
@@ -183,26 +183,26 @@ export function EnrollmentTokenPanel({
                 {issuing ? "Preparing�" : "Get install command"}
               </button>
             )}
-            {error && <div className="healer-error">{error}</div>}
+            {error && <div className="uptend-error">{error}</div>}
             {cpUrl !== CONTROL_PLANE_URL || !/localhost|127\.0\.0\.1/i.test(cpUrl) ? null : (
-              <div className="healer-issue healer-issue-warning" style={{ marginTop: 8 }}>
+              <div className="uptend-issue uptend-issue-warning" style={{ marginTop: 8 }}>
                 This command points at <code>{cpUrl}</code>, which only works on this same machine.
                 For another server, open the dashboard using this machine&apos;s LAN address and get
                 the command again.
               </div>
             )}
-            <p className="healer-card-description" style={{ marginTop: 8 }}>
+            <p className="uptend-card-description" style={{ marginTop: 8 }}>
               Check the service later with <code>{verifyCommand}</code>.
             </p>
           </div>
         )}
       </div>
 
-      <div className="healer-card-title">Enrollment tokens</div>
+      <div className="uptend-card-title">Enrollment tokens</div>
       {tokens.length === 0 ? (
-        <div className="healer-empty-state">No tokens issued yet.</div>
+        <div className="uptend-empty-state">No tokens issued yet.</div>
       ) : (
-        <table className="healer-table">
+        <table className="uptend-table">
           <thead>
             <tr>
               <th>Issued</th>
@@ -225,7 +225,7 @@ export function EnrollmentTokenPanel({
                   <td>{state}</td>
                   <td>
                     {state === "outstanding" && (
-                      <button className="healer-btn-danger" onClick={() => revokeToken(token.id)}>
+                      <button className="uptend-btn-danger" onClick={() => revokeToken(token.id)}>
                         Revoke
                       </button>
                     )}

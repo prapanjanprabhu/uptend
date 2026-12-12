@@ -1,8 +1,8 @@
-"""The versioned healer.yaml schema (v1).
+"""The versioned uptend.yaml schema (v1).
 
 `adapter` uses the same vocabulary as `AdapterType`
 (`windows-waitress-service` / `linux-docker` / `linux-systemd`) and the Agent's own reported
-capabilities (`agent/cmd/healer-agent/main.go:adaptersForOS`) — one naming
+capabilities (`agent/cmd/uptend-agent/main.go:adaptersForOS`) — one naming
 scheme throughout the system rather than a separate one just for this file.
 """
 
@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-HEALER_YAML_VERSION = 1
+UPTEND_YAML_VERSION = 1
 
 AdapterName = Literal["windows-waitress-service", "linux-docker", "linux-systemd"]
 SourceTypeName = Literal["folder", "git", "dockerfile", "image"]
@@ -22,11 +22,11 @@ IMMUTABLE_IMAGE_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._:/-]*@sha256:[a-fA-F0-
 # Manager's Jinja template (autoescape=False) and get rendered directly
 # into Nginx config text — a value containing `;`/`{`/`}`/`#`/a newline
 # could inject arbitrary Nginx directives there. The Gateway Manager
-# enforces this too (its own last line of defense), but healer.yaml is
+# enforces this too (its own last line of defense), but uptend.yaml is
 # where the value is first accepted, so reject it here as well.
 _HOSTNAME_RE = re.compile(r"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$")
 # A Linux path (/etc/ssl/site.crt) or a Windows drive path written with forward
-# slashes (C:/healer-certs/site.crt); backslashes are converted below.
+# slashes (C:/uptend-certs/site.crt); backslashes are converted below.
 _UNIX_PATH_RE = re.compile(r"^([A-Za-z]:)?/[A-Za-z0-9_./-]+$")
 
 
@@ -63,7 +63,7 @@ class WindowsAdapterConfig(BaseModel):
     @classmethod
     def _wsgi_module_without_callable(cls, value):
         # "pkg.wsgi:application" is how WSGI servers spell it, but this field
-        # names the module only; Healer appends ":application" itself.
+        # names the module only; Uptend appends ":application" itself.
         if isinstance(value, str):
             return value.strip().strip("\"'").split(":", 1)[0].strip()
         return value
@@ -160,7 +160,7 @@ class ReplicaConfig(BaseModel):
         return self
 
 
-class HealerYamlV1(BaseModel):
+class UptendYamlV1(BaseModel):
     version: Literal[1] = 1
     name: str = Field(min_length=1, max_length=255)
     adapter: AdapterName
@@ -180,7 +180,7 @@ class HealerYamlV1(BaseModel):
     secrets: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def _target_servers(self) -> "HealerYamlV1":
+    def _target_servers(self) -> "UptendYamlV1":
         # server_id remains the first target for old descriptors and API
         # clients. New descriptors may select several servers.
         if self.server_ids:
@@ -194,7 +194,7 @@ class HealerYamlV1(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def _replicas_fit_in_the_port_range(self) -> "HealerYamlV1":
+    def _replicas_fit_in_the_port_range(self) -> "UptendYamlV1":
         port_count = (self.ports.end - self.ports.start + 1) * max(len(self.server_ids), 1)
         if self.replicas.max > port_count:
             raise ValueError(
@@ -204,7 +204,7 @@ class HealerYamlV1(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def _adapter_matches_source_and_section(self) -> "HealerYamlV1":
+    def _adapter_matches_source_and_section(self) -> "UptendYamlV1":
         if self.adapter == "windows-waitress-service":
             if self.windows is None:
                 raise ValueError("adapter windows-waitress-service requires a `windows:` section")

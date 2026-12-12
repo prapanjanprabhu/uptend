@@ -1,6 +1,6 @@
 # Notes: agent-as-a-service model (dashboard-controlled clients)
 
-Question raised: can Healer work like a client running as a service on
+Question raised: can Uptend work like a client running as a service on
 Ubuntu/Windows, installed once, then fully controlled from the dashboard
 (including installing dependencies)?
 
@@ -12,8 +12,8 @@ Ubuntu/Windows, installed once, then fully controlled from the dashboard
   dashboard's server detail page), then holds a persistent outbound
   WebSocket connection back to it (reconnect w/ backoff, heartbeats).
 - Installs as a native OS service:
-  - Windows: `healer-agent service install` uses the Windows SCM.
-  - Linux: `healer-agent service install` uses systemd (or the
+  - Windows: `uptend-agent service install` uses the Windows SCM.
+  - Linux: `uptend-agent service install` uses systemd (or the
     standalone `agent/systemd/install.sh` for tarball bootstraps).
 - Docs: [`agent/README.md`](agent/README.md),
   [`docs/windows-agent-install.md`](docs/windows-agent-install.md),
