@@ -5,6 +5,7 @@
  *
  *   Colour    --uptend-*   violet brand accent, cool neutrals, semantic status colours
  *   Type      --text-*     12 / 14 / 16 / 20 / 24 / 32 / 48 / 64 / 80
+ *   Fonts     --font-*     Sora (headings, wordmark), Manrope (body, UI), JetBrains Mono (code)
  *   Space     --sp-*       4 / 8 / 16 / 24 / 32 / 48 / 64 / 96 / 128 (8px grid)
  *   Radius    --r-*        8 / 12 / 20 / 28 / pill
  *   Motion    --dur-*, --ease
@@ -55,9 +56,9 @@ body {
   color-scheme: light;
 
   /* Typography */
-  --font-body: var(--font-body-face), "Figtree", system-ui, "Segoe UI", Roboto, Helvetica, Arial,
+  --font-body: var(--font-body-face), "Manrope", system-ui, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
-  --font-heading: var(--font-heading-face), "Bricolage Grotesque", var(--font-body);
+  --font-heading: var(--font-heading-face), "Sora", var(--font-body);
   --text-12: 0.75rem;
   --text-14: 0.875rem;
   --text-16: 1rem;
@@ -67,7 +68,7 @@ body {
   --text-48: 3rem;
   --text-64: 4rem;
   --text-80: 5rem;
-  --tracking-tight: -0.005em;
+  --tracking-tight: -0.02em;
   --leading-heading: 1.1;
   --leading-body: 1.55;
 
@@ -217,6 +218,7 @@ h4 {
   --radius-6: 28px;
   --default-font-family: var(--font-body);
   --heading-font-family: var(--font-heading);
+  --code-font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
 a {
@@ -840,9 +842,10 @@ a.uptend-card {
 }
 
 .uptend-logo-text {
-  font-weight: 800;
+  font-family: var(--font-heading);
+  font-weight: 700;
   font-size: 1.05rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--uptend-text);
 }

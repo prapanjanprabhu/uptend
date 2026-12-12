@@ -331,7 +331,11 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
                                 <td key={col.name}>
                                   <textarea
                                     rows={4}
-                                    style={{ minWidth: 220, fontFamily: "monospace", fontSize: 12 }}
+                                    style={{
+                                      minWidth: 220,
+                                      fontFamily: "var(--font-mono), monospace",
+                                      fontSize: 12,
+                                    }}
                                     value={editValues[col.name] ?? ""}
                                     onChange={(e) =>
                                       setEditValues((v) => ({ ...v, [col.name]: e.target.value }))

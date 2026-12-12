@@ -36,6 +36,22 @@ component or CSS module.
 **To re-brand**, change `--uptend-accent`, `--uptend-accent-hover`, `--uptend-accent-pressed`
 and `--uptend-accent-text` in the `:root` and `:root[data-theme="dark"]` blocks.
 
+## Typography
+
+Three faces, loaded once in `apps/dashboard/src/app/layout.tsx` with `next/font`, which
+bundles the files at build time (no font request to Google at runtime):
+
+| Role | Face | Token | Used for |
+| --- | --- | --- | --- |
+| Headings | **Sora** | `--font-heading` | `h1`–`h4`, page and card titles, the UPTEND wordmark |
+| Body | **Manrope** | `--font-body` | Text, tables, forms, buttons, navigation |
+| Code | **JetBrains Mono** | `--font-mono` | IDs, logs, tokens, code blocks |
+
+Sora is a wide geometric face, so headings use `--tracking-tight` (`-0.02em`); keep every
+heading on that token rather than a hand-picked value. The wordmark is Sora 700, uppercase,
+`0.1em` tracking. The installer window embeds the same Sora and Manrope files, and the logo
+PNGs in `apps/dashboard/public/` are drawn in Sora Bold.
+
 ## Components
 
 - **Buttons** come in three tiers, used the same way everywhere: *primary* (solid brand colour, one per panel — any `<button>` with no class), *secondary* (`.uptend-btn-secondary`, `.uptend-ghost-button`, and every row action in a table), and *danger* (`.uptend-btn-danger`, destructive actions only).
@@ -46,6 +62,7 @@ and `--uptend-accent-text` in the `:root` and `:root[data-theme="dark"]` blocks.
 
 ## The installer window
 
-`agent/cmd/uptend-platform-setup/setup_ui.html` uses the same dark palette on
-every PC. The native fallback window (used only when the WebView2
-runtime is missing) keeps its classic Windows look.
+`agent/cmd/uptend-platform-setup/setup_ui.html` uses the same dark palette and
+the same Sora and Manrope faces (embedded in the page) on every PC. The native
+fallback window (used only when the WebView2 runtime is missing) keeps its
+classic Windows look.

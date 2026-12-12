@@ -1,19 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Manrope, Sora } from "next/font/google";
 import { Theme } from "@radix-ui/themes";
 import "@radix-ui/themes/styles.css";
 import "./globals.css";
 
-// Bricolage Grotesque for headings, Figtree for body text and one mono face for IDs,
-// logs and code. next/font self-hosts all three at build time, so there is no
-// external font request at runtime.
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-body-face", display: "swap" });
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-heading-face",
-  display: "swap",
-});
+// Sora for headings and the wordmark (geometric, with the same soft round forms as the
+// logo mark), Manrope for body text and UI, and one mono face for IDs, logs and code.
+// next/font self-hosts all three at build time, so there is no external font request
+// at runtime. The installer (agent/cmd/uptend-platform-setup/setup_ui.html) embeds
+// the same two faces.
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-body-face", display: "swap" });
+const sora = Sora({ subsets: ["latin"], variable: "--font-heading-face", display: "swap" });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -36,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-theme="light"
-      className={`light ${figtree.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}
+      className={`light ${manrope.variable} ${sora.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <Theme
