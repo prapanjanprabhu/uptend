@@ -113,6 +113,7 @@ def test_organisations_only_see_their_own_servers_and_applications(client, db_se
     assert client.get("/applications").json() == []
     assert client.get("/deployments").json() == []
     assert client.get("/deployments/stats").json()["total"] == 0
+    assert [m["server_id"] for m in client.get("/metrics/servers").json()] == [server_b["id"]]
     assert client.get("/notifications/stats").json() == {"total": 0, "unread": 0}
     assert client.get(f"/servers/{server_a['id']}").status_code == 404
     assert client.get(f"/servers/{server_a['id']}/metrics").status_code == 404

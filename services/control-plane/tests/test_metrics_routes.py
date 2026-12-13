@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from app.db.models.metrics import MetricsSnapshot
 from tests.support.auth import login_as
@@ -59,3 +59,43 @@ def test_list_metrics_404s_for_unknown_server(client, db_session):
 def test_list_metrics_requires_authentication(client, db_session):
     response = client.get(f"/servers/{uuid.uuid4()}/metrics")
     assert response.status_code == 401
+
+
+def test_fleet_metrics_returns_every_server_in_one_request(client, db_session):
+    busy = uuid.UUID(_register_server(client, db_session))
+    quiet = uuid.UUID(_register_server(client, db_session))
+    login_as(client, db_session, role="Viewer", username="viewer-metrics-fleet")
+
+    now = datetime.now(UTC)
+    for minutes_ago, cpu in ((3, 30.0), (2, 20.0), (1, 10.0)):
+        db_session.add(
+            MetricsSnapshot(
+                server_id=busy,
+                cpu_percent=cpu,
+                memory_percent=50.0,
+                disk_percent=60.0,
+                recorded_at=now - timedelta(minutes=minutes_ago),
+            )
+        )
+    # Outside the 6-hour window, so not returned.
+    db_session.add(
+        MetricsSnapshot(
+            server_id=quiet,
+            cpu_percent=99.0,
+            memory_percent=99.0,
+            disk_percent=99.0,
+            recorded_at=now - timedelta(hours=7),
+        )
+    )
+    db_session.flush()
+
+    response = client.get("/metrics/servers", params={"hours": 6, "limit": 2})
+    assert response.status_code == 200, response.text
+    by_server = {entry["server_id"]: entry["snapshots"] for entry in response.json()}
+    # The newest two for the busy server, oldest first; the quiet one is listed but empty.
+    assert [s["cpu_percent"] for s in by_server[str(busy)]] == [20.0, 10.0]
+    assert by_server[str(quiet)] == []
+
+
+def test_fleet_metrics_requires_authentication(client):
+    assert client.get("/metrics/servers").status_code == 401

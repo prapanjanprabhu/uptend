@@ -10,3 +10,8 @@ class MetricsSnapshotOut(BaseModel):
     memory_percent: float
     disk_percent: float
     recorded_at: datetime
+
+
+class ServerMetricsOut(BaseModel):
+    server_id: uuid.UUID
+    snapshots: list[MetricsSnapshotOut]

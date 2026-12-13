@@ -220,6 +220,12 @@ export interface MetricsSnapshot {
   recorded_at: string;
 }
 
+/** GET /metrics/servers: recent snapshots for every visible server, oldest first. */
+export interface ServerMetrics {
+  server_id: string;
+  snapshots: MetricsSnapshot[];
+}
+
 export interface LogSource {
   id: string;
   type: "stdout" | "stderr" | "deployment";
