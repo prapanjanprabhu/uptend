@@ -1,6 +1,6 @@
 # 004 — Make the sidebar collapse snap instead of animating its width
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 97e0cab
 - **Severity**: MEDIUM
 - **Category**: 5 Performance (with 1 Purpose & frequency)

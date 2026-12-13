@@ -422,7 +422,8 @@ a {
   flex-direction: column;
   background: var(--uptend-sidebar-bg);
   border-right: 1px solid var(--uptend-border);
-  transition: width var(--dur-fast) var(--ease);
+  /* Collapsing switches instantly. Animating width would re-lay out the whole page on
+     every frame, and the saved state is restored after load, so it would animate then too. */
 }
 
 .uptend-rail[data-collapsed="true"] {
