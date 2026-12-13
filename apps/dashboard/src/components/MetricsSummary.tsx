@@ -26,20 +26,20 @@ function ServerMetricsCard({ server, rows }: { server: Server; rows: MetricsSnap
       {rows.length === 0 ? (
         <p className="uptend-card-description">No metrics reported yet.</p>
       ) : (
-        <dl className="uptend-definition-list">
+        <dl className="uptend-definition-list uptend-metric-list">
           <dt>CPU</dt>
           <dd>
-            {latestValue(rows, "cpu_percent")}%{" "}
+            <span>{latestValue(rows, "cpu_percent")}%</span>
             <Sparkline values={cpu} color="var(--uptend-info)" />
           </dd>
           <dt>RAM</dt>
           <dd>
-            {latestValue(rows, "memory_percent")}%{" "}
+            <span>{latestValue(rows, "memory_percent")}%</span>
             <Sparkline values={memory} color="var(--uptend-success)" />
           </dd>
           <dt>Disk</dt>
           <dd>
-            {latestValue(rows, "disk_percent")}%{" "}
+            <span>{latestValue(rows, "disk_percent")}%</span>
             <Sparkline values={disk} color="var(--uptend-warning)" />
           </dd>
         </dl>

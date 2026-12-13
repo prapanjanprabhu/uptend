@@ -1602,6 +1602,27 @@ button[aria-busy="true"]::after {
   overflow-wrap: anywhere;
 }
 
+/* Metric rows: label, value and sparkline sit on one centred line. */
+.uptend-metric-list {
+  align-items: center;
+}
+
+.uptend-metric-list dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uptend-metric-list dd > span {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.uptend-metric-list svg {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
 .uptend-code-block {
   background: var(--uptend-surface-subtle);
   border: 1px solid var(--uptend-border);
