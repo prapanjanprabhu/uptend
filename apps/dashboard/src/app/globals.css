@@ -309,7 +309,8 @@ a {
   cursor: pointer;
   transition:
     border-color var(--dur-fast) var(--ease),
-    background-color var(--dur-fast) var(--ease);
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-out);
 }
 
 .uptend-commandbar-search:hover {
@@ -492,7 +493,9 @@ html[data-uptend-desktop] .uptend-commandbar-divider {
   border-radius: var(--radius-2);
   color: var(--uptend-text);
   font-size: 0.875rem;
-  transition: background-color var(--dur-fast) var(--ease);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-out);
 }
 
 .uptend-rail[data-collapsed="true"] .uptend-rail-link {
@@ -1663,6 +1666,10 @@ button[aria-busy="true"]::after {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-out);
 }
 
 .uptend-copy-button:hover {
@@ -2215,7 +2222,8 @@ button[aria-busy="true"]::after {
   white-space: nowrap;
   transition:
     background-color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-out);
 }
 
 .uptend-table button:not(.uptend-btn-danger):hover:not(:disabled),
@@ -2746,12 +2754,15 @@ select {
    button. Declared after the hover rules so a press wins over a hover. */
 .uptend-hero-action:active,
 .uptend-commandbar-avatar:active,
-.uptend-commandbar-icon:active {
+.uptend-commandbar-icon:active,
+.uptend-commandbar-search:active,
+.uptend-copy-button:active {
   transform: scale(0.97);
 }
 
 a.uptend-card:active,
-.uptend-metric:active {
+.uptend-metric:active,
+.uptend-rail-link:active {
   transform: scale(0.985);
 }
 

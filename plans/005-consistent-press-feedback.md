@@ -1,6 +1,6 @@
 # 005 — Give every pressable element the same press feedback
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 97e0cab
 - **Severity**: LOW (but on high-frequency surfaces)
 - **Category**: 3 Physicality & origin

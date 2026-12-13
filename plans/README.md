@@ -11,7 +11,7 @@ Each plan is self-contained: it holds the current code, the exact target, the st
 | [002](002-slide-mobile-drawer-from-left.md) | Slide the phone navigation drawer in from the left edge | MEDIUM | DONE |
 | [003](003-gentler-reduced-motion.md) | Make reduced motion gentler instead of switching all feedback off | MEDIUM | TODO |
 | [004](004-snap-sidebar-collapse.md) | Make the sidebar collapse snap instead of animating its width | MEDIUM | DONE |
-| [005](005-consistent-press-feedback.md) | Give every pressable element the same press feedback | LOW | TODO |
+| [005](005-consistent-press-feedback.md) | Give every pressable element the same press feedback | LOW | DONE |
 
 ## Recommended order
 
