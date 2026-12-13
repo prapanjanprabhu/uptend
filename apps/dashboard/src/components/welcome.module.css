@@ -511,7 +511,7 @@
 }
 
 .faq details[open] summary::after {
-  content: "2";
+  content: "\2212";
   color: var(--uptend-accent);
 }
 

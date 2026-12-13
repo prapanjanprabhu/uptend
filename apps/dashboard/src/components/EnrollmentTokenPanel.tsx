@@ -152,7 +152,7 @@ export function EnrollmentTokenPanel({
           <div style={{ marginTop: 12 }}>
             <p className="uptend-card-description" style={{ marginBottom: 8 }}>
               Run this one command {os === "windows" ? "in an elevated PowerShell" : "as root"} on
-              the server. It downloads the Agent, enrolls it and starts the service � nothing else
+              the server. It downloads the Agent, enrolls it and starts the service — nothing else
               to do.
             </p>
             <label
@@ -174,13 +174,13 @@ export function EnrollmentTokenPanel({
                   <CopyButton text={installCommand} />
                 </div>
                 <p className="uptend-card-description" style={{ marginTop: 8 }}>
-                  Single-use, valid for 60 minutes. Waiting for the Agent to connect � this page
+                  Single-use, valid for 60 minutes. Waiting for the Agent to connect — this page
                   updates by itself.
                 </p>
               </>
             ) : (
               <button onClick={issueToken} disabled={issuing}>
-                {issuing ? "Preparing�" : "Get install command"}
+                {issuing ? "Preparing…" : "Get install command"}
               </button>
             )}
             {error && <div className="uptend-error">{error}</div>}
