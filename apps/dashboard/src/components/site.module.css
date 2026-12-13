@@ -77,7 +77,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   margin-left: auto;
+}
+
+.navActions .btn {
+  flex-shrink: 0;
 }
 
 .btn {
@@ -647,10 +652,31 @@
   white-space: pre-wrap;
 }
 
+/* The signed-in name can be a long email: it truncates, the full value is in the title,
+   and on phones it gives way so the menu and "Open dashboard" always fit. */
 .navUser {
+  min-width: 0;
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--uptend-text-secondary);
+}
+
+@media (max-width: 760px) {
+  .navUser {
+    display: none;
+  }
+}
+
+/* The narrowest phones (320-400px) can't fit the wordmark, the action button and the
+   menu on one row, so the header shows the logo mark alone. */
+@media (max-width: 400px) {
+  .navBrand :global(.uptend-logo-text) {
+    display: none;
+  }
 }
 
 /* ---- Continue with Uptend (signed-in visitors) ---- */

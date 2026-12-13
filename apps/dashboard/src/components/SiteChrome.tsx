@@ -35,7 +35,9 @@ export async function SiteNav() {
         <div className={styles.navActions}>
           {username ? (
             <>
-              <span className={styles.navUser}>{username}</span>
+              <span className={styles.navUser} title={username}>
+                {username}
+              </span>
               <Link href="/" className={`${styles.btn} ${styles.btnPrimary}`}>
                 Open dashboard
               </Link>
