@@ -1188,3 +1188,11 @@
     overflow-x: auto;
   }
 }
+
+/* Reduced motion keeps the hover colour and shadow but drops the lift. */
+@media (prefers-reduced-motion: reduce) {
+  .btnPrimary:hover,
+  .feature:hover {
+    transform: none;
+  }
+}

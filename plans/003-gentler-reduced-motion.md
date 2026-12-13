@@ -1,6 +1,6 @@
 # 003 — Make reduced motion gentler instead of switching all feedback off
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 97e0cab
 - **Severity**: MEDIUM
 - **Category**: 6 Accessibility

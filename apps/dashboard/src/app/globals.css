@@ -181,16 +181,35 @@ h4 {
   line-height: var(--leading-heading);
 }
 
-/* Nobody should have to sit through an animation they asked their system to
-   skip. Applies to every element on the site. */
+/* Reduced motion means fewer and gentler animations, not none. Colour, opacity and
+   shadow changes still ease; anything that moves, scales or turns does not, keyframe
+   motion stops, and the busy spinner pulses instead of turning. Every element. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color,
+      fill, stroke, opacity, box-shadow !important;
     scroll-behavior: auto !important;
+  }
+
+  button[aria-busy="true"]::after {
+    animation: uptend-busy-pulse 1.2s ease-in-out infinite !important;
+  }
+
+  a.uptend-card:hover,
+  .uptend-hero-action:hover,
+  .uptend-metric:hover,
+  .uptend-metric:hover .uptend-metric-go {
+    transform: none !important;
+  }
+}
+
+@keyframes uptend-busy-pulse {
+  50% {
+    opacity: 0.35;
   }
 }
 
@@ -2574,11 +2593,8 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .uptend-main > *,
-  .uptend-metric,
-  .uptend-hero-action {
+  .uptend-main > * {
     animation: none !important;
-    transition: none !important;
   }
 }
 

@@ -1509,3 +1509,10 @@
     animation: none !important;
   }
 }
+
+/* Reduced motion keeps the hover shadow but drops the lift. */
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+}
