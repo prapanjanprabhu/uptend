@@ -720,6 +720,8 @@ html[data-uptend-desktop] .uptend-commandbar-divider {
   letter-spacing: var(--tracking-tight);
   margin: 0 0 var(--sp-8);
   color: var(--uptend-text);
+  /* Hostnames and IDs have no spaces; let them break rather than widen the page. */
+  overflow-wrap: anywhere;
 }
 
 .uptend-page-description {
@@ -727,6 +729,7 @@ html[data-uptend-desktop] .uptend-commandbar-divider {
   font-size: var(--text-14);
   margin: 0 0 var(--sp-24);
   max-width: 80ch;
+  overflow-wrap: anywhere;
 }
 
 .uptend-card-grid {
@@ -1582,7 +1585,8 @@ button[aria-busy="true"]::after {
 
 .uptend-definition-list {
   display: grid;
-  grid-template-columns: auto 1fr;
+  /* minmax(0, …) lets the value column shrink, so long paths wrap inside the card. */
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 6px 16px;
   margin: 0;
   font-size: 0.9rem;
@@ -1594,6 +1598,8 @@ button[aria-busy="true"]::after {
 
 .uptend-definition-list dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .uptend-code-block {
@@ -2954,6 +2960,10 @@ a.uptend-card:active,
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.uptend-page-header-title > .uptend-page-title {
+  min-width: 0;
 }
 
 .uptend-page-header .uptend-page-description {
