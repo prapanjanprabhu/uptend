@@ -95,6 +95,8 @@ body {
   /* Strong ease-out for anything entering, lifting or being pressed: it moves at once,
      so the interface feels like it is listening. Keep --ease for colour changes. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* iOS-like curve for drawers and sheets */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-press: 160ms;
   --dur-fast: 200ms;
   --dur: 300ms;
@@ -563,6 +565,32 @@ html[data-uptend-desktop] .uptend-commandbar-divider {
   flex-direction: column;
   background: var(--uptend-surface-raised);
   box-shadow: var(--uptend-shadow-popup);
+}
+
+/* The phone drawer lives on the left edge, so it slides in from there and leaves the
+   same way, replacing Radix's centred dialog pop. Exits are quicker than entrances.
+   Under reduced motion Radix's own animation is off, and so is this: it simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .rt-BaseDialogContent.uptend-drawer[data-state="open"] {
+    animation: uptend-drawer-in 300ms var(--ease-drawer);
+  }
+
+  .rt-BaseDialogContent.uptend-drawer[data-state="closed"] {
+    opacity: 1;
+    animation: uptend-drawer-out 200ms var(--ease-drawer);
+  }
+}
+
+@keyframes uptend-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes uptend-drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 .uptend-main {

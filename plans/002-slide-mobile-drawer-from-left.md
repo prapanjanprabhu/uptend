@@ -1,6 +1,6 @@
 # 002 — Slide the phone navigation drawer in from the left edge
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 97e0cab
 - **Severity**: MEDIUM
 - **Category**: 3 Physicality & origin
