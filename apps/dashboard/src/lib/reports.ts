@@ -93,9 +93,18 @@ function trim(n: number): string {
   return String(Math.round(n * 10) / 10);
 }
 
+/**
+ * Format a percentage without letting rounding claim a perfect score: a value only
+ * shows as 0% or 100% when it is exactly that. 99.996% availability reads 99.99%
+ * (not 100.00%) and a 0.004% failure rate reads <0.01% (not 0.00%).
+ */
 export function formatPct(value: number | null | undefined, digits = 2): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  return `${value.toFixed(digits)}%`;
+  const shown = value.toFixed(digits);
+  const step = 10 ** -digits;
+  if (Number(shown) === 0 && value > 0) return `<${step.toFixed(digits)}%`;
+  if (Number(shown) === 100 && value < 100) return `${(100 - step).toFixed(digits)}%`;
+  return `${shown}%`;
 }
 
 export function formatMoney(value: number | null | undefined, currency: string | null): string {

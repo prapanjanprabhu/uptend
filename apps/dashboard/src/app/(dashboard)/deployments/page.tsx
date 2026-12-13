@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { DeploymentsDataTable } from "@/components/DeploymentsDataTable";
 import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
+import { formatPct } from "@/lib/reports";
 import type { DeploymentSummary } from "@/lib/types";
 
 async function getDeployments(): Promise<DeploymentSummary[] | null> {
@@ -52,7 +53,7 @@ export default async function DeploymentsPage() {
               { label: "Failed", value: failed, tone: failed > 0 ? "error" : undefined },
               {
                 label: "Success rate",
-                value: finished ? `${Math.round((succeeded / finished) * 100)}%` : "—",
+                value: finished ? formatPct((succeeded / finished) * 100, 0) : "—",
               },
             ]}
           />
