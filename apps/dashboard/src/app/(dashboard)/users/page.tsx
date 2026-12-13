@@ -7,6 +7,7 @@ import { useCurrentUser } from "@/components/CurrentUserProvider";
 import { PageHeader } from "@/components/PageHeader";
 import type { UserSummary } from "@/lib/types";
 import { SkeletonLines } from "@/components/Skeleton";
+import { LoadError } from "@/components/LoadError";
 
 const ROLE_HELP: Record<string, string> = {
   Administrator: "Administrator: manages servers, applications and users",
@@ -21,6 +22,7 @@ export default function UsersPage() {
   const [users, setUsers] = useState<(UserSummary & { mfa_enabled?: boolean })[] | null>(null);
   const [roleOptions, setRoleOptions] = useState<string[]>(["Administrator", "Member", "Viewer"]);
   const [forbidden, setForbidden] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -32,14 +34,21 @@ export default function UsersPage() {
   const [submitting, setSubmitting] = useState(false);
 
   async function load() {
-    const response = await apiFetch("/users");
-    if (response.status === 403) {
-      setForbidden(true);
+    try {
+      const response = await apiFetch("/users");
+      if (response.status === 403) {
+        setForbidden(true);
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setUsers(await response.json());
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
       return;
     }
-    if (response.ok) setUsers(await response.json());
-    const rolesResponse = await apiFetch("/users/roles");
-    if (rolesResponse.ok) setRoleOptions(await rolesResponse.json());
+    const rolesResponse = await apiFetch("/users/roles").catch(() => null);
+    if (rolesResponse?.ok) setRoleOptions(await rolesResponse.json());
   }
 
   useEffect(() => {
@@ -218,7 +227,11 @@ export default function UsersPage() {
       {!adding && error && <div className="uptend-error">{error}</div>}
 
       {users === null ? (
-        <SkeletonLines />
+        loadFailed ? (
+          <LoadError what="users" onRetry={load} />
+        ) : (
+          <SkeletonLines />
+        )
       ) : (
         <div className="uptend-table-scroll">
           <table className="uptend-table">

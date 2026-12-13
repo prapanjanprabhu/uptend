@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { pageWindow } from "@/lib/pagination";
 import type { DBRowsResponse, DBTableInfo } from "@/lib/types";
 import { SkeletonLines } from "@/components/Skeleton";
+import { LoadError } from "@/components/LoadError";
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 const SEARCH_DEBOUNCE_MS = 300;
@@ -36,18 +37,26 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
   const [editValues, setEditValues] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [infoFailed, setInfoFailed] = useState(false);
+  const [rowsFailed, setRowsFailed] = useState(false);
 
-  useEffect(() => {
-    async function loadInfo() {
+  async function loadInfo() {
+    setInfoFailed(false);
+    try {
       const response = await apiFetch("/admin/db/tables");
       if (response.status === 403) {
         setForbidden(true);
         return;
       }
-      if (!response.ok) return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const all: DBTableInfo[] = await response.json();
       setTableInfo(all.find((t) => t.name === tableName) ?? null);
+    } catch {
+      setInfoFailed(true);
     }
+  }
+
+  useEffect(() => {
     loadInfo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableName]);
@@ -70,9 +79,17 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
       query.set("sort_by", sortBy);
       query.set("sort_dir", sortDir);
     }
-    const response = await apiFetch(`/admin/db/tables/${tableName}/rows?${query.toString()}`);
-    setLoading(false);
-    if (response.ok) setRowsResponse(await response.json());
+    try {
+      const response = await apiFetch(`/admin/db/tables/${tableName}/rows?${query.toString()}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setRowsResponse(await response.json());
+      setRowsFailed(false);
+    } catch {
+      // Don't leave the previous page's rows on screen as if they matched.
+      setRowsFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -175,7 +192,7 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
   }
 
   if (tableInfo === undefined) {
-    return <SkeletonLines />;
+    return infoFailed ? <LoadError what="this table" onRetry={loadInfo} /> : <SkeletonLines />;
   }
 
   if (tableInfo === null) {
@@ -241,7 +258,9 @@ export default function DatabaseTableRowsPage({ params }: { params: { table: str
         </label>
       </div>
 
-      {rowsResponse === null ? (
+      {rowsFailed ? (
+        <LoadError what="rows" onRetry={loadRows} />
+      ) : rowsResponse === null ? (
         <SkeletonLines />
       ) : (
         <>

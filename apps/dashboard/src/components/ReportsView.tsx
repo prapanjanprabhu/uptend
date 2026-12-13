@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useHasPermission } from "@/components/CurrentUserProvider";
+import { LoadError } from "@/components/LoadError";
 import { ReportChart } from "@/components/ReportChart";
 import {
   PERIODS,
@@ -83,17 +84,6 @@ function Loading() {
       <div className={styles.skeleton} aria-hidden="true" />
       <div className={styles.skeleton} aria-hidden="true" />
       <div className={styles.skeleton} aria-hidden="true" />
-    </div>
-  );
-}
-
-function LoadError({ onRetry }: { onRetry: () => void }) {
-  return (
-    <div className="uptend-error" role="alert">
-      Could not load report.{" "}
-      <button type="button" className="uptend-btn-secondary" onClick={onRetry}>
-        Try again
-      </button>
     </div>
   );
 }
@@ -271,7 +261,7 @@ function ApplicationRow({ app }: { app: ApplicationReport }) {
 function AvailabilityTab({ days, summary }: { days: number; summary: ReportSummary | null }) {
   const report = useReport<AvailabilityReport>(`/reports/availability?days=${days}`);
   if (report.loading) return <Loading />;
-  if (report.error || !report.data) return <LoadError onRetry={report.reload} />;
+  if (report.error || !report.data) return <LoadError what="report" onRetry={report.reload} />;
 
   const names = new Map((summary?.applications ?? []).map((a) => [a.id, a.name]));
   const entries = Object.entries(report.data);
@@ -324,7 +314,7 @@ function AvailabilityTab({ days, summary }: { days: number; summary: ReportSumma
 function CapacityTab({ days }: { days: number }) {
   const report = useReport<ServerCapacity[]>(`/reports/capacity?days=${days}`);
   if (report.loading) return <Loading />;
-  if (report.error || !report.data) return <LoadError onRetry={report.reload} />;
+  if (report.error || !report.data) return <LoadError what="report" onRetry={report.reload} />;
   if (report.data.length === 0) {
     return (
       <div className="uptend-empty-state">
@@ -501,7 +491,7 @@ function CostTab() {
   const canEdit = useHasPermission("manage_servers");
   const [editing, setEditing] = useState<CostServer | null>(null);
   if (report.loading) return <Loading />;
-  if (report.error || !report.data) return <LoadError onRetry={report.reload} />;
+  if (report.error || !report.data) return <LoadError what="report" onRetry={report.reload} />;
   const data = report.data;
   const cur = data.currency;
 
@@ -711,7 +701,7 @@ export function ReportsView() {
           (summary.loading ? (
             <Loading />
           ) : summary.error || !summary.data ? (
-            <LoadError onRetry={summary.reload} />
+            <LoadError what="report" onRetry={summary.reload} />
           ) : (
             <Overview summary={summary.data} />
           ))}

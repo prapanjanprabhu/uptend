@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { LoadError } from "@/components/LoadError";
 import { MetricsSummary } from "@/components/MetricsSummary";
+import { SkeletonLines } from "@/components/Skeleton";
 import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
 import type { Notification, NotificationStats } from "@/lib/types";
 
@@ -18,14 +20,22 @@ export default function HealthPage() {
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
   const [stats, setStats] = useState<NotificationStats | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [loadFailed, setLoadFailed] = useState(false);
 
   async function load() {
-    const [list, counts] = await Promise.all([
-      apiFetch("/notifications"),
-      apiFetch("/notifications/stats"),
-    ]);
-    if (list.ok) setNotifications(await list.json());
-    if (counts.ok) setStats(await counts.json());
+    try {
+      const [list, counts] = await Promise.all([
+        apiFetch("/notifications"),
+        apiFetch("/notifications/stats").catch(() => null),
+      ]);
+      if (!list.ok) throw new Error(`HTTP ${list.status}`);
+      setNotifications(await list.json());
+      if (counts?.ok) setStats(await counts.json());
+      setLoadFailed(false);
+    } catch {
+      // Keep the last good list if a later poll fails.
+      setLoadFailed(true);
+    }
   }
 
   useEffect(() => {
@@ -50,7 +60,7 @@ export default function HealthPage() {
 
   // The list holds only the newest 100; the stats cover every notification.
   const unreadListed = notifications?.filter((n) => !n.read_at).length ?? 0;
-  const unread = stats?.unread ?? unreadListed;
+  const unread = stats?.unread ?? (notifications ? unreadListed : null);
   const total = stats?.total ?? notifications?.length;
   const visible = (notifications ?? []).filter((n) => filter === "all" || !n.read_at);
 
@@ -66,8 +76,8 @@ export default function HealthPage() {
           { label: "Notifications", value: total?.toLocaleString("en-US") ?? "—" },
           {
             label: "Unread",
-            value: unread.toLocaleString("en-US"),
-            tone: unread > 0 ? "warning" : "success",
+            value: unread?.toLocaleString("en-US") ?? "—",
+            tone: unread === null ? undefined : unread > 0 ? "warning" : "success",
           },
         ]}
       />
@@ -98,7 +108,13 @@ export default function HealthPage() {
             </button>
           )}
         </div>
-        {visible.length === 0 ? (
+        {notifications === null ? (
+          loadFailed ? (
+            <LoadError what="notifications" onRetry={load} />
+          ) : (
+            <SkeletonLines />
+          )
+        ) : visible.length === 0 ? (
           <EmptyState
             title={filter === "unread" ? "You're all caught up." : "No notifications."}
             text="Alerts appear here when an instance can't be recovered automatically."

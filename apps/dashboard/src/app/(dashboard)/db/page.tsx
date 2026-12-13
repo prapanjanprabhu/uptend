@@ -6,20 +6,29 @@ import { apiFetch } from "@/lib/api";
 import type { DBTableInfo } from "@/lib/types";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
 import { SkeletonLines } from "@/components/Skeleton";
+import { LoadError } from "@/components/LoadError";
 
 export default function DatabaseTablesPage() {
   const [tables, setTables] = useState<DBTableInfo[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
-  useEffect(() => {
-    async function load() {
+  async function load() {
+    setLoadFailed(false);
+    try {
       const response = await apiFetch("/admin/db/tables");
       if (response.status === 403) {
         setForbidden(true);
         return;
       }
-      if (response.ok) setTables(await response.json());
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setTables(await response.json());
+    } catch {
+      setLoadFailed(true);
     }
+  }
+
+  useEffect(() => {
     load();
   }, []);
 
@@ -66,7 +75,11 @@ export default function DatabaseTablesPage() {
       </p>
 
       {tables === null ? (
-        <SkeletonLines />
+        loadFailed ? (
+          <LoadError what="tables" onRetry={load} />
+        ) : (
+          <SkeletonLines />
+        )
       ) : (
         <DataGrid
           rows={tables}

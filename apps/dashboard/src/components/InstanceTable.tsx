@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useHasPermission } from "@/components/CurrentUserProvider";
+import { LoadError } from "@/components/LoadError";
+import { SkeletonLines } from "@/components/Skeleton";
 import { StatusBadge, type HealthState } from "@/components/StatusBadge";
 import type { Instance } from "@/lib/types";
 
@@ -45,11 +47,18 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showStopped, setShowStopped] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   async function load() {
-    const response = await apiFetch(`/applications/${applicationId}/instances`);
-    if (!response.ok) return;
-    setInstances(await response.json());
+    try {
+      const response = await apiFetch(`/applications/${applicationId}/instances`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setInstances(await response.json());
+      setLoadFailed(false);
+    } catch {
+      // Keep showing the last good list if a later poll fails.
+      setLoadFailed(true);
+    }
   }
 
   useEffect(() => {
@@ -103,7 +112,13 @@ export function InstanceTable({ applicationId }: { applicationId: string }) {
           {error}
         </div>
       )}
-      {!instances || instances.length === 0 ? (
+      {instances === null ? (
+        loadFailed ? (
+          <LoadError what="instances" onRetry={load} />
+        ) : (
+          <SkeletonLines />
+        )
+      ) : instances.length === 0 ? (
         <p className="uptend-card-description">No instances yet.</p>
       ) : visible.length === 0 ? (
         <p className="uptend-card-description">
