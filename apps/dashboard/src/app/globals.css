@@ -2445,6 +2445,18 @@ select {
   box-shadow: var(--uptend-shadow-popup);
 }
 
+/* The palette opens on Ctrl/⌘+K many times a day, so it has no animation: it opens and
+   closes instantly. Radix's dialog keyframes would also replace the translateX(-50%)
+   centring above while they run, so the palette would jump sideways. */
+.rt-BaseDialogContent.uptend-palette {
+  animation: none;
+}
+
+.rt-BaseDialogOverlay:has(.uptend-palette),
+.rt-BaseDialogOverlay:has(.uptend-palette)::before {
+  animation: none;
+}
+
 .uptend-palette-input {
   display: flex;
   align-items: center;

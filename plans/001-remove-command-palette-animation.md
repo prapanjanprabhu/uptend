@@ -1,6 +1,6 @@
 # 001 — Remove the command palette's open and close animation
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 97e0cab
 - **Severity**: HIGH
 - **Category**: 1 Purpose & frequency (with 3 Physicality & origin)
