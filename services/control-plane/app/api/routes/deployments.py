@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.tenancy import guard_deployment
@@ -15,6 +15,7 @@ from app.schemas.deployments import (
     DeploymentDetailOut,
     DeploymentInstanceOut,
     DeploymentLogOut,
+    DeploymentStatsOut,
     DeploymentStepOut,
     DeploymentSummaryOut,
 )
@@ -52,6 +53,27 @@ def list_deployments(
         )
         for deployment, application_name, release_ref in db.execute(stmt).all()
     ]
+
+
+# Declared before "/{deployment_id}" so "stats" is not parsed as an id.
+@router.get("/stats", response_model=DeploymentStatsOut)
+def deployment_stats(
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(require_permission("view")),
+) -> DeploymentStatsOut:
+    """Totals across every deployment the caller can see, not just the
+    newest 200 the list returns: the dashboard's counts and success rate."""
+    stmt = (
+        select(Deployment.status, func.count())
+        .join(Application, Application.id == Deployment.application_id)
+        .group_by(Deployment.status)
+    )
+    if not current_user.is_platform:
+        stmt = stmt.where(Application.organisation_id == current_user.organisation_id)
+    by_status = {deployment_status.value: 0 for deployment_status in DeploymentStatus}
+    for deployment_status, count in db.execute(stmt).all():
+        by_status[deployment_status.value] = count
+    return DeploymentStatsOut(total=sum(by_status.values()), by_status=by_status)
 
 
 @router.get("/{deployment_id}", response_model=DeploymentDetailOut)

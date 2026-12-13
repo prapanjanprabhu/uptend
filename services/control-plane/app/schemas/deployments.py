@@ -23,6 +23,14 @@ class DeploymentSummaryOut(BaseModel):
     updated_at: datetime
 
 
+class DeploymentStatsOut(BaseModel):
+    """Counts over every deployment the caller can see. The list endpoint
+    returns only the newest 200, so totals must come from here."""
+
+    total: int
+    by_status: dict[str, int]
+
+
 class DeploymentStepOut(BaseModel):
     name: str
     status: str

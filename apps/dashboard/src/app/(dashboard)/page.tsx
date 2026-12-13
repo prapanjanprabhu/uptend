@@ -17,6 +17,7 @@ import type {
   CurrentUser,
   DeploymentSummary,
   Notification,
+  NotificationStats,
   Server,
 } from "@/lib/types";
 
@@ -93,13 +94,15 @@ function greeting(): string {
 }
 
 export default async function OverviewPage() {
-  const [user, servers, applications, deployments, notifications] = await Promise.all([
-    getJson<CurrentUser>("/auth/me"),
-    getJson<Server[]>("/servers"),
-    getJson<Application[]>("/applications"),
-    getJson<DeploymentSummary[]>("/deployments"),
-    getJson<Notification[]>("/notifications"),
-  ]);
+  const [user, servers, applications, deployments, notifications, notificationStats] =
+    await Promise.all([
+      getJson<CurrentUser>("/auth/me"),
+      getJson<Server[]>("/servers"),
+      getJson<Application[]>("/applications"),
+      getJson<DeploymentSummary[]>("/deployments"),
+      getJson<Notification[]>("/notifications"),
+      getJson<NotificationStats>("/notifications/stats"),
+    ]);
 
   const offline = servers === null || applications === null || deployments === null;
 
@@ -109,6 +112,8 @@ export default async function OverviewPage() {
   const failedDeployments =
     deployments?.filter((d) => d.status === "failed" && isRecent(d.updated_at)).length ?? 0;
   const unread = notifications?.filter((n) => !n.read_at) ?? [];
+  // The list holds only the newest 100; the count covers every unread notification.
+  const unreadCount = notificationStats?.unread ?? unread.length;
 
   const needsAttention = offlineServers > 0 || failedDeployments > 0;
   const status = offline
@@ -207,8 +212,8 @@ export default async function OverviewPage() {
         />
         <Card
           label="Unread notifications"
-          value={unread.length}
-          tone={unread.length > 0 ? "warning" : undefined}
+          value={unreadCount.toLocaleString("en-US")}
+          tone={unreadCount > 0 ? "warning" : undefined}
           icon={BellIcon}
           href="/health"
           hint="See health"

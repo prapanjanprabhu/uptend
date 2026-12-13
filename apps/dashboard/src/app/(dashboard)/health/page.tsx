@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { MetricsSummary } from "@/components/MetricsSummary";
 import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
-import type { Notification } from "@/lib/types";
+import type { Notification, NotificationStats } from "@/lib/types";
 
 // "self_healing_gave_up" -> "Self healing gave up"
 function notificationLabel(type: string): string {
@@ -16,11 +16,16 @@ type Filter = "all" | "unread";
 
 export default function HealthPage() {
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  const [stats, setStats] = useState<NotificationStats | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
 
   async function load() {
-    const response = await apiFetch("/notifications");
-    if (response.ok) setNotifications(await response.json());
+    const [list, counts] = await Promise.all([
+      apiFetch("/notifications"),
+      apiFetch("/notifications/stats"),
+    ]);
+    if (list.ok) setNotifications(await list.json());
+    if (counts.ok) setStats(await counts.json());
   }
 
   useEffect(() => {
@@ -43,7 +48,10 @@ export default function HealthPage() {
     load();
   }
 
-  const unread = notifications?.filter((n) => !n.read_at).length ?? 0;
+  // The list holds only the newest 100; the stats cover every notification.
+  const unreadListed = notifications?.filter((n) => !n.read_at).length ?? 0;
+  const unread = stats?.unread ?? unreadListed;
+  const total = stats?.total ?? notifications?.length;
   const visible = (notifications ?? []).filter((n) => filter === "all" || !n.read_at);
 
   return (
@@ -55,8 +63,12 @@ export default function HealthPage() {
 
       <StatStrip
         stats={[
-          { label: "Notifications", value: notifications?.length ?? "—" },
-          { label: "Unread", value: unread, tone: unread > 0 ? "warning" : "success" },
+          { label: "Notifications", value: total?.toLocaleString("en-US") ?? "—" },
+          {
+            label: "Unread",
+            value: unread.toLocaleString("en-US"),
+            tone: unread > 0 ? "warning" : "success",
+          },
         ]}
       />
 
@@ -76,11 +88,11 @@ export default function HealthPage() {
                 data-active={filter === f || undefined}
                 onClick={() => setFilter(f)}
               >
-                {f === "all" ? "All" : `Unread (${unread})`}
+                {f === "all" ? "All" : `Unread (${unreadListed})`}
               </button>
             ))}
           </div>
-          {unread > 0 && (
+          {unreadListed > 0 && (
             <button type="button" className="uptend-ghost-button" onClick={markAllRead}>
               Mark all read
             </button>

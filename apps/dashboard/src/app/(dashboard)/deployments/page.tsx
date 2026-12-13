@@ -3,12 +3,12 @@ import { DeploymentsDataTable } from "@/components/DeploymentsDataTable";
 import { EmptyState, PageHeader, StatStrip } from "@/components/PageHeader";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import { formatPct } from "@/lib/reports";
-import type { DeploymentSummary } from "@/lib/types";
+import type { DeploymentStats, DeploymentSummary } from "@/lib/types";
 
-async function getDeployments(): Promise<DeploymentSummary[] | null> {
+async function getJson<T>(path: string): Promise<T | null> {
   const cookieHeader = cookies().toString();
   try {
-    const response = await fetch(`${CONTROL_PLANE_INTERNAL_URL}/deployments`, {
+    const response = await fetch(`${CONTROL_PLANE_INTERNAL_URL}${path}`, {
       headers: cookieHeader ? { cookie: cookieHeader } : {},
       cache: "no-store",
     });
@@ -19,13 +19,28 @@ async function getDeployments(): Promise<DeploymentSummary[] | null> {
   }
 }
 
+/** Counts from the list itself: only used if the stats endpoint is unavailable. */
+function statsFromList(deployments: DeploymentSummary[]): DeploymentStats {
+  const by_status: Record<string, number> = {};
+  for (const d of deployments) by_status[d.status] = (by_status[d.status] ?? 0) + 1;
+  return { total: deployments.length, by_status };
+}
+
+const number = (n: number) => n.toLocaleString("en-US");
+
 export default async function DeploymentsPage() {
-  const deployments = await getDeployments();
-  const count = (status: string) => deployments?.filter((d) => d.status === status).length ?? 0;
+  // The list holds only the newest deployments; the totals cover all of them.
+  const [deployments, serverStats] = await Promise.all([
+    getJson<DeploymentSummary[]>("/deployments"),
+    getJson<DeploymentStats>("/deployments/stats"),
+  ]);
+  const stats = serverStats ?? (deployments ? statsFromList(deployments) : null);
+  const count = (status: string) => stats?.by_status[status] ?? 0;
   const succeeded = count("succeeded");
   const failed = count("failed");
   const inProgress = count("in_progress");
   const finished = succeeded + failed + count("rolled_back");
+  const total = stats?.total ?? 0;
 
   return (
     <div>
@@ -47,16 +62,25 @@ export default async function DeploymentsPage() {
         <>
           <StatStrip
             stats={[
-              { label: "Total", value: deployments.length },
-              { label: "Succeeded", value: succeeded, tone: "success" },
-              { label: "In progress", value: inProgress, tone: inProgress > 0 ? "warning" : undefined },
-              { label: "Failed", value: failed, tone: failed > 0 ? "error" : undefined },
+              { label: "Total", value: number(total) },
+              { label: "Succeeded", value: number(succeeded), tone: "success" },
+              {
+                label: "In progress",
+                value: number(inProgress),
+                tone: inProgress > 0 ? "warning" : undefined,
+              },
+              { label: "Failed", value: number(failed), tone: failed > 0 ? "error" : undefined },
               {
                 label: "Success rate",
                 value: finished ? formatPct((succeeded / finished) * 100, 0) : "—",
               },
             ]}
           />
+          {total > deployments.length && (
+            <p className="uptend-card-description">
+              Showing the latest {number(deployments.length)} of {number(total)} deployments.
+            </p>
+          )}
           <DeploymentsDataTable deployments={deployments} />
         </>
       )}

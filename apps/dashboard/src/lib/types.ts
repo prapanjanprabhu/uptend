@@ -193,6 +193,12 @@ export interface Notification {
   created_at: string;
 }
 
+/** GET /notifications/stats: counts over every notification, not just the newest 100. */
+export interface NotificationStats {
+  total: number;
+  unread: number;
+}
+
 export interface ReleaseTriggerResponse {
   deployment_id: string;
   warnings: string[];
@@ -238,6 +244,12 @@ export interface DeploymentSummary {
   kind: string;
   created_at: string;
   updated_at: string;
+}
+
+/** GET /deployments/stats: counts over every deployment, not just the newest 200. */
+export interface DeploymentStats {
+  total: number;
+  by_status: Record<string, number>;
 }
 
 export interface UserSummary {
