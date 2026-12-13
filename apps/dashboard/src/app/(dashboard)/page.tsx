@@ -118,14 +118,22 @@ export default async function OverviewPage() {
           tone: "danger",
           title: "Attention needed",
           text: [
-            offlineServers > 0 && `${offlineServers} server${offlineServers > 1 ? "s" : ""} offline`,
+            offlineServers > 0 &&
+              `${offlineServers} server${offlineServers > 1 ? "s" : ""} offline`,
             failedDeployments > 0 &&
               `${failedDeployments} failed deployment${failedDeployments > 1 ? "s" : ""} in the last 24h`,
           ]
             .filter(Boolean)
             .join(" · "),
         }
-      : { tone: "success", title: "All systems operational", text: "Every server is reporting in." };
+      : servers.length === 0
+        ? // Nothing is monitored yet, so there is nothing to call "operational".
+          { tone: "info", title: "No servers yet", text: "Add a server to start monitoring." }
+        : {
+            tone: "success",
+            title: "All systems operational",
+            text: "Every server is reporting in.",
+          };
 
   const canCreate = user ? hasPermission(user.roles, "manage_servers") : false;
 

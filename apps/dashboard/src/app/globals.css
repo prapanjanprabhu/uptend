@@ -2630,6 +2630,10 @@ select {
   --hero-tone: var(--uptend-warning);
 }
 
+.uptend-hero[data-tone="info"] {
+  --hero-tone: var(--uptend-info);
+}
+
 .uptend-hero::before {
   content: "";
   position: absolute;
