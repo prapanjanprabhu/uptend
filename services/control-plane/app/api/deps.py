@@ -41,7 +41,12 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> Current
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid or expired session")
 
-    roles = frozenset(payload.get("roles", []))
+    # Roles come from the database, not the token, so a role change or
+    # demotion applies to the user's very next request instead of lasting
+    # until their access token expires.
+    from app.services import auth_service
+
+    roles = frozenset(auth_service.get_role_names(user))
 
     # Policy: roles that must use a second factor may do nothing but enrol one
     # until they have. The account-security endpoints stay reachable.
