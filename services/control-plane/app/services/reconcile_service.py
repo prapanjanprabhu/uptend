@@ -16,9 +16,9 @@ import logging
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models.application import Instance
+from app.db.models.application import Instance, Release
 from app.db.models.deployment import Deployment, DeploymentLog
-from app.db.models.enums import DeploymentStatus, InstanceStatus
+from app.db.models.enums import DeploymentStatus, InstanceStatus, ReleaseStatus
 from app.db.session import SessionLocal
 from app.repositories.instance_repository import InstanceRepository
 from app.services import lock_service
@@ -28,6 +28,14 @@ logger = logging.getLogger(__name__)
 
 STUCK_DEPLOYMENT_REASON = "control plane restarted while this operation was in progress"
 STUCK_INSTANCE_REASON = "control plane restarted while this instance was mid-transition"
+
+# A deployment is PENDING only until its background task starts it, then
+# IN_PROGRESS until that task ends: after a restart neither has a task left.
+_STUCK_DEPLOYMENT_STATUSES = (DeploymentStatus.PENDING, DeploymentStatus.IN_PROGRESS)
+# A release is PENDING or BUILDING only while a deployment's background task
+# builds it; after a restart that build's result is gone for good.
+_UNFINISHED_RELEASE_STATUSES = (ReleaseStatus.PENDING, ReleaseStatus.BUILDING)
+STUCK_RELEASE_REASON = "control plane restarted while this release was being built"
 
 # States only ever set by a background task that is actively driving the
 # instance toward its next state (STARTING -> RUNNING, RESTARTING ->
@@ -39,7 +47,13 @@ STUCK_INSTANCE_REASON = "control plane restarted while this instance was mid-tra
 # docs/release.md's Phase 15 notes) — health_monitor.tick() only ever polls
 # RUNNING and UNHEALTHY instances, so a STARTING/RESTARTING/DRAINING
 # instance was invisible to it forever, not just until the next tick.
+# PENDING too: a deploy creates its instance PENDING, holding the port, and
+# starts it once the release is built. Left PENDING by a restart it kept
+# that port for good (the live-port index counts every status but STOPPED
+# and FAILED), so the next deploy took the next port, and enough restarts
+# would use up the range.
 _TRANSIENT_INSTANCE_STATUSES = (
+    InstanceStatus.PENDING,
     InstanceStatus.STARTING,
     InstanceStatus.RESTARTING,
     InstanceStatus.DRAINING,
@@ -49,14 +63,18 @@ _TRANSIENT_INSTANCE_STATUSES = (
 def reconcile_on_startup() -> int:
     session = SessionLocal()
     try:
-        return reconcile_stuck_deployments(session) + reconcile_stuck_instances(session)
+        return (
+            reconcile_stuck_deployments(session)
+            + reconcile_stuck_releases(session)
+            + reconcile_stuck_instances(session)
+        )
     finally:
         session.close()
 
 
 def reconcile_stuck_deployments(session: Session) -> int:
     stuck = session.scalars(
-        select(Deployment).where(Deployment.status == DeploymentStatus.IN_PROGRESS)
+        select(Deployment).where(Deployment.status.in_(_STUCK_DEPLOYMENT_STATUSES))
     ).all()
     for deployment in stuck:
         deployment.failure_reason = STUCK_DEPLOYMENT_REASON
@@ -80,18 +98,37 @@ def reconcile_stuck_deployments(session: Session) -> int:
     return len(stuck)
 
 
+def reconcile_stuck_releases(session: Session) -> int:
+    """Fails every release left PENDING or BUILDING. Without this one stayed
+    "building" for good after a restart, though nothing would ever build it."""
+    stuck = session.scalars(
+        select(Release).where(Release.status.in_(_UNFINISHED_RELEASE_STATUSES))
+    ).all()
+    for release in stuck:
+        release.status = ReleaseStatus.FAILED
+        logger.warning(
+            "reconciled release %s (application %s): %s",
+            release.ref,
+            release.application_id,
+            STUCK_RELEASE_REASON,
+        )
+    session.commit()
+    return len(stuck)
+
+
 def reconcile_stuck_instances(session: Session) -> int:
     stuck = session.scalars(
         select(Instance).where(Instance.status.in_(_TRANSIENT_INSTANCE_STATUSES))
     ).all()
     for instance in stuck:
+        was = instance.status.value
         instance.failure_reason = STUCK_INSTANCE_REASON
         InstanceRepository(session).transition(instance, InstanceStatus.FAILED)
         logger.warning(
             "reconciled stuck instance %s (port %d, was %s) after restart",
             instance.id,
             instance.port,
-            instance.status,
+            was,
         )
     session.commit()
     return len(stuck)

@@ -36,7 +36,11 @@ logger = logging.getLogger(__name__)
 async def lifespan(_app: FastAPI):
     reconciled = await asyncio.to_thread(reconcile_service.reconcile_on_startup)
     if reconciled:
-        logger.warning("startup recovery: reconciled %d stuck deployment(s)", reconciled)
+        logger.warning(
+            "startup recovery: failed %d deployment(s), release(s) and instance(s) "
+            "left in progress",
+            reconciled,
+        )
 
     tasks = []
     if settings.health_monitor_enabled:
