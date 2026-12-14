@@ -28,7 +28,8 @@
         "inspect_instance",
         "collect_logs",
         "collect_metrics",
-        "update_proxy"
+        "update_proxy",
+        "check_health"
       ]
     },
     "payload": {

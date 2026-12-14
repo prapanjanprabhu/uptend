@@ -20,8 +20,13 @@
       "description": "V1 adapters this agent can run on this host.",
       "items": {
         "type": "string",
-        "enum": ["windows-waitress-service", "linux-docker"]
+        "enum": ["windows-waitress-service", "linux-docker", "linux-systemd"]
       }
+    },
+    "features": {
+      "type": "array",
+      "description": "Behaviour this build supports beyond the version number. Agents built before a feature existed leave it out, so the Control Plane keeps its older behaviour for them. check_health: the Agent runs an application's health check on its own server.",
+      "items": { "type": "string" }
     }
   },
   "additionalProperties": false
