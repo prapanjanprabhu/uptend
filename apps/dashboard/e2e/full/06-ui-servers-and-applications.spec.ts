@@ -510,11 +510,16 @@ test.describe("2. add / edit application", () => {
     await expect(page.getByText("Image reference (sha256 digest)")).toBeVisible();
 
     await page.getByLabel("Windows — native service").check();
-    await expect(page.getByLabel("Existing folder")).toBeChecked();
+    await expect(page.getByLabel("Folder on the server")).toBeChecked();
     await expect(page.getByLabel("Python executable")).toHaveValue("");
-    await page.getByLabel("Git repository (not yet deployable)").check();
-    await expect(page.getByText("The Agent does not deploy Git sources yet")).toBeVisible();
-    await expect(page.getByLabel("Git URL")).toBeVisible();
+    await page.getByLabel("Git repository", { exact: true }).check();
+    await expect(page.getByText("The Agent does not deploy Git sources yet")).toHaveCount(0);
+    await expect(page.getByLabel("Repository address")).toBeVisible();
+    await expect(page.getByLabel("Branch, tag or commit")).toBeVisible();
+    await expect(page.getByLabel("Folder inside the repository")).toBeVisible();
+    await expect(page.getByLabel(/^Access token/)).toHaveAttribute("type", "password");
+    await page.getByLabel("Repository address").fill("git@github.com:acme/shop.git");
+    await expect(page.getByText("SSH addresses are not supported")).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 2, name: "Folder analysis & environment" }),
     ).toHaveCount(0);
@@ -889,7 +894,7 @@ test.describe("2. add / edit application", () => {
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name("ui app"));
     await expect(page.getByLabel("Windows — native service")).toBeChecked();
     await expect(page.getByLabel(`Target server ${state().serverName}`)).toBeChecked();
-    await expect(page.getByLabel("Existing folder")).toBeChecked();
+    await expect(page.getByLabel("Folder on the server")).toBeChecked();
     await expect(page.getByLabel("Folder path")).toHaveValue(state().projectDir);
     await expect(page.getByLabel("Port range start")).toHaveValue("9410");
     await expect(page.getByLabel("Port range end")).toHaveValue("9413");

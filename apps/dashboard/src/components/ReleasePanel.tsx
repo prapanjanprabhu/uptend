@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { shortCommit } from "@/lib/git";
 import { useHasPermission } from "@/components/CurrentUserProvider";
 import { DeploymentTimeline } from "@/components/DeploymentTimeline";
 import type { DeploymentDetail, Release } from "@/lib/types";
@@ -144,8 +145,9 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
               </option>
               {rollbackCandidates.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.ref} ({new Date(r.created_at).toLocaleString("en-US", { timeZone: "UTC" })}{" "}
-                  UTC)
+                  {r.ref}
+                  {r.source_commit ? ` @ ${shortCommit(r.source_commit)}` : ""} (
+                  {new Date(r.created_at).toLocaleString("en-US", { timeZone: "UTC" })} UTC)
                 </option>
               ))}
             </select>
@@ -177,7 +179,6 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
         )}
       </div>
 
-
       {error && (
         <div className="uptend-error" style={{ marginTop: 12 }}>
           {error}
@@ -201,6 +202,12 @@ export function ReleasePanel({ applicationId }: { applicationId: string }) {
               <span className="uptend-issue-field">{r.ref}</span>
               {r.status}
               {r.is_active && " (active)"}
+              {r.source_commit && (
+                <>
+                  {" "}
+                  — commit <code title={r.source_commit}>{shortCommit(r.source_commit)}</code>
+                </>
+              )}
             </li>
           ))}
         </ul>

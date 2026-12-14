@@ -32,7 +32,11 @@ export default async function EditApplicationPage({ params }: { params: { id: st
 
   return (
     <Can permission="manage_applications" fallback={NO_ACCESS}>
-      <ApplicationForm applicationId={application.id} initialConfig={application.config} />
+      <ApplicationForm
+        applicationId={application.id}
+        initialConfig={application.config}
+        sourceTokenSet={application.source_token_set ?? false}
+      />
     </Can>
   );
 }

@@ -12,6 +12,7 @@ import { ScalePanel } from "@/components/ScalePanel";
 import { ValidatePanel } from "@/components/ValidatePanel";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
+import { describeGitSource } from "@/lib/git";
 import { describeNodeRuntime } from "@/lib/node";
 import { describePython } from "@/lib/python";
 import type { Application, SecretKey, Server } from "@/lib/types";
@@ -112,7 +113,13 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
             </dd>
             <dt>Source</dt>
             <dd>
-              {config.source ? `${config.source.type}: ${config.source.location}` : "not set"}
+              {config.source
+                ? config.source.type === "git"
+                  ? `Git: ${describeGitSource(config.source)}${
+                      application.source_token_set ? " (access token saved)" : ""
+                    }`
+                  : `${config.source.type}: ${config.source.location}`
+                : "not set"}
             </dd>
             {native && (native.runtime ?? "python") === "python" && (
               <>

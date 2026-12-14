@@ -76,7 +76,12 @@ export interface UptendYamlConfig {
   source?: {
     type: "folder" | "git" | "dockerfile" | "image";
     location: string;
+    // git: a branch, tag or full commit hash (empty: the default branch).
     ref?: string | null;
+    // git only: sent with the access token; most hosts accept any.
+    username?: string | null;
+    // git only: the project's folder inside the repository.
+    subdirectory?: string | null;
   };
   windows?: NativeSection | null;
   // Native Linux adapter (no Docker): same shape as `windows`, run as a
@@ -125,6 +130,8 @@ export interface Application {
   release_retention_count: number;
   created_at: string;
   updated_at: string;
+  /** A Git source has an access token stored (the token itself is write-only). */
+  source_token_set?: boolean;
 }
 
 export interface ValidationIssue {
@@ -224,6 +231,8 @@ export interface Release {
   status: string;
   is_active: boolean;
   created_at: string;
+  /** Git sources: the commit the release was built from. */
+  source_commit?: string | null;
 }
 
 export interface MetricsSnapshot {

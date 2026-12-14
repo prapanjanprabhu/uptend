@@ -38,6 +38,23 @@ export interface FolderAnalysisResult {
   django_version?: string;
   has_dotenv: boolean;
   warnings: string[] | null;
+  /** Git sources: what was checked out ("checked out branch main at …"). */
+  checkout?: string;
+  source_commit?: string;
+  /** Git sources: the folder holding the project, when it is not the root. */
+  subdirectory?: string;
+}
+
+/** A Git repository to analyze instead of a folder on the server. */
+export interface GitAnalysisSource {
+  location: string;
+  ref: string;
+  username: string;
+  subdirectory: string;
+  /** Typed into the form and not saved yet. */
+  token: string;
+  /** The saved application, whose stored token is used when none is typed. */
+  applicationId?: string | null;
 }
 
 export type EnvAction = "skip" | "generate" | "import" | "value";
@@ -232,6 +249,8 @@ export function FolderAnalysis({
   onApply,
   onUsePath,
   editing = false,
+  git,
+  onUseSubdirectory,
 }: {
   serverId: string;
   path: string;
@@ -243,18 +262,38 @@ export function FolderAnalysis({
   onUsePath: (path: string) => void;
   /** Editing a saved application: analyze on its own, but keep its settings. */
   editing?: boolean;
+  /** Analyze this Git repository (checked out on the server) instead of path. */
+  git?: GitAnalysisSource;
+  onUseSubdirectory?: (subdirectory: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canAnalyze = Boolean(serverId && path.trim()) && !busy;
+  const canAnalyze = Boolean(serverId && (git ? git.location.trim() : path.trim())) && !busy;
+
+  function requestBody() {
+    if (!git) return { server_id: serverId, path: path.trim() };
+    const token = git.token.trim();
+    return {
+      server_id: serverId,
+      git: {
+        type: "git",
+        location: git.location.trim(),
+        ref: git.ref.trim() || null,
+        username: git.username.trim() || null,
+        subdirectory: git.subdirectory.trim() || null,
+      },
+      ...(token ? { token } : {}),
+      ...(!token && git.applicationId ? { application_id: git.applicationId } : {}),
+    };
+  }
 
   async function analyze(automatic = false) {
     setBusy(true);
     setError(null);
     const response = await apiFetch("/applications/analyze", {
       method: "POST",
-      body: JSON.stringify({ server_id: serverId, path: path.trim() }),
+      body: JSON.stringify(requestBody()),
     });
     setBusy(false);
     if (!response.ok) {
@@ -262,7 +301,9 @@ export function FolderAnalysis({
       setError(
         typeof body.detail === "string"
           ? body.detail
-          : "Could not analyze the folder — is the Agent connected?",
+          : git
+            ? "Could not analyze the repository — is the Agent connected?"
+            : "Could not analyze the folder — is the Agent connected?",
       );
       return;
     }
@@ -281,10 +322,11 @@ export function FolderAnalysis({
 
   // Automatic: once a server and folder are known, read the folder without
   // waiting for a click (once per server + folder, after typing settles).
+  // A repository is only read on a click: each read downloads it.
   const autoKey = useRef("");
   useEffect(() => {
     const key = `${serverId}|${path.trim()}`;
-    if (!serverId || !path.trim() || analysis || autoKey.current === key) return;
+    if (git || !serverId || !path.trim() || analysis || autoKey.current === key) return;
     const timer = setTimeout(() => {
       autoKey.current = key;
       void analyze(true);
@@ -329,12 +371,24 @@ export function FolderAnalysis({
           onClick={() => analyze()}
           disabled={!canAnalyze}
         >
-          {busy ? "Analyzing…" : analysis ? "Analyze again" : "Analyze folder"}
+          {busy
+            ? git
+              ? "Downloading and analyzing…"
+              : "Analyzing…"
+            : analysis
+              ? "Analyze again"
+              : git
+                ? "Analyze repository"
+                : "Analyze folder"}
         </button>
         <span style={{ opacity: 0.75, fontSize: 13 }}>
-          {serverId
-            ? "Reads the folder on the selected server and fills in the settings below."
-            : "Select a target server first — the folder is read on that server."}
+          {!serverId
+            ? git
+              ? "Select a target server first — the repository is downloaded on that server."
+              : "Select a target server first — the folder is read on that server."
+            : git
+              ? "Downloads the repository on the selected server, reads it, deletes the copy and fills in the settings below."
+              : "Reads the folder on the selected server and fills in the settings below."}
         </span>
       </div>
       {error && (
@@ -345,19 +399,37 @@ export function FolderAnalysis({
 
       {analysis && (
         <div style={{ marginTop: 10 }}>
+          {analysis.checkout && (
+            <p style={{ margin: "0 0 8px" }}>
+              {analysis.checkout.charAt(0).toUpperCase() + analysis.checkout.slice(1)}.
+            </p>
+          )}
           {analysis.framework_label && (
             <p style={{ margin: "0 0 8px" }}>
               Recognised a <strong>{analysis.framework_label}</strong> project.
             </p>
           )}
-          {analysis.nested && (
-            <div className="uptend-issue uptend-issue-warning" style={{ marginBottom: 8 }}>
-              {isNode ? "package.json" : "manage.py"} is inside <code>{analysis.project_dir}</code>.{" "}
-              <button type="button" onClick={() => onUsePath(analysis.project_dir)}>
-                Use that folder as the source path
-              </button>
-            </div>
-          )}
+          {analysis.nested &&
+            (git ? (
+              <div className="uptend-issue uptend-issue-warning" style={{ marginBottom: 8 }}>
+                {isNode ? "package.json" : "manage.py"} is in the repository&apos;s{" "}
+                <code>{analysis.subdirectory ?? analysis.project_dir}</code> folder.{" "}
+                <button
+                  type="button"
+                  onClick={() => onUseSubdirectory?.(analysis.subdirectory ?? analysis.project_dir)}
+                >
+                  Deploy that folder
+                </button>
+              </div>
+            ) : (
+              <div className="uptend-issue uptend-issue-warning" style={{ marginBottom: 8 }}>
+                {isNode ? "package.json" : "manage.py"} is inside{" "}
+                <code>{analysis.project_dir}</code>.{" "}
+                <button type="button" onClick={() => onUsePath(analysis.project_dir)}>
+                  Use that folder as the source path
+                </button>
+              </div>
+            ))}
           <table className="uptend-table uptend-table-compact">
             <tbody>
               {(isNode ? NODE_FIELD_LABELS : DJANGO_FIELD_LABELS).map(([key, label]) => {
@@ -405,11 +477,18 @@ export function FolderAnalysis({
           )}
 
           <h3 className="uptend-env-title">Environment variables &amp; secrets</h3>
-          <p className="uptend-env-hint">
-            Stored encrypted and never shown. <strong>Import</strong> reads the value from the
-            project&apos;s <code>.env</code> on the server; <strong>Generate</strong> creates a
-            strong random one.
-          </p>
+          {git ? (
+            <p className="uptend-env-hint">
+              Stored encrypted and never shown. <strong>Generate</strong> creates a strong random
+              value. Values in a repository are never imported: enter them here instead.
+            </p>
+          ) : (
+            <p className="uptend-env-hint">
+              Stored encrypted and never shown. <strong>Import</strong> reads the value from the
+              project&apos;s <code>.env</code> on the server; <strong>Generate</strong> creates a
+              strong random one.
+            </p>
+          )}
           {mainVars.length === 0 ? (
             <div className="uptend-empty-state" style={{ margin: 0 }}>
               No required environment variables were found.

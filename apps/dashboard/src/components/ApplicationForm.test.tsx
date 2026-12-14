@@ -287,3 +287,103 @@ describe("ApplicationForm Node.js applications and static sites", () => {
     expect(screen.getByLabelText(/Site folder/)).toHaveValue(".");
   });
 });
+
+describe("ApplicationForm Git source", () => {
+  const GIT: UptendYamlConfig = {
+    ...BASE,
+    source: { type: "git", location: "https://github.com/acme/shop.git", ref: "main" },
+    windows: {
+      runtime: "static",
+      output_dir: "dist",
+      node_version: "22",
+      requirements_file: "requirements.txt",
+      manage_py: "manage.py",
+    },
+  };
+
+  function mockGitApi() {
+    const calls: { method: string; path: string; body: unknown }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const path = url.replace(/^https?:\/\/[^/]+/, "");
+        if (path === "/servers") return new Response(JSON.stringify([SERVER]));
+        const method = init?.method ?? "GET";
+        calls.push({ method, path, body: init?.body ? JSON.parse(init.body as string) : null });
+        if (method === "PATCH" || method === "POST") {
+          return new Response(JSON.stringify({ id: "app-1" }));
+        }
+        if (path === "/applications/app-1/source/token") return new Response(null, { status: 204 });
+        return new Response("{}", { status: 404 });
+      }),
+    );
+    return calls;
+  }
+
+  it("offers Git as a deployable source", () => {
+    mockGitApi();
+    render(<ApplicationForm initialConfig={BASE} />);
+    expect(screen.getByRole("radio", { name: "Git repository" })).toBeInTheDocument();
+    expect(screen.queryByText(/not yet deployable/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/does not deploy Git sources/)).not.toBeInTheDocument();
+  });
+
+  it("saves the repository settings, then the access token on its own", async () => {
+    const calls = mockGitApi();
+    const { container } = render(<ApplicationForm applicationId="app-1" initialConfig={GIT} />);
+    fireEvent.change(screen.getByLabelText(/Folder inside the repository/), {
+      target: { value: "web" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Access token/), { target: { value: "ghp_secret" } });
+    fireEvent.submit(container.querySelector("form")!);
+
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+    const saved = calls.find((c) => c.method === "PATCH")!.body as UptendYamlConfig;
+    expect(saved.source).toEqual({
+      type: "git",
+      location: "https://github.com/acme/shop.git",
+      ref: "main",
+      username: null,
+      subdirectory: "web",
+    });
+    expect(JSON.stringify(saved)).not.toContain("ghp_secret");
+    expect(calls.find((c) => c.method === "PUT")).toEqual({
+      method: "PUT",
+      path: "/applications/app-1/source/token",
+      body: { token: "ghp_secret" },
+    });
+  });
+
+  it("keeps a saved token unless asked to remove it", async () => {
+    const calls = mockGitApi();
+    const { container } = render(
+      <ApplicationForm applicationId="app-1" initialConfig={GIT} sourceTokenSet />,
+    );
+    expect(screen.getByLabelText(/^Access token/)).toHaveAttribute(
+      "placeholder",
+      "saved — leave blank to keep it",
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: /Remove the saved access token/ }));
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
+    expect(calls.some((c) => c.method === "PUT")).toBe(false);
+  });
+
+  it("warns that moving the repository to another host drops the saved token", () => {
+    mockGitApi();
+    render(<ApplicationForm applicationId="app-1" initialConfig={GIT} sourceTokenSet />);
+    fireEvent.change(screen.getByLabelText(/Repository address/), {
+      target: { value: "https://gitlab.example.com/acme/shop.git" },
+    });
+    expect(screen.getByText(/is removed when you save this address/)).toBeInTheDocument();
+  });
+
+  it("explains an SSH address before saving", () => {
+    mockGitApi();
+    render(<ApplicationForm initialConfig={GIT} />);
+    fireEvent.change(screen.getByLabelText(/Repository address/), {
+      target: { value: "git@github.com:acme/shop.git" },
+    });
+    expect(screen.getByText(/SSH addresses are not supported/)).toBeInTheDocument();
+  });
+});

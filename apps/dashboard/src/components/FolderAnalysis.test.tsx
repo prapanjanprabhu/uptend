@@ -297,3 +297,134 @@ describe("applyEnvPlan", () => {
     expect(calls[2]?.[1]).toEqual({ keys: ["A", "B"] });
   });
 });
+
+describe("FolderAnalysis of a Git repository", () => {
+  const GIT_RESULT: FolderAnalysisResult = {
+    ...RESULT,
+    kind: "node",
+    framework: "vite",
+    framework_label: "Vite",
+    path: "https://github.com/acme/shop.git",
+    project_dir: "web",
+    nested: true,
+    subdirectory: "web",
+    fields: { runtime: { value: "static", status: "detected" } },
+    env_vars: [],
+    has_dotenv: false,
+    checkout: 'checked out branch main at 0123456789ab ("Release 2")',
+  };
+
+  it("analyzes on a click with the typed token and offers the project's folder", async () => {
+    let sent: Record<string, unknown> | null = null;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        sent = JSON.parse(init!.body as string);
+        return new Response(JSON.stringify(GIT_RESULT));
+      }),
+    );
+    const onAnalysis = vi.fn();
+    const onUseSubdirectory = vi.fn();
+    const { rerender } = render(
+      <FolderAnalysis
+        serverId="s1"
+        path="https://github.com/acme/shop.git"
+        analysis={null}
+        plan={{}}
+        onAnalysis={onAnalysis}
+        onPlan={() => {}}
+        onApply={() => {}}
+        onUsePath={() => {}}
+        git={{
+          location: "https://github.com/acme/shop.git",
+          ref: "",
+          username: "",
+          subdirectory: "",
+          token: "ghp_typed",
+          applicationId: "app-1",
+        }}
+        onUseSubdirectory={onUseSubdirectory}
+      />,
+    );
+    // A repository is downloaded only when asked.
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(sent).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Analyze repository" }));
+    await waitFor(() => expect(onAnalysis).toHaveBeenCalled());
+    expect(sent).toEqual({
+      server_id: "s1",
+      git: {
+        type: "git",
+        location: "https://github.com/acme/shop.git",
+        ref: null,
+        username: null,
+        subdirectory: null,
+      },
+      token: "ghp_typed",
+    });
+
+    rerender(
+      <FolderAnalysis
+        serverId="s1"
+        path="https://github.com/acme/shop.git"
+        analysis={GIT_RESULT}
+        plan={{}}
+        onAnalysis={onAnalysis}
+        onPlan={() => {}}
+        onApply={() => {}}
+        onUsePath={() => {}}
+        git={{
+          location: "https://github.com/acme/shop.git",
+          ref: "",
+          username: "",
+          subdirectory: "",
+          token: "",
+          applicationId: "app-1",
+        }}
+        onUseSubdirectory={onUseSubdirectory}
+      />,
+    );
+    expect(screen.getByText(/Checked out branch main at 0123456789ab/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Deploy that folder" }));
+    expect(onUseSubdirectory).toHaveBeenCalledWith("web");
+  });
+
+  it("uses the saved application's token when none is typed", async () => {
+    let sent: Record<string, unknown> | null = null;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        sent = JSON.parse(init!.body as string);
+        return new Response(JSON.stringify(GIT_RESULT));
+      }),
+    );
+    render(
+      <FolderAnalysis
+        serverId="s1"
+        path="https://github.com/acme/shop.git"
+        analysis={null}
+        plan={{}}
+        onAnalysis={() => {}}
+        onPlan={() => {}}
+        onApply={() => {}}
+        onUsePath={() => {}}
+        git={{
+          location: "https://github.com/acme/shop.git",
+          ref: "v2",
+          username: "",
+          subdirectory: "web",
+          token: "",
+          applicationId: "app-1",
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Analyze repository" }));
+    await waitFor(() => expect(sent).not.toBeNull());
+    expect(sent).toMatchObject({
+      application_id: "app-1",
+      git: { ref: "v2", subdirectory: "web" },
+    });
+    expect(sent).not.toHaveProperty("token");
+  });
+});

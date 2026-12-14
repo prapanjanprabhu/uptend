@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
+import { gitAddressProblem, gitOrigin } from "@/lib/git";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
 import type { AdapterName, NativeSection, UptendYamlConfig, Server } from "@/lib/types";
 import { StatusBadge, type HealthState } from "@/components/StatusBadge";
@@ -136,10 +137,13 @@ function envTextFrom(env: Record<string, string> | undefined): string {
 export function ApplicationForm({
   applicationId,
   initialConfig,
+  sourceTokenSet = false,
 }: {
   /** Present only in edit mode — PATCHes this application instead of POSTing a new one. */
   applicationId?: string;
   initialConfig?: UptendYamlConfig;
+  /** Edit mode: the saved Git source already has an access token stored. */
+  sourceTokenSet?: boolean;
 }) {
   const router = useRouter();
   const isEdit = Boolean(applicationId);
@@ -169,6 +173,16 @@ export function ApplicationForm({
     initialConfig?.source?.type ?? "folder",
   );
   const [sourceLocation, setSourceLocation] = useState(initialConfig?.source?.location ?? "");
+  // Git sources: branch/tag/commit, the folder inside the repository, and
+  // the access token. The token is write-only: typed here, sent once to
+  // the Control Plane after the application is saved, never read back.
+  const [sourceRef, setSourceRef] = useState(initialConfig?.source?.ref ?? "");
+  const [sourceSubdirectory, setSourceSubdirectory] = useState(
+    initialConfig?.source?.subdirectory ?? "",
+  );
+  const [sourceUsername, setSourceUsername] = useState(initialConfig?.source?.username ?? "");
+  const [sourceToken, setSourceToken] = useState("");
+  const [removeToken, setRemoveToken] = useState(false);
   // One state object for the native-Python settings of BOTH the Windows and
   // the Linux-systemd adapter (they are the same fields). It keeps both the
   // managed version and the server path, so switching between the two
@@ -294,7 +308,8 @@ export function ApplicationForm({
 
   function switchAdapter(next: AdapterName) {
     setAdapter(next);
-    setSourceType(next === "linux-docker" ? "dockerfile" : "folder");
+    // A Git source stays one when moving between the two native adapters.
+    setSourceType(next === "linux-docker" ? "dockerfile" : sourceType === "git" ? "git" : "folder");
     // Keep the interpreter field sensible for the OS without clobbering
     // anything the user typed themselves.
     if (next === "linux-systemd" && !windows.python_executable) {
@@ -351,7 +366,16 @@ export function ApplicationForm({
       adapter,
       server_id: serverId || null,
       server_ids: serverIds,
-      source: { type: sourceType, location: sourceLocation },
+      source:
+        sourceType === "git"
+          ? {
+              type: "git",
+              location: sourceLocation.trim(),
+              ref: sourceRef.trim() || null,
+              username: sourceUsername.trim() || null,
+              subdirectory: sourceSubdirectory.trim() || null,
+            }
+          : { type: sourceType, location: sourceLocation },
       windows: adapter === "windows-waitress-service" ? runtime : null,
       linux_systemd: adapter === "linux-systemd" ? runtime : null,
       linux:
@@ -420,7 +444,12 @@ export function ApplicationForm({
 
     const application = await response.json();
     setCreatedId(application.id);
-    const failures = await applyEnvPlan(application.id, envPlan);
+    const failures: string[] = [];
+    if (sourceType === "git") {
+      const problem = await saveSourceToken(application.id);
+      if (problem) failures.push(problem);
+    }
+    failures.push(...(await applyEnvPlan(application.id, envPlan)));
     if (failures.length) {
       // The application is saved; keep the form open so the secrets can be
       // fixed and saved again (the retry updates, it does not duplicate).
@@ -430,6 +459,43 @@ export function ApplicationForm({
     router.push(`/applications/${application.id}`);
     router.refresh();
   }
+
+  /** Stores (or removes) the repository's access token once the application exists. */
+  async function saveSourceToken(id: string): Promise<string | null> {
+    const token = sourceToken.trim();
+    if (token) {
+      const response = await apiFetch(`/applications/${id}/source/token`, {
+        method: "PUT",
+        body: JSON.stringify({ token }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        return `access token: ${typeof body.detail === "string" ? body.detail : "could not be saved"}`;
+      }
+      setSourceToken("");
+      return null;
+    }
+    if (removeToken) {
+      const response = await apiFetch(`/applications/${id}/source/token`, { method: "DELETE" });
+      if (!response.ok) return "access token: could not be removed";
+    }
+    return null;
+  }
+
+  // The saved token belongs to the repository's host; the Control Plane
+  // forgets it when the address moves to another one.
+  const tokenMoves =
+    sourceTokenSet &&
+    sourceType === "git" &&
+    Boolean(sourceLocation.trim()) &&
+    gitOrigin(sourceLocation) !== gitOrigin(initialConfig?.source?.location ?? "");
+  const addressProblem =
+    sourceType === "git"
+      ? gitAddressProblem(
+          sourceLocation,
+          Boolean(sourceToken.trim()) || (sourceTokenSet && !removeToken && !tokenMoves),
+        )
+      : null;
 
   const agentState: Record<ReturnType<typeof agentStatus>, HealthState> = {
     connected: "healthy",
@@ -607,8 +673,8 @@ export function ApplicationForm({
           <legend>Source type</legend>
           {(isNativePython
             ? ([
-                ["folder", "Existing folder"],
-                ["git", "Git repository (not yet deployable)"],
+                ["folder", "Folder on the server"],
+                ["git", "Git repository"],
               ] as const)
             : ([
                 ["dockerfile", "Dockerfile"],
@@ -631,15 +697,9 @@ export function ApplicationForm({
             </label>
           ))}
         </fieldset>
-        {sourceType === "git" && (
-          <p className="span-2 uptend-issue uptend-issue-warning" style={{ margin: 0 }}>
-            The Agent does not deploy Git sources yet. Use an existing folder on each selected
-            server for a native application.
-          </p>
-        )}
         <label className="uptend-field span-2">
           {sourceType === "folder" && "Folder path"}
-          {sourceType === "git" && "Git URL"}
+          {sourceType === "git" && "Repository address"}
           {sourceType === "dockerfile" && "Dockerfile path"}
           {sourceType === "image" && "Image reference (sha256 digest)"}
           <input
@@ -651,22 +711,120 @@ export function ApplicationForm({
                   : "/srv/erp"
                 : sourceType === "image"
                   ? "myrepo/app@sha256:..."
-                  : ""
+                  : sourceType === "git"
+                    ? "https://github.com/your-org/your-app.git"
+                    : ""
             }
             value={sourceLocation}
-            onChange={(e) => setSourceLocation(e.target.value)}
+            onChange={(e) => {
+              setSourceLocation(e.target.value);
+              if (sourceType === "git") setAnalysis(null);
+            }}
           />
+          {sourceType === "git" && (
+            <span className="uptend-field-hint">
+              The HTTPS address. Each deploy downloads it on the server; the server needs no Git
+              installed.
+            </span>
+          )}
         </label>
+        {addressProblem && (
+          <p className="span-2 uptend-issue uptend-issue-error" style={{ margin: 0 }}>
+            {addressProblem}
+          </p>
+        )}
+        {sourceType === "git" && (
+          <>
+            <label className="uptend-field">
+              Branch, tag or commit
+              <input
+                placeholder="the default branch"
+                value={sourceRef}
+                onChange={(e) => setSourceRef(e.target.value)}
+              />
+              <span className="uptend-field-hint">
+                Each deploy takes the latest commit of a branch; a tag or commit always gives the
+                same code.
+              </span>
+            </label>
+            <label className="uptend-field">
+              Folder inside the repository
+              <input
+                placeholder="the repository root"
+                value={sourceSubdirectory}
+                onChange={(e) => setSourceSubdirectory(e.target.value)}
+              />
+              <span className="uptend-field-hint">
+                For a repository with more than one project, e.g. <code>backend</code>.
+              </span>
+            </label>
+            <label className="uptend-field">
+              Access token
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder={
+                  sourceTokenSet && !tokenMoves
+                    ? "saved — leave blank to keep it"
+                    : "only for a private repository"
+                }
+                value={sourceToken}
+                onChange={(e) => {
+                  setSourceToken(e.target.value);
+                  if (e.target.value) setRemoveToken(false);
+                }}
+              />
+              <span className="uptend-field-hint">
+                A read-only token: GitHub fine-grained token with Contents: read, GitLab
+                read_repository, Bitbucket repository access token. Stored encrypted, never shown
+                again, and only ever sent to this repository&apos;s host.
+              </span>
+            </label>
+            <label className="uptend-field">
+              Token username
+              <input
+                placeholder="x-access-token"
+                value={sourceUsername}
+                onChange={(e) => setSourceUsername(e.target.value)}
+              />
+              <span className="uptend-field-hint">
+                Most hosts accept any; Bitbucket needs <code>x-token-auth</code>.
+              </span>
+            </label>
+            {sourceTokenSet && !tokenMoves && !sourceToken && (
+              <label className="span-2" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <input
+                  type="checkbox"
+                  checked={removeToken}
+                  onChange={(e) => setRemoveToken(e.target.checked)}
+                />
+                Remove the saved access token
+              </label>
+            )}
+            {tokenMoves && (
+              <p className="span-2 uptend-issue uptend-issue-warning" style={{ margin: 0 }}>
+                The saved access token is for {gitOrigin(initialConfig?.source?.location ?? "")} and
+                is removed when you save this address. Enter a token for the new address if the
+                repository is private.
+              </p>
+            )}
+          </>
+        )}
       </div>
     </section>
   );
 
-  // Full width, straight under Source and only once a folder path is entered: it
-  // reads that folder and fills in the runtime settings below, so it comes before them.
+  // Full width, straight under Source and only once a folder path (or a
+  // repository address) is entered: it reads the project and fills in the
+  // runtime settings below, so it comes before them.
   const analysisCard =
-    isNativePython && sourceType === "folder" && (sourceLocation.trim() || isEdit) ? (
+    isNativePython &&
+    ((sourceType === "folder" && (sourceLocation.trim() || isEdit)) ||
+      (sourceType === "git" && sourceLocation.trim() && !addressProblem)) ? (
       <section className="uptend-form-card uptend-form-wide" aria-labelledby="sec-analysis">
-        <h2 id="sec-analysis">Folder analysis &amp; environment</h2>
+        <h2 id="sec-analysis">
+          {sourceType === "git" ? "Repository analysis" : "Folder analysis"} &amp; environment
+        </h2>
         <FolderAnalysis
           serverId={serverId}
           path={sourceLocation}
@@ -677,6 +835,22 @@ export function ApplicationForm({
           onApply={applyDetected}
           onUsePath={setSourceLocation}
           editing={Boolean(applicationId)}
+          git={
+            sourceType === "git"
+              ? {
+                  location: sourceLocation,
+                  ref: sourceRef,
+                  username: sourceUsername,
+                  subdirectory: sourceSubdirectory,
+                  token: sourceToken,
+                  applicationId: savedId && !removeToken && !tokenMoves ? savedId : null,
+                }
+              : undefined
+          }
+          onUseSubdirectory={(folder) => {
+            setSourceSubdirectory(folder);
+            setAnalysis(null);
+          }}
         />
       </section>
     ) : null;
