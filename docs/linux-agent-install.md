@@ -7,6 +7,9 @@
   for the `linux-docker` adapter (`docs/linux-docker-adapter.md`). Confirm
   with `docker version` before enrolling.
 - systemd (the provided unit file assumes it).
+- Nothing else for the `linux-systemd` adapter: the Agent installs an
+  Uptend-managed Python or Node.js itself when an application asks for one
+  (`docs/linux-native-adapter.md`).
 - Outbound network access to the Control Plane's WebSocket port — see
   `docs/firewall-and-network.md`.
 

@@ -17,6 +17,7 @@ Control Plane state, or one of the ten fixed structured commands
 | Port range vs. Uptend's own instance bookkeeping | Control Plane | Cross-checks `instances.port` for the target server — catches conflicts Uptend itself already knows about. |
 | Certificate/key pair | Gateway Manager, called by the Control Plane | The restricted Gateway Manager is the only thing that reads certificate files — see [`docs/security-boundaries.md`](security-boundaries.md). |
 | Source path / Python executable / requirements file / manage.py / WSGI + settings modules / Uptend data-dir writability | **The target server's Agent** | These are facts about that specific machine's filesystem — the Control Plane has no way to know them. |
+| Node.js applications and static sites: package.json, the lock file, the build and start scripts or start file, the output folder, the Uptend-managed Node.js and `engines.node` | **The target server's Agent** | Same reasoning. An Agent too old to run them (no `node_runtime` feature) gets a single `runtime` error instead. |
 | Docker availability / Dockerfile / internal port | **The target server's Agent** | Same reasoning, for the Linux adapter. |
 | Real OS-level port-range availability | **The target server's Agent** | A port can be occupied by something Uptend doesn't know about — only the machine itself can say for sure. |
 
@@ -53,6 +54,11 @@ its path and exact version) or when its download is reachable and will
 happen on the first deploy; `warning` when the server cannot reach the
 download right now; `error` when the Agent does not offer that version or
 the server cannot run the builds (32-bit, or musl Linux such as Alpine).
+
+An Uptend-managed Node.js (`node_version`) is checked the same way, against
+`nodejs.org`. A version outside the project's `engines.node` range is a
+`warning`; a missing start script, or a start file or output folder that
+neither exists nor will be made by a build script, is an `error`.
 
 ## Explicit non-goals (Phase 6)
 

@@ -18,6 +18,9 @@ Pre-flight checks (`app/services/deployment_service.py:start_deployment`) run
 synchronously and fail the trigger request itself with `409` if:
 - the adapter isn't `windows-waitress-service` (the only one implemented),
 - the target server has no currently-connected Agent,
+- the application is a Node.js application or static site and that Agent
+  does not report the `node_runtime` feature (it is too old: re-run the
+  install command on the server),
 - the application has no source configured,
 - every port in the configured range is already taken by another instance
   on that server (checked transactionally — see below).
@@ -55,6 +58,32 @@ persisted verbatim into `DeploymentStep`/`DeploymentLog` rows:
    `Uptend-rit-academic-erp-9034`) running Waitress against the release's
    own venv, with stdout/stderr captured into managed log files under the
    shared `logs` directory.
+
+### Node.js applications and static sites
+
+For `runtime: node` and `runtime: static` (see
+[`docs/uptend-yaml.md`](uptend-yaml.md#nodejs-applications-and-static-sites)),
+`deploy_release` runs these steps instead:
+
+1. `snapshot` — as above, but leaving out `node_modules`, framework build
+   caches and local `.env` files; `static_dir` is not treated as shared.
+2. `shared_dirs` — the shared log folder, and `media_dir` only when set.
+3. `node` — installs the Uptend-managed `node_version` on first use.
+4. `install` — `npm ci` (or `npm install` without a lock file), or pnpm /
+   yarn through corepack, as package.json's `packageManager` or the lock
+   file says.
+5. `build` — the build script, with the application's secrets in its
+   environment.
+6. `verify` — the start file or script exists (`node`), or the output
+   folder holds an `index.html` (`static`, which then drops
+   `node_modules` from the release).
+
+A static site of plain files (no package.json) skips `node`, `install` and
+`build`. `start_instance` then runs `node` on the start file or
+`npm run <start_script>` (the instance's service runs node itself, never a
+shell), or the Agent's own `static-serve` mode for a static site, on the
+instance's port. Stopping the instance stops every process it started
+(a Windows job object; a process group, inside the systemd unit, on Linux).
 
 Neither command ever carries a shell command string — every field is
 structured (paths, a version string, a wsgi module name); the Agent builds

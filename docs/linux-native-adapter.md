@@ -5,7 +5,7 @@ Uptend runs applications on Linux servers two ways:
 | Adapter | How the app runs | Needs |
 | --- | --- | --- |
 | `linux-docker` | A container built from a Dockerfile or a pinned image | Docker on the server |
-| `linux-systemd` | A systemd service running the app from a local folder in its own Python virtualenv (waitress) | Python 3 only — **no Docker** |
+| `linux-systemd` | A systemd service running the app from a local folder: a Django project in its own Python virtualenv (waitress), a Node.js server, or a static site | Nothing else: Uptend can install the Python or Node.js itself — **no Docker** |
 
 `linux-systemd` is the Linux counterpart of the Windows adapter
 (`windows-waitress-service`) and uses the same deploy pipeline: a clean
@@ -13,6 +13,19 @@ snapshot of the source, shared `static`/`media`/`logs` directories, a
 virtualenv per release, `pip install -r requirements.txt`, then Django's
 `check`, `migrate` and `collectstatic`. Releases are blue-green and
 rollback-able exactly like the other adapters.
+
+Node.js applications and static sites (`runtime: node` / `static`) use the
+same section; see
+[`docs/uptend-yaml.md`](uptend-yaml.md#nodejs-applications-and-static-sites).
+Their Node.js is installed under `/var/lib/uptend/node/`, and the
+`uptend-app` account runs it.
+
+```yaml
+linux_systemd:
+  runtime: node
+  node_version: "22"
+  start_script: start
+```
 
 ## uptend.yaml
 
@@ -50,7 +63,8 @@ ports: { start: 9300, end: 9305 }
   release directory, so replicas keep their ports and log paths across restarts.
   `linux_systemd.settings_module` sets `DJANGO_SETTINGS_MODULE` for both
   deployment commands and the running app.
-- **Stop / remove**: stops and deletes the unit.
+- **Stop / remove**: stops and deletes the unit, and with it every process
+  the instance started (npm's node child included).
 - **Logs**: stdout/stderr go to `/var/lib/uptend/apps/<slug>/shared/logs`
   and are read through the dashboard like the Windows adapter's.
 

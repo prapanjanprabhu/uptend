@@ -189,8 +189,9 @@ already-built code.
 | Persistence and queue | PostgreSQL 16 and Celery (Postgres broker, no Redis) |
 | Agent | Go, outbound secure WebSocket, Windows and Linux |
 | Public gateway | One central Nginx behind the restricted Gateway Manager |
-| Windows adapter | Django and Waitress as a Windows Service |
-| Linux adapters | Docker containers, or Django and Waitress as a systemd service |
+| Windows adapter | A Windows Service: Django on Waitress, a Node.js server, or a static site |
+| Linux adapters | Docker containers, or a systemd service: Django on Waitress, a Node.js server, or a static site |
+| Runtimes | Uptend-managed Python and Node.js, installed per server by the Agent and checksum-pinned |
 | Metrics and logs | Agent snapshots pushed to the control plane; log tail in the dashboard |
 | Certificates | Existing CRT and KEY file paths only |
 
@@ -397,6 +398,12 @@ V1 is feature-complete per the master plan. The phase-by-phase record is below.
   upgrading an existing native installation, recreate its instances so their
   units use the per-instance launch files. See
   [`docs/linux-native-adapter.md`](docs/linux-native-adapter.md).
+- **Node.js applications and static sites — available:** both native
+  adapters also deploy Node.js servers (Express, NestJS, Next.js, Nuxt,
+  SvelteKit, ...) on an Uptend-managed Node.js, and static sites (Vite,
+  React, Angular, Astro, plain HTML) that the Agent serves itself. Folder
+  analysis recognises the framework and fills in the settings. See
+  [`docs/uptend-yaml.md`](docs/uptend-yaml.md#nodejs-applications-and-static-sites).
 - **Phase 14 — done:** the dashboard, complete. Every implemented workflow
   is reachable without a direct API call: a real Overview, Deployments list
   and Deployment Details timeline, Certificates, Audit Log, and a new

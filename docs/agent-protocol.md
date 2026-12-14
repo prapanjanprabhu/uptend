@@ -80,6 +80,7 @@ older behaviour for that Agent. The Control Plane stores the list in
 | Feature | Meaning |
 |---|---|
 | `check_health` | The Agent runs an application's health check on its own server (the `check_health` command): a GET to `127.0.0.1:<port><path>`, with the same Host header the Control Plane used to send, never following redirects. The Control Plane then never needs to reach an application's port. Without it, the Control Plane makes the request itself. See [`docs/self-healing.md`](self-healing.md). |
+| `node_runtime` | The native adapters deploy Node.js applications and static sites (`runtime: node` / `static` in the `windows` / `native` section of `deploy_release`, `start_instance` and `validate_app`), with an Uptend-managed Node.js, and `analyze_app` recognises package.json projects. Without it, the Control Plane refuses to validate, deploy, update or scale such an application on that server. See [`docs/uptend-yaml.md`](uptend-yaml.md#nodejs-applications-and-static-sites). |
 
 `check_health` is the one command the Agent does not write to its journal:
 it is safe to run twice, and the health monitor sends one every few seconds

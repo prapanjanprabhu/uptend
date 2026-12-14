@@ -15,6 +15,11 @@ throughout this project (see the live-verification notes in
   `github.com` needed once per version). An application can instead point
   `windows.python_executable` at a Python already installed on the server.
   See [`docs/uptend-yaml.md`](uptend-yaml.md#python-uptend-managed-or-one-already-on-the-server).
+- Nothing for Node.js either: a Node.js application or built static site
+  (`windows.node_version`) gets that version installed under
+  `C:\ProgramData\Uptend\node\` on its first deploy (outbound HTTPS to
+  `nodejs.org` once per version, and to the npm registry for dependencies).
+  See [`docs/uptend-yaml.md`](uptend-yaml.md#nodejs-applications-and-static-sites).
 
 ## 1. Get the binary and its checksum
 

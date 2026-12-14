@@ -116,15 +116,88 @@ virtualenv is built from. Set exactly one of these two fields:
   up to about 250 MB on Linux, and stays until removed by hand. Delete a version's folder only when no deployed
   release uses it; the next deploy that needs it downloads it again.
 
+## Node.js applications and static sites
+
+The `windows` and `linux_systemd` sections also run applications that are
+not Django. `runtime` says what the application is:
+
+| `runtime` | What runs |
+|---|---|
+| `python` (the default) | A Django project, served by waitress (everything above). |
+| `node` | A Node.js server: Express, Fastify, NestJS, Next.js, Nuxt, SvelteKit (adapter-node), Remix / React Router, Astro (Node adapter)... |
+| `static` | Files the Agent serves itself: a Vite, Create React App, Angular, Gatsby or Astro build, a Next.js static export, or a folder of plain HTML. No web server to install. |
+
+```yaml
+# A Node.js server
+windows:                      # or linux_systemd:
+  runtime: node
+  node_version: "22"          # an Uptend-managed Node.js: 20, 22, 24 or 26
+  # build_script: build       # unset: run "build" if package.json has it; "" for no build
+  start_script: start         # npm run start (through the project's package manager)...
+  # start_file: dist/main.js  # ...or node runs this file
+  # start_args: ["--enable-source-maps"]
+
+# A static site
+windows:
+  runtime: static
+  node_version: "24"          # leave out for plain files with no package.json
+  output_dir: dist            # the folder holding index.html after the build
+  spa_fallback: true          # unknown paths get index.html (client-side routing)
+```
+
+- **Node.js:** like Python, the first deploy that needs a version downloads
+  the official build from `nodejs.org`, checks it against a SHA-256 pinned
+  in the Agent, and unpacks it under the Agent's data folder
+  (`C:\ProgramData\Uptend\node\`, `/var/lib/uptend/node/`). Nothing on
+  the server changes, so applications can use different versions. 20 is past
+  its end of life and offered only for projects that cannot move yet; 24 is
+  the suggested default. Platforms: Windows x64, Linux x64 and Linux ARM64
+  (glibc).
+- **Build:** dependencies are installed with the project's own package
+  manager, chosen from `packageManager` in package.json or the lock file:
+  `npm ci` with `package-lock.json`, pnpm or yarn through corepack. Bun is
+  not supported. The build script runs with the application's secrets, so
+  build-time variables (`NEXT_PUBLIC_*`, `VITE_*`) reach it; anything with
+  those prefixes ends up in the JavaScript sent to browsers, so never give
+  them real secrets.
+- **Running:** a `node` instance runs `node <start_file>` or the start
+  script, never through a shell, with `PORT` (the instance's port),
+  `HOST=0.0.0.0` and `NODE_ENV=production`. The server must listen on
+  `PORT`. A `static` instance is the Agent's own `static-serve` mode:
+  `GET`/`HEAD` only, no hidden files, `index.html` for folders, cache
+  headers for fingerprinted assets, and the site's own `404.html` if it has
+  one. A static release drops `node_modules` after the build.
+- **Paths** (`start_file`, `output_dir`) are relative to the project and
+  written with forward slashes; backslashes are converted, and a path that
+  leaves the project is refused.
+- **Not used:** the Python fields (`python_version`, `wsgi_module`, ...)
+  are dropped from these applications, `static_dir` too. `media_dir` is
+  shared storage kept across releases only when you set it (for uploads).
+- **Snapshot:** `node_modules`, framework build caches (`.next`, `.nuxt`,
+  `.svelte-kit`, `.angular`, ...) and local `.env` files (`.env`,
+  `.env.local`, `.env.*.local`) are never copied into a release;
+  `.env.production` is.
+- **Folder analysis** recognises the framework and fills all of this in,
+  including the Node.js version from `.nvmrc`, `.node-version`, volta or
+  `engines.node`.
+- **Network:** the first deploy of each Node.js version needs `nodejs.org`;
+  installing dependencies needs `registry.npmjs.org` (and
+  `repo.yarnpkg.com` for yarn 2+ through corepack). See
+  [`docs/firewall-and-network.md`](firewall-and-network.md).
+- **Agent version:** Agents that report the `node_runtime` feature run
+  these applications. Saving works with any Agent, but validating,
+  deploying, updating or scaling on an older one is refused with a request
+  to update it.
+
 ## Fields
 
 | Field | Meaning |
 |---|---|
 | `version` | Always `1` for this schema. A breaking change to this format gets a `version: 2` and a new schema class, the same versioning rule as `protocols/`. |
-| `adapter` | `windows-waitress-service` or `linux-docker` — the same vocabulary as `AdapterType` and the Agent's own reported capabilities. |
+| `adapter` | `windows-waitress-service`, `linux-systemd` or `linux-docker` — the same vocabulary as `AdapterType` and the Agent's own reported capabilities. |
 | `server_id` | The registered server this application targets. Must actually run an Agent whose reported capabilities include this adapter. |
 | `source` | Where the code (or image) comes from. `folder`/`git` for Windows; `dockerfile`/`image` for Linux. Image sources require `repository@sha256:<64 hex digits>`. |
-| `windows` / `linux` / `linux_systemd` | Adapter-specific fields — exactly one is present, matching `adapter`. In `windows` and `linux_systemd`, exactly one of `python_version` and `python_executable` names the Python (see above). |
+| `windows` / `linux` / `linux_systemd` | Adapter-specific fields — exactly one is present, matching `adapter`. In `windows` and `linux_systemd`, `runtime` is `python` (default), `node` or `static`. For Python, exactly one of `python_version` and `python_executable` names the Python, and `wsgi_module` and `settings_module` are required; for Node.js, `node_version` and one of `start_script` / `start_file`; for a static site, `output_dir` (see above). |
 | `health` | HTTP health check path + timing thresholds. |
 | `ports` | The port range Uptend may allocate instances into on `server_id` (allocation itself is Phase 9). |
 | `domain` | The public hostname, and optionally existing CRT/KEY file paths (validated through the Gateway Manager — never generated or uploaded). |
