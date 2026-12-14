@@ -12,6 +12,23 @@ describe("hasPermission", () => {
     expect(hasPermission(["Operator"], "manage_users")).toBe(false);
   });
 
+  it("lets Operator run applications but not create or edit them", () => {
+    expect(hasPermission(["Operator"], "deploy")).toBe(true);
+    expect(hasPermission(["Operator"], "rollback")).toBe(true);
+    expect(hasPermission(["Operator"], "manage_applications")).toBe(false);
+    expect(hasPermission(["Operator"], "manage_servers")).toBe(false);
+  });
+
+  it("gives Member everything Operator has, plus servers and applications", () => {
+    for (const permission of ["view", "deploy", "scale", "restart", "stop", "rollback"]) {
+      expect(hasPermission(["Member"], permission)).toBe(true);
+    }
+    expect(hasPermission(["Member"], "manage_servers")).toBe(true);
+    expect(hasPermission(["Member"], "manage_applications")).toBe(true);
+    expect(hasPermission(["Member"], "manage_users")).toBe(false);
+    expect(hasPermission(["Member"], "view_audit")).toBe(false);
+  });
+
   it("grants Viewer only view", () => {
     expect(hasPermission(["Viewer"], "view")).toBe(true);
     expect(hasPermission(["Viewer"], "deploy")).toBe(false);

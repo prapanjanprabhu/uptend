@@ -208,13 +208,16 @@ make bootstrap-admin`}</code>
             <tr>
               <td>Member</td>
               <td>
-                Add and manage servers, and view, deploy, scale, restart, stop and roll back
-                applications. No users, audit log or database browser
+                Everything an Operator can do, plus add and manage servers and create and edit
+                applications and their secrets. No users, audit log or database browser
               </td>
             </tr>
             <tr>
               <td>Operator</td>
-              <td>View, deploy, scale, restart, stop and roll back</td>
+              <td>
+                View, deploy, scale, restart, stop and roll back existing applications. Cannot
+                create or edit applications or their secrets
+              </td>
             </tr>
             <tr>
               <td>Viewer</td>

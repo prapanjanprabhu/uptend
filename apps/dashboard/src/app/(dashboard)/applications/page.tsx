@@ -24,7 +24,7 @@ async function getApplications(): Promise<Application[] | null> {
 export default async function ApplicationsPage() {
   const applications = await getApplications();
   const addButton = (
-    <Can permission="deploy">
+    <Can permission="manage_applications">
       <Link className="uptend-primary-button" href="/applications/new">
         <PlusIcon width={14} height={14} aria-hidden="true" /> Add Application
       </Link>

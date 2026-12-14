@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
+import { Can } from "@/components/Can";
 import { DeployPanel } from "@/components/DeployPanel";
 import { GatewayPanel } from "@/components/GatewayPanel";
 import { InstanceTable } from "@/components/InstanceTable";
@@ -73,7 +74,9 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
       <div className="uptend-card" style={{ maxWidth: 640, marginBottom: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div className="uptend-card-title">Configuration</div>
-          <a href={`/applications/${application.id}/edit`}>Edit</a>
+          <Can permission="manage_applications">
+            <a href={`/applications/${application.id}/edit`}>Edit</a>
+          </Can>
         </div>
         {!config.source && !config.health ? (
           <p className="uptend-error" style={{ marginBottom: 0 }}>

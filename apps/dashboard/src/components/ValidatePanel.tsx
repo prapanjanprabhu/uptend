@@ -15,7 +15,7 @@ export function ValidatePanel({
   secretNames: string[];
   initialSecrets: SecretKey[];
 }) {
-  const canManageSecrets = useHasPermission("deploy");
+  const canManageSecrets = useHasPermission("manage_applications");
   const [validating, setValidating] = useState(false);
   const [result, setResult] = useState<ValidationResponse | null>(null);
   const [secrets, setSecrets] = useState(initialSecrets);

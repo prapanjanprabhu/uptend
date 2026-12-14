@@ -4,15 +4,20 @@
 // the actual enforcement point; every mutating request is re-checked there
 // regardless of what this file decides to show or hide.
 //
-// Permission names: view, deploy, scale, restart, stop, rollback (Operator)
-// plus the administrator-only manage_users, manage_servers, manage_db and
-// view_audit — all covered by Administrator's "*".
+// Permission names: view, deploy, scale, restart, stop, rollback (Operator),
+// plus manage_servers and manage_applications (Member), plus manage_users,
+// manage_db, view_audit and manage_audit — all covered by Administrator's "*".
+// Each role holds everything the role below it holds:
+// Viewer < Operator < Member < Administrator.
+const OPERATOR = ["view", "deploy", "scale", "restart", "stop", "rollback"];
+
 const ROLE_PERMISSIONS: Record<string, Set<string> | "*"> = {
   Administrator: "*",
-  Operator: new Set(["view", "deploy", "scale", "restart", "stop", "rollback"]),
-  // Worker inside a customer organisation: runs servers and applications, but
-  // has no users, audit-log or database access.
-  Member: new Set(["view", "deploy", "scale", "restart", "stop", "rollback", "manage_servers"]),
+  // Runs existing applications; cannot create or edit them or their secrets.
+  Operator: new Set(OPERATOR),
+  // Worker inside a customer organisation: manages servers and applications,
+  // but has no users, audit-log or database access.
+  Member: new Set([...OPERATOR, "manage_servers", "manage_applications"]),
   Viewer: new Set(["view"]),
 };
 
