@@ -35,18 +35,28 @@ forge.
 
 Seeded by migration `0003_seed_default_roles` (see
 [`docs/data-model.md`](data-model.md)): **Administrator**, **Operator**,
-**Viewer**. The permission matrix lives in
+**Viewer**; migration `0028_member_role` adds **Member**. The permission
+matrix lives in
 [`app/domain/permissions.py`](../services/control-plane/app/domain/permissions.py):
 
 | Role | Permissions |
 |---|---|
 | Administrator | everything (`"*"`) |
+| Member | `view`, `deploy`, `scale`, `restart`, `stop`, `rollback`, `manage_servers` — no users, audit log or database browser |
 | Operator | `view`, `deploy`, `scale`, `restart`, `stop`, `rollback` — no user/security administration |
 | Viewer | `view` only |
 
+An organisation's administrators can hand out Administrator, Member or
+Viewer; Operator is for platform staff only. `manage_db` and `manage_audit`
+(the database browser, deleting audit entries) are platform-only whatever
+the role.
+
 Routes declare what they need with `Depends(require_permission("deploy"))`
 etc. (`app/api/deps.py`); a request without the right permission gets `403`,
-one without a valid session gets `401`. Dependency order matters here:
+one without a valid session gets `401`. The user's roles are read from the
+database on every request, not from the access token, so a role change
+applies to their next request. `tests/test_role_matrix.py` calls every
+route as every role and fails if a new route isn't classified there. Dependency order matters here:
 auth is resolved before CSRF, so an unauthenticated request reliably gets
 `401` rather than a `403` CSRF mismatch that would be true but misleading.
 
