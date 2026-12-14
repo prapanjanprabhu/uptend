@@ -51,11 +51,18 @@ Each command type requires a specific human permission to submit
 
 | Command | Permission |
 |---|---|
-| `inspect_host`, `validate_app`, `inspect_instance`, `collect_logs`, `collect_metrics` | `view` |
-| `deploy_release`, `update_proxy` | `deploy` |
+| `inspect_host`, `inspect_instance`, `collect_metrics` | `view` |
+| `validate_app`, `collect_logs`, `analyze_app`, `deploy_release`, `update_proxy` | `deploy` |
 | `start_instance` | `scale` |
 | `stop_instance` | `stop` |
 | `restart_instance` | `restart` |
+
+`validate_app`, `collect_logs` and `analyze_app` read paths, or run
+`<python_executable> --version`, from the payload the caller writes. In a
+raw command that can be any path or program on the server, so these need
+`deploy`, not `view`. Viewers still validate applications and read their
+logs through the application routes, which build the payload from the saved
+application.
 
 ## Idempotency, delivery, and timeouts
 

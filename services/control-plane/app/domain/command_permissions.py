@@ -1,16 +1,26 @@
 from app.db.models.enums import AgentCommandType
 
 # Which human permission (see app/domain/permissions.py) is required to
-# submit each structured command type. Administrator's "*" always passes;
-# this only matters for Operator/Viewer.
+# submit each structured command type through POST /agents/{id}/commands.
+# Administrator's "*" always passes; this only matters for the other roles.
+#
+# A raw command carries a payload the caller writes, so a command whose
+# payload names a path or a program on the server needs more than "view".
+# Viewers still get validation and logs through the application routes,
+# which build those payloads from the saved application, not from the caller.
 COMMAND_TYPE_PERMISSIONS: dict[AgentCommandType, str] = {
     AgentCommandType.INSPECT_HOST: "view",
-    AgentCommandType.VALIDATE_APP: "view",
+    # Runs `<python_executable> --version` and checks paths, both taken from
+    # the payload: in a raw command that is any program on the server, run by
+    # the agent's account.
+    AgentCommandType.VALIDATE_APP: "deploy",
     # Reveals a server's folder layout and the names of an app's secrets, so it
     # needs the same right as creating the application.
     AgentCommandType.ANALYZE_APP: "deploy",
     AgentCommandType.INSPECT_INSTANCE: "view",
-    AgentCommandType.COLLECT_LOGS: "view",
+    # Reads `<log_dir>/<service_name>.{out,err}.log` or any container's
+    # logs, with log_dir and service_name taken from the payload.
+    AgentCommandType.COLLECT_LOGS: "deploy",
     AgentCommandType.COLLECT_METRICS: "view",
     AgentCommandType.DEPLOY_RELEASE: "deploy",
     AgentCommandType.UPDATE_PROXY: "deploy",
