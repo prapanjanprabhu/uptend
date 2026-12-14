@@ -209,11 +209,22 @@ def _pct(part: int, whole: int) -> float | None:
 # --- deployments -----------------------------------------------
 
 
-def deployment_stats(session: Session, days: int, application_id: uuid.UUID | None = None) -> dict:
+def deployment_stats(
+    session: Session,
+    days: int,
+    application_id: uuid.UUID | None = None,
+    organisation_id: uuid.UUID | None = None,
+) -> dict:
+    """Deployment counts for one application, one organisation (its
+    applications only), or with neither, every deployment on the platform."""
     start, _ = _window(days)
     query = select(Deployment).where(Deployment.created_at >= start)
     if application_id:
         query = query.where(Deployment.application_id == application_id)
+    if organisation_id is not None:
+        query = query.join(Application, Application.id == Deployment.application_id).where(
+            Application.organisation_id == organisation_id
+        )
     deployments = session.scalars(query).all()
     finished = [
         d for d in deployments if d.status in (DeploymentStatus.SUCCEEDED, DeploymentStatus.FAILED)
@@ -263,7 +274,7 @@ def summary(session: Session, days: int, organisation_id: uuid.UUID | None = Non
     return {
         "period": {"days": days, "from": start.isoformat(), "to": end.isoformat()},
         "overall_availability_pct": round(mean(totals), 2) if totals else None,
-        "deployments": deployment_stats(session, days),
+        "deployments": deployment_stats(session, days, organisation_id=organisation_id),
         "applications": applications,
     }
 

@@ -304,3 +304,29 @@ def test_org_member_is_a_worker_who_manages_servers_and_applications(client):
     # and the work they did belongs to the organisation, which its admin can see.
     _login(client, admin["username"])
     assert server["id"] in [s["id"] for s in client.get("/servers").json()]
+
+
+def test_org_reports_count_only_the_organisations_own_deployments(client, db_session):
+    from app.db.models.deployment import Deployment
+    from app.db.models.enums import DeploymentStatus
+    from tests.factories import make_application, make_release
+
+    # A deployment that belongs to the platform, not to the new organisation.
+    other_app = make_application(db_session)
+    release = make_release(db_session, application=other_app)
+    db_session.add(
+        Deployment(
+            application_id=other_app.id,
+            release_id=release.id,
+            status=DeploymentStatus.FAILED,
+            instance_count=1,
+            kind="deploy",
+        )
+    )
+    db_session.flush()
+
+    _register(client)
+    summary = client.get("/reports/summary", params={"days": 7})
+    assert summary.status_code == 200
+    assert summary.json()["deployments"]["total"] == 0
+    assert summary.json()["deployments"]["failed"] == 0
