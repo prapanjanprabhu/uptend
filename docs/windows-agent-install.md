@@ -105,7 +105,19 @@ This removes the `UptendAgent` Windows Service only. It does **not**:
 
 ## Re-installing / upgrading in place
 
-Stop the service, replace the `.exe` with the new version's binary (same
-path), start the service again — no re-enrollment needed, the saved
-credential and config are untouched by a binary swap. See
+The simple way: issue a new token on the server's dashboard page and run the
+install command again. It downloads the new Agent and checks it before it
+stops the running one, then swaps the file, re-enrolls and restarts the
+service. If the swap fails it starts the old Agent again, so a failed update
+never leaves the server without one.
+
+By hand: stop the service, put the new version's binary at the same path,
+start the service again — no re-enrollment needed, the saved credential and
+config are untouched by a binary swap. Every application instance runs as a
+service of that same file (`uptend-agent.exe instance-host ...`), so while
+any of them runs Windows refuses to overwrite or delete it ("Cannot create a
+file when that file already exists"). Rename the old file aside instead
+(`Rename-Item uptend-agent.exe uptend-agent.exe.old`), which Windows allows,
+then copy the new one in. Running instances keep the old file until their
+service next starts; delete the `.old` copy once none uses it. See
 `docs/upgrade-and-rollback.md`.

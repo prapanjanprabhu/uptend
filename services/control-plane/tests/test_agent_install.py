@@ -34,6 +34,27 @@ def test_powershell_script_embeds_token_checksum_and_url(client, db_session, age
     assert agent_install._sha256(agent_dir / "uptend-agent-windows-amd64.exe") in response.text
 
 
+def test_powershell_script_upgrades_an_agent_whose_file_is_in_use(client, db_session, agent_dir):
+    # Re-running the command is how an Agent is updated. The applications it
+    # runs are services of the same file, so Windows refuses to overwrite it:
+    # the old file is renamed aside, and only after the new one downloaded
+    # and passed its checksum is the running Agent stopped.
+    script = client.get(f"/install/agent.ps1?token={_token(db_session, ServerOS.WINDOWS)}").text
+    download = script.index("Invoke-WebRequest")
+    checksum = script.index("failed its checksum")
+    stop = script.index("Stop-Service UptendAgent")
+    rename = script.index("Rename-Item $exe")
+    move = script.index("Move-Item $tmp $exe")
+    assert download < checksum < stop < rename < move
+    assert "Move-Item $tmp $exe -Force" not in script
+    assert "Start-Service UptendAgent" in script[move:]  # put the old Agent back on failure
+
+
+def test_shell_script_downloads_before_stopping_the_running_agent(client, db_session, agent_dir):
+    script = client.get(f"/install/agent.sh?token={_token(db_session, ServerOS.LINUX)}").text
+    assert script.index("failed its checksum") < script.index("systemctl stop uptend-agent")
+
+
 def test_shell_script_for_linux_server(client, db_session, agent_dir):
     token = _token(db_session, ServerOS.LINUX)
     response = client.get(f"/install/agent.sh?token={token}")

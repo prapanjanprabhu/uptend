@@ -122,12 +122,8 @@ $dir = Join-Path $env:ProgramFiles 'Uptend Agent'
 $exe = Join-Path $dir 'uptend-agent.exe'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-if (Get-Service UptendAgent -ErrorAction SilentlyContinue) {{
-  Write-Host 'Stopping the existing Uptend Agent...'
-  Stop-Service UptendAgent -Force -ErrorAction SilentlyContinue
-  Start-Sleep -Seconds 2
-}}
-
+# Download and check the new Agent before touching the running one, so a
+# failed download never leaves this server without its Agent.
 Write-Host 'Downloading the Uptend Agent...'
 $tmp = "$exe.download"
 Invoke-WebRequest -UseBasicParsing -Uri "$cp/install/agent-binary/windows?token=$token" -OutFile $tmp
@@ -135,7 +131,29 @@ if ((Get-FileHash $tmp -Algorithm SHA256).Hash.ToLower() -ne $sha) {{
   Remove-Item $tmp -Force
   throw 'Downloaded Agent failed its checksum - aborting.'
 }}
-Move-Item $tmp $exe -Force
+
+$existing = Get-Service UptendAgent -ErrorAction SilentlyContinue
+if ($existing) {{
+  Write-Host 'Stopping the existing Uptend Agent...'
+  Stop-Service UptendAgent -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 2
+}}
+
+# Every application this Agent runs is a service of this same file
+# (instance-host), so while one runs Windows will not overwrite or delete
+# it - but it may be renamed. Move it aside: each application switches to
+# the new file the next time its service starts. Old copies no longer in
+# use are removed.
+try {{
+  if (Test-Path $exe) {{
+    Get-ChildItem $dir -Filter 'uptend-agent.exe.old-*' | Remove-Item -Force -ErrorAction SilentlyContinue
+    Rename-Item $exe ('uptend-agent.exe.old-' + (Get-Date -Format 'yyyyMMddHHmmss'))
+  }}
+  Move-Item $tmp $exe
+}} catch {{
+  if ($existing) {{ Start-Service UptendAgent -ErrorAction SilentlyContinue }}
+  throw
+}}
 
 Write-Host 'Enrolling with the Control Plane...'
 & $exe enroll --control-plane $cp --token $token
@@ -166,10 +184,8 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 command -v systemctl >/dev/null 2>&1 || {{ echo "systemd is required." >&2; exit 1; }}
 
-if systemctl list-unit-files uptend-agent.service >/dev/null 2>&1; then
-  systemctl stop uptend-agent 2>/dev/null || true
-fi
-
+# Download and check the new Agent before touching the running one, so a
+# failed download never leaves this server without its Agent.
 echo "Downloading the Uptend Agent..."
 TMP="$BIN.download"
 if command -v curl >/dev/null 2>&1; then
@@ -184,6 +200,11 @@ if [ "$GOT" != "$SHA" ]; then
   exit 1
 fi
 chmod 755 "$TMP"
+
+if systemctl list-unit-files uptend-agent.service >/dev/null 2>&1; then
+  systemctl stop uptend-agent 2>/dev/null || true
+fi
+# A rename: running applications keep the file they started with.
 mv -f "$TMP" "$BIN"
 
 echo "Enrolling with the Control Plane..."
