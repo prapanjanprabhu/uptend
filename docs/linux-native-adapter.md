@@ -23,7 +23,8 @@ adapter: linux-systemd
 server_id: <uuid of a Linux server with a connected Agent>
 source: { type: folder, location: /srv/erp }
 linux_systemd:
-  python_executable: /usr/bin/python3            # interpreter the venv is built from
+  python_version: "3.12"                         # Uptend-managed Python the venv is built from
+  # python_executable: /usr/bin/python3          # ...or a Python already on the server
   wsgi_module: erp.wsgi
   settings_module: erp.settings.production
   requirements_file: requirements.txt            # defaults shown
@@ -35,8 +36,12 @@ ports: { start: 9300, end: 9305 }
 ## What the Agent does on the server
 
 - **Deploy**: builds the release under `/var/lib/uptend/apps/<slug>/releases/<version>`.
-  On Debian/Ubuntu, if Python was installed without the `venv` module, the
-  Agent (running as root) installs `python3-venv` once and retries.
+  With `python_version`, the Agent first installs that Uptend-managed Python
+  under `/var/lib/uptend/python/` if this server does not have it yet (see
+  [`docs/uptend-yaml.md`](uptend-yaml.md#python-uptend-managed-or-one-already-on-the-server);
+  glibc only, not Alpine). With `python_executable` on Debian/Ubuntu, if
+  Python was installed without the `venv` module, the Agent (running as root)
+  installs `python3-venv` once and retries.
 - **Start**: creates a dedicated unprivileged account `uptend-app` (if missing),
   gives it the app directory, and registers one systemd unit per instance
   (`User=uptend-app`, `Restart=on-failure`, started on boot). Secrets are

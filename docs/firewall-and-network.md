@@ -25,6 +25,7 @@ so an operator can't accidentally widen it without noticing — see
 | Destination | Purpose |
 |---|---|
 | The Control Plane's WebSocket port (8000 by default) | The Agent's one outbound connection — enrollment, heartbeat, commands, metrics. **No inbound rule is ever needed on a managed server** — this is the whole point of the outbound-only design (`docs/security-boundaries.md` §2). |
+| `github.com` and `objects.githubusercontent.com` (HTTPS), once per Python version | Only for applications set to an Uptend-managed Python (`python_version`): the first deploy of that version on the server downloads its build from python-build-standalone's GitHub releases. The Agent checks each file against a SHA-256 pinned in its own code before using it. Not needed when every application uses `python_executable`. |
 | Whatever registries/package indexes a deployed application's build step needs | `pip install` (Windows adapter) reaches PyPI (or your internal mirror); `docker build`/`docker pull` (Linux adapter) reaches your container registry. Neither goes through the Control Plane — the Agent does this directly on the managed server. |
 
 ## Inside the Docker network (`uptend-net`) — no firewall configuration needed, just awareness

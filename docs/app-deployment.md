@@ -40,8 +40,10 @@ persisted verbatim into `DeploymentStep`/`DeploymentLog` rows:
 1. **`deploy_release`** — snapshots the source into a versioned release
    directory, excluding virtualenvs/caches/`.git`/secrets and the
    static/media/log directories (those get symlinked to per-application
-   *shared* storage instead, so they survive across releases). Then: create
-   a venv, `pip install -r requirements.txt`, `manage.py check`, `manage.py
+   *shared* storage instead, so they survive across releases). Then: make
+   sure the Python is there (`python` step — installs an Uptend-managed
+   `python_version` on first use, or checks that `python_executable` runs),
+   create a venv from it, `pip install -r requirements.txt`, `manage.py check`, `manage.py
    migrate` (under a simple exclusive file lock per application — a second
    concurrent deploy waits, then fails clearly rather than racing), and
    `manage.py collectstatic`. Stops at the first failing step; every step

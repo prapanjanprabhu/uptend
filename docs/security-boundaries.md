@@ -99,6 +99,12 @@ local Docker daemon" — so this is that decision, made explicit:
   can be pulled from and does not require digest pinning — the same trust
   model as the Windows adapter's `python_executable`/source-folder path,
   which is likewise administrator-supplied and not sandboxed further.
+- An Uptend-managed Python (`python_version`) is the one thing the Agent
+  downloads for an application. The version must be on the Agent's fixed
+  list, and each build's SHA-256 is pinned in the Agent's source
+  (`agent/internal/dispatcher/managed_python.go`): a file that does not
+  match is deleted, never unpacked. Unpacking refuses any entry or link that
+  would land outside the install folder.
 - Containers never run `--privileged` and are never given extra Linux
   capabilities beyond Docker's defaults; nothing in the Agent's container-
   create payload requests either.

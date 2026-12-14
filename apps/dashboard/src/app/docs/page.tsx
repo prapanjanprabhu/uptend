@@ -91,7 +91,7 @@ make bootstrap-admin`}</code>
           <tbody>
             <tr>
               <td>Windows 10/11 or Windows Server</td>
-              <td>Administrator access, and an existing Python for Django applications</td>
+              <td>Administrator access. Uptend installs Python for Django applications</td>
               <td>Windows Service</td>
             </tr>
             <tr>
@@ -119,6 +119,12 @@ make bootstrap-admin`}</code>
           <li>
             <b>Linux:</b> either a Docker container, or a Django application as an unprivileged systemd
             service.
+          </li>
+          <li>
+            <b>Python:</b> pick a version from 3.9 to 3.15 and Uptend installs that Python on the
+            server itself, checked against a pinned checksum and kept apart from the server&apos;s
+            own Python. Applications on one server can use different versions. You can also point at
+            a Python already installed on the server.
           </li>
         </ul>
         <p>

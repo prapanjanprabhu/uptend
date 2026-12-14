@@ -58,7 +58,9 @@ Each command type requires a specific human permission to submit
 | `restart_instance` | `restart` |
 
 `validate_app`, `collect_logs` and `analyze_app` read paths, or run
-`<python_executable> --version`, from the payload the caller writes. In a
+`<python_executable> --version`, from the payload the caller writes (for an
+Uptend-managed `python_version`, `validate_app` only looks in the Agent's
+own install folder and asks the pinned download for its headers). In a
 raw command that can be any path or program on the server, so these need
 `deploy`, not `view`. Viewers still validate applications and read their
 logs through the application routes, which build the payload from the saved

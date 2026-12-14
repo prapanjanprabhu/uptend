@@ -46,6 +46,14 @@ target server produces exactly one `error`-severity issue on field
 `windows.python_executable` with a message naming the missing path — not a
 500, not a generic "invalid config."
 
+An Uptend-managed Python (`python_version`) is checked on field
+`windows.python_version` (or `native.python_version`) without downloading
+anything: `info` when that version is already installed on the server (with
+its path and exact version) or when its download is reachable and will
+happen on the first deploy; `warning` when the server cannot reach the
+download right now; `error` when the Agent does not offer that version or
+the server cannot run the builds (32-bit, or musl Linux such as Alpine).
+
 ## Explicit non-goals (Phase 6)
 
 - No git `ls-remote`/clone to verify a `source.type: git` repo is reachable

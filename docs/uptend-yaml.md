@@ -26,7 +26,8 @@ source:
   # ref: main            # only meaningful when type: git
 
 windows:
-  python_executable: C:\apps\erp\venv\Scripts\python.exe
+  python_version: "3.12"                # Uptend installs this Python — see below
+  # python_executable: C:\Python312\python.exe   # ...or use one already on the server
   requirements_file: requirements.txt   # relative to source.location
   manage_py: manage.py                  # relative to source.location
   wsgi_module: erp.wsgi
@@ -79,6 +80,42 @@ domain:
   hostname: api.internal.example.com
 ```
 
+## Python: Uptend-managed, or one already on the server
+
+The `windows` and `linux_systemd` sections name the Python each release's
+virtualenv is built from. Set exactly one of these two fields:
+
+| Field | What happens |
+|---|---|
+| `python_version: "3.12"` | **Uptend-managed Python.** The first deploy on a server that needs this version downloads a portable CPython build of it ([python-build-standalone](https://github.com/astral-sh/python-build-standalone), the builds `uv` installs), checks it against a SHA-256 pinned in the Agent, and unpacks it under the Agent's data folder (`C:\ProgramData\Uptend\python\` on Windows, `/var/lib/uptend/python/` on Linux). Later deploys reuse it. The server's own Python, `PATH` and registry are never touched. |
+| `python_executable: C:\Python312\python.exe` | A Python already installed on the server, used as it is. |
+
+- **Offered versions:** 3.9, 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15.
+  CPython no longer gives 3.9 and 3.10 security fixes; they are offered for
+  old projects that cannot move yet. 3.12 is the default: most packages
+  publish ready-made wheels for it.
+- **Platforms:** Windows x64, Linux x64 and Linux ARM64. The Linux builds
+  need glibc, so Alpine (musl) servers must use `python_executable`.
+- **Isolation:** every release still gets its own virtualenv, so two
+  applications on one server can run different Python versions, and an old
+  Python on the server no longer matters.
+- **Quote the version** in YAML (`"3.10"`): unquoted, `3.10` is the number
+  3.1. Uptend reads it as 3.10 anyway, but quoting keeps the file clear.
+- **Choosing a version:** the dashboard's folder analysis suggests one. A
+  pin in `.python-version` or `runtime.txt` wins; otherwise the Django
+  version in the requirements sets the range (Django 3.2 → 3.10, 4.2 →
+  3.12, 5.2 → 3.12, 6.0 → 3.12), and `requires-python` in `pyproject.toml`
+  sets a floor.
+- **Network:** the first deploy of each version needs outbound HTTPS to
+  `github.com` (see [`docs/firewall-and-network.md`](firewall-and-network.md));
+  `pip install` needs PyPI either way.
+- **Agent version:** an Agent built before this feature cannot install
+  Python and refuses a `python_version`; update the Agent on that server, or
+  use `python_executable` there.
+- **Disk:** each installed version takes about 130 MB unpacked on Windows and
+  up to about 250 MB on Linux, and stays until removed by hand. Delete a version's folder only when no deployed
+  release uses it; the next deploy that needs it downloads it again.
+
 ## Fields
 
 | Field | Meaning |
@@ -87,7 +124,7 @@ domain:
 | `adapter` | `windows-waitress-service` or `linux-docker` — the same vocabulary as `AdapterType` and the Agent's own reported capabilities. |
 | `server_id` | The registered server this application targets. Must actually run an Agent whose reported capabilities include this adapter. |
 | `source` | Where the code (or image) comes from. `folder`/`git` for Windows; `dockerfile`/`image` for Linux. Image sources require `repository@sha256:<64 hex digits>`. |
-| `windows` / `linux` | Adapter-specific fields — exactly one is present, matching `adapter`. |
+| `windows` / `linux` / `linux_systemd` | Adapter-specific fields — exactly one is present, matching `adapter`. In `windows` and `linux_systemd`, exactly one of `python_version` and `python_executable` names the Python (see above). |
 | `health` | HTTP health check path + timing thresholds. |
 | `ports` | The port range Uptend may allocate instances into on `server_id` (allocation itself is Phase 9). |
 | `domain` | The public hostname, and optionally existing CRT/KEY file paths (validated through the Gateway Manager — never generated or uploaded). |

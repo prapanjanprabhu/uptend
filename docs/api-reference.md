@@ -126,7 +126,8 @@ rejected by the Windows endpoints (409).
 
 - `POST /applications/analyze` `{server_id, path}` - the target server's Agent inspects the folder
   (`analyze_app` command, read-only) and returns the detected `manage.py`, settings/WSGI modules, requirements
-  file, static/media/log folders, installed Python interpreters and the environment variables the settings read
+  file, static/media/log folders, installed Python interpreters, a suggested Uptend-managed Python version
+  (`fields.python_version`, from the project's pin or its Django version) and the environment variables the settings read
   (names and whether each is required, never `.env` values). Needs the `manage_applications` permission and a connected,
   current Agent (an older one answers with a "too old" hint).
 - `POST /applications/{id}/secrets/generate` `{key}` - stores a fresh random value (e.g. `DJANGO_SECRET_KEY`)

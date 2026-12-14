@@ -9,10 +9,12 @@ throughout this project (see the live-verification notes in
 - Windows 10/11 or Windows Server, Administrator access.
 - Outbound network access to the Control Plane's WebSocket port (see
   `docs/firewall-and-network.md` — no inbound rule is ever needed).
-- A Python interpreter already installed on the server for whichever
-  Django/Waitress applications will be deployed here (the Agent doesn't
-  install Python itself — `uptend.yaml`'s `windows.python_executable`
-  points at an existing one).
+- Nothing for Python: an application set to an Uptend-managed Python
+  (`windows.python_version`) gets that version installed by the Agent under
+  `C:\ProgramData\Uptend\python\` on its first deploy (outbound HTTPS to
+  `github.com` needed once per version). An application can instead point
+  `windows.python_executable` at a Python already installed on the server.
+  See [`docs/uptend-yaml.md`](uptend-yaml.md#python-uptend-managed-or-one-already-on-the-server).
 
 ## 1. Get the binary and its checksum
 
