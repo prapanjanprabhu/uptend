@@ -1,3 +1,4 @@
+import os
 import socket
 import uuid
 from datetime import UTC, datetime
@@ -57,12 +58,27 @@ def list_servers(
     return [_server_out(db, server) for server in db.scalars(query).all()]
 
 
+_CONTAINER_MARKERS = ("/.dockerenv", "/run/.containerenv")
+
+
+def _in_container() -> bool:
+    """Docker and Podman leave these files in every container."""
+    return any(os.path.exists(marker) for marker in _CONTAINER_MARKERS)
+
+
 @router.get("/control-plane-address")
 def control_plane_address(
     _current_user: CurrentUser = Depends(require_permission("view")),
 ) -> dict:
     """This machine's primary LAN IPv4 — what another server should use to
-    reach the Control Plane (localhost only works on this same machine)."""
+    reach the Control Plane (localhost only works on this same machine).
+
+    Inside a container the address found is the container's own, which no
+    server can reach (172.19.0.3 under Docker Compose), so there is no
+    answer: the dashboard then keeps localhost and says it works on this
+    machine only."""
+    if _in_container():
+        return {"host": None}
     host = None
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:

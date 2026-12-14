@@ -3,9 +3,11 @@
 import pytest
 
 from app.api.routes import agent_install
+from app.api.routes import servers as servers_routes
 from app.db.models.enums import ServerOS
 from app.services import agent_service, server_service
 from tests.factories import make_server
+from tests.support.auth import login_as
 
 
 @pytest.fixture
@@ -88,3 +90,36 @@ def test_enroll_keeps_a_non_local_configured_ws_url(client, db_session, monkeypa
     token = _token(db_session, ServerOS.LINUX)
     response = client.post("/agents/enroll", json={"token": token})
     assert response.json()["control_plane_ws_url"] == "wss://cp.example.com/ws/agent"
+
+
+def test_control_plane_address_is_unknown_inside_a_container(client, db_session, monkeypatch):
+    # The address a container finds is its own (172.19.0.3 under Docker
+    # Compose): no server can reach it, so the dashboard must keep localhost.
+    monkeypatch.setattr(servers_routes, "_in_container", lambda: True)
+    login_as(client, db_session, role="Viewer", username="cp-address-container")
+    response = client.get("/servers/control-plane-address")
+    assert response.status_code == 200
+    assert response.json() == {"host": None}
+
+
+def test_control_plane_address_is_this_machines_lan_address(client, db_session, monkeypatch):
+    class FakeSocket:
+        def __init__(self, *_args):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+        def connect(self, _address):
+            pass
+
+        def getsockname(self):
+            return ("192.168.29.17", 50000)
+
+    monkeypatch.setattr(servers_routes, "_in_container", lambda: False)
+    monkeypatch.setattr(servers_routes.socket, "socket", FakeSocket)
+    login_as(client, db_session, role="Viewer", username="cp-address-native")
+    assert client.get("/servers/control-plane-address").json() == {"host": "192.168.29.17"}
