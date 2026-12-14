@@ -30,6 +30,15 @@ _HOSTNAME_RE = re.compile(r"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-
 _UNIX_PATH_RE = re.compile(r"^([A-Za-z]:)?/[A-Za-z0-9_./-]+$")
 
 
+# Python versions the Agent can install itself (an "Uptend-managed Python",
+# see agent/internal/dispatcher/managed_python.go, which pins each build's
+# checksum). Must match the Agent's list; the Agent's tests check it.
+MANAGED_PYTHON_VERSIONS = ("3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15")
+# Versions CPython no longer gives security fixes. Still offered, for old
+# projects that cannot move yet; the dashboard marks them.
+END_OF_LIFE_PYTHON_VERSIONS = ("3.9", "3.10")
+
+
 class SourceConfig(BaseModel):
     type: SourceTypeName
     location: str = Field(min_length=1, max_length=2000)
@@ -37,7 +46,13 @@ class SourceConfig(BaseModel):
 
 
 class WindowsAdapterConfig(BaseModel):
-    python_executable: str = Field(min_length=1)
+    # Exactly one of these names the Python the release's virtualenv is
+    # built from: python_version asks the Agent for an Uptend-managed Python
+    # of that version (downloaded once per server, isolated from the
+    # server's own Python), python_executable points at an interpreter
+    # already installed on the server.
+    python_version: str | None = None
+    python_executable: str | None = None
     requirements_file: str = "requirements.txt"
     manage_py: str = "manage.py"
     wsgi_module: str = Field(min_length=1)
@@ -59,6 +74,44 @@ class WindowsAdapterConfig(BaseModel):
         # not a valid path on Windows; the quotes are never part of it.
         return value.strip().strip("\"'").strip() if isinstance(value, str) else value
 
+    @field_validator("python_version", mode="before")
+    @classmethod
+    def _python_version(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, float):
+            # YAML reads an unquoted `python_version: 3.10` as the number 3.1.
+            # Every offered version is a different number, so map it back.
+            for version in MANAGED_PYTHON_VERSIONS:
+                if float(version) == value:
+                    return version
+        text = str(value).strip().strip("\"'").strip()
+        if text == "":
+            return None
+        if text not in MANAGED_PYTHON_VERSIONS:
+            raise ValueError(
+                f"Uptend-managed Python {text} is not offered; choose one of "
+                f"{', '.join(MANAGED_PYTHON_VERSIONS)}, or set python_executable to a "
+                "Python already installed on the server"
+            )
+        return text
+
+    @model_validator(mode="after")
+    def _one_python(self):
+        if self.python_executable == "":
+            self.python_executable = None
+        if self.python_version and self.python_executable:
+            raise ValueError(
+                "set python_version (an Uptend-managed Python) or python_executable "
+                "(a Python already on the server), not both"
+            )
+        if not self.python_version and not self.python_executable:
+            raise ValueError(
+                'choose a Python: python_version (an Uptend-managed Python, e.g. "3.12") '
+                "or python_executable (the path of a Python already on the server)"
+            )
+        return self
+
     @field_validator("wsgi_module", mode="before")
     @classmethod
     def _wsgi_module_without_callable(cls, value):
@@ -73,8 +126,9 @@ class LinuxSystemdAdapterConfig(WindowsAdapterConfig):
     """Native Linux adapter: the app runs from a source folder/Git checkout
     in its own virtualenv as a systemd service (waitress serving the WSGI
     app) — the same shape and pipeline as the Windows adapter, without
-    Docker. `python_executable` is the system interpreter used to create
-    the release's virtualenv (e.g. /usr/bin/python3).
+    Docker. The release's virtualenv is built from an Uptend-managed Python
+    (`python_version`) or from an interpreter already on the server
+    (`python_executable`, e.g. /usr/bin/python3).
     """
 
 
