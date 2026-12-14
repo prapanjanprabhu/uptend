@@ -29,7 +29,16 @@ export const metadata: Metadata = {
     "Uptend is a self-hosted platform to deploy, scale, monitor and automatically heal applications on Windows and Linux servers.",
 };
 
-const TECH = ["Windows Server", "Linux", "Docker", "Nginx", "PostgreSQL", "Django", "systemd"];
+const TECH = [
+  "Windows Server",
+  "Linux",
+  "Docker",
+  "Nginx",
+  "PostgreSQL",
+  "Django",
+  "Node.js",
+  "systemd",
+];
 
 const FEATURES = [
   {
@@ -71,7 +80,7 @@ const FAQ = [
   },
   {
     q: "Which servers and apps does it support?",
-    a: "Windows and Linux servers. Applications run as a Django/Waitress Windows Service, a Docker container on Linux, or a Django/Waitress systemd service.",
+    a: "Windows and Linux servers. Applications run as a Windows service or a systemd service on Linux (Django, Node.js servers such as Next.js, Express or NestJS, and static sites such as Vite, React or Angular builds), or as a Docker container on Linux.",
   },
   {
     q: "How do I get an account?",

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { Can } from "@/components/Can";
@@ -11,6 +12,7 @@ import { ScalePanel } from "@/components/ScalePanel";
 import { ValidatePanel } from "@/components/ValidatePanel";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
+import { describeNodeRuntime } from "@/lib/node";
 import { describePython } from "@/lib/python";
 import type { Application, SecretKey, Server } from "@/lib/types";
 
@@ -59,6 +61,7 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
   );
 
   const config = application.config;
+  const native = config.windows ?? config.linux_systemd ?? null;
 
   return (
     <div>
@@ -111,16 +114,24 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
             <dd>
               {config.source ? `${config.source.type}: ${config.source.location}` : "not set"}
             </dd>
-            {(config.windows ?? config.linux_systemd) && (
+            {native && (native.runtime ?? "python") === "python" && (
               <>
                 <dt>Python</dt>
-                <dd>{describePython(config.windows ?? config.linux_systemd ?? {})}</dd>
+                <dd>{describePython(native)}</dd>
                 <dt>WSGI module</dt>
-                <dd>{(config.windows ?? config.linux_systemd)?.wsgi_module}</dd>
+                <dd>{native.wsgi_module}</dd>
                 <dt>Settings module</dt>
-                <dd>{(config.windows ?? config.linux_systemd)?.settings_module}</dd>
+                <dd>{native.settings_module}</dd>
               </>
             )}
+            {native &&
+              (native.runtime === "node" || native.runtime === "static") &&
+              describeNodeRuntime(native).map((row) => (
+                <Fragment key={row.label}>
+                  <dt>{row.label}</dt>
+                  <dd>{row.value}</dd>
+                </Fragment>
+              ))}
             {config.linux && (
               <>
                 <dt>Internal port</dt>

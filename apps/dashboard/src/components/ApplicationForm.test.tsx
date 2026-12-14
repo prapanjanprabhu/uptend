@@ -165,3 +165,125 @@ describe("ApplicationForm Python choice", () => {
     expect(body.linux_systemd?.python_executable).toBeNull();
   });
 });
+
+describe("ApplicationForm Node.js applications and static sites", () => {
+  async function save(container: HTMLElement, saved: { body: UptendYamlConfig | null }) {
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(saved.body).not.toBeNull());
+    return saved.body!;
+  }
+
+  it("saves a Node.js server with only its own settings", async () => {
+    const saved = mockApi();
+    const { container } = render(<ApplicationForm initialConfig={BASE} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Node.js server" }));
+    expect(screen.queryByLabelText("Python version")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Node.js version")).toHaveValue("24");
+    expect(screen.getByRole("option", { name: "Node.js 20 (end of life)" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Health check path")).toHaveValue("/");
+
+    fireEvent.change(screen.getByLabelText("Node.js version"), { target: { value: "22" } });
+    const body = await save(container, saved);
+    expect(body.windows).toMatchObject({
+      runtime: "node",
+      node_version: "22",
+      build_script: null,
+      start_script: "start",
+      start_file: null,
+      start_args: [],
+    });
+    expect(body.windows).not.toHaveProperty("wsgi_module");
+    expect(body.windows).not.toHaveProperty("python_version");
+    expect(body.health?.path).toBe("/");
+  });
+
+  it("starts a Node.js server from a file with arguments and no build", async () => {
+    const saved = mockApi();
+    const { container } = render(<ApplicationForm initialConfig={BASE} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Node.js server" }));
+    fireEvent.change(screen.getByLabelText("Build step"), { target: { value: "none" } });
+    fireEvent.click(screen.getByRole("radio", { name: "A file node runs" }));
+    fireEvent.change(screen.getByLabelText(/Start file/), { target: { value: "server.js" } });
+    fireEvent.change(screen.getByLabelText(/Arguments/), {
+      target: { value: "--trace-warnings  --max-old-space-size=512 " },
+    });
+    const body = await save(container, saved);
+    expect(body.windows).toMatchObject({
+      runtime: "node",
+      build_script: "",
+      start_script: null,
+      start_file: "server.js",
+      start_args: ["--trace-warnings", "--max-old-space-size=512"],
+    });
+  });
+
+  it("saves a static site of plain files as a single-page app", async () => {
+    const saved = mockApi();
+    const { container } = render(<ApplicationForm initialConfig={BASE} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Static site" }));
+    fireEvent.change(screen.getByLabelText("Build with"), { target: { value: "" } });
+    expect(screen.queryByLabelText("Build step")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Site folder/), { target: { value: "public" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Single-page app/ }));
+    const body = await save(container, saved);
+    expect(body.windows).toMatchObject({
+      runtime: "static",
+      node_version: null,
+      build_script: null,
+      output_dir: "public",
+      spa_fallback: true,
+    });
+  });
+
+  it("loads a saved Node.js application and a saved static site as they were", () => {
+    mockApi();
+    const { unmount } = render(
+      <ApplicationForm
+        applicationId="app-1"
+        initialConfig={
+          {
+            ...BASE,
+            adapter: "linux-systemd",
+            linux_systemd: {
+              runtime: "node",
+              node_version: "26",
+              build_script: "build:prod",
+              start_file: "dist/main.js",
+              start_args: ["--inspect=0"],
+              requirements_file: "requirements.txt",
+              manage_py: "manage.py",
+            },
+          } as UptendYamlConfig
+        }
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "Node.js server" })).toBeChecked();
+    expect(screen.getByLabelText("Node.js version")).toHaveValue("26");
+    expect(screen.getByLabelText("Build step")).toHaveValue("script");
+    expect(screen.getByLabelText("Build script")).toHaveValue("build:prod");
+    expect(screen.getByRole("radio", { name: "A file node runs" })).toBeChecked();
+    expect(screen.getByLabelText(/Arguments/)).toHaveValue("--inspect=0");
+    unmount();
+
+    render(
+      <ApplicationForm
+        applicationId="app-1"
+        initialConfig={
+          {
+            ...BASE,
+            windows: {
+              runtime: "static",
+              node_version: null,
+              output_dir: ".",
+              requirements_file: "requirements.txt",
+              manage_py: "manage.py",
+            },
+          } as UptendYamlConfig
+        }
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "Static site" })).toBeChecked();
+    expect(screen.getByLabelText("Build with")).toHaveValue("");
+    expect(screen.getByLabelText(/Site folder/)).toHaveValue(".");
+  });
+});

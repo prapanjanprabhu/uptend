@@ -98,11 +98,85 @@ describe("FolderAnalysis", () => {
       wsgi_module: "erp.wsgi",
       settings_module: "erp.settings",
       python_executable: "C:Python312python.exe",
+      runtime: "python",
     });
     expect(onAnalysis).toHaveBeenCalledWith(RESULT);
     expect(onPlan.mock.calls[0]?.[0].DJANGO_SECRET_KEY.action).toBe("generate");
     const body = JSON.parse(fetchMock.mock.calls[0]?.[1].body);
     expect(body).toEqual({ server_id: "srv-1", path: "C:/apps/erp" });
+  });
+
+  it("applies what it found in a Node.js project and shows the framework", async () => {
+    const nodeResult: FolderAnalysisResult = {
+      kind: "node",
+      framework: "next",
+      framework_label: "Next.js",
+      path: "/srv/shop",
+      project_dir: "/srv/shop",
+      nested: false,
+      fields: {
+        runtime: { value: "node", status: "detected", note: "Next.js" },
+        node_version: { value: "22", status: "detected", note: 'satisfies engines.node ">=20"' },
+        package_manager: { value: "pnpm", status: "detected", note: "pnpm-lock.yaml" },
+        build_script: { value: "build", status: "detected", note: "next build" },
+        start_script: { value: "start", status: "detected", note: "next start" },
+      },
+      env_vars: [
+        { ...optional, name: "DATABASE_URL", has_default: false },
+        { ...optional, name: "LOG_LEVEL" },
+      ],
+      python_candidates: [],
+      has_dotenv: false,
+      warnings: ["the code never reads process.env.PORT"],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => new Response(JSON.stringify(nodeResult))),
+    );
+    const onApply = vi.fn();
+    const { rerender } = render(
+      <FolderAnalysis
+        serverId="srv-1"
+        path="/srv/shop"
+        analysis={null}
+        plan={{}}
+        onAnalysis={vi.fn()}
+        onPlan={vi.fn()}
+        onApply={onApply}
+        onUsePath={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /analyze folder/i }));
+    await waitFor(() => expect(onApply).toHaveBeenCalled());
+    // package_manager is reported, not a setting.
+    expect(onApply.mock.calls[0]?.[0]).toEqual({
+      runtime: "node",
+      node_version: "22",
+      build_script: "build",
+      start_script: "start",
+    });
+
+    rerender(
+      <FolderAnalysis
+        serverId="srv-1"
+        path="/srv/shop"
+        analysis={nodeResult}
+        plan={{}}
+        onAnalysis={vi.fn()}
+        onPlan={vi.fn()}
+        onApply={onApply}
+        onUsePath={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Next.js", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("Node.js server")).toBeInTheDocument();
+    expect(screen.getByText("pnpm")).toBeInTheDocument();
+    expect(screen.queryByText("WSGI module")).not.toBeInTheDocument();
+    // Read without a fallback: listed. Read with one: counted as hidden.
+    expect(screen.getByText("DATABASE_URL")).toBeInTheDocument();
+    expect(screen.queryByText("LOG_LEVEL")).not.toBeInTheDocument();
+    expect(screen.getByText(/with fallbacks in your code are not listed/)).toBeInTheDocument();
+    expect(screen.getByText("the code never reads process.env.PORT")).toBeInTheDocument();
   });
 
   it("passes on the suggested Uptend-managed Python and explains it", async () => {

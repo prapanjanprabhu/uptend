@@ -5,18 +5,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
-import type { AdapterName, UptendYamlConfig, Server } from "@/lib/types";
+import type { AdapterName, NativeSection, UptendYamlConfig, Server } from "@/lib/types";
 import { StatusBadge, type HealthState } from "@/components/StatusBadge";
 import { DEFAULT_MANAGED_PYTHON, MANAGED_PYTHON_VERSIONS, managedPythonLabel } from "@/lib/python";
+import {
+  DEFAULT_MANAGED_NODE,
+  MANAGED_NODE_VERSIONS,
+  managedNodeLabel,
+  type NativeRuntimeName,
+} from "@/lib/node";
 import {
   FolderAnalysis,
   applyEnvPlan,
   plannedSecretNames,
+  type DetectedSettings,
   type EnvPlan,
   type FolderAnalysisResult,
 } from "@/components/FolderAnalysis";
 
-type NativeRuntime = NonNullable<UptendYamlConfig["windows"]>;
+type NativeRuntime = NativeSection;
 
 const DEFAULT_WINDOWS: NativeRuntime = {
   python_version: DEFAULT_MANAGED_PYTHON,
@@ -25,7 +32,83 @@ const DEFAULT_WINDOWS: NativeRuntime = {
   manage_py: "manage.py",
   wsgi_module: "",
   settings_module: "",
+  node_version: DEFAULT_MANAGED_NODE,
+  build_script: null,
+  start_script: "start",
+  start_file: "",
+  start_args: [],
+  output_dir: "dist",
+  spa_fallback: false,
 };
+
+/** auto: "build" if package.json has it; none: no build; script: a named one. */
+export type BuildMode = "auto" | "none" | "script";
+/** script: `npm run <start_script>`; file: `node <start_file>`. */
+export type StartMode = "script" | "file";
+
+function buildModeOf(buildScript: string | null | undefined): BuildMode {
+  if (buildScript === "") return "none";
+  return buildScript ? "script" : "auto";
+}
+
+/**
+ * The native section to save for the chosen kind of application: only the
+ * settings that kind uses, so a Node.js application carries no Django
+ * modules and a Django one no Node.js settings.
+ */
+export function nativeSectionToSave(
+  kind: NativeRuntimeName,
+  section: NativeRuntime,
+  choices: { pythonSource: "managed" | "server"; buildMode: BuildMode; startMode: StartMode },
+): NativeRuntime {
+  const shared = {
+    requirements_file: section.requirements_file,
+    manage_py: section.manage_py,
+    ...(section.log_dir ? { log_dir: section.log_dir } : {}),
+  };
+  if (kind === "python") {
+    return {
+      ...shared,
+      runtime: "python",
+      python_version:
+        choices.pythonSource === "managed"
+          ? section.python_version || DEFAULT_MANAGED_PYTHON
+          : null,
+      python_executable: choices.pythonSource === "managed" ? null : section.python_executable,
+      wsgi_module: section.wsgi_module,
+      settings_module: section.settings_module,
+      ...(section.static_dir ? { static_dir: section.static_dir } : {}),
+      ...(section.media_dir ? { media_dir: section.media_dir } : {}),
+    };
+  }
+  const build_script =
+    choices.buildMode === "auto"
+      ? null
+      : choices.buildMode === "none"
+        ? ""
+        : (section.build_script ?? "").trim() || "build";
+  if (kind === "node") {
+    const byFile = choices.startMode === "file";
+    return {
+      ...shared,
+      runtime: "node",
+      node_version: section.node_version || DEFAULT_MANAGED_NODE,
+      build_script,
+      start_script: byFile ? null : (section.start_script ?? "").trim() || "start",
+      start_file: byFile ? (section.start_file ?? "").trim() : null,
+      start_args: byFile ? (section.start_args ?? []) : [],
+    };
+  }
+  return {
+    ...shared,
+    runtime: "static",
+    // No version: the folder already holds the site's files, nothing to build.
+    node_version: section.node_version || null,
+    build_script: section.node_version ? build_script : null,
+    output_dir: (section.output_dir ?? "").trim() || ".",
+    spa_fallback: Boolean(section.spa_fallback),
+  };
+}
 
 // The native Linux adapter takes the same settings as the Windows one; only
 // the suggested path of a Python already on the server differs.
@@ -98,11 +181,26 @@ export function ApplicationForm({
         ? { ...DEFAULT_WINDOWS, python_executable: LINUX_SYSTEM_PYTHON }
         : DEFAULT_WINDOWS);
     return {
+      ...DEFAULT_WINDOWS,
       ...base,
       python_version: base.python_version || DEFAULT_MANAGED_PYTHON,
       python_executable: base.python_executable ?? "",
+      // A saved static site without a Node.js version is plain files.
+      node_version:
+        savedRuntime?.runtime === "static"
+          ? (base.node_version ?? null)
+          : base.node_version || DEFAULT_MANAGED_NODE,
     };
   });
+  const [runtimeKind, setRuntimeKind] = useState<NativeRuntimeName>(
+    savedRuntime?.runtime ?? "python",
+  );
+  const [buildMode, setBuildMode] = useState<BuildMode>(buildModeOf(savedRuntime?.build_script));
+  const [startMode, setStartMode] = useState<StartMode>(
+    savedRuntime?.start_file ? "file" : "script",
+  );
+  // Typed as one line; split into arguments when saved.
+  const [startArgsText, setStartArgsText] = useState((savedRuntime?.start_args ?? []).join(" "));
   // A saved application that points at a server path keeps doing so;
   // everything else starts on an Uptend-managed Python.
   const [pythonSource, setPythonSource] = useState<PythonSource>(
@@ -164,6 +262,36 @@ export function ApplicationForm({
     });
   }, []);
 
+  function switchRuntime(next: NativeRuntimeName) {
+    setRuntimeKind(next);
+    // The suggested health path follows the kind of application, unless
+    // the user already changed it.
+    if (next !== "python" && healthPath === "/health/") setHealthPath("/");
+    if (next === "python" && healthPath === "/") setHealthPath("/health/");
+  }
+
+  /** Takes what "Analyze folder" found into the form. */
+  function applyDetected(settings: DetectedSettings) {
+    const { runtime, spa_fallback, build_script, start_script, start_file, ...rest } = settings;
+    setWindows((current) => ({
+      ...current,
+      ...rest,
+      ...(spa_fallback !== undefined ? { spa_fallback: spa_fallback === "true" } : {}),
+      ...(start_script ? { start_script } : {}),
+      ...(start_file ? { start_file } : {}),
+      ...(build_script ? { build_script } : {}),
+      // Plain static files: nothing to build, no Node.js needed.
+      ...(runtime === "static" && !rest.node_version ? { node_version: null } : {}),
+    }));
+    if (runtime === "python" || runtime === "node" || runtime === "static") switchRuntime(runtime);
+    if (start_file) setStartMode("file");
+    else if (start_script) setStartMode("script");
+    if (build_script) setBuildMode(build_script === "build" ? "auto" : "script");
+    // No managed version fits the project (or the Agent is too old to
+    // suggest one), or a server Python was picked: use the server's.
+    if (settings.python_executable && !settings.python_version) setPythonSource("server");
+  }
+
   function switchAdapter(next: AdapterName) {
     setAdapter(next);
     setSourceType(next === "linux-docker" ? "dockerfile" : "folder");
@@ -209,15 +337,13 @@ export function ApplicationForm({
     setSubmitting(true);
     setError(null);
 
-    // Only the chosen Python is saved; the Control Plane refuses both at once.
-    const runtime: NativeRuntime =
-      pythonSource === "managed"
-        ? {
-            ...windows,
-            python_version: windows.python_version || DEFAULT_MANAGED_PYTHON,
-            python_executable: null,
-          }
-        : { ...windows, python_version: null };
+    // Only the settings of the chosen kind of application are saved, and
+    // only the chosen Python; the Control Plane refuses both at once.
+    const runtime = nativeSectionToSave(
+      runtimeKind,
+      { ...windows, start_args: startArgsText.split(/\s+/).filter(Boolean) },
+      { pythonSource, buildMode, startMode },
+    );
 
     const config: UptendYamlConfig = {
       version: 1,
@@ -325,7 +451,7 @@ export function ApplicationForm({
           <legend>Adapter</legend>
           {(
             [
-              ["windows-waitress-service", "Windows — Django/Waitress"],
+              ["windows-waitress-service", "Windows — native service"],
               ["linux-systemd", "Linux — native (systemd)"],
               ["linux-docker", "Linux — Docker"],
             ] as const
@@ -508,7 +634,7 @@ export function ApplicationForm({
         {sourceType === "git" && (
           <p className="span-2 uptend-issue uptend-issue-warning" style={{ margin: 0 }}>
             The Agent does not deploy Git sources yet. Use an existing folder on each selected
-            server for a native Django application.
+            server for a native application.
           </p>
         )}
         <label className="uptend-field span-2">
@@ -548,113 +674,300 @@ export function ApplicationForm({
           plan={envPlan}
           onAnalysis={setAnalysis}
           onPlan={setEnvPlan}
-          onApply={(settings) => {
-            setWindows((current) => ({ ...current, ...settings }));
-            // No managed version fits the project (or the Agent is too old to
-            // suggest one), or a server Python was picked: use the server's.
-            if (settings.python_executable && !settings.python_version) setPythonSource("server");
-          }}
+          onApply={applyDetected}
           onUsePath={setSourceLocation}
           editing={Boolean(applicationId)}
         />
       </section>
     ) : null;
 
+  const buildFields = (
+    <>
+      <label className="uptend-field">
+        Build step
+        <select value={buildMode} onChange={(e) => setBuildMode(e.target.value as BuildMode)}>
+          <option value="auto">Run &quot;build&quot; if package.json has it</option>
+          <option value="script">Run another package.json script</option>
+          <option value="none">No build step</option>
+        </select>
+      </label>
+      {buildMode === "script" ? (
+        <label className="uptend-field">
+          Build script
+          <input
+            required
+            placeholder="build:prod"
+            value={windows.build_script ?? ""}
+            onChange={(e) => setWindows({ ...windows, build_script: e.target.value })}
+          />
+        </label>
+      ) : (
+        <span />
+      )}
+    </>
+  );
+
+  const nodeFields = (
+    <>
+      <label className="uptend-field span-2">
+        Node.js version
+        <select
+          required
+          value={windows.node_version || DEFAULT_MANAGED_NODE}
+          onChange={(e) => setWindows({ ...windows, node_version: e.target.value })}
+        >
+          {MANAGED_NODE_VERSIONS.map((version) => (
+            <option key={version} value={version}>
+              {managedNodeLabel(version)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="span-2 uptend-field-hint">
+        The Agent downloads this Node.js once per server (checksum-verified) and keeps it apart from
+        any Node.js already there. Dependencies are installed with the project&apos;s own package
+        manager (npm, pnpm or yarn) from its lock file, and the build runs with the
+        application&apos;s secrets.
+      </p>
+      {buildFields}
+      <fieldset className="uptend-choice-group span-2">
+        <legend>Start with</legend>
+        {(
+          [
+            ["script", "A package.json script"],
+            ["file", "A file node runs"],
+          ] as const
+        ).map(([value, text]) => (
+          <label
+            key={value}
+            className="uptend-choice"
+            data-checked={startMode === value || undefined}
+          >
+            <input
+              type="radio"
+              name="start-mode"
+              value={value}
+              checked={startMode === value}
+              onChange={() => setStartMode(value)}
+            />
+            {text}
+          </label>
+        ))}
+      </fieldset>
+      {startMode === "script" ? (
+        <label className="uptend-field span-2">
+          Start script
+          <input
+            required
+            placeholder="start"
+            value={windows.start_script ?? ""}
+            onChange={(e) => setWindows({ ...windows, start_script: e.target.value })}
+          />
+        </label>
+      ) : (
+        <>
+          <label className="uptend-field">
+            Start file (relative to source)
+            <input
+              required
+              placeholder="dist/server.js"
+              value={windows.start_file ?? ""}
+              onChange={(e) => setWindows({ ...windows, start_file: e.target.value })}
+            />
+          </label>
+          <label className="uptend-field">
+            Arguments (optional)
+            <input
+              placeholder="--trace-warnings"
+              value={startArgsText}
+              onChange={(e) => setStartArgsText(e.target.value)}
+            />
+          </label>
+        </>
+      )}
+      <p className="span-2 uptend-field-hint">
+        The server must listen on the port Uptend passes in <code>PORT</code>. <code>HOST</code> is
+        set to 0.0.0.0 and <code>NODE_ENV</code> to production.
+      </p>
+    </>
+  );
+
+  const staticFields = (
+    <>
+      <label className="uptend-field span-2">
+        Build with
+        <select
+          value={windows.node_version ?? ""}
+          onChange={(e) => setWindows({ ...windows, node_version: e.target.value || null })}
+        >
+          <option value="">Nothing to build: the folder already holds the site</option>
+          {MANAGED_NODE_VERSIONS.map((version) => (
+            <option key={version} value={version}>
+              {managedNodeLabel(version)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {windows.node_version ? buildFields : null}
+      <label className="uptend-field">
+        Site folder (relative to source)
+        <input
+          required
+          placeholder="dist"
+          value={windows.output_dir ?? ""}
+          onChange={(e) => setWindows({ ...windows, output_dir: e.target.value })}
+        />
+      </label>
+      <span />
+      <label className="span-2" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+        <input
+          type="checkbox"
+          checked={Boolean(windows.spa_fallback)}
+          onChange={(e) => setWindows({ ...windows, spa_fallback: e.target.checked })}
+          style={{ marginTop: 3 }}
+        />
+        <span>
+          Single-page app: answer paths that are not files with index.html, so the browser&apos;s
+          router handles them
+        </span>
+      </label>
+      <p className="span-2 uptend-field-hint">
+        The Agent serves the site itself, with no web server to install. Common folders: Vite{" "}
+        <code>dist</code>, Create React App <code>build</code>, Angular{" "}
+        <code>dist/&lt;project&gt;/browser</code>, Next.js static export <code>out</code>, or{" "}
+        <code>.</code> for plain files.
+      </p>
+    </>
+  );
+
   const runtimeCard = isNativePython ? (
     <section className="uptend-form-card" aria-labelledby="sec-runtime">
       <h2 id="sec-runtime">{isWindowsAdapter ? "Windows runtime" : "Linux runtime (systemd)"}</h2>
       <div className="uptend-form-grid">
         <fieldset className="uptend-choice-group span-2">
-          <legend>Python</legend>
+          <legend>Application type</legend>
           {(
             [
-              ["managed", "Uptend-managed Python"],
-              ["server", "Python already on the server"],
+              ["python", "Python (Django)"],
+              ["node", "Node.js server"],
+              ["static", "Static site"],
             ] as const
           ).map(([value, text]) => (
             <label
               key={value}
               className="uptend-choice"
-              data-checked={pythonSource === value || undefined}
+              data-checked={runtimeKind === value || undefined}
             >
               <input
                 type="radio"
-                name="python-source"
+                name="runtime"
                 value={value}
-                checked={pythonSource === value}
-                onChange={() => setPythonSource(value)}
+                checked={runtimeKind === value}
+                onChange={() => switchRuntime(value)}
               />
               {text}
             </label>
           ))}
         </fieldset>
-        {pythonSource === "managed" ? (
+        {runtimeKind === "node" && nodeFields}
+        {runtimeKind === "static" && staticFields}
+        {runtimeKind === "python" && (
           <>
-            <label className="uptend-field span-2">
-              Python version
-              <select
-                required
-                value={windows.python_version || DEFAULT_MANAGED_PYTHON}
-                onChange={(e) => setWindows({ ...windows, python_version: e.target.value })}
-              >
-                {MANAGED_PYTHON_VERSIONS.map((version) => (
-                  <option key={version} value={version}>
-                    {managedPythonLabel(version)}
-                  </option>
-                ))}
-              </select>
+            <fieldset className="uptend-choice-group span-2">
+              <legend>Python</legend>
+              {(
+                [
+                  ["managed", "Uptend-managed Python"],
+                  ["server", "Python already on the server"],
+                ] as const
+              ).map(([value, text]) => (
+                <label
+                  key={value}
+                  className="uptend-choice"
+                  data-checked={pythonSource === value || undefined}
+                >
+                  <input
+                    type="radio"
+                    name="python-source"
+                    value={value}
+                    checked={pythonSource === value}
+                    onChange={() => setPythonSource(value)}
+                  />
+                  {text}
+                </label>
+              ))}
+            </fieldset>
+            {pythonSource === "managed" ? (
+              <>
+                <label className="uptend-field span-2">
+                  Python version
+                  <select
+                    required
+                    value={windows.python_version || DEFAULT_MANAGED_PYTHON}
+                    onChange={(e) => setWindows({ ...windows, python_version: e.target.value })}
+                  >
+                    {MANAGED_PYTHON_VERSIONS.map((version) => (
+                      <option key={version} value={version}>
+                        {managedPythonLabel(version)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="span-2 uptend-field-hint">
+                  The Agent downloads this Python once per server (checksum-verified) and keeps it
+                  apart from the server&apos;s own Python. Every release gets its own virtual
+                  environment, so applications on one server can use different versions.
+                </p>
+              </>
+            ) : (
+              <label className="uptend-field span-2">
+                Python executable
+                <input
+                  required
+                  placeholder={
+                    isWindowsAdapter
+                      ? "C:\\apps\\erp\\venv\\Scripts\\python.exe"
+                      : LINUX_SYSTEM_PYTHON
+                  }
+                  value={windows.python_executable ?? ""}
+                  onChange={(e) => setWindows({ ...windows, python_executable: e.target.value })}
+                />
+              </label>
+            )}
+            <label className="uptend-field">
+              Requirements file (relative to source)
+              <input
+                value={windows.requirements_file}
+                onChange={(e) => setWindows({ ...windows, requirements_file: e.target.value })}
+              />
             </label>
-            <p className="span-2 uptend-field-hint">
-              The Agent downloads this Python once per server (checksum-verified) and keeps it apart
-              from the server&apos;s own Python. Every release gets its own virtual environment, so
-              applications on one server can use different versions.
-            </p>
+            <label className="uptend-field">
+              manage.py (relative to source)
+              <input
+                value={windows.manage_py}
+                onChange={(e) => setWindows({ ...windows, manage_py: e.target.value })}
+              />
+            </label>
+            <label className="uptend-field">
+              WSGI module
+              <input
+                required
+                placeholder="erp.wsgi"
+                value={windows.wsgi_module ?? ""}
+                onChange={(e) => setWindows({ ...windows, wsgi_module: e.target.value })}
+              />
+            </label>
+            <label className="uptend-field">
+              Settings module
+              <input
+                required
+                placeholder="erp.settings.production"
+                value={windows.settings_module ?? ""}
+                onChange={(e) => setWindows({ ...windows, settings_module: e.target.value })}
+              />
+            </label>
           </>
-        ) : (
-          <label className="uptend-field span-2">
-            Python executable
-            <input
-              required
-              placeholder={
-                isWindowsAdapter ? "C:\\apps\\erp\\venv\\Scripts\\python.exe" : LINUX_SYSTEM_PYTHON
-              }
-              value={windows.python_executable ?? ""}
-              onChange={(e) => setWindows({ ...windows, python_executable: e.target.value })}
-            />
-          </label>
         )}
-        <label className="uptend-field">
-          Requirements file (relative to source)
-          <input
-            value={windows.requirements_file}
-            onChange={(e) => setWindows({ ...windows, requirements_file: e.target.value })}
-          />
-        </label>
-        <label className="uptend-field">
-          manage.py (relative to source)
-          <input
-            value={windows.manage_py}
-            onChange={(e) => setWindows({ ...windows, manage_py: e.target.value })}
-          />
-        </label>
-        <label className="uptend-field">
-          WSGI module
-          <input
-            required
-            placeholder="erp.wsgi"
-            value={windows.wsgi_module}
-            onChange={(e) => setWindows({ ...windows, wsgi_module: e.target.value })}
-          />
-        </label>
-        <label className="uptend-field">
-          Settings module
-          <input
-            required
-            placeholder="erp.settings.production"
-            value={windows.settings_module}
-            onChange={(e) => setWindows({ ...windows, settings_module: e.target.value })}
-          />
-        </label>
       </div>
     </section>
   ) : (

@@ -470,7 +470,7 @@ test.describe("2. add / edit application", () => {
     await makeServer("Pick Lin", "linux");
     await page.goto("/applications/new");
     const picker = page.getByRole("group", { name: "Target servers" });
-    await expect(page.getByLabel("Windows — Django/Waitress")).toBeChecked();
+    await expect(page.getByLabel("Windows — native service")).toBeChecked();
     await expect(picker.getByText(host("pick-win"))).toBeVisible();
     await expect(picker.getByText(host("pick-lin"))).toHaveCount(0);
     await expect(page.getByLabel("Filter servers")).toHaveAttribute(
@@ -509,7 +509,7 @@ test.describe("2. add / edit application", () => {
     await page.getByLabel("Pre-built image").check();
     await expect(page.getByText("Image reference (sha256 digest)")).toBeVisible();
 
-    await page.getByLabel("Windows — Django/Waitress").check();
+    await page.getByLabel("Windows — native service").check();
     await expect(page.getByLabel("Existing folder")).toBeChecked();
     await expect(page.getByLabel("Python executable")).toHaveValue("");
     await page.getByLabel("Git repository (not yet deployable)").check();
@@ -887,7 +887,7 @@ test.describe("2. add / edit application", () => {
     await page.goto(`/applications/${ui.app.id}/edit`);
     await expect(heading(page, "Edit Application")).toBeVisible();
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name("ui app"));
-    await expect(page.getByLabel("Windows — Django/Waitress")).toBeChecked();
+    await expect(page.getByLabel("Windows — native service")).toBeChecked();
     await expect(page.getByLabel(`Target server ${state().serverName}`)).toBeChecked();
     await expect(page.getByLabel("Existing folder")).toBeChecked();
     await expect(page.getByLabel("Folder path")).toHaveValue(state().projectDir);

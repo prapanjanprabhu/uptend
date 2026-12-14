@@ -31,6 +31,38 @@ export interface EnrollmentToken {
 
 export type AdapterName = "windows-waitress-service" | "linux-docker" | "linux-systemd";
 
+/**
+ * The settings of a native application (the Windows service and Linux
+ * systemd adapters). `runtime` says what it is: a Django project (python,
+ * the default), a Node.js server (node), or a static site the Agent serves
+ * itself (static). Only the fields of that runtime matter.
+ */
+export interface NativeSection {
+  runtime?: "python" | "node" | "static";
+  // python: exactly one names the Python, an Uptend-managed version
+  // ("3.12") the Agent installs, or the path of a Python on the server.
+  python_version?: string | null;
+  python_executable?: string | null;
+  requirements_file: string;
+  manage_py: string;
+  wsgi_module?: string | null;
+  settings_module?: string | null;
+  static_dir?: string;
+  media_dir?: string;
+  log_dir?: string;
+  // node / static: an Uptend-managed Node.js major version ("22").
+  node_version?: string | null;
+  /** null: run "build" if package.json has one; "": no build step. */
+  build_script?: string | null;
+  // node: `npm run <start_script>`, or `node <start_file> <start_args>`.
+  start_script?: string | null;
+  start_file?: string | null;
+  start_args?: string[];
+  // static: the folder holding index.html after the build.
+  output_dir?: string | null;
+  spa_fallback?: boolean;
+}
+
 export interface UptendYamlConfig {
   version: 1;
   name: string;
@@ -46,32 +78,10 @@ export interface UptendYamlConfig {
     location: string;
     ref?: string | null;
   };
-  windows?: {
-    // Exactly one names the Python: an Uptend-managed version ("3.12") the
-    // Agent installs, or the path of a Python already on the server.
-    python_version?: string | null;
-    python_executable?: string | null;
-    requirements_file: string;
-    manage_py: string;
-    wsgi_module: string;
-    settings_module: string;
-    static_dir?: string;
-    media_dir?: string;
-    log_dir?: string;
-  } | null;
+  windows?: NativeSection | null;
   // Native Linux adapter (no Docker): same shape as `windows`, run as a
   // systemd service.
-  linux_systemd?: {
-    python_version?: string | null;
-    python_executable?: string | null;
-    requirements_file: string;
-    manage_py: string;
-    wsgi_module: string;
-    settings_module: string;
-    static_dir?: string;
-    media_dir?: string;
-    log_dir?: string;
-  } | null;
+  linux_systemd?: NativeSection | null;
   linux?: {
     internal_port: number;
     env?: Record<string, string>;

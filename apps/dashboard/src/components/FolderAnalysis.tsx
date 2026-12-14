@@ -23,6 +23,11 @@ export interface AnalyzedEnvVar {
 }
 
 export interface FolderAnalysisResult {
+  /** "django", or "node" for a package.json project or plain static files (newer Agents). */
+  kind?: "django" | "node";
+  /** The recognised framework ("next", "vite", ...) and its display name. */
+  framework?: string;
+  framework_label?: string;
   path: string;
   project_dir: string;
   nested: boolean;
@@ -38,23 +43,32 @@ export interface FolderAnalysisResult {
 export type EnvAction = "skip" | "generate" | "import" | "value";
 export type EnvPlan = Record<string, { action: EnvAction; value: string }>;
 
-/** The settings the application form can take from an analysis. */
-export type DetectedSettings = Partial<
-  Record<
-    | "python_version"
-    | "python_executable"
-    | "requirements_file"
-    | "manage_py"
-    | "wsgi_module"
-    | "settings_module"
-    | "static_dir"
-    | "media_dir"
-    | "log_dir",
-    string
-  >
->;
+const SETTING_KEYS = [
+  "python_version",
+  "python_executable",
+  "requirements_file",
+  "manage_py",
+  "wsgi_module",
+  "settings_module",
+  "static_dir",
+  "media_dir",
+  "log_dir",
+  "runtime",
+  "node_version",
+  "build_script",
+  "start_script",
+  "start_file",
+  "output_dir",
+  "spa_fallback",
+] as const;
 
-const FIELD_LABELS: [string, string][] = [
+/**
+ * The settings the application form can take from an analysis, as the
+ * analysis reports them (spa_fallback is "true" or "false").
+ */
+export type DetectedSettings = Partial<Record<(typeof SETTING_KEYS)[number], string>>;
+
+const DJANGO_FIELD_LABELS: [string, string][] = [
   ["manage_py", "manage.py"],
   ["settings_module", "Settings module"],
   ["wsgi_module", "WSGI module"],
@@ -65,6 +79,22 @@ const FIELD_LABELS: [string, string][] = [
   ["media_dir", "Media folder"],
   ["log_dir", "Log folder"],
 ];
+
+const NODE_FIELD_LABELS: [string, string][] = [
+  ["runtime", "Runs as"],
+  ["node_version", "Uptend-managed Node.js"],
+  ["package_manager", "Package manager"],
+  ["build_script", "Build script"],
+  ["start_script", "Start script"],
+  ["start_file", "Start file"],
+  ["output_dir", "Site folder"],
+  ["spa_fallback", "Single-page app"],
+];
+
+const RUNTIME_LABEL: Record<string, string> = {
+  node: "Node.js server",
+  static: "Static site",
+};
 
 /** Sensible starting choice for each variable the project reads. */
 export function defaultEnvPlan(vars: AnalyzedEnvVar[]): EnvPlan {
@@ -240,11 +270,12 @@ export function FolderAnalysis({
     onAnalysis(result);
     onPlan(defaultEnvPlan(result.env_vars));
     const settings: DetectedSettings = {};
-    for (const [key, field] of Object.entries(result.fields)) {
-      if (field.value && field.status !== "missing") {
-        settings[key as keyof DetectedSettings] = field.value;
-      }
+    for (const key of SETTING_KEYS) {
+      const field = result.fields[key];
+      if (field?.value && field.status !== "missing") settings[key] = field.value;
     }
+    // A Django project (older Agents analyze nothing else) runs on Python.
+    if (result.kind !== "node") settings.runtime = "python";
     if (!(automatic && editing)) onApply(settings);
   }
 
@@ -266,8 +297,14 @@ export function FolderAnalysis({
     onPlan({ ...plan, [name]: { action, value: plan[name]?.value ?? "" } });
   }
 
+  const isNode = analysis?.kind === "node";
+  // A Django setting read without a default is required, so it is already
+  // listed; JavaScript code reads process.env.X without saying so, and a
+  // read with no fallback is worth showing.
   const shownVars = analysis
-    ? analysis.env_vars.filter((v) => v.required || v.in_dotenv || v.in_example)
+    ? analysis.env_vars.filter(
+        (v) => v.required || v.in_dotenv || v.in_example || (isNode && !v.has_default),
+      )
     : [];
   const hiddenCount = analysis ? analysis.env_vars.length - shownVars.length : 0;
   // The ones that matter come first; plain optional settings sit in a
@@ -308,9 +345,14 @@ export function FolderAnalysis({
 
       {analysis && (
         <div style={{ marginTop: 10 }}>
+          {analysis.framework_label && (
+            <p style={{ margin: "0 0 8px" }}>
+              Recognised a <strong>{analysis.framework_label}</strong> project.
+            </p>
+          )}
           {analysis.nested && (
             <div className="uptend-issue uptend-issue-warning" style={{ marginBottom: 8 }}>
-              manage.py is inside <code>{analysis.project_dir}</code>.{" "}
+              {isNode ? "package.json" : "manage.py"} is inside <code>{analysis.project_dir}</code>.{" "}
               <button type="button" onClick={() => onUsePath(analysis.project_dir)}>
                 Use that folder as the source path
               </button>
@@ -318,15 +360,23 @@ export function FolderAnalysis({
           )}
           <table className="uptend-table uptend-table-compact">
             <tbody>
-              {FIELD_LABELS.map(([key, label]) => {
+              {(isNode ? NODE_FIELD_LABELS : DJANGO_FIELD_LABELS).map(([key, label]) => {
                 const field = analysis.fields[key];
                 if (!field) return null;
                 const mark = STATUS_MARK[field.status];
+                const shown =
+                  key === "runtime"
+                    ? (RUNTIME_LABEL[field.value] ?? field.value)
+                    : key === "spa_fallback"
+                      ? field.value === "true"
+                        ? "yes"
+                        : "no"
+                      : field.value;
                 return (
                   <tr key={key}>
                     <td style={{ whiteSpace: "nowrap" }}>{label}</td>
                     <td>
-                      <code>{field.value || "—"}</code>
+                      <code>{shown || "—"}</code>
                       {field.note && <div style={{ opacity: 0.7, fontSize: 12 }}>{field.note}</div>}
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
@@ -408,8 +458,8 @@ export function FolderAnalysis({
           )}
           {hiddenCount > 0 && (
             <p className="uptend-env-hint" style={{ marginTop: 6 }}>
-              {hiddenCount} optional variable{hiddenCount === 1 ? "" : "s"} with defaults in your
-              settings are not listed.
+              {hiddenCount} optional variable{hiddenCount === 1 ? "" : "s"} with{" "}
+              {isNode ? "fallbacks in your code" : "defaults in your settings"} are not listed.
             </p>
           )}
           {analysis.warnings?.map((w) => (
