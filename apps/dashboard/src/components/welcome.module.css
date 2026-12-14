@@ -1516,3 +1516,57 @@
     transform: none;
   }
 }
+
+/* ---------- Hero fits the first screen ----------
+   On desktop the hero is exactly one screen tall below the navbar (69px),
+   with its content centred, so there is no empty band above the badge and
+   the buttons are never cut off. Spacing and the title size follow the
+   screen height as well as its width, so short laptop screens fit too. */
+@media (min-width: 981px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - 69px);
+    min-height: calc(100svh - 69px);
+    padding: clamp(24px, 4vh, 48px) 0 clamp(20px, 3vh, 36px);
+  }
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 48px;
+  }
+  .title {
+    margin: clamp(12px, 2vh, 20px) 0 clamp(10px, 1.8vh, 16px);
+    font-size: clamp(2.5rem, min(1rem + 2.8vw, 0.75rem + 6vh), 3.75rem);
+  }
+  .lead {
+    margin-bottom: clamp(18px, 3vh, 28px);
+    font-size: clamp(1rem, 0.9rem + 0.6vh, 1.125rem);
+  }
+  .proof {
+    margin-top: clamp(14px, 2.4vh, 22px);
+  }
+  .stage {
+    padding: clamp(40px, 7vh, 60px) 18px;
+  }
+  .trust {
+    margin-top: clamp(24px, 4vh, 44px);
+    padding-top: clamp(16px, 2.6vh, 26px);
+  }
+}
+
+@media (max-width: 980px) {
+  .hero {
+    padding: 40px 0 56px;
+  }
+  .title {
+    font-size: clamp(2.25rem, 1.4rem + 4vw, 3rem);
+  }
+}
+
+@media (min-width: 981px) {
+  /* Wide enough that the signed-in note takes two lines, not three. */
+  .continue {
+    max-width: 600px;
+  }
+}
