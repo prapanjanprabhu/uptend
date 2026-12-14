@@ -63,7 +63,7 @@ def test_restart_requires_restart_permission(client, db_session):
 
 def test_restart_404s_for_unknown_instance(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-inst-1")
+    login_as(client, db_session, role="Member", username="operator-inst-1")
     application_id = _create_application(client, server_id)
 
     response = client.post(
@@ -75,7 +75,7 @@ def test_restart_404s_for_unknown_instance(client, db_session):
 
 def test_stop_409s_when_agent_not_connected(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-inst-2")
+    login_as(client, db_session, role="Member", username="operator-inst-2")
     application_id = _create_application(client, server_id)
     application = ApplicationRepository(db_session).get(uuid.UUID(application_id))
 

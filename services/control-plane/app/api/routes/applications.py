@@ -127,7 +127,7 @@ def get_application(
 def create_application(
     config: UptendYamlV1,
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> ApplicationOut:
     _check_target_servers(db, config, current_user)
@@ -157,7 +157,7 @@ def update_application(
     application_id: uuid.UUID,
     config: UptendYamlV1,
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> ApplicationOut:
     application = ApplicationRepository(db).get(application_id)
@@ -490,7 +490,7 @@ async def stop_instance(
 async def analyze_application_folder(
     payload: AnalyzeRequest,
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> dict:
     """Asks the target server's Agent to inspect a project folder and report
@@ -514,7 +514,7 @@ def generate_secret(
     application_id: uuid.UUID,
     payload: SecretGenerateRequest,
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> None:
     """Stores a freshly generated random value (e.g. a Django SECRET_KEY) as
@@ -540,7 +540,7 @@ async def import_env_secrets(
     application_id: uuid.UUID,
     payload: SecretNamesRequest,
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> dict:
     """Reads the chosen keys from the project's .env on the server (via its
@@ -569,7 +569,7 @@ def set_secret(
     application_id: uuid.UUID,
     payload: SecretSetRequest,
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> None:
     application = ApplicationRepository(db).get(application_id)
@@ -605,7 +605,7 @@ def delete_secret(
     application_id: uuid.UUID,
     key: str,
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(require_permission("deploy")),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> None:
     if not secret_service.delete_secret(db, application_id, key):

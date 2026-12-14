@@ -16,7 +16,7 @@ COMMAND_TYPE_PERMISSIONS: dict[AgentCommandType, str] = {
     AgentCommandType.VALIDATE_APP: "deploy",
     # Reveals a server's folder layout and the names of an app's secrets, so it
     # needs the same right as creating the application.
-    AgentCommandType.ANALYZE_APP: "deploy",
+    AgentCommandType.ANALYZE_APP: "manage_applications",
     AgentCommandType.INSPECT_INSTANCE: "view",
     # Reads `<log_dir>/<service_name>.{out,err}.log` or any container's
     # logs, with log_dir and service_name taken from the payload.

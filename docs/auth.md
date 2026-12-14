@@ -42,9 +42,12 @@ matrix lives in
 | Role | Permissions |
 |---|---|
 | Administrator | everything (`"*"`) |
-| Member | `view`, `deploy`, `scale`, `restart`, `stop`, `rollback`, `manage_servers` — no users, audit log or database browser |
-| Operator | `view`, `deploy`, `scale`, `restart`, `stop`, `rollback` — no user/security administration |
+| Member | Operator's, plus `manage_servers` and `manage_applications` (create and edit applications and their secrets) — no users, audit log or database browser |
+| Operator | `view`, `deploy`, `scale`, `restart`, `stop`, `rollback` of existing applications — cannot create or edit applications or secrets, manage servers or users |
 | Viewer | `view` only |
+
+Each role holds everything the role below it holds: Viewer < Operator <
+Member < Administrator.
 
 An organisation's administrators can hand out Administrator, Member or
 Viewer; Operator is for platform staff only. `manage_db` and `manage_audit`

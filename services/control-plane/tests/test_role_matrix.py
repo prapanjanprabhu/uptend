@@ -31,11 +31,16 @@ from tests.support.csrf import csrf_headers
 
 ROLES = ("Administrator", "Member", "Operator", "Viewer")
 
-# What each role holds, written from the role descriptions above.
-# None means every permission.
+# What each role holds, written from the role descriptions above. Each role
+# holds everything the role below it holds: Viewer < Operator < Member <
+# Administrator. Operator runs existing applications but does not create or
+# edit them or their secrets. None means every permission.
 GRANTS: dict[str, set[str] | None] = {
     "Administrator": None,
-    "Member": {"view", "deploy", "scale", "restart", "stop", "rollback", "manage_servers"},
+    "Member": {
+        "view", "deploy", "scale", "restart", "stop", "rollback",
+        "manage_servers", "manage_applications",
+    },
     "Operator": {"view", "deploy", "scale", "restart", "stop", "rollback"},
     "Viewer": {"view"},
 }
@@ -58,9 +63,9 @@ ROUTES: list[tuple[str, str, str]] = [
     ("GET", "/applications/{application_id}", "view"),
     ("POST", "/applications/parse-yaml", "view"),
     ("POST", "/applications/{application_id}/validate", "view"),
-    ("POST", "/applications", "deploy"),
-    ("PATCH", "/applications/{application_id}", "deploy"),
-    ("POST", "/applications/analyze", "deploy"),
+    ("POST", "/applications", "manage_applications"),
+    ("PATCH", "/applications/{application_id}", "manage_applications"),
+    ("POST", "/applications/analyze", "manage_applications"),
     ("POST", "/applications/{application_id}/deploy", "deploy"),
     ("POST", "/applications/{application_id}/releases", "deploy"),
     ("GET", "/applications/{application_id}/releases", "view"),
@@ -71,10 +76,10 @@ ROUTES: list[tuple[str, str, str]] = [
     ("POST", "/applications/{application_id}/instances/{instance_id}/stop", "stop"),
     ("POST", "/applications/{application_id}/gateway/sync", "deploy"),
     ("GET", "/applications/{application_id}/secrets", "view"),
-    ("POST", "/applications/{application_id}/secrets", "deploy"),
-    ("POST", "/applications/{application_id}/secrets/generate", "deploy"),
-    ("POST", "/applications/{application_id}/secrets/import-env", "deploy"),
-    ("DELETE", "/applications/{application_id}/secrets/{key}", "deploy"),
+    ("POST", "/applications/{application_id}/secrets", "manage_applications"),
+    ("POST", "/applications/{application_id}/secrets/generate", "manage_applications"),
+    ("POST", "/applications/{application_id}/secrets/import-env", "manage_applications"),
+    ("DELETE", "/applications/{application_id}/secrets/{key}", "manage_applications"),
     # application logs are part of reading an application (not the audit log)
     ("GET", "/applications/{application_id}/log-sources", "view"),
     ("GET", "/applications/{application_id}/instances/{instance_id}/logs", "view"),
@@ -128,7 +133,7 @@ COMMANDS: dict[AgentCommandType, str] = {
     AgentCommandType.COLLECT_METRICS: "view",
     AgentCommandType.VALIDATE_APP: "deploy",
     AgentCommandType.COLLECT_LOGS: "deploy",
-    AgentCommandType.ANALYZE_APP: "deploy",
+    AgentCommandType.ANALYZE_APP: "manage_applications",
     AgentCommandType.DEPLOY_RELEASE: "deploy",
     AgentCommandType.UPDATE_PROXY: "deploy",
     AgentCommandType.START_INSTANCE: "scale",
@@ -204,6 +209,13 @@ def _denied(response) -> bool:
         return response.json().get("detail") == DENIED
     except ValueError:
         return False
+
+
+def test_each_role_holds_everything_the_role_below_it_holds():
+    order = ["Viewer", "Operator", "Member"]
+    for lower, higher in zip(order, order[1:]):
+        assert GRANTS[lower] < GRANTS[higher], (lower, higher)
+    assert GRANTS["Administrator"] is None
 
 
 def test_the_permission_table_matches_the_role_descriptions():

@@ -55,9 +55,9 @@ def test_viewer_cannot_create_an_application(client, db_session):
     assert response.status_code == 403
 
 
-def test_operator_can_create_view_and_update_an_application(client, db_session):
+def test_member_can_create_view_and_update_an_application(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-crud")
+    login_as(client, db_session, role="Member", username="operator-crud")
 
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     assert create.status_code == 201, create.text
@@ -83,9 +83,45 @@ def test_operator_can_create_view_and_update_an_application(client, db_session):
     ), "editing the name should not change an existing slug"
 
 
+def test_operator_runs_applications_but_cannot_create_or_edit_them(client, db_session):
+    server_id = _register_server(client, db_session)
+    login_as(client, db_session, role="Member", username="member-creates")
+    create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
+    assert create.status_code == 201, create.text
+    application_id = create.json()["id"]
+
+    login_as(client, db_session, role="Operator", username="operator-runs")
+    headers = csrf_headers(client)
+    refused = [
+        client.post("/applications", json=_config_for(server_id), headers=headers),
+        client.patch(
+            f"/applications/{application_id}",
+            json=_config_for(server_id, name="renamed"),
+            headers=headers,
+        ),
+        client.post(
+            f"/applications/{application_id}/secrets",
+            json={"key": "DB_PASSWORD", "value": "s3cret"},
+            headers=headers,
+        ),
+        client.delete(f"/applications/{application_id}/secrets/DB_PASSWORD", headers=headers),
+    ]
+    assert [r.status_code for r in refused] == [403, 403, 403, 403]
+
+    # ...but can still see, deploy and scale it (these may fail later for want
+    # of a connected agent, never on permissions).
+    assert client.get(f"/applications/{application_id}").status_code == 200
+    deploy = client.post(f"/applications/{application_id}/deploy", headers=headers)
+    assert deploy.status_code != 403, deploy.text
+    scale = client.post(
+        f"/applications/{application_id}/scale", json={"desired_replicas": 1}, headers=headers
+    )
+    assert scale.status_code != 403, scale.text
+
+
 def test_creating_two_applications_gets_distinct_slugs(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-slugs")
+    login_as(client, db_session, role="Member", username="operator-slugs")
 
     first = client.post(
         "/applications",
@@ -136,7 +172,7 @@ def test_parse_yaml_endpoint_accepts_a_valid_config(client, db_session):
 
 def test_reusing_a_hostname_across_applications_is_rejected(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-domain")
+    login_as(client, db_session, role="Member", username="operator-domain")
 
     first = client.post(
         "/applications",
@@ -158,7 +194,7 @@ def test_reusing_a_hostname_across_applications_is_rejected(client, db_session):
 
 def test_validate_reports_error_when_server_has_no_agent(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-noagent")
+    login_as(client, db_session, role="Member", username="operator-noagent")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -174,7 +210,7 @@ def test_validate_reports_error_when_server_has_no_agent(client, db_session):
 
 def test_validate_reports_missing_secret(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-secret1")
+    login_as(client, db_session, role="Member", username="operator-secret1")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -185,7 +221,7 @@ def test_validate_reports_missing_secret(client, db_session):
 
 def test_a_secret_key_must_be_a_valid_environment_variable_name(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-secret-name")
+    login_as(client, db_session, role="Member", username="operator-secret-name")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -207,7 +243,7 @@ def test_a_secret_key_must_be_a_valid_environment_variable_name(client, db_sessi
 
 def test_setting_a_secret_clears_the_missing_secret_issue(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-secret2")
+    login_as(client, db_session, role="Member", username="operator-secret2")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -249,7 +285,7 @@ def test_validate_runs_the_command_on_a_connected_agent_and_translates_the_resul
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", username="operator-validate")
+    login_as(client, db_session, role="Member", username="operator-validate")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
     client.post(
@@ -309,7 +345,7 @@ def test_validate_runs_the_command_on_a_connected_agent_and_translates_the_resul
 
 def test_viewer_can_run_validate(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="setup-viewer-test")
+    login_as(client, db_session, role="Member", username="setup-viewer-test")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
     client.post("/auth/logout", headers=csrf_headers(client))
@@ -331,7 +367,7 @@ def test_gateway_sync_endpoint_returns_the_gateway_managers_outcome(
     monkeypatch.setattr(gateway_service, "sync_gateway", fake_sync_gateway)
 
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-gateway-endpoint")
+    login_as(client, db_session, role="Member", username="operator-gateway-endpoint")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -353,7 +389,7 @@ def test_gateway_sync_endpoint_returns_404_for_an_unknown_application(client, db
 
 def test_viewer_cannot_trigger_a_gateway_sync(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-gateway-viewer-setup")
+    login_as(client, db_session, role="Member", username="operator-gateway-viewer-setup")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 

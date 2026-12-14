@@ -179,7 +179,7 @@ def test_scale_up_then_down_starts_and_safely_drains_real_instances(
     enrolled = client.post("/agents/enroll", json={"token": raw_token}).json()
     credential = enrolled["credential"]
 
-    login_as(client, db_session, role="Operator", username="operator-scale")
+    login_as(client, db_session, role="Member", username="operator-scale")
     create = client.post(
         "/applications",
         json=_config_for(server_id, domain={"hostname": "erp-scale.ritrjpm.edu.in"}),
@@ -260,7 +260,7 @@ def test_scale_up_then_down_starts_and_safely_drains_real_instances(
 
 def test_scale_endpoint_returns_409_when_the_application_is_already_locked(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-scale-lock")
+    login_as(client, db_session, role="Member", username="operator-scale-lock")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -281,7 +281,7 @@ def test_scale_endpoint_returns_409_when_the_application_is_already_locked(clien
 
 def test_viewer_cannot_trigger_a_scale(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-scale-viewer-setup")
+    login_as(client, db_session, role="Member", username="operator-scale-viewer-setup")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 

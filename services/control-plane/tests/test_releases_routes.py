@@ -44,7 +44,7 @@ def _register_server(client, db_session) -> str:
 
 def test_releases_endpoint_requires_an_active_release_first(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-rel-1")
+    login_as(client, db_session, role="Member", username="operator-rel-1")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -55,7 +55,7 @@ def test_releases_endpoint_requires_an_active_release_first(client, db_session):
 
 def test_releases_endpoint_returns_409_when_locked(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-rel-2")
+    login_as(client, db_session, role="Member", username="operator-rel-2")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -69,7 +69,7 @@ def test_releases_endpoint_returns_409_when_locked(client, db_session):
 
 def test_viewer_cannot_trigger_a_release_or_rollback(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-rel-viewer-setup")
+    login_as(client, db_session, role="Member", username="operator-rel-viewer-setup")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -87,7 +87,7 @@ def test_viewer_cannot_trigger_a_release_or_rollback(client, db_session):
 
 def test_list_releases_is_empty_before_any_deploy(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-rel-3")
+    login_as(client, db_session, role="Member", username="operator-rel-3")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 
@@ -98,7 +98,7 @@ def test_list_releases_is_empty_before_any_deploy(client, db_session):
 
 def test_rollback_rejects_an_application_with_no_active_release(client, db_session):
     server_id = _register_server(client, db_session)
-    login_as(client, db_session, role="Operator", username="operator-rel-4")
+    login_as(client, db_session, role="Member", username="operator-rel-4")
     create = client.post("/applications", json=_config_for(server_id), headers=csrf_headers(client))
     application_id = create.json()["id"]
 

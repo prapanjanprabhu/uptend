@@ -47,8 +47,8 @@ every permission.
   `uptend.yaml` without saving it.
 - `GET /applications` (`view`)
 - `GET /applications/{id}` (`view`)
-- `POST /applications` (`deploy`)
-- `PATCH /applications/{id}` (`deploy`)
+- `POST /applications` (`manage_applications`)
+- `PATCH /applications/{id}` (`manage_applications`)
 - `POST /applications/{id}/validate` (`view`) — `docs/app-validation.md`.
 - `POST /applications/{id}/deploy` (`deploy`) — first-time bootstrap deploy.
 - `POST /applications/{id}/gateway/sync` (`deploy`) — `docs/gateway-routing.md`.
@@ -59,9 +59,9 @@ every permission.
 - `GET /applications/{id}/instances` (`view`)
 - `POST /applications/{id}/instances/{instance_id}/restart` (`restart`) — Phase 14.
 - `POST /applications/{id}/instances/{instance_id}/stop` (`stop`) — Phase 14.
-- `POST /applications/{id}/secrets` (`deploy`) — write-only.
+- `POST /applications/{id}/secrets` (`manage_applications`) — write-only.
 - `GET /applications/{id}/secrets` (`view`) — keys only, never values.
-- `DELETE /applications/{id}/secrets/{key}` (`deploy`)
+- `DELETE /applications/{id}/secrets/{key}` (`manage_applications`)
 
 ## Deployments (`docs/app-deployment.md`)
 
@@ -127,13 +127,13 @@ rejected by the Windows endpoints (409).
 - `POST /applications/analyze` `{server_id, path}` - the target server's Agent inspects the folder
   (`analyze_app` command, read-only) and returns the detected `manage.py`, settings/WSGI modules, requirements
   file, static/media/log folders, installed Python interpreters and the environment variables the settings read
-  (names and whether each is required, never `.env` values). Needs the `deploy` permission and a connected,
+  (names and whether each is required, never `.env` values). Needs the `manage_applications` permission and a connected,
   current Agent (an older one answers with a "too old" hint).
 - `POST /applications/{id}/secrets/generate` `{key}` - stores a fresh random value (e.g. `DJANGO_SECRET_KEY`)
-  as an encrypted secret; the value is never returned.
+  as an encrypted secret; the value is never returned. Needs `manage_applications`.
 - `POST /applications/{id}/secrets/import-env` `{keys}` - the Agent reads exactly those keys from the project's
   `.env` and they are stored encrypted. Values are not returned to the browser and are wiped from the stored
-  command result. Returns `{imported, missing}`.
+  command result. Returns `{imported, missing}`. Needs `manage_applications`.
 
 ## Security and reports
 
