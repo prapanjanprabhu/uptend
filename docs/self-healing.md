@@ -31,7 +31,8 @@ section) now also carries:
 Every tick (`health_monitor.POLL_INTERVAL_SECONDS`, 5s):
 
 1. For each RUNNING instance whose configured `interval_seconds` has
-   elapsed since its last result, a real HTTP GET is made and a
+   elapsed since its last result, a real HTTP GET is made (see "Where the
+   check runs" below) and a
    `HealthCheckResult` is recorded (healthy/detail/response time) — the
    same persistence and thresholds Phase 9 introduced, just run
    continuously instead of only right after a scale-up.
@@ -45,6 +46,34 @@ Every tick (`health_monitor.POLL_INTERVAL_SECONDS`, 5s):
    `restart_cooldown_seconds` gets retried once that cooldown passes,
    rather than being stuck forever once it's no longer RUNNING and so
    invisible to the poll in step 1.
+
+## Where the check runs
+
+`app/services/health_check_service.py:check_instance` picks the place:
+
+- **On the managed server**, when its Agent reports the `check_health`
+  feature (every Agent built since that command was added). The Control
+  Plane sends a `check_health` command; the Agent makes the GET to
+  `127.0.0.1:<port><path>` with the same Host header the Control Plane used
+  to send (`<server hostname>:<port>`), applies the same rules (below 500,
+  or the exact `expected_status`), never follows a redirect, and reports
+  healthy/detail/response time back. An application's port therefore never
+  has to be reachable from the Control Plane, which is what lets the Control
+  Plane be hosted somewhere other than the managed servers' network.
+- **From the Control Plane**, for an older Agent that doesn't report the
+  feature: the Control Plane makes the same GET to
+  `http://<server hostname>:<port><path>` itself, as it always did.
+
+If the Agent runs checks itself but is **not connected**, the monitor
+records nothing for that tick and doesn't heal: there is no answer either
+way, and a restart couldn't reach the server anyway. During a deploy,
+scale-up or healing restart (`wait_until_healthy`), an unconnected Agent
+counts as a failed attempt, since the new instance can't be shown healthy.
+
+`check_health` commands are only the transport for a result that is stored
+as a `HealthCheckResult`, so the hourly cleanup
+(`metrics_retention.cleanup_once`) deletes them after an hour; the Agent
+doesn't write them to its command journal at all.
 
 ## Remediation (`self_healing_service.handle_unhealthy_instance`)
 

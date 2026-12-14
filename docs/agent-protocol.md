@@ -8,7 +8,7 @@
 3. Agent:         POST /agents/enroll {token}             → consumes the token, returns a long-lived credential (shown once)
 4. Agent:         connects wss://.../ws/agent
                    Authorization: Bearer <credential>      → authenticates the connection, not the enrollment token
-5. Agent:         sends agent.hello                        → capability report (os/arch/adapters/version)
+5. Agent:         sends agent.hello                        → capability report (os/arch/adapters/features/version)
 6. Agent:         sends agent.heartbeat every ~15-30s       → keeps it "online"; also a metrics snapshot
 7. Control Plane: sends control.command as needed
 8. Agent:         sends agent.command_event                → acknowledged → running → succeeded | failed | timed_out
@@ -37,10 +37,11 @@ invalidating the old one.
 
 ## Structured commands only
 
-Every command sent to an Agent is one of exactly ten types
+Every command sent to an Agent is one of exactly twelve types
 (`app/db/models/enums.py:AgentCommandType`): `inspect_host`, `validate_app`,
-`deploy_release`, `start_instance`, `stop_instance`, `restart_instance`,
-`inspect_instance`, `collect_logs`, `collect_metrics`, `update_proxy`.
+`analyze_app`, `deploy_release`, `start_instance`, `stop_instance`,
+`restart_instance`, `inspect_instance`, `collect_logs`, `collect_metrics`,
+`update_proxy`, `check_health`.
 `CommandSubmitRequest.type` is typed as this enum, so anything else is a 422
 validation error before it ever reaches the database — **there is no
 shell/free-form command message anywhere in this protocol**, by
@@ -52,7 +53,7 @@ Each command type requires a specific human permission to submit
 | Command | Permission |
 |---|---|
 | `inspect_host`, `inspect_instance`, `collect_metrics` | `view` |
-| `validate_app`, `collect_logs`, `analyze_app`, `deploy_release`, `update_proxy` | `deploy` |
+| `validate_app`, `collect_logs`, `analyze_app`, `deploy_release`, `update_proxy`, `check_health` | `deploy` |
 | `start_instance` | `scale` |
 | `stop_instance` | `stop` |
 | `restart_instance` | `restart` |
@@ -64,7 +65,26 @@ own install folder and asks the pinned download for its headers). In a
 raw command that can be any path or program on the server, so these need
 `deploy`, not `view`. Viewers still validate applications and read their
 logs through the application routes, which build the payload from the saved
-application.
+application. `check_health` sends a GET to whatever local port and path the
+payload names, so it needs `deploy` too; the health monitor sends it on its
+own, with no user involved.
+
+## Features reported in agent.hello
+
+`agent.hello` carries a `features` list next to `adapters`. It says what an
+Agent build can do when the version number alone can't: an Agent built
+before a feature existed leaves it out, and the Control Plane keeps its
+older behaviour for that Agent. The Control Plane stores the list in
+`agents.capabilities.features`.
+
+| Feature | Meaning |
+|---|---|
+| `check_health` | The Agent runs an application's health check on its own server (the `check_health` command): a GET to `127.0.0.1:<port><path>`, with the same Host header the Control Plane used to send, never following redirects. The Control Plane then never needs to reach an application's port. Without it, the Control Plane makes the request itself. See [`docs/self-healing.md`](self-healing.md). |
+
+`check_health` is the one command the Agent does not write to its journal:
+it is safe to run twice, and the health monitor sends one every few seconds
+for each running instance. The Control Plane deletes `check_health` command
+rows after an hour (the results are kept as `health_check_results`).
 
 ## Idempotency, delivery, and timeouts
 

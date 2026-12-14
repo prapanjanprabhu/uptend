@@ -31,7 +31,10 @@ secure WebSocket connection (`wss://`) to the Control Plane. The Control Plane
 never initiates an inbound connection to a managed server. This means:
 
 - Managed servers do not need any inbound firewall rule opened toward them for
-  Uptend to operate.
+  Uptend to operate. Application health checks run on the managed server
+  too (the `check_health` command, against `127.0.0.1`), so the Control
+  Plane never connects to an application's port; only an Agent too old to
+  report the `check_health` feature still needs it to.
 - An agent's blast radius if compromised is limited to the server it runs on plus
   whatever the Windows/Linux V1 adapter is authorized to do on that host (start,
   stop, restart application processes/containers) — it is not a general remote

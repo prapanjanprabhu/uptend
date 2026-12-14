@@ -28,6 +28,21 @@ so an operator can't accidentally widen it without noticing — see
 | `github.com` and `objects.githubusercontent.com` (HTTPS), once per Python version | Only for applications set to an Uptend-managed Python (`python_version`): the first deploy of that version on the server downloads its build from python-build-standalone's GitHub releases. The Agent checks each file against a SHA-256 pinned in its own code before using it. Not needed when every application uses `python_executable`. |
 | Whatever registries/package indexes a deployed application's build step needs | `pip install` (Windows adapter) reaches PyPI (or your internal mirror); `docker build`/`docker pull` (Linux adapter) reaches your container registry. Neither goes through the Control Plane — the Agent does this directly on the managed server. |
 
+## From the Uptend server to managed servers
+
+Nothing, for Uptend itself, with a current Agent: the Agent runs each
+application's health checks on its own server (`127.0.0.1:<port>`) and
+sends back the result over its outbound connection. Two exceptions:
+
+- An Agent built before the `check_health` command (it doesn't report the
+  `check_health` feature, see `docs/agent-protocol.md`) still needs the
+  Control Plane to reach `http://<server hostname>:<application port>/<health path>`
+  for health checks, as before. Update the Agent to drop that need.
+- The central gateway, if you give an application a `domain:`, forwards
+  visitors to `<server hostname>:<application port>`, so the gateway's host
+  must reach those ports. Applications without a domain (served by their
+  own IIS/Nginx on the managed server) don't need this.
+
 ## Inside the Docker network (`uptend-net`) — no firewall configuration needed, just awareness
 
 Control Plane <-> Postgres, Worker <-> Postgres,
