@@ -29,6 +29,15 @@ from app.services.release_service import ReleaseSetupError
 from tests.factories import make_agent, make_application, make_release, make_server
 
 
+def _healthy_after_start(result):
+    """An async stand-in for health_check_service.wait_until_healthy."""
+
+    async def fake(*args, **kwargs):
+        return result() if callable(result) else result
+
+    return fake
+
+
 @dataclass
 class _FakeCommandStatus:
     value: str
@@ -177,7 +186,7 @@ def _mock_commands(
 
     monkeypatch.setattr(release_service.command_service, "submit_command_and_wait", fake_submit)
     monkeypatch.setattr(
-        release_service.health_check_service, "wait_until_healthy", lambda *a, **k: healthy
+        release_service.health_check_service, "wait_until_healthy", _healthy_after_start(healthy)
     )
     return sent
 

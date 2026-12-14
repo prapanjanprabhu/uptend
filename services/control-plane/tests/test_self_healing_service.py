@@ -23,6 +23,15 @@ from app.services.gateway_service import GatewaySyncResult
 from tests.factories import make_agent, make_application, make_release, make_server
 
 
+def _healthy_after_start(result):
+    """An async stand-in for health_check_service.wait_until_healthy."""
+
+    async def fake(*args, **kwargs):
+        return result() if callable(result) else result
+
+    return fake
+
+
 @dataclass
 class _FakeCommandStatus:
     value: str
@@ -151,7 +160,7 @@ def test_restart_recovers_a_running_instance(db_session, monkeypatch):
         self_healing_service.command_service, "submit_command_and_wait", fake_submit
     )
     monkeypatch.setattr(
-        self_healing_service.health_check_service, "wait_until_healthy", lambda *a, **k: True
+        self_healing_service.health_check_service, "wait_until_healthy", _healthy_after_start(True)
     )
 
     asyncio.run(
@@ -183,7 +192,7 @@ def test_restart_command_failure_creates_a_healthy_replacement(db_session, monke
     monkeypatch.setattr(
         self_healing_service.health_check_service,
         "wait_until_healthy",
-        lambda *a, **k: next(health_results),
+        _healthy_after_start(lambda: next(health_results)),
     )
 
     asyncio.run(
@@ -224,7 +233,7 @@ def test_replacement_that_never_becomes_healthy_is_failed_not_stranded(db_sessio
     )
     # Neither the restart nor the replacement ever passes its health checks.
     monkeypatch.setattr(
-        self_healing_service.health_check_service, "wait_until_healthy", lambda *a, **k: False
+        self_healing_service.health_check_service, "wait_until_healthy", _healthy_after_start(False)
     )
 
     asyncio.run(
@@ -260,7 +269,7 @@ def test_replacement_reuses_the_old_port_only_when_the_range_has_nothing_else(
     monkeypatch.setattr(
         self_healing_service.health_check_service,
         "wait_until_healthy",
-        lambda *a, **k: next(health_results),
+        _healthy_after_start(lambda: next(health_results)),
     )
 
     asyncio.run(
@@ -297,7 +306,7 @@ def test_replacement_start_failure_gives_up_and_notifies(db_session, monkeypatch
         self_healing_service.command_service, "submit_command_and_wait", fake_submit
     )
     monkeypatch.setattr(
-        self_healing_service.health_check_service, "wait_until_healthy", lambda *a, **k: False
+        self_healing_service.health_check_service, "wait_until_healthy", _healthy_after_start(False)
     )
 
     asyncio.run(

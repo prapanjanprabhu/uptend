@@ -33,6 +33,9 @@ class AgentHelloPayload(BaseModel):
     os: Literal["windows", "linux"]
     arch: Literal["amd64", "arm64"]
     adapters: list[str] = Field(default_factory=list)
+    # Behaviour this agent build supports beyond its version number (e.g.
+    # "check_health"). Agents built before a feature existed leave it out.
+    features: list[str] = Field(default_factory=list)
 
 
 class AgentHeartbeatPayload(BaseModel):

@@ -36,6 +36,9 @@ class AgentCommandType(str, enum.Enum):
     COLLECT_LOGS = "collect_logs"
     COLLECT_METRICS = "collect_metrics"
     UPDATE_PROXY = "update_proxy"
+    # The Agent runs an application's health check on its own server. See
+    # app/services/health_check_service.py.
+    CHECK_HEALTH = "check_health"
 
 
 class AgentCommandStatus(str, enum.Enum):

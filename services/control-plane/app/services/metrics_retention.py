@@ -16,7 +16,7 @@ from datetime import UTC, datetime, timedelta
 from app.core.config import settings
 from app.db.models.metrics import MetricsSnapshot
 from app.db.session import SessionLocal
-from app.services import reports_service
+from app.services import health_check_service, reports_service
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +40,8 @@ def cleanup_once() -> int:
         reports_service.rollup(session)
         session.commit()
         reports_service.prune_health_results(session)
+        session.commit()
+        health_check_service.prune_health_check_commands(session)
         session.commit()
         return cleanup_old_metrics(session, settings.metrics_retention_days)
     finally:

@@ -27,6 +27,10 @@ COMMAND_TYPE_PERMISSIONS: dict[AgentCommandType, str] = {
     AgentCommandType.START_INSTANCE: "scale",
     AgentCommandType.STOP_INSTANCE: "stop",
     AgentCommandType.RESTART_INSTANCE: "restart",
+    # Sends a GET to any local port and path named in the payload, so a raw
+    # command could map what listens on the server; the status code is all it
+    # reports back.
+    AgentCommandType.CHECK_HEALTH: "deploy",
 }
 
 

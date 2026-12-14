@@ -29,6 +29,15 @@ WINDOWS_CONFIG = {
 }
 
 
+def _healthy_after_start(result):
+    """An async stand-in for health_check_service.wait_until_healthy."""
+
+    async def fake(*args, **kwargs):
+        return result() if callable(result) else result
+
+    return fake
+
+
 def _config_for(server_id: str, **overrides) -> dict:
     config = {**WINDOWS_CONFIG, "server_id": server_id}
     config.update(overrides)
@@ -149,7 +158,7 @@ def test_scale_up_then_down_starts_and_safely_drains_real_instances(
     monkeypatch.setattr(
         scale_service.health_check_service,
         "wait_until_healthy",
-        lambda *a, **k: True,
+        _healthy_after_start(True),
     )
     gateway_calls = []
 

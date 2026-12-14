@@ -61,7 +61,12 @@ def authenticate_agent_credential(session: Session, raw_credential: str) -> Agen
 def apply_hello(session: Session, agent: Agent, payload: dict) -> None:
     hello = AgentHelloPayload.model_validate(payload)
     agent.agent_version = hello.agent_version
-    agent.capabilities = {"os": hello.os, "arch": hello.arch, "adapters": hello.adapters}
+    agent.capabilities = {
+        "os": hello.os,
+        "arch": hello.arch,
+        "adapters": hello.adapters,
+        "features": hello.features,
+    }
     # A server whose agent has connected is no longer "pending".
     server = session.get(Server, agent.server_id)
     if server is not None and server.status == ServerStatus.PENDING:

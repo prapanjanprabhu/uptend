@@ -287,12 +287,11 @@ async def _scale_up(
             continue
 
         if health_check is not None and server is not None:
-            healthy = await asyncio.to_thread(
-                health_check_service.wait_until_healthy,
+            healthy = await health_check_service.wait_until_healthy(
                 session,
                 health_check,
                 instance.id,
-                host=server.hostname,
+                server=server,
                 port=instance.port,
             )
         else:

@@ -18,7 +18,6 @@ unbounded loop. Reaching the limit creates an administrator Notification
 and stops trying.
 """
 
-import asyncio
 from datetime import UTC, datetime
 
 from sqlalchemy import select
@@ -140,12 +139,11 @@ async def handle_unhealthy_instance(
     restarted = await _restart(session, agent, release, instance, config)
     healthy = False
     if restarted and server is not None:
-        healthy = await asyncio.to_thread(
-            health_check_service.wait_until_healthy,
+        healthy = await health_check_service.wait_until_healthy(
             session,
             health_check,
             instance.id,
-            host=server.hostname,
+            server=server,
             port=instance.port,
         )
 
@@ -277,12 +275,11 @@ async def _replace(
 
     healthy = True
     if server is not None:
-        healthy = await asyncio.to_thread(
-            health_check_service.wait_until_healthy,
+        healthy = await health_check_service.wait_until_healthy(
             session,
             health_check,
             replacement.id,
-            host=server.hostname,
+            server=server,
             port=replacement.port,
         )
 

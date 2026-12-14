@@ -8,7 +8,8 @@ asyncio.Event coordination, which — like every other command in this V1 —
 only works within the process holding the WebSocket connection.
 
 Each tick:
-- HTTP-polls every RUNNING instance whose configured `interval_seconds` has
+- Health-checks (see health_check_service.check_instance for where the
+  check runs) every RUNNING instance whose configured `interval_seconds` has
   elapsed since its last result, recording a HealthCheckResult every time.
   A run of `unhealthy_threshold` consecutive failures hands the instance to
   self_healing_service.
@@ -137,14 +138,20 @@ async def _poll_and_maybe_heal(
         if now < due_at:
             return
 
-    healthy, detail, response_time_ms = await asyncio.to_thread(
-        health_check_service.check_instance_once,
-        server.hostname,
+    outcome = await health_check_service.check_instance(
+        session,
+        server,
         instance.port,
         health_check.path or "/",
         health_check.timeout_seconds,
         health_check.expected_status,
+        instance_id=instance.id,
     )
+    if outcome is None:
+        # The server's agent runs health checks itself and is offline: there
+        # is nothing to record, and nothing healing could do until it is back.
+        return
+    healthy, detail, response_time_ms = outcome
     consecutive_failures = 0
     if not healthy:
         consecutive_failures = (

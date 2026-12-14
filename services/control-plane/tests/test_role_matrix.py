@@ -38,8 +38,14 @@ ROLES = ("Administrator", "Member", "Operator", "Viewer")
 GRANTS: dict[str, set[str] | None] = {
     "Administrator": None,
     "Member": {
-        "view", "deploy", "scale", "restart", "stop", "rollback",
-        "manage_servers", "manage_applications",
+        "view",
+        "deploy",
+        "scale",
+        "restart",
+        "stop",
+        "rollback",
+        "manage_servers",
+        "manage_applications",
     },
     "Operator": {"view", "deploy", "scale", "restart", "stop", "rollback"},
     "Viewer": {"view"},
@@ -139,6 +145,8 @@ COMMANDS: dict[AgentCommandType, str] = {
     AgentCommandType.START_INSTANCE: "scale",
     AgentCommandType.STOP_INSTANCE: "stop",
     AgentCommandType.RESTART_INSTANCE: "restart",
+    # check_health sends a GET to any local port and path in the payload.
+    AgentCommandType.CHECK_HEALTH: "deploy",
 }
 
 # Any signed-in user, whatever their role: their own account and notifications.
@@ -258,7 +266,9 @@ def test_each_route_lets_in_exactly_the_roles_that_hold_its_permission(client, d
         response = _call(client, method, _fill(path))
         if _holds(role, permission) == _denied(response):
             expected = "allowed" if _holds(role, permission) else "denied"
-            wrong.append(f"{method} {path} needs {permission}: expected {expected}, got {response.status_code} {response.text[:120]}")
+            wrong.append(
+                f"{method} {path} needs {permission}: expected {expected}, got {response.status_code} {response.text[:120]}"
+            )
     assert wrong == [], f"{role}:\n" + "\n".join(wrong)
 
 
@@ -272,7 +282,9 @@ def test_each_raw_agent_command_needs_its_permission(client, db_session, role):
         )
         if _holds(role, permission) == _denied(response):
             expected = "allowed" if _holds(role, permission) else "denied"
-            wrong.append(f"{command_type.value} needs {permission}: expected {expected}, got {response.status_code}")
+            wrong.append(
+                f"{command_type.value} needs {permission}: expected {expected}, got {response.status_code}"
+            )
     assert wrong == [], f"{role}:\n" + "\n".join(wrong)
 
 
