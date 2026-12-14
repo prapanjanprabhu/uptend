@@ -206,6 +206,13 @@ make bootstrap-admin`}</code>
               <td>Everything, including users, servers and the audit log</td>
             </tr>
             <tr>
+              <td>Member</td>
+              <td>
+                Add and manage servers, and view, deploy, scale, restart, stop and roll back
+                applications. No users, audit log or database browser
+              </td>
+            </tr>
+            <tr>
               <td>Operator</td>
               <td>View, deploy, scale, restart, stop and roll back</td>
             </tr>

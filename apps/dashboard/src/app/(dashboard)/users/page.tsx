@@ -11,7 +11,7 @@ import { LoadError } from "@/components/LoadError";
 
 const ROLE_HELP: Record<string, string> = {
   Administrator: "Administrator: manages servers, applications and users",
-  Member: "Member: manages servers and applications (no users or logs)",
+  Member: "Member: manages servers and applications (no users or audit log)",
   Operator: "Operator: deploy, scale, restart and roll back",
   Viewer: "Viewer: read-only",
 };

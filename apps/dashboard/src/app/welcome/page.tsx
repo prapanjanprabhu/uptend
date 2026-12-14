@@ -83,7 +83,7 @@ const FAQ = [
   },
   {
     q: "Is it secure?",
-    a: "Servers connect outward only. Access is role-based (Administrator, Operator, Viewer), secrets are encrypted at rest, and every administrative action lands in a tamper-evident audit log.",
+    a: "Servers connect outward only. Access is role-based (Administrator, Member, Operator, Viewer), secrets are encrypted at rest, and every administrative action lands in a tamper-evident audit log.",
   },
 ];
 
