@@ -35,6 +35,35 @@ def runtime_unsupported(server_id) -> str:
     )
 
 
+# Reported by Agents that deploy, validate and analyze a Git repository
+# (agent/internal/protocol/protocol.go FeatureGitSource).
+GIT_SOURCE_FEATURE = "git_source"
+
+
+def agent_reads_source(agent, config: UptendYamlV1) -> bool:
+    """Whether this Agent can build from the config's source: older Agents
+    only read a folder on the server."""
+    if config.source.type != "git":
+        return True
+    return GIT_SOURCE_FEATURE in ((agent.capabilities or {}).get("features") or [])
+
+
+def git_source_unsupported(server_id) -> str:
+    return (
+        f"the Agent on target server {server_id} is too old to deploy from a Git repository; "
+        "re-run the install command on that server to update it"
+    )
+
+
+def agent_unsupported(agent, config: UptendYamlV1, server_id) -> str | None:
+    """Why this Agent cannot build the application, or None."""
+    if not agent_runs_runtime(agent, native_runtime(config)):
+        return runtime_unsupported(server_id)
+    if not agent_reads_source(agent, config):
+        return git_source_unsupported(server_id)
+    return None
+
+
 def target_server_ids(config: UptendYamlV1) -> list[uuid.UUID]:
     return list(config.server_ids or ([config.server_id] if config.server_id else []))
 

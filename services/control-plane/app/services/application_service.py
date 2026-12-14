@@ -14,6 +14,7 @@ from app.db.models.domain import Domain
 from app.db.models.enums import AdapterType, HealthCheckType, SourceType
 from app.db.models.health import HealthCheck
 from app.schemas.uptend_yaml import UptendYamlV1
+from app.services import git_source_service
 
 
 def _slugify(name: str) -> str:
@@ -30,9 +31,7 @@ def _unique_slug(session: Session, base: str) -> str:
     return slug
 
 
-def create_application(
-    session: Session, config: UptendYamlV1, organisation_id=None
-) -> Application:
+def create_application(session: Session, config: UptendYamlV1, organisation_id=None) -> Application:
     application = Application(
         organisation_id=organisation_id,
         name=config.name,
@@ -83,6 +82,10 @@ def _sync_related_rows(session: Session, application: Application, config: Upten
     if source is None:
         source = Source(application_id=application.id)
         session.add(source)
+    # A stored access token never follows the source to another host.
+    git_source_service.forget_token_if_moved(
+        source, SourceType(config.source.type), config.source.location
+    )
     source.source_type = SourceType(config.source.type)
     source.location = config.source.location
     source.ref = config.source.ref

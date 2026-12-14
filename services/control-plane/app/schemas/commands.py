@@ -18,7 +18,8 @@ class CommandSubmitRequest(BaseModel):
 
 def _redact(value):
     """Masks the *values* of any "env" dict found anywhere in a command
-    payload/result, keeping the keys visible. `_build_start_instance_payload`
+    payload/result, keeping the keys visible, and any "token" (a Git
+    source's access token, see app/services/git_source_service.py). `_build_start_instance_payload`
     (app/services/deployment_service.py) injects decrypted application
     secrets into `payload["linux"]["env"]` so the Agent can set them as
     container environment variables — necessary for the Agent, but this is
@@ -31,7 +32,7 @@ def _redact(value):
             k: (
                 {inner_k: "[REDACTED]" for inner_k in v}
                 if k == "env" and isinstance(v, dict)
-                else _redact(v)
+                else "[REDACTED]" if k == "token" and v else _redact(v)
             )
             for k, v in value.items()
         }

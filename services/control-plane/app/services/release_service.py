@@ -90,13 +90,13 @@ def _require_agent(session: Session, application: Application):
     ):
         raise ReleaseSetupError("application has no target server or port range configured")
     first_agent = None
-    runtime = placement_service.native_runtime(config)
     for server_id in placement_service.target_server_ids(config):
         agent = AgentRepository(session).get_by_server_id(server_id)
         if agent is None or agent.status != AgentStatus.CONNECTED:
             raise ReleaseSetupError(f"the Agent on target server {server_id} is not connected")
-        if not placement_service.agent_runs_runtime(agent, runtime):
-            raise ReleaseSetupError(placement_service.runtime_unsupported(server_id))
+        reason = placement_service.agent_unsupported(agent, config, server_id)
+        if reason:
+            raise ReleaseSetupError(reason)
         if first_agent is None:
             first_agent = agent
     return first_agent

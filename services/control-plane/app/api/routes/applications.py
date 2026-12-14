@@ -6,8 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.tenancy import guard_application
 from app.api.deps import CurrentUser, require_permission, verify_csrf
+from app.api.tenancy import guard_application, visible_to
 from app.db.models.application import Application, Instance, Release
 from app.db.models.enums import InstanceStatus, ServerOS
 from app.db.models.server import Server
@@ -25,19 +25,21 @@ from app.schemas.applications import (
     SecretKeyOut,
     SecretNamesRequest,
     SecretSetRequest,
+    SourceTokenRequest,
     ValidationIssueOut,
     ValidationResponse,
 )
 from app.schemas.deployments import DeployTriggerResponse
 from app.schemas.gateway import GatewaySyncResponse
-from app.schemas.uptend_yaml import UptendYamlV1
 from app.schemas.releases import ReleaseOut, ReleaseTriggerResponse, RollbackRequest
 from app.schemas.scale import InstanceOut, ScaleTriggerRequest, ScaleTriggerResponse
+from app.schemas.uptend_yaml import UptendYamlV1, git_origin, git_url_problem
 from app.services import (
     analyze_service,
     application_service,
     audit_service,
     gateway_service,
+    git_source_service,
     operations,
     scale_service,
     secret_service,
@@ -55,6 +57,11 @@ def _application_or_404(db: Session, application_id: uuid.UUID):
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
     return application
+
+
+def _out(db: Session, application) -> ApplicationOut:
+    with_token = git_source_service.applications_with_tokens(db, [application.id])
+    return ApplicationOut.from_model(application, source_token_set=application.id in with_token)
 
 
 def _check_target_servers(
@@ -108,7 +115,9 @@ def list_applications(
     query = select(Application).order_by(Application.created_at).limit(500)
     if not current_user.is_platform:
         query = query.where(Application.organisation_id == current_user.organisation_id)
-    return [ApplicationOut.from_model(a) for a in db.scalars(query).all()]
+    applications = db.scalars(query).all()
+    with_token = git_source_service.applications_with_tokens(db, [a.id for a in applications])
+    return [ApplicationOut.from_model(a, source_token_set=a.id in with_token) for a in applications]
 
 
 @router.get("/{application_id}", response_model=ApplicationOut)
@@ -120,7 +129,7 @@ def get_application(
     application = ApplicationRepository(db).get(application_id)
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
-    return ApplicationOut.from_model(application)
+    return _out(db, application)
 
 
 @router.post("", response_model=ApplicationOut, status_code=status.HTTP_201_CREATED)
@@ -149,7 +158,7 @@ def create_application(
         target_id=str(application.id),
         detail={"name": application.name, "adapter": config.adapter},
     )
-    return ApplicationOut.from_model(application)
+    return _out(db, application)
 
 
 @router.patch("/{application_id}", response_model=ApplicationOut)
@@ -186,6 +195,7 @@ def update_application(
             detail="stop or move the application's live instances before removing their server",
         )
 
+    had_token = application.id in git_source_service.applications_with_tokens(db, [application.id])
     try:
         application_service.update_application(db, application, config)
     except IntegrityError as exc:
@@ -201,7 +211,60 @@ def update_application(
         target_type="application",
         target_id=str(application.id),
     )
-    return ApplicationOut.from_model(application)
+    out = _out(db, application)
+    if had_token and not out.source_token_set:
+        audit_service.record(
+            db,
+            actor_id=current_user.id,
+            action="application.source_token_cleared",
+            target_type="application",
+            target_id=str(application.id),
+            detail={"reason": "the source moved to another host or is no longer Git"},
+        )
+    return out
+
+
+@router.put("/{application_id}/source/token", status_code=status.HTTP_204_NO_CONTENT)
+def set_source_token(
+    application_id: uuid.UUID,
+    payload: SourceTokenRequest,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
+    _csrf: None = Depends(verify_csrf),
+) -> None:
+    """Stores the access token for the application's Git repository,
+    encrypted. Write-only: it is never returned, only whether one is set
+    (ApplicationOut.source_token_set)."""
+    _application_or_404(db, application_id)
+    try:
+        git_source_service.set_token(db, application_id, payload.token)
+    except git_source_service.GitSourceError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    audit_service.record(
+        db,
+        actor_id=current_user.id,
+        action="application.source_token_set",
+        target_type="application",
+        target_id=str(application_id),
+    )
+
+
+@router.delete("/{application_id}/source/token", status_code=status.HTTP_204_NO_CONTENT)
+def clear_source_token(
+    application_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(require_permission("manage_applications")),
+    _csrf: None = Depends(verify_csrf),
+) -> None:
+    _application_or_404(db, application_id)
+    if git_source_service.clear_token(db, application_id):
+        audit_service.record(
+            db,
+            actor_id=current_user.id,
+            action="application.source_token_cleared",
+            target_type="application",
+            target_id=str(application_id),
+        )
 
 
 @router.post("/{application_id}/validate", response_model=ValidationResponse)
@@ -403,6 +466,7 @@ def list_releases(
             status=r.status.value,
             is_active=(r.id == application.active_release_id),
             created_at=r.created_at,
+            source_commit=r.source_commit,
         )
         for r in releases
     ]
@@ -493,10 +557,11 @@ async def analyze_application_folder(
     current_user: CurrentUser = Depends(require_permission("manage_applications")),
     _csrf: None = Depends(verify_csrf),
 ) -> dict:
-    """Asks the target server's Agent to inspect a project folder and report
-    the settings/WSGI modules, requirements file, Python interpreters and the
-    environment variables the project reads. Read-only; never returns .env
-    values — see app/services/analyze_service.py.
+    """Asks the target server's Agent to inspect a project folder (or a
+    checkout of a Git repository) and report the settings/WSGI modules,
+    requirements file, Python interpreters and the environment variables the
+    project reads. Read-only; never returns .env values — see
+    app/services/analyze_service.py.
     """
     server = db.get(Server, payload.server_id)
     if server is None or (
@@ -504,9 +569,35 @@ async def analyze_application_folder(
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="server not found")
     try:
-        return await analyze_service.analyze_folder(db, server.id, payload.path)
+        if payload.git is None:
+            return await analyze_service.analyze_folder(db, server.id, payload.path)
+        token = _analysis_token(db, payload, current_user)
+        problem = git_url_problem(payload.git.location, has_token=bool(token))
+        if problem:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
+        return await analyze_service.analyze_git(db, server.id, payload.git, token)
     except analyze_service.AnalyzeError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+
+
+def _analysis_token(db: Session, payload: AnalyzeRequest, user: CurrentUser) -> str | None:
+    """The token to read the repository with: the one typed into the form,
+    or the application's stored one when the repository is on the same
+    host it was saved for."""
+    if payload.token and payload.token.strip():
+        try:
+            return git_source_service.check_token(payload.token)
+        except git_source_service.GitSourceError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    if payload.application_id is None or payload.git is None:
+        return None
+    application = db.get(Application, payload.application_id)
+    if application is None or not visible_to(user, application.organisation_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="application not found")
+    source = git_source_service.source_of(db, application.id)
+    if source is None or git_origin(source.location) != git_origin(payload.git.location):
+        return None
+    return git_source_service.token_for(db, application.id)
 
 
 @router.post("/{application_id}/secrets/generate", status_code=status.HTTP_204_NO_CONTENT)

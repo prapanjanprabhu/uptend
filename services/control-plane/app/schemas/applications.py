@@ -2,9 +2,9 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
-from app.schemas.uptend_yaml import UptendYamlV1
+from app.schemas.uptend_yaml import SourceConfig, UptendYamlV1
 
 
 class ApplicationOut(BaseModel):
@@ -23,10 +23,14 @@ class ApplicationOut(BaseModel):
     release_retention_count: int
     created_at: datetime
     updated_at: datetime
+    # Whether a Git source has an access token stored. The token itself is
+    # write-only (PUT /applications/{id}/source/token).
+    source_token_set: bool = False
 
     @classmethod
-    def from_model(cls, application) -> "ApplicationOut":
+    def from_model(cls, application, *, source_token_set: bool = False) -> "ApplicationOut":
         return cls(
+            source_token_set=source_token_set,
             id=application.id,
             name=application.name,
             slug=application.slug,
@@ -82,8 +86,28 @@ class SecretSetRequest(BaseModel):
 
 
 class AnalyzeRequest(BaseModel):
+    """Analyze a folder on the server (path) or a Git repository (git)."""
+
     server_id: uuid.UUID
-    path: str = Field(min_length=1, max_length=1000)
+    path: str | None = Field(default=None, min_length=1, max_length=1000)
+    git: SourceConfig | None = None
+    # For a repository not saved yet: its access token (write-only, never
+    # stored by this call). Otherwise application_id names the application
+    # whose stored token to use, for the same host only.
+    token: str | None = Field(default=None, max_length=1000)
+    application_id: uuid.UUID | None = None
+
+    @model_validator(mode="after")
+    def _one_source(self) -> "AnalyzeRequest":
+        if (self.path is None) == (self.git is None):
+            raise ValueError("give either a folder path or a git source")
+        if self.git is not None and self.git.type != "git":
+            raise ValueError("git.type must be 'git'")
+        return self
+
+
+class SourceTokenRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=1000)
 
 
 class SecretNamesRequest(BaseModel):

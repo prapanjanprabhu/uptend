@@ -88,6 +88,11 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     location: Mapped[str] = mapped_column(Text, nullable=False)
     # Git ref (branch/tag/sha) when source_type is GIT; unused otherwise.
     ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # GIT only: the access token for a private repository, Fernet-encrypted
+    # (app/core/secret_crypto.py). Write-only through the API, like a
+    # secret; cleared when the source stops being Git or moves to another
+    # host. See app/services/git_source_service.py.
+    encrypted_token: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class Configuration(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -119,6 +124,10 @@ class Release(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     status: Mapped[ReleaseStatus] = mapped_column(
         Enum(ReleaseStatus, name="release_status"), nullable=False, default=ReleaseStatus.PENDING
     )
+    # Git sources: the commit the release was first built from. Every later
+    # build of this release (another server, a rollback onto a new server)
+    # checks out exactly this commit.
+    source_commit: Mapped[str | None] = mapped_column(String(64), nullable=True)
     # Populated from the Agent's deploy_release result once it succeeds —
     # absolute paths on the target server, not meaningful until then.
     # Windows-adapter fields.

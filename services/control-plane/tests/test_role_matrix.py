@@ -84,6 +84,8 @@ ROUTES: list[tuple[str, str, str]] = [
     ("GET", "/applications/{application_id}/secrets", "view"),
     ("POST", "/applications/{application_id}/secrets", "manage_applications"),
     ("POST", "/applications/{application_id}/secrets/generate", "manage_applications"),
+    ("PUT", "/applications/{application_id}/source/token", "manage_applications"),
+    ("DELETE", "/applications/{application_id}/source/token", "manage_applications"),
     ("POST", "/applications/{application_id}/secrets/import-env", "manage_applications"),
     ("DELETE", "/applications/{application_id}/secrets/{key}", "manage_applications"),
     # application logs are part of reading an application (not the audit log)

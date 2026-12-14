@@ -24,8 +24,13 @@ from app.db.models.secret import SecretRecord
 from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
 from app.schemas.uptend_yaml import UptendYamlV1
-from app.services import command_service, secret_service
-from app.services.placement_service import agent_runs_runtime, native_runtime, target_server_ids
+from app.services import command_service, git_source_service, secret_service
+from app.services.placement_service import (
+    agent_reads_source,
+    agent_runs_runtime,
+    native_runtime,
+    target_server_ids,
+)
 
 Severity = Literal["error", "warning", "info"]
 
@@ -249,17 +254,31 @@ async def _validate_one_agent(
             )
         ]
 
-    payload = _build_validate_app_payload(config)
+    if not agent_reads_source(agent, config):
+        return [
+            _issue(
+                "source.type",
+                "error",
+                "the target server's Agent is too old to deploy from a Git repository; "
+                "re-run the install command on that server to update it",
+            )
+        ]
+
+    git = config.source.type == "git"
+    token = git_source_service.token_for(session, application.id) if git else None
+    payload = _build_validate_app_payload(config, token)
     idempotency_key = f"validate-app:{application.id}:{server_id}:{uuid.uuid4()}"
+    # A Git source is checked out on the server first, which takes longer.
     command = await command_service.submit_command_and_wait(
         session,
         agent,
         AgentCommandType.VALIDATE_APP,
         payload,
         idempotency_key,
-        ttl_seconds=30,
-        wait_seconds=20.0,
+        ttl_seconds=150 if git else 30,
+        wait_seconds=120.0 if git else 20.0,
     )
+    git_source_service.scrub_token(session, command)
 
     if command.status.value not in ("succeeded", "failed"):
         return [
@@ -287,10 +306,10 @@ async def _validate_one_agent(
     return issues
 
 
-def _build_validate_app_payload(config: UptendYamlV1) -> dict:
+def _build_validate_app_payload(config: UptendYamlV1, token: str | None = None) -> dict:
     payload: dict = {
         "adapter": config.adapter,
-        "source": {"type": config.source.type, "location": config.source.location},
+        "source": git_source_service.agent_source(config.source, token),
         "health_path": config.health.path,
         "port_range_start": config.ports.start,
         "port_range_end": config.ports.end,

@@ -19,3 +19,5 @@ class ReleaseOut(BaseModel):
     status: str
     is_active: bool
     created_at: datetime
+    # Git sources: the commit the release was built from.
+    source_commit: str | None = None

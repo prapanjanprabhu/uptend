@@ -15,9 +15,9 @@ from sqlalchemy.orm import Session
 from app.db.models.application import Application
 from app.db.models.enums import AgentCommandType, AgentStatus
 from app.repositories.agent_repository import AgentRepository
-from app.schemas.uptend_yaml import UptendYamlV1
-from app.services import command_service, secret_service
-from app.services.placement_service import target_server_ids
+from app.schemas.uptend_yaml import SourceConfig, UptendYamlV1
+from app.services import command_service, git_source_service, secret_service
+from app.services.placement_service import GIT_SOURCE_FEATURE, target_server_ids
 
 
 class AnalyzeError(Exception):
@@ -25,13 +25,24 @@ class AnalyzeError(Exception):
 
 
 async def _run_on_agent(
-    session: Session, server_id: uuid.UUID, payload: dict, label: str, *, wait: float
+    session: Session,
+    server_id: uuid.UUID,
+    payload: dict,
+    label: str,
+    *,
+    wait: float,
+    feature: str | None = None,
 ):
     agent = AgentRepository(session).get_by_server_id(server_id)
     if agent is None:
         raise AnalyzeError("the selected server has no enrolled Agent yet")
     if agent.status != AgentStatus.CONNECTED:
         raise AnalyzeError("the selected server's Agent is not currently connected")
+    if feature and feature not in ((agent.capabilities or {}).get("features") or []):
+        raise AnalyzeError(
+            "this server's Agent is too old to read a Git repository; re-run the install "
+            "command on that server to update it"
+        )
     # Older Agents cannot analyze: they reject the unknown command type.
     command = await command_service.submit_command_and_wait(
         session,
@@ -39,9 +50,10 @@ async def _run_on_agent(
         AgentCommandType.ANALYZE_APP,
         payload,
         f"{label}:{server_id}:{uuid.uuid4()}",
-        ttl_seconds=60,
+        ttl_seconds=int(wait) + 35,
         wait_seconds=wait,
     )
+    git_source_service.scrub_token(session, command)
     if command.status.value not in ("succeeded", "failed"):
         raise AnalyzeError(
             f"the Agent did not answer in time (status: {command.status.value}) — try again"
@@ -59,8 +71,29 @@ async def analyze_folder(session: Session, server_id: uuid.UUID, path: str) -> d
     return command.result or {}
 
 
+async def analyze_git(
+    session: Session, server_id: uuid.UUID, source: SourceConfig, token: str | None
+) -> dict:
+    """The Agent checks the repository out into a scratch folder, analyzes
+    it and deletes it again."""
+    command = await _run_on_agent(
+        session,
+        server_id,
+        {"source": git_source_service.agent_source(source, token)},
+        "analyze-git",
+        wait=120.0,
+        feature=GIT_SOURCE_FEATURE,
+    )
+    return command.result or {}
+
+
 def _source_of(application: Application) -> tuple[uuid.UUID, str]:
     config = UptendYamlV1.model_validate(application.config)
+    if config.source.type == "git":
+        raise AnalyzeError(
+            "importing values from a .env file works only for a folder on the server; "
+            "add the values as secrets instead"
+        )
     targets = target_server_ids(config)
     if not targets:
         raise AnalyzeError("the application has no target server")

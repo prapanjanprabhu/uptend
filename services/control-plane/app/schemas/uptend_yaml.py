@@ -9,6 +9,7 @@ scheme throughout the system rather than a separate one just for this file.
 import re
 import uuid
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -53,6 +54,71 @@ RuntimeName = Literal["python", "node", "static"]
 PYTHON_ONLY_FIELDS = ("wsgi_module", "settings_module")
 
 
+# Git sources (see agent/internal/dispatcher/git_source.go, which applies the
+# same rules): an https:// address (http:// only without an access token),
+# never SSH and never credentials in the address — the token is stored
+# encrypted on its own (app/services/git_source_service.py).
+_GIT_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/+-]*$")
+_SCP_LIKE_GIT_RE = re.compile(r"^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:")
+_SSH_HINT = (
+    "SSH addresses are not supported: use the repository's https:// address, "
+    "with an access token for a private repository"
+)
+
+
+def git_url_problem(url: str, *, has_token: bool = False) -> str | None:
+    """Why `url` cannot be a Git source's address, or None."""
+    url = url.strip()
+    if _SCP_LIKE_GIT_RE.match(url):
+        return _SSH_HINT
+    not_an_address = f"{url!r} is not a repository address: use its https:// address"
+    if "://" not in url:
+        return not_an_address
+    try:
+        parts = urlsplit(url)
+        parts.port  # noqa: B018 - raises on a malformed port
+    except ValueError:
+        return not_an_address
+    scheme = parts.scheme.lower()
+    if scheme in ("ssh", "git+ssh", "ssh+git"):
+        return _SSH_HINT
+    if scheme not in ("https", "http"):
+        return f"a repository address must start with https:// (got {scheme}://)"
+    if scheme == "http" and has_token:
+        return "an access token is only sent over https://: use the repository's https:// address"
+    if "@" in parts.netloc:
+        return (
+            "a repository address must not contain a username or password: "
+            "save the access token in its own field"
+        )
+    if not parts.hostname:
+        return not_an_address
+    if parts.query or parts.fragment:
+        return "a repository address must not contain '?' or '#'"
+    return None
+
+
+def git_origin(url: str) -> str:
+    """scheme://host[:port] of a repository address, lower-cased: an access
+    token belongs to this and is never sent anywhere else."""
+    try:
+        parts = urlsplit(url.strip())
+        port = f":{parts.port}" if parts.port else ""
+        return f"{parts.scheme.lower()}://{(parts.hostname or '').lower()}{port}"
+    except ValueError:
+        return ""
+
+
+def valid_git_ref(ref: str) -> bool:
+    """A branch, tag or commit name (the parts of git check-ref-format that
+    matter here)."""
+    if len(ref) > 255 or not _GIT_REF_RE.fullmatch(ref):
+        return False
+    if any(bad in ref for bad in ("..", "//", "/.")):
+        return False
+    return not ref.endswith(("/", ".", ".lock"))
+
+
 def _relative_path(name: str, value):
     """A path inside the project, the same on Windows and Linux servers:
     forward slashes (backslashes are converted), no drive, no `..`."""
@@ -73,7 +139,48 @@ def _relative_path(name: str, value):
 class SourceConfig(BaseModel):
     type: SourceTypeName
     location: str = Field(min_length=1, max_length=2000)
+    # git: a branch, a tag or a full commit hash; empty deploys the
+    # repository's default branch.
     ref: str | None = Field(default=None, max_length=255)
+    # git only: the username sent with the access token (GitHub, GitLab,
+    # Azure DevOps and Gitea accept any; Bitbucket wants x-token-auth or the
+    # account name). The token itself is never part of this config.
+    username: str | None = Field(default=None, max_length=255)
+    # git only: the project's folder inside the repository, for a
+    # repository that holds more than one project.
+    subdirectory: str | None = Field(default=None, max_length=500)
+
+    @field_validator("ref", "username", mode="before")
+    @classmethod
+    def _blank_is_none(cls, value):
+        if value is None:
+            return None
+        text = str(value).strip()
+        return text or None
+
+    @field_validator("subdirectory", mode="before")
+    @classmethod
+    def _subdirectory(cls, value):
+        path = _relative_path("source.subdirectory", value)
+        return None if path in (None, ".") else path
+
+    @model_validator(mode="after")
+    def _git_rules(self) -> "SourceConfig":
+        if self.type != "git":
+            if self.username is not None or self.subdirectory is not None:
+                raise ValueError(
+                    "source.username and source.subdirectory are only for a git source"
+                )
+            return self
+        self.location = self.location.strip()
+        problem = git_url_problem(self.location)
+        if problem:
+            raise ValueError(f"source.location: {problem}")
+        if self.ref is not None and not valid_git_ref(self.ref):
+            raise ValueError(f"source.ref {self.ref!r} is not a branch, tag or commit name")
+        if self.username is not None and any(c in self.username for c in ":\0\r\n"):
+            raise ValueError("source.username must not contain ':' or line breaks")
+        return self
 
 
 class WindowsAdapterConfig(BaseModel):

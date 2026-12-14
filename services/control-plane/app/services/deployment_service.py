@@ -27,6 +27,7 @@ from app.services import (
     application_service,
     command_service,
     gateway_service,
+    git_source_service,
     lock_service,
     placement_service,
     secret_service,
@@ -110,13 +111,13 @@ def start_deployment(
     if not targets:
         raise DeploymentSetupError("no target server selected")
 
-    runtime = placement_service.native_runtime(config)
     for server_id in targets:
         agent = AgentRepository(session).get_by_server_id(server_id)
         if agent is None or agent.status != AgentStatus.CONNECTED:
             raise DeploymentSetupError(f"the Agent on target server {server_id} is not connected")
-        if not placement_service.agent_runs_runtime(agent, runtime):
-            raise DeploymentSetupError(placement_service.runtime_unsupported(server_id))
+        reason = placement_service.agent_unsupported(agent, config, server_id)
+        if reason:
+            raise DeploymentSetupError(reason)
 
     source = session.scalars(select(Source).where(Source.application_id == application.id)).first()
     if source is None:
@@ -271,15 +272,21 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
 def _build_deploy_release_payload(
     session: Session, application: Application, release: Release, config: UptendYamlV1
 ) -> dict:
+    token = (
+        git_source_service.token_for(session, application.id)
+        if config.source.type == "git"
+        else None
+    )
     payload: dict[str, Any] = {
         "adapter": config.adapter,
         "app_slug": application.slug,
         "release_version": release.ref,
-        "source": {
-            "type": config.source.type,
-            "location": config.source.location,
-            "ref": config.source.ref,
-        },
+        # A Git source carries its access token (masked in every API
+        # response) and, once the release was built somewhere, the commit
+        # it was built from, so every server runs the same code.
+        "source": git_source_service.agent_source(
+            config.source, token, getattr(release, "source_commit", None)
+        ),
     }
     if config.adapter == "windows-waitress-service" and config.windows is not None:
         windows_payload = config.windows.model_dump()
@@ -419,11 +426,15 @@ async def ensure_release_artifact(
         ttl_seconds=2400,
         wait_seconds=2100.0,
     )
+    git_source_service.scrub_token(session, command)
     if not _persist_agent_outcome(session, deployment, command):
         return False
     placement_service.record_artifact(
         release, server_id, command.result or {}, config.server_id, runtime
     )
+    commit = git_source_service.built_commit(command.result)
+    if config.source.type == "git" and commit and not release.source_commit:
+        release.source_commit = commit
     session.commit()
     return True
 
