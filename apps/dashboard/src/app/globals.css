@@ -1904,6 +1904,13 @@ button[aria-busy="true"]::after {
   color: var(--uptend-text-secondary);
 }
 
+.uptend-field-hint {
+  margin: -4px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--uptend-text-secondary);
+}
+
 .uptend-choice {
   flex: 1 1 150px;
   display: flex;

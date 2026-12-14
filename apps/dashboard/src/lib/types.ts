@@ -47,7 +47,10 @@ export interface UptendYamlConfig {
     ref?: string | null;
   };
   windows?: {
-    python_executable: string;
+    // Exactly one names the Python: an Uptend-managed version ("3.12") the
+    // Agent installs, or the path of a Python already on the server.
+    python_version?: string | null;
+    python_executable?: string | null;
     requirements_file: string;
     manage_py: string;
     wsgi_module: string;
@@ -59,7 +62,8 @@ export interface UptendYamlConfig {
   // Native Linux adapter (no Docker): same shape as `windows`, run as a
   // systemd service.
   linux_systemd?: {
-    python_executable: string;
+    python_version?: string | null;
+    python_executable?: string | null;
     requirements_file: string;
     manage_py: string;
     wsgi_module: string;

@@ -71,7 +71,9 @@ describe("defaultEnvPlan", () => {
 
 describe("FolderAnalysis", () => {
   it("analyzes, reports detected settings and applies only the ones that were found", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(RESULT)));
+    // A fresh Response per call: the automatic analysis can fire a second
+    // request on a slow run, and a Response body can be read only once.
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(RESULT)));
     vi.stubGlobal("fetch", fetchMock);
     const onApply = vi.fn();
     const onAnalysis = vi.fn();
@@ -101,6 +103,60 @@ describe("FolderAnalysis", () => {
     expect(onPlan.mock.calls[0]?.[0].DJANGO_SECRET_KEY.action).toBe("generate");
     const body = JSON.parse(fetchMock.mock.calls[0]?.[1].body);
     expect(body).toEqual({ server_id: "srv-1", path: "C:/apps/erp" });
+  });
+
+  it("passes on the suggested Uptend-managed Python and explains it", async () => {
+    const result: FolderAnalysisResult = {
+      ...RESULT,
+      fields: {
+        ...RESULT.fields,
+        python_version: {
+          value: "3.10",
+          status: "detected",
+          note: "Django 3.2 supports Python 3.6–3.10 — using 3.10",
+        },
+      },
+      django_version: "3.2",
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(result))),
+    );
+    const onApply = vi.fn();
+    const { rerender } = render(
+      <FolderAnalysis
+        serverId="srv-1"
+        path="C:/apps/erp"
+        analysis={null}
+        plan={{}}
+        onAnalysis={vi.fn()}
+        onPlan={vi.fn()}
+        onApply={onApply}
+        onUsePath={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /analyze folder/i }));
+    await waitFor(() => expect(onApply).toHaveBeenCalled());
+    expect(onApply.mock.calls[0]?.[0]).toMatchObject({
+      python_version: "3.10",
+      python_executable: "C:Python312python.exe",
+    });
+
+    rerender(
+      <FolderAnalysis
+        serverId="srv-1"
+        path="C:/apps/erp"
+        analysis={result}
+        plan={{}}
+        onAnalysis={vi.fn()}
+        onPlan={vi.fn()}
+        onApply={onApply}
+        onUsePath={vi.fn()}
+      />,
+    );
+    const row = screen.getByText("Uptend-managed Python").closest("tr")!;
+    expect(row).toHaveTextContent("3.10");
+    expect(row).toHaveTextContent("Django 3.2 supports Python 3.6–3.10");
   });
 
   it("needs a selected server before it can analyze", () => {

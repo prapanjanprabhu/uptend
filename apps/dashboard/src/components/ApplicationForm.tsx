@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
 import type { AdapterName, UptendYamlConfig, Server } from "@/lib/types";
 import { StatusBadge, type HealthState } from "@/components/StatusBadge";
+import { DEFAULT_MANAGED_PYTHON, MANAGED_PYTHON_VERSIONS, managedPythonLabel } from "@/lib/python";
 import {
   FolderAnalysis,
   applyEnvPlan,
@@ -15,7 +16,10 @@ import {
   type FolderAnalysisResult,
 } from "@/components/FolderAnalysis";
 
-const DEFAULT_WINDOWS: NonNullable<UptendYamlConfig["windows"]> = {
+type NativeRuntime = NonNullable<UptendYamlConfig["windows"]>;
+
+const DEFAULT_WINDOWS: NativeRuntime = {
+  python_version: DEFAULT_MANAGED_PYTHON,
   python_executable: "",
   requirements_file: "requirements.txt",
   manage_py: "manage.py",
@@ -24,9 +28,14 @@ const DEFAULT_WINDOWS: NonNullable<UptendYamlConfig["windows"]> = {
 };
 
 // The native Linux adapter takes the same settings as the Windows one; only
-// the interpreter path (the system Python the release's virtualenv is built
-// from) differs.
+// the suggested path of a Python already on the server differs.
 const LINUX_SYSTEM_PYTHON = "/usr/bin/python3";
+
+/**
+ * Where the Python a release's virtualenv is built from comes from: a version
+ * the Agent installs itself, or an interpreter already on the server.
+ */
+type PythonSource = "managed" | "server";
 
 const DEFAULT_LINUX: NonNullable<UptendYamlConfig["linux"]> = {
   internal_port: 8000,
@@ -78,13 +87,28 @@ export function ApplicationForm({
   );
   const [sourceLocation, setSourceLocation] = useState(initialConfig?.source?.location ?? "");
   // One state object for the native-Python settings of BOTH the Windows and
-  // the Linux-systemd adapter (they are the same fields).
-  const [windows, setWindows] = useState(
-    initialConfig?.windows ??
-      initialConfig?.linux_systemd ??
+  // the Linux-systemd adapter (they are the same fields). It keeps both the
+  // managed version and the server path, so switching between the two
+  // choices loses neither; only the chosen one is saved.
+  const savedRuntime = initialConfig?.windows ?? initialConfig?.linux_systemd ?? null;
+  const [windows, setWindows] = useState<NativeRuntime>(() => {
+    const base =
+      savedRuntime ??
       (initialConfig?.adapter === "linux-systemd"
         ? { ...DEFAULT_WINDOWS, python_executable: LINUX_SYSTEM_PYTHON }
-        : DEFAULT_WINDOWS),
+        : DEFAULT_WINDOWS);
+    return {
+      ...base,
+      python_version: base.python_version || DEFAULT_MANAGED_PYTHON,
+      python_executable: base.python_executable ?? "",
+    };
+  });
+  // A saved application that points at a server path keeps doing so;
+  // everything else starts on an Uptend-managed Python.
+  const [pythonSource, setPythonSource] = useState<PythonSource>(
+    savedRuntime && !savedRuntime.python_version && savedRuntime.python_executable
+      ? "server"
+      : "managed",
   );
   const [linux, setLinux] = useState(initialConfig?.linux ?? DEFAULT_LINUX);
   const [envText, setEnvText] = useState(envTextFrom(initialConfig?.linux?.env));
@@ -145,7 +169,7 @@ export function ApplicationForm({
     setSourceType(next === "linux-docker" ? "dockerfile" : "folder");
     // Keep the interpreter field sensible for the OS without clobbering
     // anything the user typed themselves.
-    if (next === "linux-systemd" && windows.python_executable === "") {
+    if (next === "linux-systemd" && !windows.python_executable) {
       setWindows({ ...windows, python_executable: LINUX_SYSTEM_PYTHON });
     } else if (
       next === "windows-waitress-service" &&
@@ -185,6 +209,16 @@ export function ApplicationForm({
     setSubmitting(true);
     setError(null);
 
+    // Only the chosen Python is saved; the Control Plane refuses both at once.
+    const runtime: NativeRuntime =
+      pythonSource === "managed"
+        ? {
+            ...windows,
+            python_version: windows.python_version || DEFAULT_MANAGED_PYTHON,
+            python_executable: null,
+          }
+        : { ...windows, python_version: null };
+
     const config: UptendYamlConfig = {
       version: 1,
       name,
@@ -192,8 +226,8 @@ export function ApplicationForm({
       server_id: serverId || null,
       server_ids: serverIds,
       source: { type: sourceType, location: sourceLocation },
-      windows: adapter === "windows-waitress-service" ? windows : null,
-      linux_systemd: adapter === "linux-systemd" ? windows : null,
+      windows: adapter === "windows-waitress-service" ? runtime : null,
+      linux_systemd: adapter === "linux-systemd" ? runtime : null,
       linux:
         adapter === "linux-docker"
           ? {
@@ -514,7 +548,12 @@ export function ApplicationForm({
           plan={envPlan}
           onAnalysis={setAnalysis}
           onPlan={setEnvPlan}
-          onApply={(settings) => setWindows((current) => ({ ...current, ...settings }))}
+          onApply={(settings) => {
+            setWindows((current) => ({ ...current, ...settings }));
+            // No managed version fits the project (or the Agent is too old to
+            // suggest one), or a server Python was picked: use the server's.
+            if (settings.python_executable && !settings.python_version) setPythonSource("server");
+          }}
           onUsePath={setSourceLocation}
           editing={Boolean(applicationId)}
         />
@@ -525,17 +564,65 @@ export function ApplicationForm({
     <section className="uptend-form-card" aria-labelledby="sec-runtime">
       <h2 id="sec-runtime">{isWindowsAdapter ? "Windows runtime" : "Linux runtime (systemd)"}</h2>
       <div className="uptend-form-grid">
-        <label className="uptend-field span-2">
-          Python executable
-          <input
-            required
-            placeholder={
-              isWindowsAdapter ? "C:\\apps\\erp\\venv\\Scripts\\python.exe" : LINUX_SYSTEM_PYTHON
-            }
-            value={windows.python_executable}
-            onChange={(e) => setWindows({ ...windows, python_executable: e.target.value })}
-          />
-        </label>
+        <fieldset className="uptend-choice-group span-2">
+          <legend>Python</legend>
+          {(
+            [
+              ["managed", "Uptend-managed Python"],
+              ["server", "Python already on the server"],
+            ] as const
+          ).map(([value, text]) => (
+            <label
+              key={value}
+              className="uptend-choice"
+              data-checked={pythonSource === value || undefined}
+            >
+              <input
+                type="radio"
+                name="python-source"
+                value={value}
+                checked={pythonSource === value}
+                onChange={() => setPythonSource(value)}
+              />
+              {text}
+            </label>
+          ))}
+        </fieldset>
+        {pythonSource === "managed" ? (
+          <>
+            <label className="uptend-field span-2">
+              Python version
+              <select
+                required
+                value={windows.python_version || DEFAULT_MANAGED_PYTHON}
+                onChange={(e) => setWindows({ ...windows, python_version: e.target.value })}
+              >
+                {MANAGED_PYTHON_VERSIONS.map((version) => (
+                  <option key={version} value={version}>
+                    {managedPythonLabel(version)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="span-2 uptend-field-hint">
+              The Agent downloads this Python once per server (checksum-verified) and keeps it apart
+              from the server&apos;s own Python. Every release gets its own virtual environment, so
+              applications on one server can use different versions.
+            </p>
+          </>
+        ) : (
+          <label className="uptend-field span-2">
+            Python executable
+            <input
+              required
+              placeholder={
+                isWindowsAdapter ? "C:\\apps\\erp\\venv\\Scripts\\python.exe" : LINUX_SYSTEM_PYTHON
+              }
+              value={windows.python_executable ?? ""}
+              onChange={(e) => setWindows({ ...windows, python_executable: e.target.value })}
+            />
+          </label>
+        )}
         <label className="uptend-field">
           Requirements file (relative to source)
           <input

@@ -89,3 +89,79 @@ describe("ApplicationForm recovery section", () => {
     });
   });
 });
+
+describe("ApplicationForm Python choice", () => {
+  const runtime = { wsgi_module: "shop.wsgi", settings_module: "shop.settings" };
+
+  async function save(container: HTMLElement, saved: { body: UptendYamlConfig | null }) {
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(saved.body).not.toBeNull());
+    return saved.body!;
+  }
+
+  it("starts a new application on an Uptend-managed Python 3.12 and saves only the version", async () => {
+    const saved = mockApi();
+    const { container } = render(<ApplicationForm initialConfig={BASE} />);
+    expect(screen.getByRole("radio", { name: "Uptend-managed Python" })).toBeChecked();
+    expect(screen.getByLabelText("Python version")).toHaveValue("3.12");
+    expect(screen.queryByLabelText("Python executable")).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Python 3.10 (end of life)" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Python version"), { target: { value: "3.10" } });
+    const body = await save(container, saved);
+    expect(body.windows?.python_version).toBe("3.10");
+    expect(body.windows?.python_executable).toBeNull();
+  });
+
+  it("can use a Python already on the server instead, and then saves only the path", async () => {
+    const saved = mockApi();
+    const { container } = render(<ApplicationForm initialConfig={BASE} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Python already on the server" }));
+    expect(screen.queryByLabelText("Python version")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Python executable"), {
+      target: { value: "C:\\Python311\\python.exe" },
+    });
+    const body = await save(container, saved);
+    expect(body.windows?.python_executable).toBe("C:\\Python311\\python.exe");
+    expect(body.windows?.python_version).toBeNull();
+  });
+
+  it("keeps a saved application on its server path", () => {
+    mockApi();
+    render(
+      <ApplicationForm
+        applicationId="app-1"
+        initialConfig={
+          {
+            ...BASE,
+            windows: { ...runtime, python_executable: "C:\\Python39\\python.exe" },
+          } as UptendYamlConfig
+        }
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "Python already on the server" })).toBeChecked();
+    expect(screen.getByLabelText("Python executable")).toHaveValue("C:\\Python39\\python.exe");
+  });
+
+  it("loads a saved managed version and saves it under linux_systemd for the native adapter", async () => {
+    const saved = mockApi();
+    const { container } = render(
+      <ApplicationForm
+        applicationId="app-1"
+        initialConfig={
+          {
+            ...BASE,
+            adapter: "linux-systemd",
+            linux_systemd: { ...runtime, python_version: "3.13", python_executable: null },
+          } as UptendYamlConfig
+        }
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "Uptend-managed Python" })).toBeChecked();
+    expect(screen.getByLabelText("Python version")).toHaveValue("3.13");
+    const body = await save(container, saved);
+    expect(body.windows).toBeNull();
+    expect(body.linux_systemd?.python_version).toBe("3.13");
+    expect(body.linux_systemd?.python_executable).toBeNull();
+  });
+});

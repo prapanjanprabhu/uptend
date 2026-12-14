@@ -29,6 +29,8 @@ export interface FolderAnalysisResult {
   fields: Record<string, AnalyzedField>;
   env_vars: AnalyzedEnvVar[];
   python_candidates: { path: string; version: string }[];
+  /** The Django release series the requirements ask for, e.g. "4.2" (newer Agents). */
+  django_version?: string;
   has_dotenv: boolean;
   warnings: string[] | null;
 }
@@ -39,6 +41,7 @@ export type EnvPlan = Record<string, { action: EnvAction; value: string }>;
 /** The settings the application form can take from an analysis. */
 export type DetectedSettings = Partial<
   Record<
+    | "python_version"
     | "python_executable"
     | "requirements_file"
     | "manage_py"
@@ -56,7 +59,8 @@ const FIELD_LABELS: [string, string][] = [
   ["settings_module", "Settings module"],
   ["wsgi_module", "WSGI module"],
   ["requirements_file", "Requirements"],
-  ["python_executable", "Python"],
+  ["python_version", "Uptend-managed Python"],
+  ["python_executable", "Python on the server"],
   ["static_dir", "Static folder"],
   ["media_dir", "Media folder"],
   ["log_dir", "Log folder"],
@@ -336,7 +340,7 @@ export function FolderAnalysis({
 
           {analysis.python_candidates.length > 1 && (
             <label className="uptend-field" style={{ marginTop: 8 }}>
-              Python to use
+              Python on the server to use
               <select
                 value={analysis.fields.python_executable?.value ?? ""}
                 onChange={(e) => onApply({ python_executable: e.target.value })}

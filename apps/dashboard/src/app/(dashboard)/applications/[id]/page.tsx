@@ -11,6 +11,7 @@ import { ScalePanel } from "@/components/ScalePanel";
 import { ValidatePanel } from "@/components/ValidatePanel";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
+import { describePython } from "@/lib/python";
 import type { Application, SecretKey, Server } from "@/lib/types";
 
 async function getApplication(id: string): Promise<Application | null> {
@@ -113,7 +114,7 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
             {(config.windows ?? config.linux_systemd) && (
               <>
                 <dt>Python</dt>
-                <dd>{(config.windows ?? config.linux_systemd)?.python_executable}</dd>
+                <dd>{describePython(config.windows ?? config.linux_systemd ?? {})}</dd>
                 <dt>WSGI module</dt>
                 <dd>{(config.windows ?? config.linux_systemd)?.wsgi_module}</dd>
                 <dt>Settings module</dt>

@@ -70,6 +70,7 @@ test("an administrator can describe a new application and see its detail page", 
     .getByRole("checkbox", { name: /target server/i })
     .first()
     .check();
+  await page.getByRole("radio", { name: /python already on the server/i }).check();
   await page.getByLabel(/python executable/i).fill("C:\\Python\\python.exe");
   await page.getByLabel(/folder path|git url/i).fill("C:\\UptendTest\\e2e");
   await page.getByLabel(/wsgi module/i).fill("erp.wsgi");

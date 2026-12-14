@@ -408,6 +408,7 @@ async function fillRequired(
 }
 
 async function fillRuntime(p: Page) {
+  await p.getByRole("radio", { name: "Python already on the server" }).check();
   await p.getByLabel("Python executable").fill("C:\\Python\\python.exe");
   await p.getByLabel("WSGI module").fill("erp.wsgi");
   await p.getByLabel("Settings module").fill("erp.settings");
@@ -435,8 +436,10 @@ test.describe("2. add / edit application", () => {
     await expect(heading(page, "Add Application")).toBeVisible();
     for (const t of sectionTitles)
       await expect(page.getByRole("heading", { level: 2, name: t })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Uptend-managed Python" })).toBeChecked();
+    await expect(page.getByLabel("Python version")).toHaveValue("3.12");
     for (const l of [
-      "Python executable",
+      "Python version",
       "Requirements file (relative to source)",
       "manage.py (relative to source)",
       "WSGI module",
@@ -481,6 +484,8 @@ test.describe("2. add / edit application", () => {
     ).toBeVisible();
     await expect(picker.getByText(host("pick-lin"))).toBeVisible();
     await expect(picker.getByText(host("pick-win"))).toHaveCount(0);
+    await expect(page.getByLabel("Python version")).toHaveValue("3.12");
+    await page.getByRole("radio", { name: "Python already on the server" }).check();
     await expect(page.getByLabel("Python executable")).toHaveValue("/usr/bin/python3");
     await expect(page.getByLabel("Filter servers")).toHaveAttribute(
       "placeholder",
@@ -559,13 +564,7 @@ test.describe("2. add / edit application", () => {
     await page.goto("/applications/new");
     await pickServer(page, state().serverName);
     await page.getByRole("button", { name: "Save application" }).click();
-    for (const l of [
-      "Name",
-      "Folder path",
-      "Python executable",
-      "WSGI module",
-      "Settings module",
-    ]) {
+    for (const l of ["Name", "Folder path", "WSGI module", "Settings module"]) {
       expect(
         await page
           .getByLabel(l, { exact: l === "Name" })
