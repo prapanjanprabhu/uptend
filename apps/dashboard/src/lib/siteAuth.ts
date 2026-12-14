@@ -1,10 +1,11 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 
 /** Username of the signed-in visitor, or null. Server-side only. Never throws:
  * an unreachable Control Plane simply means "not signed in" for the public
- * website. */
-export async function currentUsername(): Promise<string | null> {
+ * website. Cached per request, so the navbar and footer share one lookup. */
+export const currentUsername = cache(async function currentUsername(): Promise<string | null> {
   const cookieHeader = cookies().toString();
   if (!cookieHeader) return null;
   try {
@@ -17,4 +18,4 @@ export async function currentUsername(): Promise<string | null> {
   } catch {
     return null;
   }
-}
+});

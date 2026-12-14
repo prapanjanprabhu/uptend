@@ -58,17 +58,30 @@ export async function SiteNav() {
   );
 }
 
-export function SiteFooter() {
-  const { social } = siteConfig();
+/** Website footer: the brand with what Uptend is, four link columns (the
+ * landing page, the platform guides in /docs, resources, and the visitor's
+ * account), then copyright and legal links. */
+export async function SiteFooter() {
+  const { social, contactEmail } = siteConfig();
+  const username = await currentUsername();
   return (
     <footer id="site-footer" className={styles.footer}>
       <div className={styles.wrap}>
         <div className={styles.footerCols}>
-          <div className={styles.footerCol}>
+          <div className={`${styles.footerCol} ${styles.footerBrand}`}>
             <Logo iconSize={38} />
-            <p className={styles.footerNote} style={{ margin: 0, maxWidth: "36ch" }}>
+            <p className={styles.footerTagline}>
               Self-hosted deployment and application management for Windows and Linux servers.
+              Deploy, scale, roll back and recover from one place.
             </p>
+            <p className={styles.footerBadge}>
+              <i aria-hidden="true" /> Self-hosted · your data stays on your servers
+            </p>
+            {contactEmail && (
+              <a className={styles.footerMail} href={`mailto:${contactEmail}`}>
+                {contactEmail}
+              </a>
+            )}
             {social.length > 0 && (
               <ul className={styles.footerSocial} aria-label="Uptend on social media">
                 {social.map((link) => (
@@ -91,30 +104,44 @@ export function SiteFooter() {
           </nav>
           <nav className={styles.footerCol} aria-label="Platform">
             <h3>Platform</h3>
-            <a href="/welcome#features">Windows &amp; Linux agents</a>
-            <a href="/welcome#features">Blue-green deployments</a>
-            <a href="/welcome#features">Rollbacks</a>
-            <a href="/welcome#security">Automatic recovery</a>
-            <a href="/welcome#security">Audit trail</a>
+            <Link href="/docs#servers">Connect a server</Link>
+            <Link href="/docs#deploy">Deploy an application</Link>
+            <Link href="/docs#scale-heal">Scaling and self-healing</Link>
+            <Link href="/docs#rollback">Roll back a release</Link>
+            <Link href="/docs#access">Roles and access</Link>
           </nav>
           <nav className={styles.footerCol} aria-label="Resources">
             <h3>Resources</h3>
             <Link href="/docs">Documentation</Link>
-            <a href="/welcome#faq">FAQ</a>
+            <Link href="/docs#install">Install guide</Link>
+            <Link href="/docs#network">Network and firewall</Link>
+            <Link href="/docs#operate">Backups and operations</Link>
             <Link href="/contact">Contact</Link>
-            <Link href="/login">Log in</Link>
-            <Link href="/signup">Sign up</Link>
+          </nav>
+          <nav className={styles.footerCol} aria-label="Account">
+            <h3>Account</h3>
+            {username ? (
+              <>
+                <Link href="/">Open dashboard</Link>
+                <Link href="/deployments">Deployments</Link>
+                <Link href="/settings">Account settings</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login">Log in</Link>
+                <Link href="/signup">Sign up</Link>
+              </>
+            )}
           </nav>
         </div>
         <div className={styles.footerBar}>
-          <p>© {new Date().getFullYear()} Uptend. All rights reserved.</p>
-          <nav className={styles.footerLegal} aria-label="Legal">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-          </nav>
-          <p className={styles.footerBadge}>
-            <i aria-hidden="true" /> Self-hosted · your data stays on your servers
-          </p>
+          <div className={styles.footerBarStart}>
+            <p>© {new Date().getFullYear()} Uptend. All rights reserved.</p>
+            <nav className={styles.footerLegal} aria-label="Legal">
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+            </nav>
+          </div>
           <a href="#top" className={styles.footerTop}>
             Back to top ↑
           </a>

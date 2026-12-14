@@ -24,7 +24,7 @@
 
 .wrap {
   width: 100%;
-  max-width: 1160px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -542,7 +542,7 @@
 /* ---- Footer ---- */
 .footer {
   margin-top: 120px;
-  padding: 40px 0 32px;
+  padding: 72px 0 32px;
   border-top: 1px solid var(--uptend-border);
   background: var(--uptend-sidebar-bg);
 }
@@ -826,11 +826,36 @@
   letter-spacing: var(--tracking-tight);
 }
 
-/* ---- Footer columns ---- */
+/* ---- Footer columns: brand, then four link columns ---- */
 .footerCols {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-  gap: var(--sp-48);
+  grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+  gap: var(--sp-48) var(--sp-40, 40px);
+}
+
+.footerBrand {
+  gap: var(--sp-20, 20px);
+  padding-right: var(--sp-24);
+}
+
+.footerTagline {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--text-15, 0.9375rem);
+  line-height: 1.65;
+  color: var(--uptend-text-secondary);
+}
+
+.footerMail {
+  width: fit-content;
+  font-weight: 600;
+}
+
+.footerBarStart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-8, 8px) var(--sp-24);
 }
 
 .footerBar {
@@ -854,9 +879,20 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  width: fit-content;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--uptend-border);
+  border-radius: 999px;
+  background: var(--uptend-card-bg);
+  font-size: var(--text-13, 0.8125rem);
+  font-weight: 600;
+  color: var(--uptend-text-secondary);
+  white-space: nowrap;
 }
 
 .footerBadge i {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -876,8 +912,11 @@
 
 @media (max-width: 980px) {
   .footerCols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--sp-32);
+  }
+  .footerBrand {
+    padding-right: 0;
   }
   .footerCols > :first-child {
     grid-column: 1 / -1;
