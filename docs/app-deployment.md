@@ -40,7 +40,10 @@ Two structured Agent commands, sent in sequence, each producing a
 `{"ok": bool, "steps": [{"name", "status", "message"}, ...]}` result that is
 persisted verbatim into `DeploymentStep`/`DeploymentLog` rows:
 
-1. **`deploy_release`** — snapshots the source into a versioned release
+1. **`deploy_release`** — for a Git source, first downloads the chosen
+   branch, tag or commit (`checkout` step; see
+   [`docs/uptend-yaml.md`](uptend-yaml.md#git-repositories)) — then
+   snapshots the source into a versioned release
    directory, excluding virtualenvs/caches/`.git`/secrets and the
    static/media/log directories (those get symlinked to per-application
    *shared* storage instead, so they survive across releases). Then: make
@@ -99,9 +102,8 @@ its own `exec.Command` argument arrays locally. See
 
 ## Known simplifications (V1)
 
-- Only `source.type: folder` is implemented on the Agent; a `git` source
-  reports a clean `ok: false` "not yet implemented" result rather than an
-  error.
+- A Git source is downloaded over HTTPS only (no SSH), without submodules
+  or Git LFS content.
 - The Windows Service Uptend installs to host Waitress is a hard `Kill()`
   on stop, not a graceful drain.
 - No zero-downtime rollout, no rollback, no health-check-gated promotion —

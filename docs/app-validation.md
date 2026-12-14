@@ -55,6 +55,12 @@ happen on the first deploy; `warning` when the server cannot reach the
 download right now; `error` when the Agent does not offer that version or
 the server cannot run the builds (32-bit, or musl Linux such as Alpine).
 
+A `source.type: git` repository is downloaded into a scratch folder on the
+server (and deleted again), and the file checks run on that checkout: an
+address the server cannot reach, a refused access token, or a missing
+branch, tag or subdirectory is an `error`; a committed `.env` file is a
+`warning`.
+
 An Uptend-managed Node.js (`node_version`) is checked the same way, against
 `nodejs.org`. A version outside the project's `engines.node` range is a
 `warning`; a missing start script, or a start file or output folder that
@@ -62,8 +68,6 @@ neither exists nor will be made by a build script, is an `error`.
 
 ## Explicit non-goals (Phase 6)
 
-- No git `ls-remote`/clone to verify a `source.type: git` repo is reachable
-  — that happens at actual deploy time (a later phase).
 - No `docker pull`/image inspection for `source.type: image` — only that the
   reference string is non-empty.
 - No secret value encryption at rest yet (`SecretRecord.encrypted_value` is

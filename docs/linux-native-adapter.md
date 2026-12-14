@@ -70,9 +70,8 @@ ports: { start: 9300, end: 9305 }
 
 ## Requirements and limits
 
-- Use `source.type: folder`. The schema accepts `git`, but the Agent does
-  not implement Git checkout yet; check out the repository on the server
-  and point the folder source at it.
+- The source is a folder on the server or a Git repository over HTTPS
+  (see [`docs/uptend-yaml.md`](uptend-yaml.md#git-repositories)).
 - After upgrading from the shared launch-file implementation, recreate
   existing instances through Uptend so their units use individual launch files.
 

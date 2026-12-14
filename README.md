@@ -393,8 +393,7 @@ V1 is feature-complete per the master plan. The phase-by-phase record is below.
   runs each instance as an unprivileged systemd service. It supports the same
   scaling, health checks, blue-green releases and rollback flow. Each replica
   keeps its own port and log configuration, and the configured settings module
-  is used during deployment and at runtime. The Agent does not yet check out
-  Git sources: use `source.type: folder` with a checkout on the server. After
+  is used during deployment and at runtime. After
   upgrading an existing native installation, recreate its instances so their
   units use the per-instance launch files. See
   [`docs/linux-native-adapter.md`](docs/linux-native-adapter.md).

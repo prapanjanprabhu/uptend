@@ -21,9 +21,8 @@ adapter: windows-waitress-service
 server_id: 2d11fe1c-47ac-4fd3-813e-6e5ad169092c
 
 source:
-  type: folder          # or: git
+  type: folder          # or: git — see "Git repositories" below
   location: C:\apps\erp
-  # ref: main            # only meaningful when type: git
 
 windows:
   python_version: "3.12"                # Uptend installs this Python — see below
@@ -189,6 +188,77 @@ windows:
   deploying, updating or scaling on an older one is refused with a request
   to update it.
 
+## Git repositories
+
+A native application (`windows-waitress-service` or `linux-systemd`, any
+runtime) can deploy straight from a Git repository instead of a folder on
+the server:
+
+```yaml
+source:
+  type: git
+  location: https://github.com/acme/shop.git
+  ref: main               # a branch, a tag or a full commit hash; leave out for the default branch
+  subdirectory: backend   # optional: the project's folder inside the repository
+  # username: x-token-auth  # optional: sent with the access token (Bitbucket needs it)
+```
+
+What a deploy does with it:
+
+- **The Agent downloads the repository itself** — the server needs no Git
+  installed. It fetches one commit, without history, into
+  `<data dir>/apps/<slug>/checkouts/<release>` (the `checkout` step), copies
+  the release from it exactly as from a folder (`.git`, `.env` files,
+  `node_modules`, virtualenvs and caches are left out), then deletes the
+  checkout.
+- **A branch** deploys its latest commit at the time of the deploy; **a tag
+  or a commit** always deploys the same code.
+- **One release, one commit.** The commit a release was built from is
+  recorded and shown next to it on the application page. Building that
+  release on another server, or again for a rollback, checks out exactly
+  that commit, so every server runs the same code even after the branch
+  has moved on.
+- **Analyze repository** on the application form downloads the repository
+  into a scratch folder on the selected server, analyzes it like a folder
+  (and offers the right `subdirectory` when the project is one folder
+  down), then deletes it. **Validate** does the same and runs the usual file
+  checks on the checkout.
+
+**Private repositories** need an access token, entered on the application
+form (or `PUT /applications/{id}/source/token`). The token:
+
+- is stored encrypted, is never shown again and is never part of
+  `uptend.yaml` or the config the API returns — only `source_token_set`
+  says whether one is saved;
+- reaches the Agent only inside the commands that need it, and is masked in
+  the command log once the Agent has answered;
+- is only ever sent to the host it was saved for: changing the address to
+  another host (or from `https://` to `http://`), or switching the source to
+  a folder, removes it.
+
+Use a read-only token: a GitHub fine-grained personal access token with
+**Contents: read** on the repository, a GitLab project, personal or deploy
+token with `read_repository`, a Bitbucket repository access token (username
+`x-token-auth`), or an Azure DevOps PAT with **Code (Read)**.
+
+Limits:
+
+- **HTTPS only.** SSH addresses (`git@host:org/repo.git`, `ssh://…`) are
+  refused; plain `http://` works only for a repository that needs no token.
+  No username or token in the address itself, and no `?` or `#`.
+- **Submodules are not downloaded**, and **Git LFS** files arrive as small
+  pointer files; the `checkout` step's message says so when a repository
+  uses either.
+- **Import from .env** is for a folder source only: values in a
+  repository's `.env` are never read (and validation warns when one is
+  committed). Enter them as secrets instead.
+- The server needs outbound HTTPS to the Git host — see
+  [`docs/firewall-and-network.md`](firewall-and-network.md).
+- **Agent version:** Agents that report the `git_source` feature read
+  repositories. Saving works with any Agent, but validating, analyzing,
+  deploying, updating or scaling from Git on an older one is refused with a
+  request to update it.
+
 ## Fields
 
 | Field | Meaning |
@@ -196,7 +266,7 @@ windows:
 | `version` | Always `1` for this schema. A breaking change to this format gets a `version: 2` and a new schema class, the same versioning rule as `protocols/`. |
 | `adapter` | `windows-waitress-service`, `linux-systemd` or `linux-docker` — the same vocabulary as `AdapterType` and the Agent's own reported capabilities. |
 | `server_id` | The registered server this application targets. Must actually run an Agent whose reported capabilities include this adapter. |
-| `source` | Where the code (or image) comes from. `folder`/`git` for Windows; `dockerfile`/`image` for Linux. Image sources require `repository@sha256:<64 hex digits>`. |
+| `source` | Where the code (or image) comes from. `folder`/`git` for the native adapters (`windows-waitress-service`, `linux-systemd`); `dockerfile`/`image` for `linux-docker`. A `git` source takes an `https://` address, an optional `ref` (branch, tag or full commit; default branch when left out), `subdirectory` and `username` (see "Git repositories"). Image sources require `repository@sha256:<64 hex digits>`. |
 | `windows` / `linux` / `linux_systemd` | Adapter-specific fields — exactly one is present, matching `adapter`. In `windows` and `linux_systemd`, `runtime` is `python` (default), `node` or `static`. For Python, exactly one of `python_version` and `python_executable` names the Python, and `wsgi_module` and `settings_module` are required; for Node.js, `node_version` and one of `start_script` / `start_file`; for a static site, `output_dir` (see above). |
 | `health` | HTTP health check path + timing thresholds. |
 | `ports` | The port range Uptend may allocate instances into on `server_id` (allocation itself is Phase 9). |
