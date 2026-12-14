@@ -90,10 +90,13 @@ def _require_agent(session: Session, application: Application):
     ):
         raise ReleaseSetupError("application has no target server or port range configured")
     first_agent = None
+    runtime = placement_service.native_runtime(config)
     for server_id in placement_service.target_server_ids(config):
         agent = AgentRepository(session).get_by_server_id(server_id)
         if agent is None or agent.status != AgentStatus.CONNECTED:
             raise ReleaseSetupError(f"the Agent on target server {server_id} is not connected")
+        if not placement_service.agent_runs_runtime(agent, runtime):
+            raise ReleaseSetupError(placement_service.runtime_unsupported(server_id))
         if first_agent is None:
             first_agent = agent
     return first_agent
@@ -136,10 +139,11 @@ def start_new_release(
     return deployment
 
 
-def _is_built(release: Release, adapter: str) -> bool:
-    """Whether the release's code is still on a server, ready to switch to."""
+def _is_built(release: Release, adapter: str, runtime: str | None = "python") -> bool:
+    """Whether the release's code is still on a server, ready to switch to,
+    built for the runtime the application uses now."""
     return any(
-        placement_service.artifact_ready(artifact, adapter)
+        placement_service.artifact_ready(artifact, adapter, runtime)
         for artifact in (release.server_artifacts or {}).values()
     ) or placement_service.artifact_ready(
         {
@@ -148,6 +152,7 @@ def _is_built(release: Release, adapter: str) -> bool:
             "image_ref": release.image_ref,
         },
         adapter,
+        runtime,
     )
 
 
@@ -167,7 +172,7 @@ def find_rollback_target(
     elif application.active_release_id is not None:
         query = query.where(Release.id != application.active_release_id)
     for candidate in session.scalars(query.order_by(Release.created_at.desc())).all():
-        if _is_built(candidate, config.adapter):
+        if _is_built(candidate, config.adapter, placement_service.native_runtime(config)):
             return candidate
     return None
 
@@ -189,7 +194,9 @@ def start_rollback(
     if target.id == application.active_release_id:
         raise ReleaseSetupError("that release is already active")
     config = application_service.config_from_application(application)
-    if target.status != ReleaseStatus.READY or not _is_built(target, config.adapter):
+    if target.status != ReleaseStatus.READY or not _is_built(
+        target, config.adapter, placement_service.native_runtime(config)
+    ):
         raise ReleaseSetupError(
             "release is not available to roll back to "
             "(never finished building, or has since been pruned)"

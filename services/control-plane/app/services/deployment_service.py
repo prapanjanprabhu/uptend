@@ -110,10 +110,13 @@ def start_deployment(
     if not targets:
         raise DeploymentSetupError("no target server selected")
 
+    runtime = placement_service.native_runtime(config)
     for server_id in targets:
         agent = AgentRepository(session).get_by_server_id(server_id)
         if agent is None or agent.status != AgentStatus.CONNECTED:
             raise DeploymentSetupError(f"the Agent on target server {server_id} is not connected")
+        if not placement_service.agent_runs_runtime(agent, runtime):
+            raise DeploymentSetupError(placement_service.runtime_unsupported(server_id))
 
     source = session.scalars(select(Source).where(Source.application_id == application.id)).first()
     if source is None:
@@ -294,7 +297,8 @@ def _build_deploy_release_payload(
         # check/migrate/collectstatic) — only the section's key differs.
         native_payload = config.linux_systemd.model_dump()
         native_payload["env"] = secret_service.get_secret_dict(session, application.id)
-        native_payload["env"]["DJANGO_SETTINGS_MODULE"] = config.linux_systemd.settings_module
+        if config.linux_systemd.runtime == "python":
+            native_payload["env"]["DJANGO_SETTINGS_MODULE"] = config.linux_systemd.settings_module
         payload["native"] = native_payload
     elif config.adapter == "linux-docker" and config.linux is not None:
         payload["linux"] = config.linux.model_dump()
@@ -356,9 +360,23 @@ def _build_start_instance_payload(
                 "host": "0.0.0.0",
                 "log_dir": _shared_log_dir(release_dir),
                 "env": secret_service.get_secret_dict(session, instance.application_id),
+                "runtime": windows.runtime,
             }
         )
-        if config.adapter == "linux-systemd":
+        if windows.runtime != "python":
+            # A Node.js server runs on the Node.js its release was built
+            # with; a static site is served by the Agent itself.
+            payload.update(
+                {
+                    "node_executable": artifact.get("node_executable"),
+                    "start_script": windows.start_script,
+                    "start_file": windows.start_file,
+                    "start_args": windows.start_args,
+                    "output_dir": windows.output_dir,
+                    "spa_fallback": windows.spa_fallback,
+                }
+            )
+        elif config.adapter == "linux-systemd":
             payload["env"]["DJANGO_SETTINGS_MODULE"] = native_section.settings_module
     elif config.adapter == "linux-docker" and config.linux is not None:
         linux = config.linux
@@ -388,8 +406,9 @@ async def ensure_release_artifact(
     server_id: uuid.UUID,
 ) -> bool:
     """Build an existing release on a newly selected server when needed."""
+    runtime = placement_service.native_runtime(config)
     artifact = placement_service.artifact_for(release, server_id, config.server_id)
-    if placement_service.artifact_ready(artifact, config.adapter):
+    if placement_service.artifact_ready(artifact, config.adapter, runtime):
         return True
     command = await command_service.submit_command_and_wait(
         session,
@@ -402,7 +421,9 @@ async def ensure_release_artifact(
     )
     if not _persist_agent_outcome(session, deployment, command):
         return False
-    placement_service.record_artifact(release, server_id, command.result or {}, config.server_id)
+    placement_service.record_artifact(
+        release, server_id, command.result or {}, config.server_id, runtime
+    )
     session.commit()
     return True
 

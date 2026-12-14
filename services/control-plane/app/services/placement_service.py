@@ -9,6 +9,31 @@ from collections import Counter
 
 from app.schemas.uptend_yaml import UptendYamlV1
 
+# Reported in agent.hello by Agents that deploy Node.js applications and
+# static sites (agent/internal/protocol/protocol.go FeatureNodeRuntime).
+NODE_RUNTIME_FEATURE = "node_runtime"
+
+
+def native_runtime(config: UptendYamlV1) -> str | None:
+    """python / node / static for a native adapter; None for Docker."""
+    section = config.windows or config.linux_systemd
+    return section.runtime if section is not None else None
+
+
+def agent_runs_runtime(agent, runtime: str | None) -> bool:
+    """Whether this Agent can deploy the runtime. Every Agent runs Python
+    and Docker applications; Node.js and static sites need a newer one."""
+    if runtime not in ("node", "static"):
+        return True
+    return NODE_RUNTIME_FEATURE in ((agent.capabilities or {}).get("features") or [])
+
+
+def runtime_unsupported(server_id) -> str:
+    return (
+        f"the Agent on target server {server_id} is too old to deploy Node.js applications "
+        "or static sites; re-run the install command on that server to update it"
+    )
+
 
 def target_server_ids(config: UptendYamlV1) -> list[uuid.UUID]:
     return list(config.server_ids or ([config.server_id] if config.server_id else []))
@@ -37,16 +62,35 @@ def artifact_for(release, server_id: uuid.UUID, primary_server_id: uuid.UUID | N
     return {}
 
 
-def artifact_ready(artifact: dict, adapter: str) -> bool:
+def artifact_ready(artifact: dict, adapter: str, runtime: str | None = "python") -> bool:
+    """Whether a server still holds a build of this release that the
+    current configuration can start. A build records the runtime it was
+    made for (builds from before Node.js support are Python ones), so a
+    Python release is never started as a Node.js one or the other way."""
     if adapter == "linux-docker":
         return bool(artifact.get("image_ref"))
-    return bool(artifact.get("release_dir") and artifact.get("venv_python"))
+    runtime = runtime or "python"
+    if (artifact.get("runtime") or "python") != runtime or not artifact.get("release_dir"):
+        return False
+    if runtime == "python":
+        return bool(artifact.get("venv_python"))
+    if runtime == "node":
+        return bool(artifact.get("node_executable"))
+    return True
 
 
 def record_artifact(
-    release, server_id: uuid.UUID, result: dict, primary_server_id: uuid.UUID | None
+    release,
+    server_id: uuid.UUID,
+    result: dict,
+    primary_server_id: uuid.UUID | None,
+    runtime: str | None = None,
 ) -> None:
-    artifact = {key: result.get(key) for key in ("release_dir", "venv_python", "image_ref")}
+    artifact = {
+        key: result.get(key)
+        for key in ("release_dir", "venv_python", "node_executable", "image_ref")
+    }
+    artifact["runtime"] = runtime
     release.server_artifacts = {
         **(getattr(release, "server_artifacts", None) or {}),
         str(server_id): artifact,

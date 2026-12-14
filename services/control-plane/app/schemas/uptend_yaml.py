@@ -38,6 +38,37 @@ MANAGED_PYTHON_VERSIONS = ("3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"
 # projects that cannot move yet; the dashboard marks them.
 END_OF_LIFE_PYTHON_VERSIONS = ("3.9", "3.10")
 
+# Node.js major versions the Agent can install itself (an "Uptend-managed
+# Node.js", see agent/internal/dispatcher/managed_node.go, which pins each
+# build's checksum). Must match the Agent's list; the Agent's tests check it.
+MANAGED_NODE_VERSIONS = ("20", "22", "24", "26")
+# Past their end of life (no security fixes). Still offered for projects
+# that cannot move yet; the dashboard marks them.
+END_OF_LIFE_NODE_VERSIONS = ("20",)
+
+# What a native application is: a Django project served by waitress
+# (python), a Node.js server (node), or files the Agent serves itself
+# (static), built with Node.js first when the project has a package.json.
+RuntimeName = Literal["python", "node", "static"]
+PYTHON_ONLY_FIELDS = ("wsgi_module", "settings_module")
+
+
+def _relative_path(name: str, value):
+    """A path inside the project, the same on Windows and Linux servers:
+    forward slashes (backslashes are converted), no drive, no `..`."""
+    if value is None:
+        return None
+    text = str(value).strip().strip("\"'").strip().replace("\\", "/")
+    if text == "":
+        return None
+    parts = [part for part in text.split("/") if part not in ("", ".")]
+    if text.startswith("/") or ":" in text or ".." in parts or any(c in text for c in "\0\r\n"):
+        raise ValueError(
+            f"{name} must be a path inside the project, relative to it "
+            f"(for example dist), not {value!r}"
+        )
+    return "/".join(parts) or "."
+
 
 class SourceConfig(BaseModel):
     type: SourceTypeName
@@ -46,6 +77,9 @@ class SourceConfig(BaseModel):
 
 
 class WindowsAdapterConfig(BaseModel):
+    runtime: RuntimeName = "python"
+
+    # --- runtime: python (a Django project) ---
     # Exactly one of these names the Python the release's virtualenv is
     # built from: python_version asks the Agent for an Uptend-managed Python
     # of that version (downloaded once per server, isolated from the
@@ -55,8 +89,8 @@ class WindowsAdapterConfig(BaseModel):
     python_executable: str | None = None
     requirements_file: str = "requirements.txt"
     manage_py: str = "manage.py"
-    wsgi_module: str = Field(min_length=1)
-    settings_module: str = Field(min_length=1)
+    wsgi_module: str | None = None
+    settings_module: str | None = None
     # Relative to the source root. Symlinked into per-application shared
     # storage on deploy (see docs/app-deployment.md) so they survive across
     # releases instead of being recreated empty each time.
@@ -67,7 +101,28 @@ class WindowsAdapterConfig(BaseModel):
     # beyond the Agent's built-in defaults (.git, venv, __pycache__, etc.).
     exclude: list[str] = Field(default_factory=list)
 
-    @field_validator("python_executable", "requirements_file", "manage_py", mode="before")
+    # --- runtime: node / static ---
+    # An Uptend-managed Node.js major version ("22"): required for node;
+    # for static only when the project has a package.json to build.
+    node_version: str | None = None
+    # The package.json script that builds a release. Unset: "build" when
+    # package.json has one; "": no build step.
+    build_script: str | None = None
+    # How a node instance starts: `npm run <start_script>` (through the
+    # project's package manager), or `node <start_file> <start_args...>`.
+    start_script: str | None = None
+    start_file: str | None = None
+    start_args: list[str] = Field(default_factory=list)
+    # static: the folder holding index.html after the build (dist, build,
+    # out, or . for plain files).
+    output_dir: str | None = None
+    # static: answer unknown paths with index.html, for a single-page app
+    # that routes in the browser.
+    spa_fallback: bool = False
+
+    @field_validator(
+        "python_executable", "requirements_file", "manage_py", "start_script", mode="before"
+    )
     @classmethod
     def _strip_quotes(cls, value):
         # A path pasted with surrounding quotes ("C:\Program Files\...") is
@@ -96,10 +151,51 @@ class WindowsAdapterConfig(BaseModel):
             )
         return text
 
+    @field_validator("build_script", mode="before")
+    @classmethod
+    def _build_script(cls, value):
+        # "" (no build) and unset (the "build" script if there is one) differ.
+        return value.strip().strip("\"'").strip() if isinstance(value, str) else value
+
+    @field_validator("start_file", "output_dir", mode="before")
+    @classmethod
+    def _paths_inside_the_project(cls, value, info):
+        return _relative_path(info.field_name, value)
+
+    @field_validator("node_version", mode="before")
+    @classmethod
+    def _node_version(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)  # YAML reads `node_version: 22.0` as a number
+        text = str(value).strip().strip("\"'").strip().lstrip("vV")
+        if text.endswith(".x"):
+            text = text[:-2]
+        if text == "":
+            return None
+        if text not in MANAGED_NODE_VERSIONS:
+            raise ValueError(
+                f"Uptend-managed Node.js {text} is not offered; choose one of "
+                f"{', '.join(MANAGED_NODE_VERSIONS)}"
+            )
+        return text
+
     @model_validator(mode="after")
-    def _one_python(self):
+    def _runtime_settings(self):
         if self.python_executable == "":
             self.python_executable = None
+        if self.runtime == "python":
+            return self._python_settings()
+        return self._node_settings()
+
+    def _python_settings(self):
+        missing = [name for name in PYTHON_ONLY_FIELDS if not getattr(self, name)]
+        if missing:
+            raise ValueError(
+                f"a Python (Django) application needs {' and '.join(missing)}; "
+                "for a Node.js application or a static site, set runtime: node or static"
+            )
         if self.python_version and self.python_executable:
             raise ValueError(
                 "set python_version (an Uptend-managed Python) or python_executable "
@@ -110,6 +206,39 @@ class WindowsAdapterConfig(BaseModel):
                 'choose a Python: python_version (an Uptend-managed Python, e.g. "3.12") '
                 "or python_executable (the path of a Python already on the server)"
             )
+        return self
+
+    def _node_settings(self):
+        # The Python settings mean nothing to a Node.js or static release;
+        # dropped so the saved configuration shows only what is used.
+        self.python_version = self.python_executable = None
+        self.wsgi_module = self.settings_module = None
+        # static_dir is collectstatic's folder, which these releases do not
+        # have. media_dir is shared storage kept across releases: only when
+        # asked for, since a project may have a real folder of that name.
+        self.static_dir = ""
+        if "media_dir" not in self.model_fields_set:
+            self.media_dir = ""
+        if self.runtime == "node":
+            self.start_script = self.start_script or None
+            if not self.node_version:
+                raise ValueError(
+                    'choose a Node.js version: node_version (an Uptend-managed Node.js, e.g. "22")'
+                )
+            if bool(self.start_script) == bool(self.start_file):
+                raise ValueError(
+                    'set start_script (a package.json script, e.g. "start") or start_file '
+                    "(a file node runs, e.g. dist/server.js), exactly one"
+                )
+            self.output_dir, self.spa_fallback = None, False
+        else:
+            if not self.output_dir:
+                raise ValueError(
+                    "set output_dir: the folder that holds index.html after the build "
+                    "(for example dist, or . for plain files)"
+                )
+            self.start_script = self.start_file = None
+            self.start_args = []
         return self
 
     @field_validator("wsgi_module", mode="before")
@@ -124,11 +253,12 @@ class WindowsAdapterConfig(BaseModel):
 
 class LinuxSystemdAdapterConfig(WindowsAdapterConfig):
     """Native Linux adapter: the app runs from a source folder/Git checkout
-    in its own virtualenv as a systemd service (waitress serving the WSGI
-    app) — the same shape and pipeline as the Windows adapter, without
-    Docker. The release's virtualenv is built from an Uptend-managed Python
+    as a systemd service — the same shape and pipeline as the Windows
+    adapter, without Docker. A Django project runs in its own virtualenv
+    (waitress serving the WSGI app), built from an Uptend-managed Python
     (`python_version`) or from an interpreter already on the server
-    (`python_executable`, e.g. /usr/bin/python3).
+    (`python_executable`, e.g. /usr/bin/python3); a Node.js project or
+    static site runs on an Uptend-managed Node.js or the Agent itself.
     """
 
 

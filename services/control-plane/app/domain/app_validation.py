@@ -25,7 +25,7 @@ from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
 from app.schemas.uptend_yaml import UptendYamlV1
 from app.services import command_service, secret_service
-from app.services.placement_service import target_server_ids
+from app.services.placement_service import agent_runs_runtime, native_runtime, target_server_ids
 
 Severity = Literal["error", "warning", "info"]
 
@@ -236,6 +236,16 @@ async def _validate_one_agent(
                 "error",
                 "the target server's Agent is not currently connected — cannot run "
                 "filesystem/interpreter/Docker/port checks on it right now",
+            )
+        ]
+
+    if not agent_runs_runtime(agent, native_runtime(config)):
+        return [
+            _issue(
+                "runtime",
+                "error",
+                "the target server's Agent is too old to deploy Node.js applications or static "
+                "sites; re-run the install command on that server to update it",
             )
         ]
 

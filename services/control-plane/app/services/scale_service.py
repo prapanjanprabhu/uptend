@@ -129,10 +129,13 @@ def start_scale(
     if not targets:
         raise ScaleSetupError("no target server selected")
 
+    runtime = placement_service.native_runtime(config)
     for server_id in targets:
         agent = AgentRepository(session).get_by_server_id(server_id)
         if agent is None or agent.status != AgentStatus.CONNECTED:
             raise ScaleSetupError(f"the Agent on target server {server_id} is not connected")
+        if not placement_service.agent_runs_runtime(agent, runtime):
+            raise ScaleSetupError(placement_service.runtime_unsupported(server_id))
 
     release = (
         session.get(Release, application.active_release_id)
