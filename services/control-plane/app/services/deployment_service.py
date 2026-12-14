@@ -1,6 +1,6 @@
 import re
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import PurePath, PurePosixPath, PureWindowsPath
 from typing import Any
 
@@ -216,6 +216,40 @@ _STEP_STATUS_MAP = {
     "skipped": DeploymentStepStatus.SKIPPED,
 }
 
+# A step longer than this is a bad value, not a real duration.
+_MAX_STEP_DURATION = timedelta(days=1)
+
+
+def _step_duration(raw: Any) -> timedelta:
+    if isinstance(raw, bool) or not isinstance(raw, int | float) or raw <= 0:
+        return timedelta(0)
+    return min(timedelta(milliseconds=raw), _MAX_STEP_DURATION)
+
+
+def agent_step_times(
+    steps: list[dict], received_at: datetime
+) -> list[tuple[datetime, datetime, datetime]]:
+    """(started_at, finished_at, recorded_at) for each step of one Agent result.
+
+    Uptend learns the steps only when the whole command ends, so they are laid
+    out backwards from that moment using the duration_ms the Agent reports for
+    each one (an Agent too old to report it gives steps that take no time) —
+    a duration, so the server's clock never has to agree with this one.
+    recorded_at is when the rows are stored, a microsecond apart, so the steps
+    and their logs keep the Agent's order when sorted by it.
+    """
+    spans: list[tuple[datetime, datetime]] = []
+    finished = received_at
+    for step in reversed(steps):
+        started = finished - _step_duration(step.get("duration_ms"))
+        spans.append((started, finished))
+        finished = started
+    spans.reverse()
+    return [
+        (started, finished, received_at + timedelta(microseconds=index))
+        for index, (started, finished) in enumerate(spans)
+    ]
+
 
 def _persist_agent_outcome(session: Session, deployment: Deployment, command) -> bool:
     """Turns one finished AgentCommand (deploy_release or start_instance)
@@ -245,15 +279,18 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
         return False
 
     result = command.result or {}
-    now = datetime.now(UTC)
-    for step in result.get("steps", []):
+    steps = result.get("steps", [])
+    for step, (started, finished, recorded) in zip(
+        steps, agent_step_times(steps, datetime.now(UTC)), strict=True
+    ):
         step_status = _STEP_STATUS_MAP.get(step.get("status"), DeploymentStepStatus.FAILED)
         step_row = DeploymentStep(
             deployment_id=deployment.id,
             name=step.get("name", "unknown"),
             status=step_status,
-            started_at=now,
-            finished_at=now,
+            started_at=started,
+            finished_at=finished,
+            created_at=recorded,
         )
         session.add(step_row)
         session.flush()
@@ -263,6 +300,7 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
                 step_id=step_row.id,
                 level="error" if step_status == DeploymentStepStatus.FAILED else "info",
                 message=step.get("message", ""),
+                created_at=recorded,
             )
         )
     session.flush()

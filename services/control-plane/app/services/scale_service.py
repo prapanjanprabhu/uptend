@@ -46,6 +46,7 @@ from app.services.deployment_service import (
     _allocate_instance,
     _build_start_instance_payload,
     _build_stop_instance_payload,
+    agent_step_times,
     ensure_release_artifact,
     transition_deployment,
 )
@@ -193,15 +194,18 @@ def _persist_instance_command_outcome(
         return False
 
     result = command.result or {}
-    now = datetime.now(UTC)
-    for step in result.get("steps", []):
+    steps = result.get("steps", [])
+    for step, (started, finished, recorded) in zip(
+        steps, agent_step_times(steps, datetime.now(UTC)), strict=True
+    ):
         step_status = _STEP_STATUS_MAP.get(step.get("status"), DeploymentStepStatus.FAILED)
         step_row = DeploymentStep(
             deployment_id=deployment.id,
             name=f"port_{port}_{step.get('name', 'unknown')}",
             status=step_status,
-            started_at=now,
-            finished_at=now,
+            started_at=started,
+            finished_at=finished,
+            created_at=recorded,
         )
         session.add(step_row)
         session.flush()
@@ -211,6 +215,7 @@ def _persist_instance_command_outcome(
                 step_id=step_row.id,
                 level="error" if step_status == DeploymentStepStatus.FAILED else "info",
                 message=step.get("message", ""),
+                created_at=recorded,
             )
         )
     session.commit()

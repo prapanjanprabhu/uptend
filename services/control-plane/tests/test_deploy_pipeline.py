@@ -1,5 +1,6 @@
 import threading
 import uuid
+from datetime import UTC, datetime, timedelta
 
 from app.db.models.application import Instance
 from app.db.models.enums import AgentStatus, InstanceStatus
@@ -136,8 +137,18 @@ def _deploy_release_success_result() -> dict:
             {"name": "snapshot", "status": "succeeded", "message": "copied 12 files"},
             {"name": "shared_dirs", "status": "succeeded", "message": "linked shared storage"},
             {"name": "venv", "status": "succeeded", "message": "created virtual environment"},
-            {"name": "pip_install", "status": "succeeded", "message": "installed requirements"},
-            {"name": "django_check", "status": "succeeded", "message": "no issues"},
+            {
+                "name": "pip_install",
+                "status": "succeeded",
+                "message": "installed requirements",
+                "duration_ms": 52_000,
+            },
+            {
+                "name": "django_check",
+                "status": "succeeded",
+                "message": "no issues",
+                "duration_ms": 1_500,
+            },
             {"name": "migrate", "status": "succeeded", "message": "applied 18 migrations"},
             {"name": "collectstatic", "status": "succeeded", "message": "127 files copied"},
         ],
@@ -234,6 +245,56 @@ def test_deploy_endpoint_runs_the_full_pipeline_to_a_running_instance(client, db
     ]
     assert all(s["status"] == "succeeded" for s in detail_body["steps"])
     assert len(detail_body["logs"]) == len(detail_body["steps"])
+
+    # The timeline shows how long each step really ran, from the Agent's
+    # duration_ms, and the logs keep the order of the steps they belong to.
+    steps = {s["name"]: s for s in detail_body["steps"]}
+
+    def seconds(step: dict) -> float:
+        started = datetime.fromisoformat(step["started_at"])
+        return (datetime.fromisoformat(step["finished_at"]) - started).total_seconds()
+
+    assert seconds(steps["pip_install"]) == 52.0
+    assert seconds(steps["django_check"]) == 1.5
+    assert seconds(steps["snapshot"]) == 0.0
+    assert steps["pip_install"]["finished_at"] == steps["django_check"]["started_at"]
+    assert [log["message"] for log in detail_body["logs"]][:4] == [
+        "copied 12 files",
+        "linked shared storage",
+        "created virtual environment",
+        "installed requirements",
+    ]
+
+
+def test_agent_step_times_lay_the_steps_out_backwards_from_the_result():
+    received = datetime(2026, 12, 14, 8, 1, 14, tzinfo=UTC)
+    steps = [
+        {"name": "snapshot", "duration_ms": 2_000},
+        {"name": "pip_install", "duration_ms": 50_000},
+        {"name": "migrate"},  # an Agent too old to say
+        {"name": "collectstatic", "duration_ms": "fast"},
+        {"name": "skipped", "duration_ms": -5},
+    ]
+    times = deployment_service.agent_step_times(steps, received)
+    started = [start for start, _finish, _recorded in times]
+    finished = [finish for _start, finish, _recorded in times]
+    recorded = [rec for _start, _finish, rec in times]
+
+    assert finished[-1] == received
+    assert started[0] == received - timedelta(seconds=52)
+    assert finished[1] - started[1] == timedelta(seconds=50)
+    assert all(finished[i] == started[i + 1] for i in range(len(steps) - 1))
+    assert all(finished[i] == started[i] for i in (2, 3, 4))
+    assert recorded == sorted(set(recorded)) and recorded[0] == received
+
+
+def test_agent_step_times_caps_an_absurd_duration():
+    received = datetime(2026, 12, 14, tzinfo=UTC)
+    ((started, finished, _),) = deployment_service.agent_step_times(
+        [{"name": "x", "duration_ms": 10**15}], received
+    )
+    assert finished - started == timedelta(days=1)
+    assert deployment_service.agent_step_times([], received) == []
 
 
 def test_deploy_endpoint_reports_a_failed_step_and_never_starts_the_instance(client, db_session):

@@ -12,7 +12,8 @@ Nginx; a successful deploy separately triggers a `gateway_sync` step (Phase
 `POST /applications/{id}/deploy` (permission `deploy`) returns `202` immediately
 with `{deployment_id, release_id, instance_id, port, service_name}`. The
 actual work happens in the background; poll `GET /deployments/{id}` for
-live progress (steps and logs are written incrementally, not just at the end).
+progress. Steps and logs are written as each Agent command finishes (the
+build, then the start), not just at the end of the deployment.
 
 Pre-flight checks (`app/services/deployment_service.py:start_deployment`) run
 synchronously and fail the trigger request itself with `409` if:
@@ -37,8 +38,12 @@ safe even if two deploys race for the same server.
 ## The pipeline
 
 Two structured Agent commands, sent in sequence, each producing a
-`{"ok": bool, "steps": [{"name", "status", "message"}, ...]}` result that is
-persisted verbatim into `DeploymentStep`/`DeploymentLog` rows:
+`{"ok": bool, "steps": [{"name", "status", "message", "duration_ms"}, ...]}` result that is
+persisted verbatim into `DeploymentStep`/`DeploymentLog` rows. `duration_ms`
+is how long the step ran; the Control Plane lays the steps out backwards from
+the moment the result arrived, so the timeline shows real step times without
+comparing the server's clock with its own (an Agent that does not send it
+gives steps that take no time):
 
 1. **`deploy_release`** — for a Git source, first downloads the chosen
    branch, tag or commit (`checkout` step; see
