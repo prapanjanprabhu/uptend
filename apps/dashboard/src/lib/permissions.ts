@@ -6,7 +6,8 @@
 //
 // Permission names: view, deploy, scale, restart, stop, rollback (Operator),
 // plus manage_servers and manage_applications (Member), plus manage_users,
-// manage_db, view_audit and manage_audit — all covered by Administrator's "*".
+// manage_db, view_audit, manage_audit and manage_license — all covered by
+// Administrator's "*".
 // Each role holds everything the role below it holds:
 // Viewer < Operator < Member < Administrator.
 const OPERATOR = ["view", "deploy", "scale", "restart", "stop", "rollback"];
@@ -21,9 +22,10 @@ const ROLE_PERMISSIONS: Record<string, Set<string> | "*"> = {
   Viewer: new Set(["view"]),
 };
 
-// Held by platform staff only: the database browser and audit-log deletion
-// span every organisation, so a customer's Administrator never gets them.
-const PLATFORM_ONLY = new Set(["manage_db", "manage_audit"]);
+// Held by platform staff only: the database browser, audit-log deletion and
+// the licence span every organisation, so a customer's Administrator never
+// gets them.
+const PLATFORM_ONLY = new Set(["manage_db", "manage_audit", "manage_license"]);
 
 export function hasPermission(
   roles: string[],

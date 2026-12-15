@@ -10,6 +10,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   new: "New",
   edit: "Edit",
   security: "Security",
+  license: "Licence",
   ...Object.fromEntries(NAV_ITEMS.map((item) => [item.href.slice(1), item.label])),
 };
 

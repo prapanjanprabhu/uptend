@@ -1,21 +1,26 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
+import { useHasPermission } from "@/components/CurrentUserProvider";
 
 export default function NewServerPage() {
   const router = useRouter();
+  const canManageLicense = useHasPermission("manage_license");
   const [name, setName] = useState("");
   const [hostname, setHostname] = useState("");
   const [os, setOs] = useState<"linux" | "windows">("linux");
   const [error, setError] = useState<string | null>(null);
+  const [limitReached, setLimitReached] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
+    setLimitReached(false);
 
     const response = await apiFetch("/servers", {
       method: "POST",
@@ -25,6 +30,17 @@ export default function NewServerPage() {
     setSubmitting(false);
 
     if (!response.ok) {
+      if (response.status === 402) {
+        // The licence's server limit: the API explains how many are allowed.
+        const body = await response.json().catch(() => ({}));
+        setLimitReached(true);
+        setError(
+          typeof body.detail === "string"
+            ? body.detail
+            : "This installation's licence allows no more servers.",
+        );
+        return;
+      }
       setError(
         response.status === 409
           ? "That hostname is already registered."
@@ -68,7 +84,17 @@ export default function NewServerPage() {
           </select>
         </label>
 
-        {error && <div className="uptend-error">{error}</div>}
+        {error && (
+          <div className="uptend-error">
+            {error}
+            {limitReached && canManageLicense && (
+              <>
+                {" "}
+                <Link href="/settings/license">Open licence settings</Link>
+              </>
+            )}
+          </div>
+        )}
 
         <button type="submit" disabled={submitting}>
           {submitting ? "Registering…" : "Register server"}

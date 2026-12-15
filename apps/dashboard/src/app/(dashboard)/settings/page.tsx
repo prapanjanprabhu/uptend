@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "@/components/security.module.css";
 import { apiFetch } from "@/lib/api";
-import { useCurrentUser } from "@/components/CurrentUserProvider";
+import { useCurrentUser, useHasPermission } from "@/components/CurrentUserProvider";
 
 export default function SettingsPage() {
   const user = useCurrentUser();
+  const canManageLicense = useHasPermission("manage_license");
   const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -57,6 +58,15 @@ export default function SettingsPage() {
             Add an authenticator-app code to your password and manage recovery codes.
           </p>
         </Link>
+
+        {canManageLicense && (
+          <Link href="/settings/license" className={`uptend-card ${styles.linkCard}`}>
+            <div className="uptend-card-title">Licence</div>
+            <p className="uptend-card-description">
+              See how many servers this installation may manage, and add or replace the licence key.
+            </p>
+          </Link>
+        )}
 
         <div className="uptend-card">
           <div className="uptend-card-title">Change password</div>
