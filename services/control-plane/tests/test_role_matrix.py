@@ -126,6 +126,10 @@ ROUTES: list[tuple[str, str, str]] = [
     ("GET", "/admin/db/tables/{table_name}/rows/{row_id}", "manage_db"),
     ("PATCH", "/admin/db/tables/{table_name}/rows/{row_id}", "manage_db"),
     ("DELETE", "/admin/db/tables/{table_name}/rows/{row_id}", "manage_db"),
+    # licence (platform staff only)
+    ("GET", "/license", "manage_license"),
+    ("PUT", "/license", "manage_license"),
+    ("DELETE", "/license", "manage_license"),
 ]
 
 # Raw agent commands (POST /agents/{agent_id}/commands), by command type. A

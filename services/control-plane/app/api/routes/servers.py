@@ -21,7 +21,7 @@ from app.schemas.servers import (
     ServerCreateRequest,
     ServerOut,
 )
-from app.services import audit_service, server_service
+from app.services import audit_service, license_service, server_service
 
 router = APIRouter(
     prefix="/servers", tags=["servers"], dependencies=[Depends(guard_server)]
@@ -110,6 +110,10 @@ def create_server(
 ) -> ServerOut:
     if ServerRepository(db).get_by_hostname(payload.hostname) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="hostname already registered")
+    try:
+        license_service.ensure_can_add_server(db)
+    except license_service.ServerLimitReached as exc:
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, detail=str(exc)) from exc
 
     server = server_service.create_server(
         db,

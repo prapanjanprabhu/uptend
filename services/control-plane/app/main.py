@@ -14,6 +14,7 @@ from app.api.routes import (
     auth,
     deployments,
     health,
+    license,
     logs,
     metrics,
     notifications,
@@ -94,6 +95,7 @@ app.include_router(users.router)
 app.include_router(audit.router)
 app.include_router(reports.router)
 app.include_router(admin_db.router)
+app.include_router(license.router)
 app.include_router(ws.router)
 
 

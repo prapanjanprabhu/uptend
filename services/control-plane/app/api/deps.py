@@ -64,8 +64,9 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> Current
 
 
 # Permissions only the platform operator may hold, whatever role a customer
-# user has: the raw database browser reads every organisation's rows.
-PLATFORM_ONLY_PERMISSIONS = frozenset({"manage_db", "manage_audit"})
+# user has: the raw database browser reads every organisation's rows, and the
+# licence covers every organisation's servers.
+PLATFORM_ONLY_PERMISSIONS = frozenset({"manage_db", "manage_audit", "manage_license"})
 
 
 def require_permission(permission: str):

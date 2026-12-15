@@ -3,7 +3,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.session import engine, get_db
+from app.domain import licensing
 from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def _no_server_limit(monkeypatch):
+    """Tests of other features register as many servers as they need; the
+    licence tests (test_licensing.py) put the real limit back."""
+    monkeypatch.setattr(licensing, "FREE_SERVER_LIMIT", 1_000_000)
 
 
 @pytest.fixture()
