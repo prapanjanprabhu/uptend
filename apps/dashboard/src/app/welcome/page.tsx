@@ -14,6 +14,7 @@ import {
   StackIcon,
 } from "@radix-ui/react-icons";
 import { ContinueCard } from "@/components/ContinueCard";
+import { GlanceStats } from "@/components/GlanceStats";
 import { PathsDiagram } from "@/components/PathsDiagram";
 import { Reveal } from "@/components/Reveal";
 import { UseCases } from "@/components/UseCases";
@@ -297,24 +298,7 @@ export default async function WelcomePage() {
       <section className={`${w.section} ${w.statsBand}`} aria-label="At a glance">
         <div className={s.wrap}>
           <Reveal>
-            <div className={w.stats}>
-              <div className={w.stat}>
-                <b>0</b>
-                <span>inbound ports opened</span>
-              </div>
-              <div className={w.stat}>
-                <b>5s</b>
-                <span>health-check loop</span>
-              </div>
-              <div className={w.stat}>
-                <b>2</b>
-                <span>operating systems</span>
-              </div>
-              <div className={w.stat}>
-                <b>100%</b>
-                <span>actions audited</span>
-              </div>
-            </div>
+            <GlanceStats />
           </Reveal>
         </div>
       </section>

@@ -437,35 +437,6 @@
   color: var(--uptend-text-secondary);
 }
 
-/* ---------- Stats ---------- */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px;
-}
-
-.stat {
-  padding: 36px 20px;
-  border: 1px solid var(--uptend-border);
-  border-radius: 20px;
-  text-align: center;
-  background: #ffffff;
-}
-
-.stat b {
-  display: block;
-  font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.5rem);
-  font-weight: 700;
-  letter-spacing: var(--tracking-tight);
-  color: var(--uptend-accent);
-}
-
-.stat span {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--uptend-text-secondary);
-}
-
 /* ---------- FAQ ---------- */
 /* One clean list: hairline dividers, no cards, a plain plus / minus marker. */
 .faq {
@@ -573,9 +544,6 @@
     padding: 84px 0;
   }
   .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1458,8 +1426,7 @@
 .tourText h3,
 .stackText h3,
 .cta h2,
-.continue h2,
-.stat b {
+.continue h2 {
   font-family: var(--font-heading);
   font-weight: 600;
   letter-spacing: var(--tracking-tight);
