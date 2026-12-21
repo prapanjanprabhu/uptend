@@ -1,4 +1,6 @@
+import base64
 import hashlib
+import hmac
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -9,19 +11,44 @@ from app.core.config import settings
 
 ACCESS_TOKEN_TYPE = "access"
 
-# bcrypt silently ignores/rejects bytes past 72 — truncate explicitly so
-# behavior is defined rather than backend-dependent.
+# bcrypt only reads the first 72 bytes of its input. Hashing a longer password
+# directly would make everything past byte 72 irrelevant, so anyone who knew the
+# first 72 bytes could log in with any ending. New hashes therefore feed bcrypt a
+# fixed-length digest of the whole password and carry a prefix saying so.
 _BCRYPT_MAX_BYTES = 72
+_PREHASH_SCHEME = "bcrypt-sha256$"
+# Keys the digest so a leaked plain-SHA-256 password list cannot be replayed
+# against these hashes. It is a domain label, not a secret.
+_PREHASH_KEY = b"uptend-password-v1"
+
+
+def _prehash(password: str) -> bytes:
+    digest = hmac.new(_PREHASH_KEY, password.encode("utf-8"), hashlib.sha256).digest()
+    return base64.b64encode(digest)  # 44 ASCII bytes: no NULs, under bcrypt's limit
 
 
 def hash_password(password: str) -> str:
-    raw = password.encode("utf-8")[:_BCRYPT_MAX_BYTES]
-    return bcrypt.hashpw(raw, bcrypt.gensalt()).decode("utf-8")
+    hashed = bcrypt.hashpw(_prehash(password), bcrypt.gensalt()).decode("utf-8")
+    return _PREHASH_SCHEME + hashed
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    raw = password.encode("utf-8")[:_BCRYPT_MAX_BYTES]
+    if password_hash.startswith(_PREHASH_SCHEME):
+        stored = password_hash[len(_PREHASH_SCHEME) :].encode("utf-8")
+        return bcrypt.checkpw(_prehash(password), stored)
+    # Legacy hash: bcrypt over the raw bytes, which only ever covered the first
+    # 72. A longer password cannot be checked in full, so refuse it rather than
+    # accept a matching prefix; the account needs a password reset.
+    raw = password.encode("utf-8")
+    if len(raw) > _BCRYPT_MAX_BYTES:
+        return False
     return bcrypt.checkpw(raw, password_hash.encode("utf-8"))
+
+
+def needs_rehash(password_hash: str) -> bool:
+    """True for hashes made before the pre-hash scheme; upgrade them after a
+    successful login."""
+    return not password_hash.startswith(_PREHASH_SCHEME)
 
 
 def hash_token(raw_token: str) -> str:

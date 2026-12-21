@@ -4,7 +4,13 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.security import generate_token, hash_password, hash_token, verify_password
+from app.core.security import (
+    generate_token,
+    hash_password,
+    hash_token,
+    needs_rehash,
+    verify_password,
+)
 from app.db.models.user import RefreshSession, User
 from app.repositories.user_repository import UserRepository
 
@@ -20,6 +26,11 @@ def authenticate(session: Session, username: str, password: str) -> User:
     user = UserRepository(session).get_by_login(username)
     if user is None or not user.is_active or not verify_password(password, user.password_hash):
         raise AuthError("invalid_credentials")
+    if needs_rehash(user.password_hash):
+        # Safe to upgrade here: a legacy hash only verifies passwords of 72 bytes
+        # or fewer, so the password just checked is the whole password.
+        user.password_hash = hash_password(password)
+        session.commit()
     return user
 
 
