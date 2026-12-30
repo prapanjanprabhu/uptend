@@ -108,6 +108,53 @@ def test_signup_rejects_duplicates_and_weak_input(client):
     assert client.post("/auth/register", json={**base, "email": "not-an-email"}).status_code == 422
 
 
+def test_a_solo_developer_gets_a_personal_workspace_without_naming_one(client):
+    tag = uuid.uuid4().hex[:8]
+    response = client.post(
+        "/auth/register",
+        json={
+            "username": f"solo-{tag}",
+            "email": f"solo-{tag}@example.com",
+            "password": PASSWORD,
+            "account_type": "solo",
+        },
+    )
+    assert response.status_code == 201, response.text
+    me = client.get("/auth/me").json()
+    assert me["organisation_name"] == f"solo-{tag}'s workspace"
+    assert me["roles"] == ["Administrator"]
+
+
+def test_a_personal_workspace_name_already_taken_gets_a_number(client):
+    tag = uuid.uuid4().hex[:8]
+    _register(client, org=f"dev-{tag}'s workspace")
+    client.post("/auth/logout", headers=csrf_headers(client))
+    response = client.post(
+        "/auth/register",
+        json={
+            "username": f"dev-{tag}",
+            "email": f"dev-{tag}@example.com",
+            "password": PASSWORD,
+            "account_type": "solo",
+        },
+    )
+    assert response.status_code == 201, response.text
+    assert client.get("/auth/me").json()["organisation_name"] == f"dev-{tag}'s workspace 2"
+
+
+def test_an_organisation_sign_up_still_needs_its_name(client):
+    tag = uuid.uuid4().hex[:8]
+    payload = {
+        "username": f"team-{tag}",
+        "email": f"team-{tag}@example.com",
+        "password": PASSWORD,
+        "account_type": "organisation",
+    }
+    assert client.post("/auth/register", json=payload).status_code == 422
+    payload["organisation_name"] = " "
+    assert client.post("/auth/register", json=payload).status_code == 422
+
+
 # ---- isolation --------------------------------------------------------------
 
 

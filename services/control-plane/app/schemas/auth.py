@@ -1,6 +1,7 @@
 import uuid
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # Deliberately simple: one @, no spaces, a dot in the domain.
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
@@ -11,7 +12,19 @@ class RegisterRequest(BaseModel):
     username: str = Field(min_length=3, max_length=150, pattern=USERNAME_PATTERN)
     email: str = Field(min_length=3, max_length=254, pattern=EMAIL_PATTERN)
     password: str = Field(min_length=8, max_length=200)
-    organisation_name: str = Field(min_length=2, max_length=150)
+    # "solo": one developer, who gets a personal workspace named after them and
+    # never has to make up an organisation name. "organisation": a named team or
+    # company that can invite colleagues. Defaults to "organisation", so callers
+    # that only send organisation_name keep working.
+    account_type: Literal["solo", "organisation"] = "organisation"
+    organisation_name: str | None = Field(default=None, max_length=150)
+
+    @model_validator(mode="after")
+    def _an_organisation_needs_a_name(self) -> "RegisterRequest":
+        if self.account_type == "organisation":
+            if len(" ".join((self.organisation_name or "").split())) < 2:
+                raise ValueError("an organisation needs a name of at least 2 characters")
+        return self
 
 
 class LoginRequest(BaseModel):

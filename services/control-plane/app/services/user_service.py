@@ -116,21 +116,49 @@ class RegistrationError(UserServiceError):
     """Sign-up refused (name or email taken)."""
 
 
+def _personal_workspace_name(session: Session, username: str) -> str:
+    """A solo developer's workspace: "<username>'s workspace", numbered in the
+    rare case an organisation already took that name."""
+    from app.db.models.organisation import Organisation
+
+    base = f"{username[:130]}'s workspace"
+    name, number = base, 2
+    while session.scalars(
+        select(Organisation).where(Organisation.name_key == name.lower())
+    ).first():
+        name, number = f"{base} {number}", number + 1
+    return name
+
+
 def register_organisation(
-    session: Session, *, username: str, email: str, password: str, organisation_name: str
+    session: Session,
+    *,
+    username: str,
+    email: str,
+    password: str,
+    organisation_name: str | None,
+    solo: bool = False,
 ) -> User:
     """Self-service sign-up: creates a new organisation and its first user, an
-    administrator of that organisation only. Never touches platform data."""
+    administrator of that organisation only. Never touches platform data.
+
+    With `solo`, the organisation is the developer's personal workspace, named
+    after their username; `organisation_name` is then ignored."""
     from app.db.models.organisation import Organisation
 
     username = username.strip().lower()
     email = email.strip().lower()
-    name = " ".join(organisation_name.split())
     repo = UserRepository(session)
     if repo.get_by_username(username) is not None:
         raise RegistrationError("that username is already taken")
     if repo.get_by_email(email) is not None:
         raise RegistrationError("an account with that email already exists")
+    if solo:
+        name = _personal_workspace_name(session, username)
+    else:
+        name = " ".join((organisation_name or "").split())
+        if len(name) < 2:
+            raise RegistrationError("an organisation needs a name")
     key = name.lower()
     if session.scalars(select(Organisation).where(Organisation.name_key == key)).first():
         raise RegistrationError("an organisation with that name already exists")

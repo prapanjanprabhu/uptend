@@ -100,8 +100,9 @@ def _complete_login(db: Session, response: Response, user: User, roles: list[str
 def register(
     payload: RegisterRequest, response: Response, db: Session = Depends(get_db)
 ) -> LoginOut:
-    """Public sign-up. Creates a new organisation with the caller as its
-    administrator and signs them straight in. Customers only ever see their own
+    """Public sign-up. Creates a new organisation, or a personal workspace for a
+    solo developer, with the caller as its administrator and signs them
+    straight in. Customers only ever see their own
     organisation's data; this can never create platform staff."""
     try:
         user = user_service.register_organisation(
@@ -110,6 +111,7 @@ def register(
             email=payload.email,
             password=payload.password,
             organisation_name=payload.organisation_name,
+            solo=payload.account_type == "solo",
         )
     except user_service.RegistrationError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
@@ -119,7 +121,10 @@ def register(
         action="auth.registered",
         target_type="user",
         target_id=str(user.id),
-        detail={"organisation": user.organisation.name if user.organisation else None},
+        detail={
+            "organisation": user.organisation.name if user.organisation else None,
+            "account_type": payload.account_type,
+        },
     )
     return _complete_login(db, response, user, auth_service.get_role_names(user))
 
