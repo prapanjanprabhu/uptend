@@ -90,28 +90,6 @@ export function SignupForm() {
           next time.
         </p>
         <form onSubmit={handleSubmit}>
-          <fieldset className={styles.accountChoice}>
-            <legend>Who is this account for?</legend>
-            {ACCOUNT_TYPES.map((option) => (
-              <label key={option.value} className={styles.accountOption}>
-                <input
-                  type="radio"
-                  name="account_type"
-                  value={option.value}
-                  checked={accountType === option.value}
-                  onChange={() => setAccountType(option.value)}
-                />
-                <span className={styles.accountIcon} aria-hidden="true">
-                  {option.icon}
-                </span>
-                <span className={styles.accountTitle}>{option.title}</span>
-                <span className={styles.accountHint}>{option.hint}</span>
-                <span className={styles.accountCheck} aria-hidden="true">
-                  ✓
-                </span>
-              </label>
-            ))}
-          </fieldset>
           <div className={styles.formRow}>
             <label className="uptend-field">
               Username
@@ -145,6 +123,28 @@ export function SignupForm() {
               onChange={set("password")}
             />
           </label>
+          <fieldset className={styles.accountChoice}>
+            <legend>Who is this account for?</legend>
+            {ACCOUNT_TYPES.map((option) => (
+              <label key={option.value} className={styles.accountOption}>
+                <input
+                  type="radio"
+                  name="account_type"
+                  value={option.value}
+                  checked={accountType === option.value}
+                  onChange={() => setAccountType(option.value)}
+                />
+                <span className={styles.accountIcon} aria-hidden="true">
+                  {option.icon}
+                </span>
+                <span className={styles.accountTitle}>{option.title}</span>
+                <span className={styles.accountHint}>{option.hint}</span>
+                <span className={styles.accountCheck} aria-hidden="true">
+                  ✓
+                </span>
+              </label>
+            ))}
+          </fieldset>
           {accountType === "organisation" ? (
             <label className="uptend-field">
               Organisation name
