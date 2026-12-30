@@ -364,6 +364,10 @@ def test_deploy_endpoint_reports_a_failed_step_and_never_starts_the_instance(cli
 
     detail = client.get(f"/deployments/{deployment_id}").json()
     assert detail["status"] == "failed"
+    # the summary names the step that failed, not just the log lines
+    assert detail["failure_reason"] == (
+        "pip_install step failed: could not find a version that satisfies the requirement Django"
+    )
     assert detail["instances"][0]["status"] == "failed"
     by_name = {s["name"]: s["status"] for s in detail["steps"]}
     assert by_name["pip_install"] == "failed"

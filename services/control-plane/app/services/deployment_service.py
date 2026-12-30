@@ -259,15 +259,9 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
     never fails silently.
     """
     if command.status.value not in ("succeeded", "failed"):
-        session.add(
-            DeploymentLog(
-                deployment_id=deployment.id,
-                level="error",
-                message=(
-                    "the Agent did not respond in time " f"(command status: {command.status.value})"
-                ),
-            )
-        )
+        message = f"the Agent did not respond in time (command status: {command.status.value})"
+        session.add(DeploymentLog(deployment_id=deployment.id, level="error", message=message))
+        _record_failure_reason(deployment, message)
         session.flush()
         return False
 
@@ -275,6 +269,7 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
         session.add(
             DeploymentLog(deployment_id=deployment.id, level="error", message=command.error)
         )
+        _record_failure_reason(deployment, _last_line(command.error))
         session.flush()
         return False
 
@@ -304,7 +299,34 @@ def _persist_agent_outcome(session: Session, deployment: Deployment, command) ->
             )
         )
     session.flush()
-    return bool(result.get("ok", False))
+    ok = bool(result.get("ok", False))
+    if not ok:
+        failed = next((s for s in steps if s.get("status") == "failed"), None)
+        _record_failure_reason(
+            deployment,
+            (
+                f"{failed.get('name', 'unknown')} step failed: "
+                f"{_last_line(failed.get('message', ''))}"
+                if failed
+                else "the Agent reported the deployment as failed"
+            ),
+        )
+    return ok
+
+
+_FAILURE_REASON_MAX = 500
+
+
+def _last_line(message: str) -> str:
+    """The last non-empty line: for a traceback, the exception itself."""
+    lines = [line.strip() for line in str(message).splitlines() if line.strip()]
+    return lines[-1] if lines else "no details given"
+
+
+def _record_failure_reason(deployment: Deployment, reason: str) -> None:
+    """Keeps the first reason: it is the one that stopped the deployment."""
+    if not deployment.failure_reason:
+        deployment.failure_reason = reason[:_FAILURE_REASON_MAX]
 
 
 def _build_deploy_release_payload(
