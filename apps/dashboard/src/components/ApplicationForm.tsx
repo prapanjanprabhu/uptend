@@ -723,8 +723,9 @@ export function ApplicationForm({
           />
           {sourceType === "git" && (
             <span className="uptend-field-hint">
-              The HTTPS address. Each deploy downloads it on the server; the server needs no Git
-              installed.
+              Paste the repository&apos;s HTTPS link, the one you would use to clone it. On every
+              deploy Uptend downloads the code straight onto the server, so you don&apos;t need to
+              install Git there.
             </span>
           )}
         </label>
