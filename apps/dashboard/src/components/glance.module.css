@@ -1,107 +1,156 @@
-/* "At a glance" console on the welcome page: one dark panel, four readouts,
-   each with its own small drawing. Motion is decorative and stops entirely
-   for people who ask for reduced motion. */
+/* "At a glance" on the welcome page: four light cards, each in its own colour,
+   with a dotted pattern, a corner glow and a small drawing. Motion is
+   decorative and stops entirely for people who ask for reduced motion. */
 
-.console {
-  --g-ink: #17132b;
-  --g-line: rgba(255, 255, 255, 0.09);
-  --g-dim: rgba(255, 255, 255, 0.18);
-  --g-violet: #b69cff;
-  --g-green: #4ade80;
+.band {
   --g-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
-  position: relative;
-  overflow: hidden;
-  border-radius: 28px;
-  color: #ffffff;
-  background: radial-gradient(620px 280px at 12% 0%, rgba(102, 51, 204, 0.55), transparent 70%),
-    radial-gradient(520px 260px at 100% 100%, rgba(8, 145, 178, 0.22), transparent 70%),
-    var(--g-ink);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 40px 80px -40px rgba(23, 19, 43, 0.55);
+  --g-ink: var(--uptend-text);
+  --g-line: color-mix(in srgb, var(--uptend-text) 16%, transparent);
+  --g-faint: color-mix(in srgb, var(--uptend-text) 8%, transparent);
 }
 
-/* faint blueprint grid, fading out towards the bottom */
-.console::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(180deg, #000, transparent 85%);
-}
-
-.bar {
-  position: relative;
+.head {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--g-line);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 22px;
 }
 
-.dots {
+.kicker {
   display: inline-flex;
-  gap: 7px;
-}
-
-.dots i {
-  width: 10px;
-  height: 10px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--uptend-accent) 22%, transparent);
   border-radius: 999px;
-  background: var(--g-dim);
+  background: var(--uptend-card-bg);
+  font-family: var(--g-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--uptend-accent-text);
 }
 
-.title {
-  font-family: var(--g-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.55);
+.kicker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--uptend-accent);
+}
+
+.lead {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--uptend-text-secondary);
 }
 
 .grid {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cell {
-  display: flex;
-  flex-direction: column;
-  padding: 28px 28px 32px;
-  transition: background-color var(--dur) var(--ease);
+/* One colour per card; everything inside takes it from --t. */
+.violet {
+  --t: #6633cc;
+  --t-deep: #4a1f9e;
 }
 
-.cell + .cell {
-  border-left: 1px solid var(--g-line);
+.teal {
+  --t: #0891b2;
+  --t-deep: #0e6a84;
+}
+
+.blue {
+  --t: #2563eb;
+  --t-deep: #1d47b0;
+}
+
+.green {
+  --t: #16a34a;
+  --t-deep: #107c10;
+}
+
+.cell {
+  --t-soft: color-mix(in srgb, var(--t) 10%, transparent);
+  --t-line: color-mix(in srgb, var(--t) 30%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px 24px 26px;
+  border: 1px solid var(--uptend-border);
+  border-radius: 22px;
+  background: var(--uptend-card-bg);
+  box-shadow: 0 1px 2px rgba(23, 19, 43, 0.04);
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+/* a colour strip along the top edge */
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--t), color-mix(in srgb, var(--t) 25%, transparent));
+}
+
+/* dotted pattern with a soft glow in the top-right corner, fading towards the text */
+.cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(260px 180px at 100% 0%, var(--t-soft), transparent 70%),
+    radial-gradient(circle, var(--t-line) 1px, transparent 1.4px) 0 0 / 14px 14px;
+  mask-image: linear-gradient(200deg, #000 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .cell:hover {
-    background-color: rgba(255, 255, 255, 0.035);
+    transform: translateY(-4px);
+    border-color: var(--t-line);
+    box-shadow: 0 22px 44px -26px color-mix(in srgb, var(--t) 55%, transparent);
   }
 }
 
 .tag {
   grid-area: tag;
-  margin-bottom: 18px;
+  align-self: flex-start;
+  margin-bottom: 16px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--t-soft);
   font-family: var(--g-mono);
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--g-violet);
+  color: var(--t-deep);
 }
 
 .visual {
   grid-area: visual;
-  height: 80px;
-  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  height: 96px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--t-line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--t-soft), color-mix(in srgb, var(--t) 3%, transparent));
 }
 
 .svg {
@@ -124,7 +173,7 @@
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: var(--tracking-tight);
-  background: linear-gradient(180deg, #ffffff 30%, #d6c8ff);
+  background: linear-gradient(160deg, var(--t) 10%, var(--t-deep));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -135,7 +184,7 @@
   margin-top: 6px;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--uptend-text);
 }
 
 .caption {
@@ -143,7 +192,7 @@
   margin: 10px 0 0;
   font-size: 0.8125rem;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--uptend-text-secondary);
 }
 
 /* ---------- Shared drawing parts ---------- */
@@ -157,46 +206,46 @@
 .svgLabel {
   font-size: 8px;
   letter-spacing: 0.06em;
-  fill: rgba(255, 255, 255, 0.5);
+  fill: var(--t-deep);
 }
 
 .skeleton {
-  fill: rgba(255, 255, 255, 0.12);
+  fill: var(--g-faint);
 }
 
 /* ---------- 01 · closed ports, one connection out ---------- */
 .chassis {
-  fill: rgba(255, 255, 255, 0.04);
-  stroke: var(--g-dim);
+  fill: var(--uptend-card-bg);
+  stroke: var(--t-line);
 }
 
 .socket {
-  fill: rgba(0, 0, 0, 0.35);
-  stroke: rgba(255, 255, 255, 0.22);
+  fill: color-mix(in srgb, var(--uptend-text) 6%, transparent);
+  stroke: var(--g-line);
 }
 
 .notch {
-  fill: rgba(255, 255, 255, 0.16);
+  fill: var(--g-line);
 }
 
 .wire {
   fill: none;
-  stroke: var(--g-violet);
+  stroke: var(--t);
   stroke-width: 1.5;
   stroke-dasharray: 3 4;
-  stroke-opacity: 0.7;
+  stroke-opacity: 0.75;
 }
 
 .arrowHead {
   fill: none;
-  stroke: var(--g-violet);
+  stroke: var(--t);
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .packet {
-  fill: #e2d8ff;
+  fill: var(--t);
   animation: packet 2.2s var(--ease) infinite;
 }
 
@@ -220,13 +269,13 @@
 /* ---------- 02 · five-second loop ---------- */
 .track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.1);
+  stroke: var(--t-soft);
   stroke-width: 5;
 }
 
 .sweep {
   fill: none;
-  stroke: var(--g-violet);
+  stroke: var(--t);
   stroke-width: 5;
   stroke-linecap: round;
   stroke-dasharray: 100;
@@ -241,14 +290,14 @@
 }
 
 .tick {
-  stroke: rgba(255, 255, 255, 0.35);
+  stroke: var(--t-line);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
 
 .ecg {
   fill: none;
-  stroke: var(--g-green);
+  stroke: var(--uptend-success);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -262,7 +311,7 @@
   0%,
   92% {
     transform: scale(1);
-    opacity: 0.75;
+    opacity: 0.8;
   }
   96% {
     transform: scale(1.25);
@@ -270,12 +319,12 @@
   }
   100% {
     transform: scale(1);
-    opacity: 0.75;
+    opacity: 0.8;
   }
 }
 
 .okDot {
-  fill: var(--g-green);
+  fill: var(--uptend-success);
   transform-box: fill-box;
   transform-origin: center;
   animation: check 5s var(--ease-out) infinite;
@@ -284,7 +333,7 @@
 @keyframes check {
   0%,
   86% {
-    opacity: 0.4;
+    opacity: 0.45;
     transform: scale(1);
   }
   90% {
@@ -293,32 +342,32 @@
   }
   96%,
   100% {
-    opacity: 0.4;
+    opacity: 0.45;
     transform: scale(1);
   }
 }
 
 /* ---------- 03 · two shells ---------- */
 .win {
-  fill: rgba(255, 255, 255, 0.05);
-  stroke: var(--g-dim);
+  fill: var(--uptend-card-bg);
+  stroke: var(--t-line);
 }
 
 .winRule {
-  stroke: var(--g-line);
+  stroke: var(--t-line);
 }
 
 .winDot {
-  fill: rgba(255, 255, 255, 0.3);
+  fill: var(--t-line);
 }
 
 .prompt {
   font-size: 9px;
-  fill: #e2d8ff;
+  fill: var(--uptend-text);
 }
 
 .caret {
-  fill: var(--g-green);
+  fill: var(--t);
   animation: caret 1.1s steps(1, end) infinite;
 }
 
@@ -332,13 +381,13 @@
   font-size: 8px;
   letter-spacing: 0.06em;
   text-anchor: middle;
-  fill: rgba(255, 255, 255, 0.55);
+  fill: var(--t-deep);
 }
 
 /* ---------- 04 · hash chain ---------- */
 .block {
-  fill: rgba(255, 255, 255, 0.05);
-  stroke: var(--g-dim);
+  fill: var(--uptend-card-bg);
+  stroke: var(--t-line);
   stroke-width: 1.25;
   animation: verify 4s var(--ease) infinite;
 }
@@ -346,39 +395,40 @@
 @keyframes verify {
   0%,
   100% {
-    stroke: rgba(255, 255, 255, 0.18);
+    stroke: color-mix(in srgb, var(--t) 30%, transparent);
   }
   12% {
-    stroke: var(--g-violet);
+    stroke: var(--t);
   }
   30% {
-    stroke: rgba(255, 255, 255, 0.18);
+    stroke: color-mix(in srgb, var(--t) 30%, transparent);
   }
 }
 
 .check {
   fill: none;
-  stroke: var(--g-green);
+  stroke: var(--t);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .link {
-  stroke: rgba(255, 255, 255, 0.28);
+  stroke: var(--t-line);
   stroke-width: 1.5;
 }
 
 .linkRing {
-  fill: var(--g-ink);
-  stroke: rgba(255, 255, 255, 0.4);
+  fill: var(--uptend-card-bg);
+  stroke: var(--t);
+  stroke-opacity: 0.55;
   stroke-width: 1.25;
 }
 
 .hash {
   font-size: 8px;
   text-anchor: middle;
-  fill: rgba(255, 255, 255, 0.45);
+  fill: var(--t-deep);
 }
 
 /* the newest entry is appended to the chain, then the cycle starts again */
@@ -409,51 +459,33 @@
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cell + .cell {
-    border-left: 0;
-  }
-  .cell:nth-child(even) {
-    border-left: 1px solid var(--g-line);
-  }
-  .cell:nth-child(n + 3) {
-    border-top: 1px solid var(--g-line);
-  }
 }
 
-/* Phones: one readout per row, drawing beside the figure, caption below. */
+/* Phones: one card per row, drawing beside the figure, caption below. */
 @media (max-width: 560px) {
-  .console {
-    border-radius: 22px;
-  }
-  .bar {
-    padding: 12px 18px;
-  }
   .grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .cell {
     display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
+    grid-template-columns: 132px minmax(0, 1fr);
     grid-template-areas:
       "tag tag"
       "visual figure"
       "caption caption";
-    column-gap: 20px;
+    column-gap: 18px;
     align-items: center;
-    padding: 22px 20px 24px;
-  }
-  .cell:nth-child(even) {
-    border-left: 0;
-  }
-  .cell + .cell {
-    border-top: 1px solid var(--g-line);
+    padding: 20px 18px 22px;
   }
   .tag {
+    justify-self: start;
     margin-bottom: 14px;
   }
   .visual {
     height: auto;
     margin-bottom: 0;
+    padding: 8px 10px;
   }
   .svg {
     height: auto;
@@ -467,6 +499,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+  }
   .packet,
   .sweep,
   .ecg,

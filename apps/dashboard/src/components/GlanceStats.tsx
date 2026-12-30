@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import g from "@/components/glance.module.css";
 
-/* The welcome page's "at a glance" figures, shown as a small console: each
-   figure has its own drawing of what it means. The drawings are decorative
+/* The welcome page's "at a glance" figures: four light cards, each in its own
+   colour with a drawing of what the figure means. The drawings are decorative
    (aria-hidden); the figure, label and caption carry the meaning. */
 
 function PortsVisual() {
@@ -152,6 +152,7 @@ function AuditVisual() {
 }
 
 type Glance = {
+  tone: "violet" | "teal" | "blue" | "green";
   tag: string;
   figure: string;
   label: string;
@@ -161,6 +162,7 @@ type Glance = {
 
 const GLANCES: Glance[] = [
   {
+    tone: "violet",
     tag: "01 · Network",
     figure: "0",
     label: "inbound ports opened",
@@ -168,6 +170,7 @@ const GLANCES: Glance[] = [
     visual: <PortsVisual />,
   },
   {
+    tone: "teal",
     tag: "02 · Health",
     figure: "5s",
     label: "health-check loop",
@@ -176,6 +179,7 @@ const GLANCES: Glance[] = [
     visual: <HealthVisual />,
   },
   {
+    tone: "blue",
     tag: "03 · Platforms",
     figure: "2",
     label: "operating systems",
@@ -183,6 +187,7 @@ const GLANCES: Glance[] = [
     visual: <SystemsVisual />,
   },
   {
+    tone: "green",
     tag: "04 · Audit",
     figure: "100%",
     label: "actions audited",
@@ -193,18 +198,14 @@ const GLANCES: Glance[] = [
 
 export function GlanceStats() {
   return (
-    <div className={g.console}>
-      <div className={g.bar} aria-hidden="true">
-        <span className={g.dots}>
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className={g.title}>uptend — at a glance</span>
+    <div className={g.band}>
+      <div className={g.head}>
+        <span className={g.kicker}>At a glance</span>
+        <p className={g.lead}>Four numbers that sum up how Uptend looks after your servers.</p>
       </div>
       <ul className={g.grid}>
         {GLANCES.map((item) => (
-          <li key={item.tag} className={g.cell}>
+          <li key={item.tag} className={`${g.cell} ${g[item.tone]}`}>
             <span className={g.tag}>{item.tag}</span>
             <div className={g.visual} aria-hidden="true">
               {item.visual}
