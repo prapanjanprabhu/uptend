@@ -1,0 +1,597 @@
+/* Deployment detail page: summary, duration bar, step list, side cards and log.
+   Colours come from the global tokens so light and dark themes both work. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  margin-top: var(--sp-24);
+  min-width: 0;
+}
+
+.card {
+  min-width: 0;
+  padding: var(--sp-24);
+  border: 1px solid var(--uptend-border);
+  border-radius: var(--r-20);
+  background: var(--uptend-card-bg);
+  box-shadow: var(--uptend-shadow-card);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+  margin-bottom: var(--sp-16);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: 600;
+  color: var(--uptend-text);
+}
+
+.cardMeta {
+  font-size: var(--text-12);
+  color: var(--uptend-text-secondary);
+}
+
+/* ---- Summary ---------------------------------------------------------- */
+
+.summaryTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-8) var(--sp-16);
+}
+
+.summaryTags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-8);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--uptend-border);
+  border-radius: 999px;
+  font-size: var(--text-12);
+  color: var(--uptend-text-secondary);
+  background: var(--uptend-surface-subtle);
+}
+
+.tag strong {
+  color: var(--uptend-text);
+  font-weight: 600;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: var(--text-12);
+  font-weight: 600;
+  color: var(--uptend-info);
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: var(--text-14);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pillSmall {
+  padding: 2px 8px;
+  font-size: var(--text-12);
+}
+
+.pillIcon {
+  display: inline-flex;
+  line-height: 1;
+}
+
+.tone-success {
+  color: var(--uptend-success);
+  background: var(--uptend-success-a3);
+}
+
+.tone-danger {
+  color: var(--uptend-danger);
+  background: var(--uptend-danger-a3);
+}
+
+.tone-warning {
+  color: var(--uptend-warning);
+  background: var(--uptend-warning-a3);
+}
+
+.tone-info {
+  color: var(--uptend-info);
+  background: var(--uptend-info-a3);
+}
+
+.tone-muted {
+  color: var(--uptend-offline);
+  background: var(--uptend-offline-a3);
+}
+
+.spin {
+  animation: spin 1.2s linear infinite;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--sp-8);
+  margin-top: var(--sp-16);
+}
+
+.stat {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--uptend-border);
+  border-radius: var(--r-12);
+  background: var(--uptend-surface-subtle);
+}
+
+.statLabel {
+  font-size: var(--text-12);
+  color: var(--uptend-text-secondary);
+}
+
+.statValue {
+  margin-top: 4px;
+  font-family: var(--font-heading);
+  font-size: var(--text-20);
+  font-weight: 600;
+  color: var(--uptend-text);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statValueSmall {
+  font-size: var(--text-14);
+}
+
+.failure {
+  display: flex;
+  gap: 12px;
+  margin-top: var(--sp-16);
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--uptend-danger) 35%, transparent);
+  border-left-width: 4px;
+  border-radius: var(--r-12);
+  background: var(--uptend-danger-a3);
+  color: var(--uptend-text);
+}
+
+.failureIcon {
+  flex-shrink: 0;
+  color: var(--uptend-danger);
+  font-weight: 700;
+}
+
+.failureTitle {
+  font-weight: 600;
+  color: var(--uptend-danger);
+}
+
+.failureText {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  word-break: break-word;
+}
+
+/* ---- Duration bar ----------------------------------------------------- */
+
+.barTrack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-top: var(--sp-16);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--uptend-surface-subtle);
+}
+
+.barSegment {
+  min-width: 4px;
+  transition: flex-grow 0.4s ease;
+}
+
+.barSegment:hover {
+  filter: brightness(1.15);
+}
+
+.fill-succeeded {
+  background: var(--uptend-success);
+}
+
+.fill-failed {
+  background: var(--uptend-danger);
+}
+
+.fill-running {
+  background: var(--uptend-info);
+}
+
+.fill-skipped,
+.fill-pending {
+  background: var(--uptend-offline);
+}
+
+.slowest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: var(--text-12);
+  color: var(--uptend-text-secondary);
+}
+
+.slowest strong {
+  color: var(--uptend-text);
+  font-weight: 600;
+}
+
+/* ---- Two-column body -------------------------------------------------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: var(--sp-16);
+  align-items: start;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: var(--sp-16);
+  }
+
+  .live {
+    margin-left: 0;
+  }
+}
+
+/* ---- Step list -------------------------------------------------------- */
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+/* The line joining each step's circle to the next one. */
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: -10px;
+  left: 13px;
+  width: 2px;
+  background: var(--uptend-border);
+}
+
+.stepDot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dot-succeeded {
+  color: #fff;
+  background: var(--uptend-success);
+}
+
+.dot-failed {
+  color: #fff;
+  background: var(--uptend-danger);
+}
+
+.dot-running {
+  color: var(--uptend-info);
+  background: var(--uptend-info-a3);
+  box-shadow: inset 0 0 0 2px var(--uptend-info);
+}
+
+.dot-skipped {
+  color: var(--uptend-warning);
+  background: var(--uptend-warning-a3);
+}
+
+.dot-pending {
+  color: var(--uptend-offline);
+  background: var(--uptend-card-bg);
+  box-shadow: inset 0 0 0 2px var(--uptend-border-strong);
+}
+
+.stepBody {
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.stepName {
+  font-weight: 600;
+  color: var(--uptend-text);
+}
+
+.stepFailed .stepName {
+  color: var(--uptend-danger);
+}
+
+.stepPending .stepName {
+  color: var(--uptend-text-secondary);
+  font-weight: 500;
+}
+
+.stepSub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 2px;
+  font-size: var(--text-12);
+  color: var(--uptend-text-secondary);
+}
+
+.stepKey {
+  font-family: var(--font-mono);
+}
+
+.stepMeter {
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--uptend-surface-subtle);
+}
+
+.stepMeterFill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.stepTime {
+  padding-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--uptend-text-secondary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stepTimeStrong {
+  font-weight: 600;
+  color: var(--uptend-text);
+}
+
+.compactSummary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--uptend-text-secondary);
+}
+
+/* ---- Side cards ------------------------------------------------------- */
+
+.instances {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.instance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--uptend-border);
+  border-radius: var(--r-12);
+}
+
+.instanceMain {
+  min-width: 0;
+}
+
+.instancePort {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--uptend-text);
+}
+
+.instanceService {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  color: var(--uptend-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.facts dt {
+  color: var(--uptend-text-secondary);
+}
+
+.facts dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--uptend-text);
+}
+
+.mono {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Log -------------------------------------------------------------- */
+
+.logTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.log {
+  max-height: 440px;
+  margin: 0;
+  padding: 12px 0;
+  overflow: auto;
+  border-radius: var(--r-12);
+  background: #14111c;
+  color: #e6e3ee;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.logLine {
+  display: grid;
+  grid-template-columns: 3.5em 4.5em minmax(0, 1fr);
+  gap: 8px;
+  padding: 0 14px;
+}
+
+.logLine:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.logNo {
+  color: #6f6a80;
+  text-align: right;
+  user-select: none;
+}
+
+.logLevel {
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #8ab4f8;
+}
+
+.logMessage {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.logError {
+  background: rgba(244, 63, 94, 0.12);
+}
+
+.logError .logLevel,
+.logError .logMessage {
+  color: #fda4af;
+}
+
+.logWarning .logLevel {
+  color: #fcd34d;
+}
+
+.logEmpty {
+  padding: 0 14px;
+  color: #a9a4b8;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveDot,
+  .spin {
+    animation: none;
+  }
+
+  .barSegment {
+    transition: none;
+  }
+}
