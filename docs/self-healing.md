@@ -86,6 +86,12 @@ doesn't write them to its command journal at all.
    hasn't elapsed, do nothing this tick (retried later). If
    `healing_attempts` has already reached `max_restart_attempts`, give up
    immediately (see below) without attempting another restart.
+   A failure that comes long after the last attempt is a **new incident**:
+   once 10 minutes have passed since the last attempt (or a whole run of
+   attempts with their cooldowns, if that is longer), `healing_attempts`
+   starts again from zero. An instance that recovers from occasional crashes
+   weeks apart is therefore never given up on, while a flapping instance,
+   whose failures come within the window, still stops at the limit.
 3. **Controlled restart, then verify.** UNHEALTHY → RESTARTING, then
    re-issue `start_instance` for the *same* `service_name`/port — the
    Agent's own idempotent handling (an existing service under that name is

@@ -337,6 +337,69 @@ def test_replacement_start_failure_gives_up_and_notifies(db_session, monkeypatch
     assert str(replacement.port) in notification.message
 
 
+def test_a_failure_long_after_the_last_attempt_starts_counting_again(db_session, monkeypatch):
+    """An instance that used up its attempts on earlier, separate incidents is
+    healed again when it fails much later, instead of being given up on."""
+    application, instance, health_check = _setup(db_session)
+    _gateway_mock(monkeypatch)
+    instance.healing_attempts = health_check.max_restart_attempts
+    instance.last_healing_attempt_at = datetime.now(UTC) - timedelta(hours=1)
+    db_session.commit()
+
+    async def fake_submit(*a, **k):
+        return _succeeded(
+            {
+                "ok": True,
+                "steps": [{"name": "service_start", "status": "succeeded", "message": "running"}],
+            }
+        )
+
+    monkeypatch.setattr(
+        self_healing_service.command_service, "submit_command_and_wait", fake_submit
+    )
+    monkeypatch.setattr(
+        self_healing_service.health_check_service, "wait_until_healthy", _healthy_after_start(True)
+    )
+
+    asyncio.run(
+        self_healing_service.handle_unhealthy_instance(
+            db_session, application, instance, health_check
+        )
+    )
+
+    db_session.refresh(instance)
+    assert instance.status == InstanceStatus.RUNNING
+    assert instance.healing_attempts == 1
+
+
+def test_a_failure_soon_after_the_last_attempt_stays_in_the_same_count(db_session, monkeypatch):
+    """A flapping instance stays bounded: within the window, the count carries on."""
+    application, instance, health_check = _setup(db_session)
+    _gateway_mock(monkeypatch)
+    instance.healing_attempts = health_check.max_restart_attempts
+    instance.last_healing_attempt_at = datetime.now(UTC) - timedelta(
+        seconds=health_check.restart_cooldown_seconds + 5
+    )
+    db_session.commit()
+
+    async def fake_submit(*a, **k):
+        raise AssertionError("must not restart a flapping instance past the limit")
+
+    monkeypatch.setattr(
+        self_healing_service.command_service, "submit_command_and_wait", fake_submit
+    )
+
+    asyncio.run(
+        self_healing_service.handle_unhealthy_instance(
+            db_session, application, instance, health_check
+        )
+    )
+
+    db_session.refresh(instance)
+    assert instance.status == InstanceStatus.FAILED
+    assert instance.failure_reason == "maximum restart attempts reached"
+
+
 def test_max_attempts_reached_gives_up_without_attempting_a_restart(db_session, monkeypatch):
     application, instance, health_check = _setup(db_session)
     _gateway_mock(monkeypatch)

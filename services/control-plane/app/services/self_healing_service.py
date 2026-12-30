@@ -44,6 +44,19 @@ from app.services.deployment_service import (
 )
 
 
+# How long an instance must go without a healing attempt before its next
+# failure counts as a new incident (see handle_unhealthy_instance).
+NEW_INCIDENT_AFTER_SECONDS = 600
+
+
+def _new_incident_after_seconds(health_check: HealthCheck) -> int:
+    # Always longer than a whole run of attempts with their cooldowns.
+    return max(
+        NEW_INCIDENT_AFTER_SECONDS,
+        health_check.restart_cooldown_seconds * (health_check.max_restart_attempts + 1),
+    )
+
+
 def _log_audit(session: Session, action: str, instance: Instance, detail: dict) -> None:
     audit_service.record(
         session,
@@ -116,6 +129,13 @@ async def handle_unhealthy_instance(
         elapsed = (datetime.now(UTC) - instance.last_healing_attempt_at).total_seconds()
         if elapsed < health_check.restart_cooldown_seconds:
             return  # try again once the cooldown has passed
+        # A failure long after the last attempt is a new incident, not the same
+        # failing lineage: count from zero again. Otherwise an instance that
+        # recovered from a few crashes weeks apart would one day be given up on
+        # for good. A flapping instance stays bounded, because its failures
+        # come well inside this window.
+        if elapsed >= _new_incident_after_seconds(health_check):
+            instance.healing_attempts = 0
 
     if instance.healing_attempts >= health_check.max_restart_attempts:
         _give_up(session, application, instance, "maximum restart attempts reached", health_check)
