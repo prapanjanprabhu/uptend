@@ -8,6 +8,8 @@ only an organisation's administrators see its users and audit log.
 
 import uuid
 
+import pytest
+
 from tests.support.auth import login_as
 from tests.support.csrf import csrf_headers
 
@@ -51,7 +53,11 @@ def _login(client, who: str, password: str = PASSWORD):
 def _create_server(client, name="srv") -> dict:
     response = client.post(
         "/servers",
-        json={"name": name, "hostname": f"h{uuid.uuid4().hex[:8]}.example.internal", "os": "windows"},
+        json={
+            "name": name,
+            "hostname": f"h{uuid.uuid4().hex[:8]}.example.internal",
+            "os": "windows",
+        },
         headers=csrf_headers(client),
     )
     assert response.status_code == 201, response.text
@@ -89,7 +95,11 @@ def test_signup_rejects_duplicates_and_weak_input(client):
     who = _register(client)
     base = {**who, "password": PASSWORD}
     for change in (
-        {"username": who["username"].upper(), "email": "other@example.com", "organisation_name": "Another"},
+        {
+            "username": who["username"].upper(),
+            "email": "other@example.com",
+            "organisation_name": "Another",
+        },
         {"username": "someoneelse", "organisation_name": "Another"},  # email taken
         {"username": "someoneelse", "email": "else@example.com"},  # organisation taken
     ):
@@ -120,9 +130,7 @@ def test_organisations_only_see_their_own_servers_and_applications(client, db_se
     assert client.get(f"/applications/{app_a['id']}").status_code == 404
     assert client.get(f"/applications/{app_a['id']}/instances").status_code == 404
     assert (
-        client.post(
-            f"/applications/{app_a['id']}/deploy", headers=csrf_headers(client)
-        ).status_code
+        client.post(f"/applications/{app_a['id']}/deploy", headers=csrf_headers(client)).status_code
         == 404
     )
 
@@ -294,7 +302,9 @@ def test_org_member_is_a_worker_who_manages_servers_and_applications(client):
     app = _create_app(client, server["id"], "member-app")
     assert [s["id"] for s in client.get("/servers").json()] == [server["id"]]
     scale = client.post(
-        f"/applications/{app['id']}/scale", json={"desired_replicas": 1}, headers=csrf_headers(client)
+        f"/applications/{app['id']}/scale",
+        json={"desired_replicas": 1},
+        headers=csrf_headers(client),
     )
     assert scale.status_code != 403  # allowed to scale (it may fail later on a missing agent)
     # ...but cannot see users, the audit log or the database.
@@ -330,3 +340,74 @@ def test_org_reports_count_only_the_organisations_own_deployments(client, db_ses
     assert summary.status_code == 200
     assert summary.json()["deployments"]["total"] == 0
     assert summary.json()["deployments"]["failed"] == 0
+
+
+# ---- every route, with another organisation's ids ---------------------------
+
+_GUARDED_IDS = ("application_id", "server_id", "agent_id", "deployment_id")
+
+
+@pytest.mark.parametrize("role", ["Administrator", "Member", "Viewer"])
+def test_every_route_answers_404_for_another_organisations_records(client, db_session, role):
+    """A user of organisation B (Administrator, Member or Viewer) calls every
+    API route that takes a server, application, agent or deployment id, using
+    organisation A's ids.
+    Each must answer 404, the same as for an id that does not exist, so new
+    routes cannot quietly skip the tenant guard."""
+    import re
+
+    from fastapi.routing import APIRoute
+
+    from app.db.models.application import Application
+    from app.db.models.deployment import Deployment, DeploymentStatus
+    from app.db.models.server import Server
+    from app.main import app
+    from tests.factories import make_agent, make_release
+
+    _register(client)
+    server_a = _create_server(client, "a-server")
+    app_a = _create_app(client, server_a["id"], "a-app")
+    application = db_session.get(Application, uuid.UUID(app_a["id"]))
+    agent = make_agent(db_session, server=db_session.get(Server, uuid.UUID(server_a["id"])))
+    release = make_release(db_session, application=application)
+    deployment = Deployment(
+        application_id=application.id,
+        release_id=release.id,
+        status=list(DeploymentStatus)[0],
+        instance_count=1,
+    )
+    db_session.add(deployment)
+    db_session.flush()
+    ids_a = {
+        "application_id": app_a["id"],
+        "server_id": server_a["id"],
+        "agent_id": str(agent.id),
+        "deployment_id": str(deployment.id),
+    }
+
+    _register(client)  # signs in as organisation B's Administrator
+    if role != "Administrator":
+        user = {"username": f"{role.lower()}{uuid.uuid4().hex[:8]}", "password": PASSWORD}
+        response = client.post(
+            "/users", json={**user, "roles": [role]}, headers=csrf_headers(client)
+        )
+        assert response.status_code == 201, response.text
+        _login(client, user["username"])
+    checked, leaks = 0, []
+    for route in app.routes:
+        if not isinstance(route, APIRoute):
+            continue
+        params = re.findall(r"{(\w+)}", route.path)
+        if not any(p in _GUARDED_IDS for p in params):
+            continue
+        path = route.path
+        for param in params:
+            path = path.replace(f"{{{param}}}", ids_a.get(param) or str(uuid.uuid4()))
+        for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
+            body = {} if method in {"POST", "PUT", "PATCH"} else None
+            response = client.request(method, path, json=body, headers=csrf_headers(client))
+            checked += 1
+            if response.status_code != 404:
+                leaks.append(f"{method} {route.path} -> {response.status_code}")
+    assert checked > 30
+    assert leaks == [], "routes that reached another organisation's records"
