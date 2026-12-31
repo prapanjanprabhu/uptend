@@ -14,16 +14,21 @@ from app.schemas.uptend_yaml import UptendYamlV1
 # by Agents that deploy .NET applications (FeatureDotnetRuntime).
 NODE_RUNTIME_FEATURE = "node_runtime"
 DOTNET_RUNTIME_FEATURE = "dotnet_runtime"
+# And by Agents that run .NET applications under IIS (FeatureIISHosting).
+IIS_HOSTING_FEATURE = "iis_hosting"
 
+# "dotnet-iis" is a .NET application hosted by IIS (see native_capability).
 _RUNTIME_FEATURES = {
     "node": NODE_RUNTIME_FEATURE,
     "static": NODE_RUNTIME_FEATURE,
     "dotnet": DOTNET_RUNTIME_FEATURE,
+    "dotnet-iis": IIS_HOSTING_FEATURE,
 }
 _RUNTIME_DESCRIPTIONS = {
     "node": "Node.js applications or static sites",
     "static": "Node.js applications or static sites",
     "dotnet": ".NET applications",
+    "dotnet-iis": ".NET applications under IIS",
 }
 
 
@@ -31,6 +36,23 @@ def native_runtime(config: UptendYamlV1) -> str | None:
     """python / node / static / dotnet for a native adapter; None for Docker."""
     section = config.windows or config.linux_systemd
     return section.runtime if section is not None else None
+
+
+def native_hosting(config: UptendYamlV1) -> str | None:
+    """How a .NET application's instances run (service / iis); None for
+    another runtime."""
+    section = config.windows or config.linux_systemd
+    if section is None or section.runtime != "dotnet":
+        return None
+    return section.hosting
+
+
+def native_capability(config: UptendYamlV1) -> str | None:
+    """What the target Agent must be able to run: the runtime, or
+    "dotnet-iis" for a .NET application hosted by IIS."""
+    if native_hosting(config) == "iis":
+        return "dotnet-iis"
+    return native_runtime(config)
 
 
 def agent_runs_runtime(agent, runtime: str | None) -> bool:
@@ -72,7 +94,7 @@ def git_source_unsupported(server_id) -> str:
 
 def agent_unsupported(agent, config: UptendYamlV1, server_id) -> str | None:
     """Why this Agent cannot build the application, or None."""
-    runtime = native_runtime(config)
+    runtime = native_capability(config)
     if not agent_runs_runtime(agent, runtime):
         return runtime_unsupported(server_id, runtime)
     if not agent_reads_source(agent, config):
@@ -107,11 +129,14 @@ def artifact_for(release, server_id: uuid.UUID, primary_server_id: uuid.UUID | N
     return {}
 
 
-def artifact_ready(artifact: dict, adapter: str, runtime: str | None = "python") -> bool:
+def artifact_ready(
+    artifact: dict, adapter: str, runtime: str | None = "python", hosting: str | None = None
+) -> bool:
     """Whether a server still holds a build of this release that the
     current configuration can start. A build records the runtime it was
     made for (builds from before Node.js support are Python ones), so a
-    Python release is never started as a Node.js one or the other way."""
+    Python release is never started as a Node.js one or the other way; a
+    .NET build for IIS records the site it made."""
     if adapter == "linux-docker":
         return bool(artifact.get("image_ref"))
     runtime = runtime or "python"
@@ -121,6 +146,10 @@ def artifact_ready(artifact: dict, adapter: str, runtime: str | None = "python")
         return bool(artifact.get("venv_python"))
     if runtime == "node":
         return bool(artifact.get("node_executable"))
+    if runtime == "dotnet" and hosting == "iis":
+        # A .NET Framework site has no dotnet_entry; a build made for
+        # hosting service has no site.
+        return bool(artifact.get("iis_site_dir")) and bool(artifact.get("iis_site_kind"))
     if runtime == "dotnet":
         # dotnet_executable is empty for a self-contained build.
         return bool(artifact.get("dotnet_entry"))
@@ -142,6 +171,8 @@ def record_artifact(
             "node_executable",
             "dotnet_executable",
             "dotnet_entry",
+            "iis_site_dir",
+            "iis_site_kind",
             "image_ref",
         )
     }

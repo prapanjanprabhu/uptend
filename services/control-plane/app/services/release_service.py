@@ -139,11 +139,13 @@ def start_new_release(
     return deployment
 
 
-def _is_built(release: Release, adapter: str, runtime: str | None = "python") -> bool:
+def _is_built(
+    release: Release, adapter: str, runtime: str | None = "python", hosting: str | None = None
+) -> bool:
     """Whether the release's code is still on a server, ready to switch to,
-    built for the runtime the application uses now."""
+    built for the runtime (and .NET hosting) the application uses now."""
     return any(
-        placement_service.artifact_ready(artifact, adapter, runtime)
+        placement_service.artifact_ready(artifact, adapter, runtime, hosting)
         for artifact in (release.server_artifacts or {}).values()
     ) or placement_service.artifact_ready(
         {
@@ -153,6 +155,7 @@ def _is_built(release: Release, adapter: str, runtime: str | None = "python") ->
         },
         adapter,
         runtime,
+        hosting,
     )
 
 
@@ -172,7 +175,12 @@ def find_rollback_target(
     elif application.active_release_id is not None:
         query = query.where(Release.id != application.active_release_id)
     for candidate in session.scalars(query.order_by(Release.created_at.desc())).all():
-        if _is_built(candidate, config.adapter, placement_service.native_runtime(config)):
+        if _is_built(
+            candidate,
+            config.adapter,
+            placement_service.native_runtime(config),
+            placement_service.native_hosting(config),
+        ):
             return candidate
     return None
 
@@ -195,7 +203,10 @@ def start_rollback(
         raise ReleaseSetupError("that release is already active")
     config = application_service.config_from_application(application)
     if target.status != ReleaseStatus.READY or not _is_built(
-        target, config.adapter, placement_service.native_runtime(config)
+        target,
+        config.adapter,
+        placement_service.native_runtime(config),
+        placement_service.native_hosting(config),
     ):
         raise ReleaseSetupError(
             "release is not available to roll back to "

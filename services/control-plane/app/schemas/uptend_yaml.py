@@ -63,6 +63,10 @@ END_OF_LIFE_DOTNET_VERSIONS = ("8.0", "9.0")
 RuntimeName = Literal["python", "node", "static", "dotnet"]
 PYTHON_ONLY_FIELDS = ("wsgi_module", "settings_module")
 DOTNET_FIELDS = ("dotnet_version", "project_file", "entry_assembly", "build_configuration")
+# How a .NET application's instances run on Windows: as Windows services the
+# Agent runs (service), or as IIS sites (iis), which also takes .NET
+# Framework 4.x sites. See agent/internal/dispatcher/iis_hosting.go.
+DotnetHosting = Literal["service", "iis"]
 _DOTNET_CONFIGURATION_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{0,63}$")
 # 10.0, 10, net10.0 (a target framework) and 10.0.405 (an SDK) all name 10.0.
 _DOTNET_TFM_RE = re.compile(r"^(?:net|netcoreapp)?(\d+)(?:\.(\d+))?(?:\.\d+)?$")
@@ -253,6 +257,14 @@ class WindowsAdapterConfig(BaseModel):
     entry_assembly: str | None = None
     # The configuration to publish. Unset: Release.
     build_configuration: str | None = None
+    # service: each instance is a Windows service (or systemd unit) the Agent
+    # runs. iis (Windows only): each instance is an IIS site.
+    hosting: DotnetHosting = "service"
+    # hosting iis: the published site folder to serve, such as a .NET
+    # Framework site's (web.config with its assemblies in bin). Unset: what
+    # project_file builds, entry_assembly's folder, or a .NET Framework site
+    # at the top of the source.
+    site_dir: str | None = None
 
     @field_validator(
         "python_executable", "requirements_file", "manage_py", "start_script", mode="before"
@@ -370,6 +382,11 @@ class WindowsAdapterConfig(BaseModel):
             )
         return None if path == "." else path
 
+    @field_validator("site_dir", mode="before")
+    @classmethod
+    def _site_dir(cls, value):
+        return _relative_path("site_dir", value)
+
     @field_validator("build_configuration", mode="before")
     @classmethod
     def _build_configuration(cls, value):
@@ -397,6 +414,7 @@ class WindowsAdapterConfig(BaseModel):
     def _drop_dotnet_settings(self):
         for name in DOTNET_FIELDS:
             setattr(self, name, None)
+        self.hosting, self.site_dir = "service", None
 
     def _drop_node_settings(self):
         self.node_version = self.build_script = None
@@ -445,7 +463,16 @@ class WindowsAdapterConfig(BaseModel):
                 "set project_file (a project to build) or entry_assembly (published "
                 "output to run), not both"
             )
-        if self.entry_assembly:
+        if self.site_dir and self.hosting != "iis":
+            raise ValueError(
+                "site_dir is the published site IIS serves; set hosting: iis to use it"
+            )
+        if self.site_dir and (self.project_file or self.entry_assembly):
+            raise ValueError(
+                "set site_dir (a published site folder) or project_file / entry_assembly, "
+                "not both"
+            )
+        if self.entry_assembly or self.site_dir:
             # Published output is run as it is: there is nothing to build.
             self.build_configuration = None
         return self
@@ -634,6 +661,11 @@ class UptendYamlV1(BaseModel):
         elif self.adapter == "linux-systemd":
             if self.linux_systemd is None:
                 raise ValueError("adapter linux-systemd requires a `linux_systemd:` section")
+            if self.linux_systemd.hosting == "iis":
+                raise ValueError(
+                    "hosting: iis runs instances under IIS, which needs a Windows server "
+                    "(adapter windows-waitress-service); on Linux, use hosting: service"
+                )
             if self.source.type not in ("folder", "git"):
                 raise ValueError("adapter linux-systemd requires source.type 'folder' or 'git'")
         elif self.adapter == "linux-docker":

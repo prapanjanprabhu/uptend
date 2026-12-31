@@ -432,11 +432,16 @@ def _build_start_instance_payload(
         )
         if windows.runtime == "dotnet":
             # A .NET application runs on the .NET its release was built with
-            # (none for a self-contained build), from what that build made.
+            # (none for a self-contained build), from what that build made;
+            # under IIS, as the site the build made (a .NET Framework site
+            # runs no dotnet at all).
             payload.update(
                 {
                     "dotnet_executable": artifact.get("dotnet_executable") or "",
-                    "dotnet_entry": artifact.get("dotnet_entry"),
+                    "dotnet_entry": artifact.get("dotnet_entry") or "",
+                    "hosting": windows.hosting,
+                    "iis_site_dir": artifact.get("iis_site_dir") or "",
+                    "iis_site_kind": artifact.get("iis_site_kind") or "",
                 }
             )
         elif windows.runtime != "python":
@@ -483,8 +488,9 @@ async def ensure_release_artifact(
 ) -> bool:
     """Build an existing release on a newly selected server when needed."""
     runtime = placement_service.native_runtime(config)
+    hosting = placement_service.native_hosting(config)
     artifact = placement_service.artifact_for(release, server_id, config.server_id)
-    if placement_service.artifact_ready(artifact, config.adapter, runtime):
+    if placement_service.artifact_ready(artifact, config.adapter, runtime, hosting):
         return True
     command = await command_service.submit_command_and_wait(
         session,

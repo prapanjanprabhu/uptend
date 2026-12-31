@@ -28,7 +28,7 @@ from app.services import command_service, git_source_service, secret_service
 from app.services.placement_service import (
     agent_reads_source,
     agent_runs_runtime,
-    native_runtime,
+    native_capability,
     runtime_unsupported,
     target_server_ids,
 )
@@ -245,7 +245,7 @@ async def _validate_one_agent(
             )
         ]
 
-    runtime = native_runtime(config)
+    runtime = native_capability(config)
     if not agent_runs_runtime(agent, runtime):
         return [_issue("runtime", "error", runtime_unsupported(server_id, runtime))]
 
