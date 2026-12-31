@@ -29,6 +29,7 @@ from app.services.placement_service import (
     agent_reads_source,
     agent_runs_runtime,
     native_runtime,
+    runtime_unsupported,
     target_server_ids,
 )
 
@@ -244,15 +245,9 @@ async def _validate_one_agent(
             )
         ]
 
-    if not agent_runs_runtime(agent, native_runtime(config)):
-        return [
-            _issue(
-                "runtime",
-                "error",
-                "the target server's Agent is too old to deploy Node.js applications or static "
-                "sites; re-run the install command on that server to update it",
-            )
-        ]
+    runtime = native_runtime(config)
+    if not agent_runs_runtime(agent, runtime):
+        return [_issue("runtime", "error", runtime_unsupported(server_id, runtime))]
 
     if not agent_reads_source(agent, config):
         return [

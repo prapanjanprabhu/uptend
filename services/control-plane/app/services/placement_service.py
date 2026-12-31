@@ -10,28 +10,43 @@ from collections import Counter
 from app.schemas.uptend_yaml import UptendYamlV1
 
 # Reported in agent.hello by Agents that deploy Node.js applications and
-# static sites (agent/internal/protocol/protocol.go FeatureNodeRuntime).
+# static sites (agent/internal/protocol/protocol.go FeatureNodeRuntime), and
+# by Agents that deploy .NET applications (FeatureDotnetRuntime).
 NODE_RUNTIME_FEATURE = "node_runtime"
+DOTNET_RUNTIME_FEATURE = "dotnet_runtime"
+
+_RUNTIME_FEATURES = {
+    "node": NODE_RUNTIME_FEATURE,
+    "static": NODE_RUNTIME_FEATURE,
+    "dotnet": DOTNET_RUNTIME_FEATURE,
+}
+_RUNTIME_DESCRIPTIONS = {
+    "node": "Node.js applications or static sites",
+    "static": "Node.js applications or static sites",
+    "dotnet": ".NET applications",
+}
 
 
 def native_runtime(config: UptendYamlV1) -> str | None:
-    """python / node / static for a native adapter; None for Docker."""
+    """python / node / static / dotnet for a native adapter; None for Docker."""
     section = config.windows or config.linux_systemd
     return section.runtime if section is not None else None
 
 
 def agent_runs_runtime(agent, runtime: str | None) -> bool:
     """Whether this Agent can deploy the runtime. Every Agent runs Python
-    and Docker applications; Node.js and static sites need a newer one."""
-    if runtime not in ("node", "static"):
+    and Docker applications; the other runtimes need a newer one."""
+    feature = _RUNTIME_FEATURES.get(runtime or "")
+    if feature is None:
         return True
-    return NODE_RUNTIME_FEATURE in ((agent.capabilities or {}).get("features") or [])
+    return feature in ((agent.capabilities or {}).get("features") or [])
 
 
-def runtime_unsupported(server_id) -> str:
+def runtime_unsupported(server_id, runtime: str | None = None) -> str:
+    what = _RUNTIME_DESCRIPTIONS.get(runtime or "", "Node.js applications or static sites")
     return (
-        f"the Agent on target server {server_id} is too old to deploy Node.js applications "
-        "or static sites; re-run the install command on that server to update it"
+        f"the Agent on target server {server_id} is too old to deploy {what}; "
+        "re-run the install command on that server to update it"
     )
 
 
@@ -57,8 +72,9 @@ def git_source_unsupported(server_id) -> str:
 
 def agent_unsupported(agent, config: UptendYamlV1, server_id) -> str | None:
     """Why this Agent cannot build the application, or None."""
-    if not agent_runs_runtime(agent, native_runtime(config)):
-        return runtime_unsupported(server_id)
+    runtime = native_runtime(config)
+    if not agent_runs_runtime(agent, runtime):
+        return runtime_unsupported(server_id, runtime)
     if not agent_reads_source(agent, config):
         return git_source_unsupported(server_id)
     return None
@@ -105,6 +121,9 @@ def artifact_ready(artifact: dict, adapter: str, runtime: str | None = "python")
         return bool(artifact.get("venv_python"))
     if runtime == "node":
         return bool(artifact.get("node_executable"))
+    if runtime == "dotnet":
+        # dotnet_executable is empty for a self-contained build.
+        return bool(artifact.get("dotnet_entry"))
     return True
 
 
@@ -117,7 +136,14 @@ def record_artifact(
 ) -> None:
     artifact = {
         key: result.get(key)
-        for key in ("release_dir", "venv_python", "node_executable", "image_ref")
+        for key in (
+            "release_dir",
+            "venv_python",
+            "node_executable",
+            "dotnet_executable",
+            "dotnet_entry",
+            "image_ref",
+        )
     }
     artifact["runtime"] = runtime
     release.server_artifacts = {

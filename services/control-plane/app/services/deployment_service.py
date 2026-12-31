@@ -430,7 +430,16 @@ def _build_start_instance_payload(
                 "runtime": windows.runtime,
             }
         )
-        if windows.runtime != "python":
+        if windows.runtime == "dotnet":
+            # A .NET application runs on the .NET its release was built with
+            # (none for a self-contained build), from what that build made.
+            payload.update(
+                {
+                    "dotnet_executable": artifact.get("dotnet_executable") or "",
+                    "dotnet_entry": artifact.get("dotnet_entry"),
+                }
+            )
+        elif windows.runtime != "python":
             # A Node.js server runs on the Node.js its release was built
             # with; a static site is served by the Agent itself.
             payload.update(

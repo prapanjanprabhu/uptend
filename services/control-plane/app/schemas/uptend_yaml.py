@@ -47,11 +47,25 @@ MANAGED_NODE_VERSIONS = ("20", "22", "24", "26")
 # that cannot move yet; the dashboard marks them.
 END_OF_LIFE_NODE_VERSIONS = ("20",)
 
+# .NET release channels the Agent can install itself (an "Uptend-managed
+# .NET SDK", see agent/internal/dispatcher/managed_dotnet.go, which pins each
+# build's checksum). Must match the Agent's list; the Agent's tests check it.
+MANAGED_DOTNET_VERSIONS = ("8.0", "9.0", "10.0", "11.0")
+# Past their end of support (no security fixes). Still offered for projects
+# that cannot move yet; the dashboard marks them.
+END_OF_LIFE_DOTNET_VERSIONS = ("8.0", "9.0")
+
 # What a native application is: a Django project served by waitress
-# (python), a Node.js server (node), or files the Agent serves itself
-# (static), built with Node.js first when the project has a package.json.
-RuntimeName = Literal["python", "node", "static"]
+# (python), a Node.js server (node), files the Agent serves itself (static),
+# built with Node.js first when the project has a package.json, or a .NET
+# application (dotnet), such as ASP.NET Core, built with `dotnet publish` or
+# deployed as published output.
+RuntimeName = Literal["python", "node", "static", "dotnet"]
 PYTHON_ONLY_FIELDS = ("wsgi_module", "settings_module")
+DOTNET_FIELDS = ("dotnet_version", "project_file", "entry_assembly", "build_configuration")
+_DOTNET_CONFIGURATION_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{0,63}$")
+# 10.0, 10, net10.0 (a target framework) and 10.0.405 (an SDK) all name 10.0.
+_DOTNET_TFM_RE = re.compile(r"^(?:net|netcoreapp)?(\d+)(?:\.(\d+))?(?:\.\d+)?$")
 
 
 # Git sources (see agent/internal/dispatcher/git_source.go, which applies the
@@ -227,6 +241,19 @@ class WindowsAdapterConfig(BaseModel):
     # that routes in the browser.
     spa_fallback: bool = False
 
+    # --- runtime: dotnet ---
+    # An Uptend-managed .NET channel ("10.0"). Unset: the one the project
+    # targets (its TargetFramework), or that published output was built for.
+    dotnet_version: str | None = None
+    # The project to build (a .csproj/.fsproj/.vbproj, or its folder). Unset:
+    # the one project in the source, or its one web project.
+    project_file: str | None = None
+    # Published output instead of source: the application's .dll (from
+    # `dotnet publish`), run as it is with nothing built.
+    entry_assembly: str | None = None
+    # The configuration to publish. Unset: Release.
+    build_configuration: str | None = None
+
     @field_validator(
         "python_executable", "requirements_file", "manage_py", "start_script", mode="before"
     )
@@ -288,21 +315,104 @@ class WindowsAdapterConfig(BaseModel):
             )
         return text
 
+    @field_validator("dotnet_version", mode="before")
+    @classmethod
+    def _dotnet_version(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, int | float) and not isinstance(value, bool):
+            # YAML reads `dotnet_version: 10.0` as the number 10.0 and `8` as 8.
+            value = f"{float(value):.1f}"
+        text = str(value).strip().strip("\"'").strip().lower()
+        if text == "":
+            return None
+        if text.endswith(".x"):
+            text = text[:-2]
+        match = _DOTNET_TFM_RE.match(text)
+        if match:
+            text = f"{match.group(1)}.{match.group(2) or 0}"
+        if text not in MANAGED_DOTNET_VERSIONS:
+            raise ValueError(
+                f"Uptend-managed .NET {text} is not offered; choose one of "
+                f"{', '.join(MANAGED_DOTNET_VERSIONS)}"
+            )
+        return text
+
+    @field_validator("project_file", mode="before")
+    @classmethod
+    def _project_file(cls, value):
+        path = _relative_path("project_file", value)
+        if path == ".":
+            return None
+        # A folder may have a dot in its name (src/Shop.Web), so only the
+        # usual mistakes are refused here; the Agent checks the rest.
+        lower = (path or "").lower()
+        if lower.endswith((".sln", ".slnx")):
+            raise ValueError(
+                "project_file must name the application's project (.csproj, .fsproj or "
+                ".vbproj) or its folder, not a solution, which can hold several projects"
+            )
+        if lower.endswith(".dll"):
+            raise ValueError(
+                "project_file is a project to build; for published output, set entry_assembly "
+                "to the application's .dll instead"
+            )
+        return path
+
+    @field_validator("entry_assembly", mode="before")
+    @classmethod
+    def _entry_assembly(cls, value):
+        path = _relative_path("entry_assembly", value)
+        if path and not path.lower().endswith(".dll"):
+            raise ValueError(
+                "entry_assembly must be the application's .dll from dotnet publish "
+                f"(for example publish/MyApp.dll), not {value!r}"
+            )
+        return None if path == "." else path
+
+    @field_validator("build_configuration", mode="before")
+    @classmethod
+    def _build_configuration(cls, value):
+        if value is None:
+            return None
+        text = str(value).strip().strip("\"'").strip()
+        if text == "":
+            return None
+        if not _DOTNET_CONFIGURATION_RE.match(text):
+            raise ValueError(
+                f"build_configuration {text!r} is not a configuration name (for example Release)"
+            )
+        return text
+
     @model_validator(mode="after")
     def _runtime_settings(self):
         if self.python_executable == "":
             self.python_executable = None
         if self.runtime == "python":
             return self._python_settings()
+        if self.runtime == "dotnet":
+            return self._dotnet_settings()
         return self._node_settings()
+
+    def _drop_dotnet_settings(self):
+        for name in DOTNET_FIELDS:
+            setattr(self, name, None)
+
+    def _drop_node_settings(self):
+        self.node_version = self.build_script = None
+        self.start_script = self.start_file = self.output_dir = None
+        self.start_args = []
+        self.spa_fallback = False
 
     def _python_settings(self):
         missing = [name for name in PYTHON_ONLY_FIELDS if not getattr(self, name)]
         if missing:
             raise ValueError(
                 f"a Python (Django) application needs {' and '.join(missing)}; "
-                "for a Node.js application or a static site, set runtime: node or static"
+                "for a Node.js application or a static site, set runtime: node or static; "
+                "for a .NET application, runtime: dotnet"
             )
+        self._drop_dotnet_settings()
         if self.python_version and self.python_executable:
             raise ValueError(
                 "set python_version (an Uptend-managed Python) or python_executable "
@@ -315,8 +425,8 @@ class WindowsAdapterConfig(BaseModel):
             )
         return self
 
-    def _node_settings(self):
-        # The Python settings mean nothing to a Node.js or static release;
+    def _drop_python_settings(self):
+        # The Python settings mean nothing to another runtime's release;
         # dropped so the saved configuration shows only what is used.
         self.python_version = self.python_executable = None
         self.wsgi_module = self.settings_module = None
@@ -326,6 +436,23 @@ class WindowsAdapterConfig(BaseModel):
         self.static_dir = ""
         if "media_dir" not in self.model_fields_set:
             self.media_dir = ""
+
+    def _dotnet_settings(self):
+        self._drop_python_settings()
+        self._drop_node_settings()
+        if self.project_file and self.entry_assembly:
+            raise ValueError(
+                "set project_file (a project to build) or entry_assembly (published "
+                "output to run), not both"
+            )
+        if self.entry_assembly:
+            # Published output is run as it is: there is nothing to build.
+            self.build_configuration = None
+        return self
+
+    def _node_settings(self):
+        self._drop_python_settings()
+        self._drop_dotnet_settings()
         if self.runtime == "node":
             self.start_script = self.start_script or None
             if not self.node_version:
@@ -365,7 +492,8 @@ class LinuxSystemdAdapterConfig(WindowsAdapterConfig):
     (waitress serving the WSGI app), built from an Uptend-managed Python
     (`python_version`) or from an interpreter already on the server
     (`python_executable`, e.g. /usr/bin/python3); a Node.js project or
-    static site runs on an Uptend-managed Node.js or the Agent itself.
+    static site runs on an Uptend-managed Node.js or the Agent itself, and a
+    .NET application on an Uptend-managed .NET.
     """
 
 
