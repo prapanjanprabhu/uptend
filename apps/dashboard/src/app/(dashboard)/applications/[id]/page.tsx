@@ -13,6 +13,7 @@ import { ValidatePanel } from "@/components/ValidatePanel";
 import { CONTROL_PLANE_INTERNAL_URL } from "@/lib/config";
 import { AGENT_STATUS_LABEL, agentStatus } from "@/lib/agentStatus";
 import { describeGitSource } from "@/lib/git";
+import { describeDotnetRuntime } from "@/lib/dotnet";
 import { describeNodeRuntime } from "@/lib/node";
 import { describePython } from "@/lib/python";
 import type { Application, SecretKey, Server } from "@/lib/types";
@@ -134,6 +135,13 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
             {native &&
               (native.runtime === "node" || native.runtime === "static") &&
               describeNodeRuntime(native).map((row) => (
+                <Fragment key={row.label}>
+                  <dt>{row.label}</dt>
+                  <dd>{row.value}</dd>
+                </Fragment>
+              ))}
+            {native?.runtime === "dotnet" &&
+              describeDotnetRuntime(native).map((row) => (
                 <Fragment key={row.label}>
                   <dt>{row.label}</dt>
                   <dd>{row.value}</dd>

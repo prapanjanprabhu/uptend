@@ -16,7 +16,7 @@ export function managedNodeLabel(version: string): string {
   return `Node.js ${version}`;
 }
 
-export type NativeRuntimeName = "python" | "node" | "static";
+export type NativeRuntimeName = "python" | "node" | "static" | "dotnet";
 
 /** How a Node.js application or static site is described on its detail page. */
 export function describeNodeRuntime(section: {

@@ -23,8 +23,11 @@ export interface AnalyzedEnvVar {
 }
 
 export interface FolderAnalysisResult {
-  /** "django", or "node" for a package.json project or plain static files (newer Agents). */
-  kind?: "django" | "node";
+  /**
+   * "django", "node" for a package.json project or plain static files, or
+   * "dotnet" for a .NET project or published output (newer Agents).
+   */
+  kind?: "django" | "node" | "dotnet";
   /** The recognised framework ("next", "vite", ...) and its display name. */
   framework?: string;
   framework_label?: string;
@@ -77,6 +80,10 @@ const SETTING_KEYS = [
   "start_file",
   "output_dir",
   "spa_fallback",
+  "dotnet_version",
+  "project_file",
+  "entry_assembly",
+  "build_configuration",
 ] as const;
 
 /**
@@ -108,9 +115,18 @@ const NODE_FIELD_LABELS: [string, string][] = [
   ["spa_fallback", "Single-page app"],
 ];
 
+const DOTNET_FIELD_LABELS: [string, string][] = [
+  ["runtime", "Runs as"],
+  ["project_file", "Project"],
+  ["entry_assembly", "Published application"],
+  ["dotnet_version", "Uptend-managed .NET"],
+  ["build_configuration", "Build configuration"],
+];
+
 const RUNTIME_LABEL: Record<string, string> = {
   node: "Node.js server",
   static: "Static site",
+  dotnet: ".NET application",
 };
 
 /** Sensible starting choice for each variable the project reads. */
@@ -316,7 +332,7 @@ export function FolderAnalysis({
       if (field?.value && field.status !== "missing") settings[key] = field.value;
     }
     // A Django project (older Agents analyze nothing else) runs on Python.
-    if (result.kind !== "node") settings.runtime = "python";
+    if (!result.kind || result.kind === "django") settings.runtime = "python";
     if (!(automatic && editing)) onApply(settings);
   }
 
@@ -340,12 +356,14 @@ export function FolderAnalysis({
   }
 
   const isNode = analysis?.kind === "node";
+  const isDotnet = analysis?.kind === "dotnet";
   // A Django setting read without a default is required, so it is already
-  // listed; JavaScript code reads process.env.X without saying so, and a
-  // read with no fallback is worth showing.
+  // listed; JavaScript and .NET code read settings without saying whether
+  // they must be there, and a read with no fallback is worth showing.
   const shownVars = analysis
     ? analysis.env_vars.filter(
-        (v) => v.required || v.in_dotenv || v.in_example || (isNode && !v.has_default),
+        (v) =>
+          v.required || v.in_dotenv || v.in_example || ((isNode || isDotnet) && !v.has_default),
       )
     : [];
   const hiddenCount = analysis ? analysis.env_vars.length - shownVars.length : 0;
@@ -432,7 +450,12 @@ export function FolderAnalysis({
             ))}
           <table className="uptend-table uptend-table-compact">
             <tbody>
-              {(isNode ? NODE_FIELD_LABELS : DJANGO_FIELD_LABELS).map(([key, label]) => {
+              {(isDotnet
+                ? DOTNET_FIELD_LABELS
+                : isNode
+                  ? NODE_FIELD_LABELS
+                  : DJANGO_FIELD_LABELS
+              ).map(([key, label]) => {
                 const field = analysis.fields[key];
                 if (!field) return null;
                 const mark = STATUS_MARK[field.status];

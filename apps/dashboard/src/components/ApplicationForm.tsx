@@ -16,6 +16,12 @@ import {
   type NativeRuntimeName,
 } from "@/lib/node";
 import {
+  MANAGED_DOTNET_VERSIONS,
+  dotnetSourceOf,
+  managedDotnetLabel,
+  type DotnetSource,
+} from "@/lib/dotnet";
+import {
   FolderAnalysis,
   applyEnvPlan,
   plannedSecretNames,
@@ -40,6 +46,11 @@ const DEFAULT_WINDOWS: NativeRuntime = {
   start_args: [],
   output_dir: "dist",
   spa_fallback: false,
+  // "": the .NET version the project targets.
+  dotnet_version: "",
+  project_file: "",
+  entry_assembly: "",
+  build_configuration: "",
 };
 
 /** auto: "build" if package.json has it; none: no build; script: a named one. */
@@ -60,13 +71,30 @@ function buildModeOf(buildScript: string | null | undefined): BuildMode {
 export function nativeSectionToSave(
   kind: NativeRuntimeName,
   section: NativeRuntime,
-  choices: { pythonSource: "managed" | "server"; buildMode: BuildMode; startMode: StartMode },
+  choices: {
+    pythonSource: "managed" | "server";
+    buildMode: BuildMode;
+    startMode: StartMode;
+    dotnetSource?: DotnetSource;
+  },
 ): NativeRuntime {
   const shared = {
     requirements_file: section.requirements_file,
     manage_py: section.manage_py,
     ...(section.log_dir ? { log_dir: section.log_dir } : {}),
   };
+  if (kind === "dotnet") {
+    const published = choices.dotnetSource === "published";
+    return {
+      ...shared,
+      runtime: "dotnet",
+      dotnet_version: section.dotnet_version || null,
+      project_file: published ? null : (section.project_file ?? "").trim() || null,
+      entry_assembly: published ? (section.entry_assembly ?? "").trim() : null,
+      build_configuration: published ? null : (section.build_configuration ?? "").trim() || null,
+      ...(section.media_dir ? { media_dir: section.media_dir } : {}),
+    };
+  }
   if (kind === "python") {
     return {
       ...shared,
@@ -210,6 +238,9 @@ export function ApplicationForm({
     savedRuntime?.runtime ?? "python",
   );
   const [buildMode, setBuildMode] = useState<BuildMode>(buildModeOf(savedRuntime?.build_script));
+  const [dotnetSource, setDotnetSource] = useState<DotnetSource>(
+    dotnetSourceOf(savedRuntime ?? {}),
+  );
   const [startMode, setStartMode] = useState<StartMode>(
     savedRuntime?.start_file ? "file" : "script",
   );
@@ -287,6 +318,9 @@ export function ApplicationForm({
   /** Takes what "Analyze folder" found into the form. */
   function applyDetected(settings: DetectedSettings) {
     const { runtime, spa_fallback, build_script, start_script, start_file, ...rest } = settings;
+    if (runtime === "dotnet") {
+      setDotnetSource(settings.entry_assembly ? "published" : "source");
+    }
     setWindows((current) => ({
       ...current,
       ...rest,
@@ -297,7 +331,14 @@ export function ApplicationForm({
       // Plain static files: nothing to build, no Node.js needed.
       ...(runtime === "static" && !rest.node_version ? { node_version: null } : {}),
     }));
-    if (runtime === "python" || runtime === "node" || runtime === "static") switchRuntime(runtime);
+    if (
+      runtime === "python" ||
+      runtime === "node" ||
+      runtime === "static" ||
+      runtime === "dotnet"
+    ) {
+      switchRuntime(runtime);
+    }
     if (start_file) setStartMode("file");
     else if (start_script) setStartMode("script");
     if (build_script) setBuildMode(build_script === "build" ? "auto" : "script");
@@ -357,7 +398,7 @@ export function ApplicationForm({
     const runtime = nativeSectionToSave(
       runtimeKind,
       { ...windows, start_args: startArgsText.split(/\s+/).filter(Boolean) },
-      { pythonSource, buildMode, startMode },
+      { pythonSource, buildMode, startMode, dotnetSource },
     );
 
     const config: UptendYamlConfig = {
@@ -1015,6 +1056,99 @@ export function ApplicationForm({
     </>
   );
 
+  const dotnetFields = (
+    <>
+      <fieldset className="uptend-choice-group span-2">
+        <legend>Deploy from</legend>
+        {(
+          [
+            ["source", "Source code (built with dotnet publish)"],
+            ["published", "Published output (run as it is)"],
+          ] as const
+        ).map(([value, text]) => (
+          <label
+            key={value}
+            className="uptend-choice"
+            data-checked={dotnetSource === value || undefined}
+          >
+            <input
+              type="radio"
+              name="dotnet-source"
+              value={value}
+              checked={dotnetSource === value}
+              onChange={() => setDotnetSource(value)}
+            />
+            {text}
+          </label>
+        ))}
+      </fieldset>
+      <label className="uptend-field span-2">
+        .NET version
+        <select
+          value={windows.dotnet_version ?? ""}
+          onChange={(e) => setWindows({ ...windows, dotnet_version: e.target.value })}
+        >
+          <option value="">
+            {dotnetSource === "published"
+              ? "The version it was built for (none for a self-contained build)"
+              : "The version the project targets (its TargetFramework)"}
+          </option>
+          {MANAGED_DOTNET_VERSIONS.map((version) => (
+            <option key={version} value={version}>
+              {managedDotnetLabel(version)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {dotnetSource === "source" ? (
+        <>
+          <label className="uptend-field">
+            Project file (optional)
+            <input
+              placeholder="src/Shop.Web/Shop.Web.csproj"
+              value={windows.project_file ?? ""}
+              onChange={(e) => setWindows({ ...windows, project_file: e.target.value })}
+            />
+            <span className="uptend-field-hint">
+              Blank: the one project in the source, or its one web project.
+            </span>
+          </label>
+          <label className="uptend-field">
+            Build configuration (optional)
+            <input
+              placeholder="Release"
+              value={windows.build_configuration ?? ""}
+              onChange={(e) => setWindows({ ...windows, build_configuration: e.target.value })}
+            />
+          </label>
+        </>
+      ) : (
+        <label className="uptend-field span-2">
+          Application .dll (relative to source)
+          <input
+            required
+            placeholder="publish/Shop.dll"
+            value={windows.entry_assembly ?? ""}
+            onChange={(e) => setWindows({ ...windows, entry_assembly: e.target.value })}
+          />
+          <span className="uptend-field-hint">
+            The .dll <code>dotnet publish</code> made for the application, next to its{" "}
+            <code>.runtimeconfig.json</code>.
+          </span>
+        </label>
+      )}
+      <p className="span-2 uptend-field-hint">
+        The Agent downloads the .NET SDK once per server (SHA-512 verified) and keeps it apart from
+        any .NET already installed. Each deploy runs <code>dotnet restore</code> and{" "}
+        <code>dotnet publish</code> with the application&apos;s secrets, and each instance runs{" "}
+        <code>dotnet</code> on the published .dll. ASP.NET Core listens on the address Uptend sets
+        in <code>ASPNETCORE_URLS</code> by itself; <code>ASPNETCORE_ENVIRONMENT</code> is
+        Production. Store connection strings as secrets named like{" "}
+        <code>ConnectionStrings__Default</code>.
+      </p>
+    </>
+  );
+
   const runtimeCard = isNativePython ? (
     <section className="uptend-form-card" aria-labelledby="sec-runtime">
       <h2 id="sec-runtime">{isWindowsAdapter ? "Windows runtime" : "Linux runtime (systemd)"}</h2>
@@ -1026,6 +1160,7 @@ export function ApplicationForm({
               ["python", "Python (Django)"],
               ["node", "Node.js server"],
               ["static", "Static site"],
+              ["dotnet", ".NET (ASP.NET Core)"],
             ] as const
           ).map(([value, text]) => (
             <label
@@ -1046,6 +1181,7 @@ export function ApplicationForm({
         </fieldset>
         {runtimeKind === "node" && nodeFields}
         {runtimeKind === "static" && staticFields}
+        {runtimeKind === "dotnet" && dotnetFields}
         {runtimeKind === "python" && (
           <>
             <fieldset className="uptend-choice-group span-2">

@@ -34,11 +34,12 @@ export type AdapterName = "windows-waitress-service" | "linux-docker" | "linux-s
 /**
  * The settings of a native application (the Windows service and Linux
  * systemd adapters). `runtime` says what it is: a Django project (python,
- * the default), a Node.js server (node), or a static site the Agent serves
- * itself (static). Only the fields of that runtime matter.
+ * the default), a Node.js server (node), a static site the Agent serves
+ * itself (static), or a .NET application such as ASP.NET Core (dotnet).
+ * Only the fields of that runtime matter.
  */
 export interface NativeSection {
-  runtime?: "python" | "node" | "static";
+  runtime?: "python" | "node" | "static" | "dotnet";
   // python: exactly one names the Python, an Uptend-managed version
   // ("3.12") the Agent installs, or the path of a Python on the server.
   python_version?: string | null;
@@ -61,6 +62,13 @@ export interface NativeSection {
   // static: the folder holding index.html after the build.
   output_dir?: string | null;
   spa_fallback?: boolean;
+  // dotnet: an Uptend-managed .NET channel ("10.0"); null: the one the
+  // project targets. project_file: the project to publish (null: found in
+  // the source); entry_assembly: a published .dll to run instead.
+  dotnet_version?: string | null;
+  project_file?: string | null;
+  entry_assembly?: string | null;
+  build_configuration?: string | null;
 }
 
 export interface UptendYamlConfig {

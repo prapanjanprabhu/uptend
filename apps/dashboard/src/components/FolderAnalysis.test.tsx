@@ -179,6 +179,93 @@ describe("FolderAnalysis", () => {
     expect(screen.getByText("the code never reads process.env.PORT")).toBeInTheDocument();
   });
 
+  it("applies what it found in a .NET project and shows the kind of application", async () => {
+    const dotnetResult: FolderAnalysisResult = {
+      kind: "dotnet",
+      framework: "aspnetcore",
+      framework_label: "ASP.NET Core",
+      path: "C:/src/shop",
+      project_dir: "C:/src/shop",
+      nested: false,
+      fields: {
+        runtime: { value: "dotnet", status: "detected", note: "ASP.NET Core" },
+        project_file: {
+          value: "src/Shop.Web/Shop.Web.csproj",
+          status: "detected",
+          note: "the web project among 3 projects",
+        },
+        dotnet_version: {
+          value: "10.0",
+          status: "detected",
+          note: "Shop.Web.csproj targets net10.0",
+        },
+        build_configuration: { value: "Release", status: "guess", note: "default" },
+      },
+      env_vars: [
+        {
+          ...dbPassword,
+          name: "ConnectionStrings__Default",
+          in_dotenv: false,
+          in_example: true,
+          required: false,
+          has_default: true,
+        },
+        { ...optional, name: "STRIPE_API_KEY", secret_like: true, has_default: false },
+        { ...optional, name: "FeatureFlags__Beta" },
+      ],
+      python_candidates: [],
+      has_dotenv: false,
+      warnings: ["the folder also has a package.json"],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => new Response(JSON.stringify(dotnetResult))),
+    );
+    const onApply = vi.fn();
+    const { rerender } = render(
+      <FolderAnalysis
+        serverId="srv-1"
+        path="C:/src/shop"
+        analysis={null}
+        plan={{}}
+        onAnalysis={vi.fn()}
+        onPlan={vi.fn()}
+        onApply={onApply}
+        onUsePath={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /analyze folder/i }));
+    await waitFor(() => expect(onApply).toHaveBeenCalled());
+    expect(onApply.mock.calls[0]?.[0]).toEqual({
+      runtime: "dotnet",
+      project_file: "src/Shop.Web/Shop.Web.csproj",
+      dotnet_version: "10.0",
+      build_configuration: "Release",
+    });
+
+    rerender(
+      <FolderAnalysis
+        serverId="srv-1"
+        path="C:/src/shop"
+        analysis={dotnetResult}
+        plan={{}}
+        onAnalysis={vi.fn()}
+        onPlan={vi.fn()}
+        onApply={onApply}
+        onUsePath={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("ASP.NET Core", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText(".NET application")).toBeInTheDocument();
+    expect(screen.getByText("Uptend-managed .NET")).toBeInTheDocument();
+    expect(screen.queryByText("WSGI module")).not.toBeInTheDocument();
+    expect(screen.queryByText("Start script")).not.toBeInTheDocument();
+    // In appsettings.json, or read without a fallback: listed.
+    expect(screen.getByText("ConnectionStrings__Default")).toBeInTheDocument();
+    expect(screen.getByText("STRIPE_API_KEY")).toBeInTheDocument();
+    expect(screen.queryByText("FeatureFlags__Beta")).not.toBeInTheDocument();
+  });
+
   it("passes on the suggested Uptend-managed Python and explains it", async () => {
     const result: FolderAnalysisResult = {
       ...RESULT,
