@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SignupForm } from "./SignupForm";
 
@@ -68,5 +70,31 @@ describe("SignupForm", () => {
       account_type: "organisation",
       organisation_name: "Acme Ltd",
     });
+  });
+
+  it("keeps what was typed before the page's script loaded", async () => {
+    const bodies = mockFetch();
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(<SignupForm />);
+    document.body.appendChild(container);
+    const field = (name: string) => container.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+    field("username").value = "Ada";
+    field("email").value = "ada@example.com";
+
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, <SignupForm />);
+    });
+
+    expect(field("username").value).toBe("Ada");
+    expect(field("email").value).toBe("ada@example.com");
+    expect(screen.getByText("ada's workspace")).toBeInTheDocument();
+    fireEvent.change(field("password"), { target: { value: "a strong password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    expect(bodies[0]).toMatchObject({ username: "Ada", email: "ada@example.com" });
+    act(() => root?.unmount());
+    container.remove();
   });
 });
