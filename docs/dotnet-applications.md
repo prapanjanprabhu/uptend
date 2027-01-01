@@ -157,7 +157,9 @@ pool that keeps crashing, and self-healing then recreates it.
 
 **Permissions:** `IIS_IUSRS` (every application pool's identity is a member
 while it runs) gets modify access to the application's folder, and read
-access to the Uptend-managed .NET for ASP.NET Core.
+access to the Uptend-managed .NET for ASP.NET Core. The site's anonymous
+requests run as its application pool's identity rather than IIS's shared
+`IUSR` account, so no other account needs access to the folder.
 
 **Settings:** the application's secrets become the application pool's
 environment variables. ASP.NET Core reads them as usual
