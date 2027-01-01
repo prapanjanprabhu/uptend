@@ -31,6 +31,10 @@ help:
 	@echo "  make backup-restore-test  Automated backup/restore rehearsal (asserts row counts match)"
 	@echo "  make load-test        Run the ERP peak-load test against a running stack"
 
+# The agent's source is kept in a private repository. Targets that need it
+# run only when agent/go.mod is present, and otherwise say they were skipped.
+agent_run = @if [ -f agent/go.mod ]; then cd agent && $(1); else echo "skipping $@: the agent source is not in this repository"; fi
+
 ## --- setup ---------------------------------------------------------------
 
 setup: setup-dashboard setup-control-plane setup-worker setup-gateway-manager setup-agent
@@ -48,7 +52,7 @@ setup-gateway-manager:
 	cd services/gateway-manager && pip install -r requirements.txt -r requirements-dev.txt
 
 setup-agent:
-	cd agent && go mod download
+	$(call agent_run,go mod download)
 
 ## --- format ---------------------------------------------------------------
 
@@ -63,7 +67,7 @@ format-python:
 	cd services/gateway-manager && black . && ruff check --fix .
 
 format-agent:
-	cd agent && gofmt -l -w .
+	$(call agent_run,gofmt -l -w .)
 
 ## --- lint -------------------------------------------------------------------
 
@@ -78,7 +82,7 @@ lint-python:
 	cd services/gateway-manager && ruff check . && black --check .
 
 lint-agent:
-	cd agent && go vet ./...
+	$(call agent_run,go vet ./...)
 
 ## --- test -------------------------------------------------------------------
 
@@ -93,7 +97,7 @@ test-worker:
 	cd services/worker && pytest -q
 
 test-agent:
-	cd agent && go test ./...
+	$(call agent_run,go test ./...)
 
 ## --- local stack ------------------------------------------------------------
 
@@ -123,7 +127,7 @@ bootstrap-admin:
 ## --- agent --------------------------------------------------------------------
 
 build-agent:
-	cd agent && go build -o bin/uptend-agent ./cmd/uptend-agent
+	$(call agent_run,go build -o bin/uptend-agent ./cmd/uptend-agent)
 
 agent-version: build-agent
 	./agent/bin/uptend-agent -version
