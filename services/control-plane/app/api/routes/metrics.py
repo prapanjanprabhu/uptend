@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.tenancy import guard_server
 from app.api.deps import CurrentUser, require_permission
+from app.api.tenancy import guard_server
 from app.db.models.metrics import MetricsSnapshot
 from app.db.models.server import Server
 from app.db.session import get_db
@@ -13,9 +13,7 @@ from app.repositories.server_repository import ServerRepository
 from app.schemas.metrics import MetricsSnapshotOut, ServerMetricsOut
 from app.services import metrics_service
 
-router = APIRouter(
-    prefix="/servers", tags=["metrics"], dependencies=[Depends(guard_server)]
-)
+router = APIRouter(prefix="/servers", tags=["metrics"], dependencies=[Depends(guard_server)])
 
 # A separate prefix so "/servers/metrics" can never be read as "/servers/{server_id}".
 fleet_router = APIRouter(prefix="/metrics", tags=["metrics"])

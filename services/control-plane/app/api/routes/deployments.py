@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.api.tenancy import guard_deployment
 from app.api.deps import CurrentUser, require_permission, verify_csrf
+from app.api.tenancy import guard_deployment
 from app.db.models.application import Application, Instance, Release
 from app.db.models.deployment import Deployment, DeploymentLog, DeploymentStep
 from app.db.models.enums import DeploymentStatus

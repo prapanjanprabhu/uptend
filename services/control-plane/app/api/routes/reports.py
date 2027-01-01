@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.api.tenancy import guard_application, guard_server
 from app.api.deps import CurrentUser, require_permission, verify_csrf
+from app.api.tenancy import guard_application, guard_server
 from app.db.models.server import Server
 from app.db.session import get_db
 from app.services import audit_service, reports_service

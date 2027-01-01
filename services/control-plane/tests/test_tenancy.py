@@ -163,7 +163,7 @@ def test_organisations_only_see_their_own_servers_and_applications(client, db_se
     server_a = _create_server(client, "a-server")
     app_a = _create_app(client, server_a["id"], "a-app")
 
-    b = _register(client)
+    _register(client)
     server_b = _create_server(client, "b-server")
 
     assert [s["id"] for s in client.get("/servers").json()] == [server_b["id"]]

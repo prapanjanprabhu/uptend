@@ -36,6 +36,7 @@ from app.services.scale_service import ScaleSetupError
 
 Spawn = Callable[..., Any]
 
+
 class OperationError(Exception):
     def __init__(self, status_code: int, detail: str):
         super().__init__(detail)

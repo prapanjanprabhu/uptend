@@ -23,9 +23,7 @@ from app.schemas.servers import (
 )
 from app.services import audit_service, license_service, server_service
 
-router = APIRouter(
-    prefix="/servers", tags=["servers"], dependencies=[Depends(guard_server)]
-)
+router = APIRouter(prefix="/servers", tags=["servers"], dependencies=[Depends(guard_server)])
 
 
 def _server_out(db: Session, server) -> ServerOut:
@@ -33,7 +31,8 @@ def _server_out(db: Session, server) -> ServerOut:
     now = datetime.now(UTC)
     online = is_online(agent, now) if agent else False
     # Servers enrolled before the agent marked them active still say "pending".
-    status = "active" if (online and str(getattr(server.status, "value", server.status)) == "pending") else server.status
+    raw_status = str(getattr(server.status, "value", server.status))
+    status = "active" if (online and raw_status == "pending") else server.status
     return ServerOut(
         id=server.id,
         name=server.name,

@@ -61,7 +61,9 @@ def create_user(
     username = username.strip().lower()
     _validate_role_names(role_names)
     if organisation_id is not None and not set(role_names) <= set(ORG_ASSIGNABLE_ROLES):
-        raise UserServiceError("roles for an organisation's users are Administrator, Member or Viewer")
+        raise UserServiceError(
+            "roles for an organisation's users are Administrator, Member or Viewer"
+        )
     repo = UserRepository(session)
     if repo.get_by_username(username) is not None:
         raise UserServiceError("a user with this username already exists")
@@ -86,7 +88,9 @@ def create_user(
 def set_user_roles(session: Session, user: User, role_names: list[str]) -> User:
     _validate_role_names(role_names)
     if user.organisation_id is not None and not set(role_names) <= set(ORG_ASSIGNABLE_ROLES):
-        raise UserServiceError("roles for an organisation's users are Administrator, Member or Viewer")
+        raise UserServiceError(
+            "roles for an organisation's users are Administrator, Member or Viewer"
+        )
     _set_roles(session, user, role_names)
     session.commit()
     return user

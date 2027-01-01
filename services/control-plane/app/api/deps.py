@@ -88,7 +88,7 @@ def verify_csrf(request: Request) -> None:
     The CSRF cookie is not HttpOnly, so only same-origin JS (which the
     dashboard is) can read it and echo it back as a header; a cross-site
     form or script can trigger the cookie-bearing request but can't read the
-    cookie to produce a matching header. See app/core/cookies.py.    """
+    cookie to produce a matching header. See app/core/cookies.py."""
     cookie_value = request.cookies.get(CSRF_COOKIE_NAME)
     header_value = request.headers.get(CSRF_HEADER_NAME)
     if not cookie_value or not header_value or cookie_value != header_value:

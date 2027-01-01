@@ -20,7 +20,6 @@ and stops trying.
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models.application import Application, Instance, Release
@@ -42,7 +41,6 @@ from app.services.deployment_service import (
     _allocate_instance,
     _build_start_instance_payload,
 )
-
 
 # How long an instance must go without a healing attempt before its next
 # failure counts as a new incident (see handle_unhealthy_instance).

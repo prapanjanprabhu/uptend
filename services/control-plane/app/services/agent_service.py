@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 from app.core.security import generate_token, hash_token
 from app.db.models.agent import Agent
 from app.db.models.enums import AgentStatus, ServerStatus
-from app.db.models.server import Server
 from app.db.models.metrics import MetricsSnapshot
+from app.db.models.server import Server
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.enrollment_token_repository import EnrollmentTokenRepository
 from app.ws.protocol import AgentHeartbeatPayload, AgentHelloPayload

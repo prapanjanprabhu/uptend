@@ -145,9 +145,11 @@ def validate_certificate(payload: CertificateValidateRequest) -> CertificateVali
             name="key_matches_cert",
             severity="error",
             passed=matches,
-            message="the key matches the certificate's public key"
-            if matches
-            else "this key does NOT match the certificate — they are not a pair",
+            message=(
+                "the key matches the certificate's public key"
+                if matches
+                else "this key does NOT match the certificate — they are not a pair"
+            ),
         )
     )
 

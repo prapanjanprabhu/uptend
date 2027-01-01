@@ -5,8 +5,8 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from app.api.tenancy import guard_agent
 from app.api.deps import CurrentUser, get_current_user, require_permission, verify_csrf
+from app.api.tenancy import guard_agent
 from app.core.config import settings
 from app.db.models.agent import Agent, AgentCommand
 from app.db.session import get_db

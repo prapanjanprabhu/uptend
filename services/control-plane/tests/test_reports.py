@@ -265,4 +265,3 @@ def test_report_endpoints_need_login_and_cost_needs_server_rights(client, db_ses
         ).status_code
         == 422
     )
-

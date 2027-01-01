@@ -6,8 +6,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.db import audit_chain
-from app.db.models.audit import AuditLog
 from app.db.models.application import Application
+from app.db.models.audit import AuditLog
 from app.db.models.server import Server
 from app.db.models.user import User
 

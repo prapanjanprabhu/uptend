@@ -293,9 +293,7 @@ def _slope(values: list[float]) -> float:
     return sum((x - x_bar) * (y - y_bar) for x, y in zip(xs, values, strict=True)) / denominator
 
 
-def capacity(
-    session: Session, days: int, organisation_id: uuid.UUID | None = None
-) -> list[dict]:
+def capacity(session: Session, days: int, organisation_id: uuid.UUID | None = None) -> list[dict]:
     start, _ = _window(days)
     today_start = datetime.combine(_today(), datetime.min.time(), tzinfo=UTC)
     result = []

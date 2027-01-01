@@ -6,17 +6,15 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.tenancy import guard_application
 from app.api.deps import CurrentUser, require_permission
+from app.api.tenancy import guard_application
 from app.db.models.application import Instance
 from app.db.session import get_db
 from app.repositories.application_repository import ApplicationRepository
 from app.schemas.logs import LogChunkOut, LogSourceOut
 from app.services import log_service
 
-router = APIRouter(
-    prefix="/applications", tags=["logs"], dependencies=[Depends(guard_application)]
-)
+router = APIRouter(prefix="/applications", tags=["logs"], dependencies=[Depends(guard_application)])
 
 
 def _get_instance(db: Session, application_id: uuid.UUID, instance_id: uuid.UUID) -> Instance:

@@ -16,8 +16,8 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.db.models.organisation import Organisation
 from app.db.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
+from app.db.models.organisation import Organisation
 
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
