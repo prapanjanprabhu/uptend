@@ -29,7 +29,8 @@ dashboard.
 8. [Security model](#security-model)
 9. [Deploy one application on multiple servers](#deploy-one-application-on-multiple-servers)
 10. [Documentation](#documentation)
-11. [Build history](#build-history)
+11. [License](#license)
+12. [Build history](#build-history)
 
 ## Architecture
 
@@ -132,8 +133,8 @@ already-built code.
 | **Control Plane** | `services/control-plane` | FastAPI API. Authentication, roles and permissions, the data model, deployment, scaling and self-healing logic, and the agent WebSocket. |
 | **Worker** | `services/worker` | Celery worker with a PostgreSQL broker and result backend. Wired in and connected, with only a health-ping task so far; deployments, health checks and self-healing run inside the Control Plane. |
 | **Gateway Manager** | `services/gateway-manager` | Restricted service that owns the central Nginx config (templates, validation, atomic activation, restore). |
-| **Agent** | `agent` | Go agent on each managed server. Enrols once, keeps an outbound WebSocket, runs structured commands, reports CPU, RAM, disk, health and logs. Runs as a Windows Service or a systemd unit. |
-| **Platform setup** | `agent/cmd/uptend-platform-setup` | Installer that stands up the whole platform natively (no Docker) as OS services. |
+| **Agent** | prebuilt binaries | Go agent on each managed server. Enrols once, keeps an outbound WebSocket, runs structured commands, reports CPU, RAM, disk, health and logs. Runs as a Windows Service or a systemd unit. Its source code is not in this repository: see [The Agent](#the-agent). |
+| **Platform setup** | prebuilt binaries | Installer that stands up the whole platform natively (no Docker) as OS services. Distributed with the Agent. |
 | **Protocols** | `protocols` | Versioned JSON schemas for control-plane and agent messages. |
 | **Deploy** | `deploy` | Docker Compose stack and release compose file. |
 
@@ -164,12 +165,6 @@ already-built code.
 │   ├── worker/                    Celery worker
 │   └── gateway-manager/           restricted Nginx config owner
 │       └── app/templates/         Nginx config templates (Jinja2)
-├── agent/                         Go agent and installers
-│   ├── cmd/uptend-agent/          the agent binary
-│   ├── cmd/uptend-platform-setup/ native platform installer (GUI and CLI)
-│   ├── internal/                  config, enroll, transport, dispatcher, journal, metrics,
-│   │                              dockerengine, instancehost, service, platformsetup, ...
-│   └── systemd/                   Linux unit file and install scripts
 ├── protocols/                     versioned JSON schemas (v1, v2)
 ├── deploy/                        docker-compose.yml, docker-compose.release.yml, certs
 ├── scripts/                       backup and restore rehearsal, load test
@@ -189,9 +184,9 @@ already-built code.
 | Persistence and queue | PostgreSQL 16 and Celery (Postgres broker, no Redis) |
 | Agent | Go, outbound secure WebSocket, Windows and Linux |
 | Public gateway | One central Nginx behind the restricted Gateway Manager |
-| Windows adapter | A Windows Service: Django on Waitress, a Node.js server, or a static site |
-| Linux adapters | Docker containers, or a systemd service: Django on Waitress, a Node.js server, or a static site |
-| Runtimes | Uptend-managed Python and Node.js, installed per server by the Agent and checksum-pinned |
+| Windows adapter | A Windows Service: Django on Waitress, a Node.js server, a .NET application, or a static site; or an IIS site for ASP.NET Core and .NET Framework applications |
+| Linux adapters | Docker containers, or a systemd service: Django on Waitress, a Node.js server, a .NET application, or a static site |
+| Runtimes | Uptend-managed Python, Node.js and .NET, installed per server by the Agent and checksum-pinned |
 | Metrics and logs | Agent snapshots pushed to the control plane; log tail in the dashboard |
 | Certificates | Existing CRT and KEY file paths only |
 
@@ -209,11 +204,28 @@ make up
 - Control Plane health check: <http://localhost:18081/health>
 
 Create the first administrator with `make bootstrap-admin`, then open the dashboard and sign in.
-Useful targets: `make down`, `make logs`, `make ps`, `make migrate`, `make test`, `make lint`,
-`make build-agent`. Full instructions: [`docs/development.md`](docs/development.md).
+Useful targets: `make down`, `make logs`, `make ps`, `make migrate`, `make test`, `make lint`.
+Full instructions: [`docs/development.md`](docs/development.md).
 
 Prefer no Docker? [`docs/native-install.md`](docs/native-install.md) installs the platform as native
 Windows or Linux services.
+
+### The Agent
+
+The Uptend Agent, and the native platform installer built with it, are distributed as prebuilt
+binaries; their source code is not part of this repository. To register servers, put the Agent
+binaries in `agent/bin/`, where the control plane serves them to the install command each new server
+runs:
+
+```text
+agent/bin/
+├── uptend-agent-windows-amd64.exe
+└── uptend-agent-linux-amd64
+```
+
+Without them the dashboard, the control plane and everything else still run, but no server can
+enrol. The guides below that build the Agent from source (`make build-agent`, `go build`) apply to
+its private repository.
 
 ## Ports
 
@@ -263,11 +275,18 @@ must use the operating system the adapter requires and have connected agents. Se
 |---|---|
 | Architecture and data | [architecture](docs/architecture.md), [data model](docs/data-model.md), [API reference](docs/api-reference.md) |
 | Installing | [native install](docs/native-install.md), [Windows agent](docs/windows-agent-install.md), [Linux agent](docs/linux-agent-install.md), [firewall and network](docs/firewall-and-network.md) |
-| Deploying | [app deployment](docs/app-deployment.md), [validation](docs/app-validation.md), [blue-green and rollback](docs/blue-green-deployment.md), [scaling](docs/scaling.md), [self-healing](docs/self-healing.md) |
+| Deploying | [app deployment](docs/app-deployment.md), [.NET applications](docs/dotnet-applications.md), [validation](docs/app-validation.md), [blue-green and rollback](docs/blue-green-deployment.md), [scaling](docs/scaling.md), [self-healing](docs/self-healing.md) |
 | Adapters | [Linux Docker](docs/linux-docker-adapter.md), [Linux native](docs/linux-native-adapter.md), [gateway routing](docs/gateway-routing.md) |
 | Operating | [runbook](docs/operations-runbook.md), [metrics and logs](docs/metrics-and-logs.md), [backup and restore](docs/backup-and-restore.md), [upgrade and rollback](docs/upgrade-and-rollback.md), [troubleshooting](docs/troubleshooting.md) |
 | Security | [security](docs/security.md), [auth](docs/auth.md), [security boundaries](docs/security-boundaries.md) |
 | Developing | [development guide](docs/development.md), [dashboard](docs/dashboard.md), [design system](docs/design-system.md), [release](docs/release.md) |
+
+## License
+
+Uptend is licensed under the [Elastic License 2.0](LICENSE). You may use, copy, modify and
+redistribute it, but you may not provide it to others as a hosted or managed service, and you may not
+move, change, disable or circumvent its license-key functionality. The full terms are in
+[`LICENSE`](LICENSE).
 
 ## Build history
 
