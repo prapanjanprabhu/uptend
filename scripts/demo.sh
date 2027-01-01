@@ -5,20 +5,18 @@
 #   scripts/demo.sh          run the demo
 #   scripts/demo.sh --clean  remove the demo agent and application containers
 #
-# Needs Docker with Compose v2.20 or later, curl and Python 3. The agent runs
+# Needs Docker with Compose v2.20 or later, curl, Python 3 and the Uptend Agent
+# for Linux in agent/bin/ (available on request, see README.md). The agent runs
 # in a container on Docker's host network, so use Linux, or Docker Desktop with
 # host networking turned on.
 #
 # Optional settings:
-#   UPTEND_AGENT_VERSION  release to download the agent from (default v1.0.0)
 #   DEMO_PORT_START       first host port for the demo application (default 9400)
 #   DEMO_SKIP_DASHBOARD   1 to start the stack without the dashboard (used in CI)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-AGENT_VERSION="${UPTEND_AGENT_VERSION:-v1.0.0}"
-RELEASE_URL="https://github.com/prapanjanprabhu/uptend/releases/download/$AGENT_VERSION"
 AGENT_FILE="uptend-agent-linux-amd64"
 AGENT="agent/bin/$AGENT_FILE"
 SERVER=demo-server
@@ -78,24 +76,10 @@ fi
 CP="http://localhost:$(envval CONTROL_PLANE_PORT)"
 DASHBOARD="http://localhost:$(envval DASHBOARD_PORT)"
 
-step "Getting the Uptend Agent for Linux"
-if [ -f "$AGENT" ]; then
-  info "using $AGENT"
-else
-  mkdir -p agent/bin
-  curl -fsSL -o "$AGENT" "$RELEASE_URL/$AGENT_FILE" || die "could not download the agent from $RELEASE_URL"
-  curl -fsSL -o agent/bin/SHA256SUMS.txt "$RELEASE_URL/SHA256SUMS.txt"
-  (
-    cd agent/bin
-    if command -v sha256sum >/dev/null; then
-      grep " $AGENT_FILE\$" SHA256SUMS.txt | sha256sum -c - >/dev/null
-    else
-      grep " $AGENT_FILE\$" SHA256SUMS.txt | shasum -a 256 -c - >/dev/null
-    fi
-  ) || { rm -f "$AGENT"; die "the downloaded agent does not match SHA256SUMS.txt"; }
-  chmod +x "$AGENT"
-  info "downloaded $AGENT_FILE $AGENT_VERSION and verified its SHA-256 checksum"
-fi
+step "Checking for the Uptend Agent for Linux"
+[ -f "$AGENT" ] || die "$AGENT is missing: the agent binaries are available on request (see Agent binaries in README.md)"
+chmod +x "$AGENT" 2>/dev/null || true
+info "using $AGENT"
 
 step "Starting Uptend"
 if curl -fsS "$CP/health" >/dev/null 2>&1; then
