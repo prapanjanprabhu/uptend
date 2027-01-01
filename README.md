@@ -17,6 +17,14 @@ dashboard.
 > **Uptend is the management system. It never sits in the normal application request path.** If the
 > control plane goes offline, applications that are already deployed keep serving traffic.
 
+<p align="center">
+  <img src="docs/images/landing-page.png" alt="Uptend's landing page" width="100%">
+</p>
+
+| The console | Adding a .NET application hosted under IIS |
+|---|---|
+| <img src="docs/images/console-overview.png" alt="Uptend console overview"> | <img src="docs/images/new-dotnet-application.png" alt="Add Application form with .NET selected and IIS hosting"> |
+
 ## Contents
 
 1. [Architecture](#architecture)
@@ -245,10 +253,10 @@ Windows or Linux services.
 
 ### Agent binaries
 
-The [agents](#agents) are distributed as prebuilt
-binaries; their source code is not part of this repository. To register servers, put the Agent
-binaries in `agent/bin/`, where the control plane serves them to the install command each new server
-runs:
+The [agents](#agents)' source code is kept in a private repository. The Agent binaries are
+**available on request**: contact the repository owner through their GitHub profile. To register
+servers, put the binaries in `agent/bin/`, where the control plane serves them to the install command
+each new server runs:
 
 ```text
 agent/bin/
