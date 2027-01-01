@@ -6,6 +6,10 @@
 
 A self-hosted deployment and application-management platform for Windows and Linux servers.
 
+[![CI](https://github.com/prapanjanprabhu/uptend/actions/workflows/ci.yml/badge.svg)](https://github.com/prapanjanprabhu/uptend/actions/workflows/ci.yml)
+[![End-to-end demo](https://github.com/prapanjanprabhu/uptend/actions/workflows/demo.yml/badge.svg)](https://github.com/prapanjanprabhu/uptend/actions/workflows/demo.yml)
+[![Release](https://img.shields.io/github/v/release/prapanjanprabhu/uptend)](https://github.com/prapanjanprabhu/uptend/releases/latest)
+
 </div>
 
 ---
@@ -16,6 +20,11 @@ dashboard.
 
 > **Uptend is the management system. It never sits in the normal application request path.** If the
 > control plane goes offline, applications that are already deployed keep serving traffic.
+
+<p align="center">
+  <a href="https://github.com/prapanjanprabhu/uptend/releases/download/v1.0.0/Uptend-demo.mp4"><img src="docs/images/self-heal.gif" alt="An application's container is stopped on purpose: Uptend marks it unhealthy, restarts it, and it is healthy again" width="100%"></a>
+</p>
+<p align="center"><sub>A container is stopped on purpose and Uptend heals it by itself. <a href="https://github.com/prapanjanprabhu/uptend/releases/download/v1.0.0/Uptend-demo.mp4">Watch the full demo video</a>.</sub></p>
 
 <p align="center">
   <img src="docs/images/landing-page.png" alt="Uptend's landing page" width="100%">
@@ -36,12 +45,13 @@ dashboard.
 5. [Repository structure](#repository-structure)
 6. [Technology](#technology)
 7. [Quickstart](#quickstart)
-8. [Ports](#ports)
-9. [Security model](#security-model)
-10. [Deploy one application on multiple servers](#deploy-one-application-on-multiple-servers)
-11. [Documentation](#documentation)
-12. [License](#license)
-13. [Build history](#build-history)
+8. [End-to-end demo](#end-to-end-demo)
+9. [Ports](#ports)
+10. [Security model](#security-model)
+11. [Deploy one application on multiple servers](#deploy-one-application-on-multiple-servers)
+12. [Documentation](#documentation)
+13. [License](#license)
+14. [Build history](#build-history)
 
 ## Architecture
 
@@ -255,10 +265,21 @@ Windows or Linux services.
 
 ### Agent binaries
 
-The [agents](#agents)' source code is kept in a private repository. The Agent binaries are
-**available on request**: contact the repository owner through their GitHub profile. To register
-servers, put the binaries in `agent/bin/`, where the control plane serves them to the install command
-each new server runs:
+The [agents](#agents)' source code is kept in a private repository. Prebuilt binaries are attached
+to each [release](https://github.com/prapanjanprabhu/uptend/releases/latest), with a `SHA256SUMS.txt` file to check them against. To
+register servers, put them in `agent/bin/`, where the control plane serves them to the install
+command each new server runs:
+
+```bash
+mkdir -p agent/bin && cd agent/bin
+base=https://github.com/prapanjanprabhu/uptend/releases/download/v1.0.0
+curl -fL -O "$base/uptend-agent-linux-amd64" -O "$base/uptend-agent-windows-amd64.exe" -O "$base/SHA256SUMS.txt"
+sha256sum -c SHA256SUMS.txt
+```
+
+On Windows, compare the output of `Get-FileHash .\uptend-agent-windows-amd64.exe` with its line in
+`SHA256SUMS.txt`. The Windows binary is not code-signed, so SmartScreen may warn about an unknown
+publisher.
 
 ```text
 agent/bin/
@@ -269,6 +290,34 @@ agent/bin/
 Without them the dashboard, the control plane and everything else still run, but no server can
 enrol. The guides below that build the Agent from source (`make build-agent`, `go build`) apply to
 its private repository.
+
+## End-to-end demo
+
+`scripts/demo.sh` (or `make demo`) shows the whole loop on one machine in a few minutes. It:
+
+1. starts Uptend with Docker Compose, creating `.env` with random secrets if there is none;
+2. downloads the Linux agent from the v1.0.0 release and checks its SHA-256 checksum;
+3. registers a server and runs the agent in a container;
+4. deploys a small web application and checks that it answers;
+5. stops the application's container on purpose and waits until Uptend has healed it.
+
+```text
+==> Stopping hello-uptend on purpose
+    stopped container Uptend-hello-uptend-9400
+
+==> Waiting for Uptend to heal it
+    +0s  9400 running True
+    +7s  9400 running False
+    +9s  9400 restarting False
+    healed in 10s: hello-uptend answers again on http://localhost:9400
+```
+
+It needs Docker with Compose v2.20 or later, curl and Python 3, on Linux or on Docker Desktop with
+host networking turned on. `scripts/demo.sh --clean` removes the demo agent and application.
+
+Two GitHub Actions workflows run on every push to `main`: [CI](.github/workflows/ci.yml) runs the
+linters and tests of the control plane, the worker, the gateway manager and the dashboard, and
+[End-to-end demo](.github/workflows/demo.yml) runs this script on a fresh machine.
 
 ## Ports
 
