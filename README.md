@@ -7,8 +7,6 @@
 A self-hosted deployment and application-management platform for Windows and Linux servers.
 
 [![CI](https://github.com/prapanjanprabhu/uptend/actions/workflows/ci.yml/badge.svg)](https://github.com/prapanjanprabhu/uptend/actions/workflows/ci.yml)
-[![End-to-end demo](https://github.com/prapanjanprabhu/uptend/actions/workflows/demo.yml/badge.svg)](https://github.com/prapanjanprabhu/uptend/actions/workflows/demo.yml)
-[![Release](https://img.shields.io/github/v/release/prapanjanprabhu/uptend)](https://github.com/prapanjanprabhu/uptend/releases/latest)
 
 </div>
 
@@ -265,21 +263,10 @@ Windows or Linux services.
 
 ### Agent binaries
 
-The [agents](#agents)' source code is kept in a private repository. Prebuilt binaries are attached
-to each [release](https://github.com/prapanjanprabhu/uptend/releases/latest), with a `SHA256SUMS.txt` file to check them against. To
-register servers, put them in `agent/bin/`, where the control plane serves them to the install
-command each new server runs:
-
-```bash
-mkdir -p agent/bin && cd agent/bin
-base=https://github.com/prapanjanprabhu/uptend/releases/download/v1.0.0
-curl -fL -O "$base/uptend-agent-linux-amd64" -O "$base/uptend-agent-windows-amd64.exe" -O "$base/SHA256SUMS.txt"
-sha256sum -c SHA256SUMS.txt
-```
-
-On Windows, compare the output of `Get-FileHash .\uptend-agent-windows-amd64.exe` with its line in
-`SHA256SUMS.txt`. The Windows binary is not code-signed, so SmartScreen may warn about an unknown
-publisher.
+The [agents](#agents)' source code is kept in a private repository. The Agent binaries are
+**available on request**: contact the repository owner through their GitHub profile. To register
+servers, put the binaries in `agent/bin/`, where the control plane serves them to the install command
+each new server runs:
 
 ```text
 agent/bin/
@@ -296,7 +283,7 @@ its private repository.
 `scripts/demo.sh` (or `make demo`) shows the whole loop on one machine in a few minutes. It:
 
 1. starts Uptend with Docker Compose, creating `.env` with random secrets if there is none;
-2. downloads the Linux agent from the v1.0.0 release and checks its SHA-256 checksum;
+2. checks that the Linux agent is in `agent/bin/` (see [Agent binaries](#agent-binaries));
 3. registers a server and runs the agent in a container;
 4. deploys a small web application and checks that it answers;
 5. stops the application's container on purpose and waits until Uptend has healed it.
@@ -315,9 +302,8 @@ its private repository.
 It needs Docker with Compose v2.20 or later, curl and Python 3, on Linux or on Docker Desktop with
 host networking turned on. `scripts/demo.sh --clean` removes the demo agent and application.
 
-Two GitHub Actions workflows run on every push to `main`: [CI](.github/workflows/ci.yml) runs the
-linters and tests of the control plane, the worker, the gateway manager and the dashboard, and
-[End-to-end demo](.github/workflows/demo.yml) runs this script on a fresh machine.
+On every push to `main`, the [CI](.github/workflows/ci.yml) workflow runs the linters and tests of
+the control plane, the worker, the gateway manager and the dashboard.
 
 ## Ports
 
