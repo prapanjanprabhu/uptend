@@ -20,17 +20,18 @@ dashboard.
 ## Contents
 
 1. [Architecture](#architecture)
-2. [How a deployment flows](#how-a-deployment-flows)
-3. [Components](#components)
-4. [Repository structure](#repository-structure)
-5. [Technology](#technology)
-6. [Quickstart](#quickstart)
-7. [Ports](#ports)
-8. [Security model](#security-model)
-9. [Deploy one application on multiple servers](#deploy-one-application-on-multiple-servers)
-10. [Documentation](#documentation)
-11. [License](#license)
-12. [Build history](#build-history)
+2. [Agents](#agents)
+3. [How a deployment flows](#how-a-deployment-flows)
+4. [Components](#components)
+5. [Repository structure](#repository-structure)
+6. [Technology](#technology)
+7. [Quickstart](#quickstart)
+8. [Ports](#ports)
+9. [Security model](#security-model)
+10. [Deploy one application on multiple servers](#deploy-one-application-on-multiple-servers)
+11. [Documentation](#documentation)
+12. [License](#license)
+13. [Build history](#build-history)
 
 ## Architecture
 
@@ -88,6 +89,38 @@ flowchart TB
   atomically and restores the last working config if anything fails.
 - User traffic goes `User → Nginx → instance`. PostgreSQL and the control plane are not on that path.
 
+## Agents
+
+The work on each server is done by Uptend's agents, written in Go. They run next to your
+applications, take orders from the control plane and report back. Three agents ship with Uptend:
+
+| Agent | Program | Runs on | Purpose |
+|---|---|---|---|
+| **Windows Agent** | `uptend-agent-windows-amd64.exe` | Windows Server and Windows 10/11, as a Windows Service | Deploys and runs applications as Windows Services or IIS sites: Python (Django on Waitress), Node.js, .NET (ASP.NET Core and .NET Framework) and static sites. |
+| **Linux Agent** | `uptend-agent-linux-amd64` | Linux x64, as a systemd unit | Deploys and runs applications as Docker containers or systemd services: Python (Django on Waitress), Node.js, ASP.NET Core and static sites. |
+| **Platform Setup** | `uptend-platform-setup` | Windows or Linux | Installs the Uptend platform itself (control plane, worker, dashboard, PostgreSQL) as native OS services, with no Docker. |
+
+What the Windows and Linux agents do:
+
+- **Enrol once, then connect outbound only.** A single-use token from the dashboard becomes a
+  long-lived credential. The agent keeps one outbound WebSocket to the control plane and reconnects
+  with backoff, so a managed server needs no inbound port.
+- **Run structured commands, never a shell.** A fixed set: inspect the host, analyse an application,
+  validate it, deploy a release, start, stop, check health and collect logs.
+- **Recognise applications.** Point one at a folder or Git repository and it detects the framework
+  (Django, Node.js, .NET, static) and suggests the settings.
+- **Build and deploy releases.** Each release is fetched, built with an Uptend-managed runtime (Python,
+  Node.js or the .NET SDK, installed per server and checksum-pinned) and kept in its own folder, so a
+  rollback is quick.
+- **Keep applications healthy.** They report health, CPU, RAM, disk and logs. When an instance fails,
+  the control plane's self-healing has the agent restart or recreate it.
+
+**.NET on Windows.** The Windows Agent hosts ASP.NET Core and .NET Framework applications under IIS,
+Microsoft's web server: it creates the site and its application pool, passes the application's
+secrets as the pool's environment variables, gives IIS access to the application's folder, and
+removes it all cleanly. ASP.NET Core can also run as a Windows Service. See
+[`docs/dotnet-applications.md`](docs/dotnet-applications.md).
+
 ## How a deployment flows
 
 ```mermaid
@@ -133,7 +166,7 @@ already-built code.
 | **Control Plane** | `services/control-plane` | FastAPI API. Authentication, roles and permissions, the data model, deployment, scaling and self-healing logic, and the agent WebSocket. |
 | **Worker** | `services/worker` | Celery worker with a PostgreSQL broker and result backend. Wired in and connected, with only a health-ping task so far; deployments, health checks and self-healing run inside the Control Plane. |
 | **Gateway Manager** | `services/gateway-manager` | Restricted service that owns the central Nginx config (templates, validation, atomic activation, restore). |
-| **Agent** | prebuilt binaries | Go agent on each managed server. Enrols once, keeps an outbound WebSocket, runs structured commands, reports CPU, RAM, disk, health and logs. Runs as a Windows Service or a systemd unit. Its source code is not in this repository: see [The Agent](#the-agent). |
+| **Agent** | prebuilt binaries | Go agent on each managed server. Enrols once, keeps an outbound WebSocket, runs structured commands, reports CPU, RAM, disk, health and logs. Runs as a Windows Service or a systemd unit. See [Agents](#agents); its source code is not in this repository ([agent binaries](#agent-binaries)). |
 | **Platform setup** | prebuilt binaries | Installer that stands up the whole platform natively (no Docker) as OS services. Distributed with the Agent. |
 | **Protocols** | `protocols` | Versioned JSON schemas for control-plane and agent messages. |
 | **Deploy** | `deploy` | Docker Compose stack and release compose file. |
@@ -210,9 +243,9 @@ Full instructions: [`docs/development.md`](docs/development.md).
 Prefer no Docker? [`docs/native-install.md`](docs/native-install.md) installs the platform as native
 Windows or Linux services.
 
-### The Agent
+### Agent binaries
 
-The Uptend Agent, and the native platform installer built with it, are distributed as prebuilt
+The [agents](#agents) are distributed as prebuilt
 binaries; their source code is not part of this repository. To register servers, put the Agent
 binaries in `agent/bin/`, where the control plane serves them to the install command each new server
 runs:
