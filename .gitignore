@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# The Uptend Agent's source is kept out of this repository.
+agent/
+
 # Node / Next.js
 node_modules/
 .next/
