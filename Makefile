@@ -11,7 +11,7 @@ ENV_FILE := .env
 	lint lint-dashboard lint-python lint-agent \
 	test test-control-plane test-worker test-agent test-all \
 	up down restart logs ps build build-agent agent-version migrate \
-	backup restore backup-restore-test release-agent load-test
+	backup restore backup-restore-test release-agent load-test demo
 
 help:
 	@echo "Uptend V1 — common tasks"
@@ -22,6 +22,7 @@ help:
 	@echo "  make up               Start the local dev stack (docker compose)"
 	@echo "  make down             Stop the local dev stack"
 	@echo "  make logs             Tail logs for the dev stack"
+	@echo "  make demo             End-to-end demo: deploy an app, break it, watch Uptend heal it"
 	@echo "  make build-agent      Compile the Go agent binary"
 	@echo "  make agent-version    Print the compiled agent's version"
 	@echo "  make migrate          Run control-plane database migrations"
@@ -193,3 +194,10 @@ backup-restore-test:
 # hit, so it is not part of `make test`. See docs/load-testing.md for args.
 load-test:
 	bash scripts/load_test_erp.sh
+
+## --- demo (scripts/demo.sh) ---------------------------------------------------
+
+# Starts the stack if needed, connects a Linux server running the released
+# agent, deploys an application, stops it and waits for Uptend to heal it.
+demo:
+	bash scripts/demo.sh
