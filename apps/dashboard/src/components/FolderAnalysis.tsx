@@ -84,6 +84,8 @@ const SETTING_KEYS = [
   "project_file",
   "entry_assembly",
   "build_configuration",
+  "hosting",
+  "site_dir",
 ] as const;
 
 /**
@@ -119,6 +121,8 @@ const DOTNET_FIELD_LABELS: [string, string][] = [
   ["runtime", "Runs as"],
   ["project_file", "Project"],
   ["entry_assembly", "Published application"],
+  ["site_dir", "Published site"],
+  ["hosting", "Hosted by"],
   ["dotnet_version", "Uptend-managed .NET"],
   ["build_configuration", "Build configuration"],
 ];

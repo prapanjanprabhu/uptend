@@ -58,6 +58,44 @@ describe("nativeSectionToSave for .NET", () => {
     });
   });
 
+  it("saves a published site for IIS to serve", () => {
+    const saved = nativeSectionToSave(
+      "dotnet",
+      { ...section, dotnet_version: "", site_dir: " publish " },
+      { ...choices, dotnetSource: "site", dotnetHosting: "iis" },
+    );
+    expect(saved).toMatchObject({
+      runtime: "dotnet",
+      hosting: "iis",
+      site_dir: "publish",
+      project_file: null,
+      entry_assembly: null,
+      build_configuration: null,
+    });
+    const atTheTop = nativeSectionToSave(
+      "dotnet",
+      { ...section, site_dir: "" },
+      { ...choices, dotnetSource: "site", dotnetHosting: "iis" },
+    );
+    expect(atTheTop.site_dir).toBe(".");
+  });
+
+  it("builds a project for IIS, and never serves a site folder as a service", () => {
+    const built = nativeSectionToSave("dotnet", section, {
+      ...choices,
+      dotnetSource: "source",
+      dotnetHosting: "iis",
+    });
+    expect(built).toMatchObject({ hosting: "iis", site_dir: null });
+    expect(built.project_file).toBe("src/Shop.Web/Shop.Web.csproj");
+    const service = nativeSectionToSave(
+      "dotnet",
+      { ...section, site_dir: "publish" },
+      { ...choices, dotnetSource: "site", dotnetHosting: "service" },
+    );
+    expect(service).toMatchObject({ hosting: "service", site_dir: null });
+  });
+
   it("leaves .NET settings out of the other runtimes", () => {
     for (const kind of ["python", "node", "static"] as const) {
       const saved = nativeSectionToSave(kind, section, choices);

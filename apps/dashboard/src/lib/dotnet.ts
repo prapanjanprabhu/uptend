@@ -16,11 +16,22 @@ export function managedDotnetLabel(version: string): string {
   return `.NET ${version}`;
 }
 
-/** source: `dotnet publish` of a project; published: run a published .dll as it is. */
-export type DotnetSource = "source" | "published";
+/**
+ * source: `dotnet publish` of a project; published: run a published .dll as
+ * it is; site: a published site folder IIS serves as it is (hosting iis),
+ * such as a .NET Framework site.
+ */
+export type DotnetSource = "source" | "published" | "site";
 
-export function dotnetSourceOf(section: { entry_assembly?: string | null }): DotnetSource {
-  return section.entry_assembly ? "published" : "source";
+/** service: each instance is a service the Agent runs; iis: an IIS site (Windows). */
+export type DotnetHosting = "service" | "iis";
+
+export function dotnetSourceOf(section: {
+  entry_assembly?: string | null;
+  site_dir?: string | null;
+}): DotnetSource {
+  if (section.entry_assembly) return "published";
+  return section.site_dir ? "site" : "source";
 }
 
 /** How a .NET application is described on its detail page. */
@@ -29,10 +40,34 @@ export function describeDotnetRuntime(section: {
   project_file?: string | null;
   entry_assembly?: string | null;
   build_configuration?: string | null;
+  hosting?: DotnetHosting | null;
+  site_dir?: string | null;
 }): { label: string; value: string }[] {
-  const published = dotnetSourceOf(section) === "published";
+  const source = dotnetSourceOf(section);
+  const iis = section.hosting === "iis";
+  const hosted = iis
+    ? [{ label: "Hosted by", value: "IIS: a site and an application pool for each instance" }]
+    : [];
+  if (source === "site") {
+    return [
+      { label: "Runs as", value: "Published site under IIS" },
+      ...hosted,
+      {
+        label: "Site",
+        value: section.site_dir === "." ? "the top of the source" : `${section.site_dir}`,
+      },
+      {
+        label: ".NET",
+        value: section.dotnet_version
+          ? `Uptend-managed .NET ${section.dotnet_version} (ASP.NET Core)`
+          : "Windows' own .NET Framework 4.x, or the .NET an ASP.NET Core site was built for",
+      },
+    ];
+  }
+  const published = source === "published";
   const rows: { label: string; value: string }[] = [
     { label: "Runs as", value: published ? "Published .NET application" : ".NET application" },
+    ...hosted,
     {
       label: ".NET",
       value: section.dotnet_version

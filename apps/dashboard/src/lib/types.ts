@@ -69,6 +69,11 @@ export interface NativeSection {
   project_file?: string | null;
   entry_assembly?: string | null;
   build_configuration?: string | null;
+  // dotnet on Windows: "iis" runs each instance as an IIS site, serving
+  // site_dir (a published site folder, such as a .NET Framework site's)
+  // when set.
+  hosting?: "service" | "iis";
+  site_dir?: string | null;
 }
 
 export interface UptendYamlConfig {

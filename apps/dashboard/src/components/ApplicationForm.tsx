@@ -19,6 +19,7 @@ import {
   MANAGED_DOTNET_VERSIONS,
   dotnetSourceOf,
   managedDotnetLabel,
+  type DotnetHosting,
   type DotnetSource,
 } from "@/lib/dotnet";
 import {
@@ -51,6 +52,7 @@ const DEFAULT_WINDOWS: NativeRuntime = {
   project_file: "",
   entry_assembly: "",
   build_configuration: "",
+  site_dir: "",
 };
 
 /** auto: "build" if package.json has it; none: no build; script: a named one. */
@@ -76,6 +78,8 @@ export function nativeSectionToSave(
     buildMode: BuildMode;
     startMode: StartMode;
     dotnetSource?: DotnetSource;
+    /** Only a Windows server hosts under IIS; elsewhere it is a service. */
+    dotnetHosting?: DotnetHosting;
   },
 ): NativeRuntime {
   const shared = {
@@ -84,14 +88,20 @@ export function nativeSectionToSave(
     ...(section.log_dir ? { log_dir: section.log_dir } : {}),
   };
   if (kind === "dotnet") {
+    const iis = choices.dotnetHosting === "iis";
+    // A published site folder is only for IIS to serve.
+    const site = iis && choices.dotnetSource === "site";
     const published = choices.dotnetSource === "published";
+    const built = !published && !site;
     return {
       ...shared,
       runtime: "dotnet",
       dotnet_version: section.dotnet_version || null,
-      project_file: published ? null : (section.project_file ?? "").trim() || null,
+      project_file: built ? (section.project_file ?? "").trim() || null : null,
       entry_assembly: published ? (section.entry_assembly ?? "").trim() : null,
-      build_configuration: published ? null : (section.build_configuration ?? "").trim() || null,
+      build_configuration: built ? (section.build_configuration ?? "").trim() || null : null,
+      hosting: iis ? "iis" : "service",
+      site_dir: site ? (section.site_dir ?? "").trim() || "." : null,
       ...(section.media_dir ? { media_dir: section.media_dir } : {}),
     };
   }
@@ -241,6 +251,9 @@ export function ApplicationForm({
   const [dotnetSource, setDotnetSource] = useState<DotnetSource>(
     dotnetSourceOf(savedRuntime ?? {}),
   );
+  const [dotnetHosting, setDotnetHosting] = useState<DotnetHosting>(
+    savedRuntime?.hosting === "iis" ? "iis" : "service",
+  );
   const [startMode, setStartMode] = useState<StartMode>(
     savedRuntime?.start_file ? "file" : "script",
   );
@@ -317,9 +330,13 @@ export function ApplicationForm({
 
   /** Takes what "Analyze folder" found into the form. */
   function applyDetected(settings: DetectedSettings) {
-    const { runtime, spa_fallback, build_script, start_script, start_file, ...rest } = settings;
+    const { runtime, spa_fallback, build_script, start_script, start_file, hosting, ...rest } =
+      settings;
     if (runtime === "dotnet") {
-      setDotnetSource(settings.entry_assembly ? "published" : "source");
+      setDotnetSource(
+        settings.entry_assembly ? "published" : settings.site_dir ? "site" : "source",
+      );
+      if (hosting === "iis" || hosting === "service") setDotnetHosting(hosting);
     }
     setWindows((current) => ({
       ...current,
@@ -398,7 +415,13 @@ export function ApplicationForm({
     const runtime = nativeSectionToSave(
       runtimeKind,
       { ...windows, start_args: startArgsText.split(/\s+/).filter(Boolean) },
-      { pythonSource, buildMode, startMode, dotnetSource },
+      {
+        pythonSource,
+        buildMode,
+        startMode,
+        dotnetSource,
+        dotnetHosting: isWindowsAdapter ? dotnetHosting : "service",
+      },
     );
 
     const config: UptendYamlConfig = {
@@ -1056,16 +1079,49 @@ export function ApplicationForm({
     </>
   );
 
+  const underIIS = isWindowsAdapter && dotnetHosting === "iis";
+  const dotnetSources: [DotnetSource, string][] = [
+    ["source", "Source code (built with dotnet publish)"],
+    ["published", "Published output (run as it is)"],
+    ...(underIIS
+      ? ([["site", "Published site folder (IIS serves it as it is)"]] as [DotnetSource, string][])
+      : []),
+  ];
   const dotnetFields = (
     <>
+      {isWindowsAdapter && (
+        <fieldset className="uptend-choice-group span-2">
+          <legend>Run under</legend>
+          {(
+            [
+              ["service", "Windows service (Uptend runs it)"],
+              ["iis", "IIS (a site per instance)"],
+            ] as const
+          ).map(([value, text]) => (
+            <label
+              key={value}
+              className="uptend-choice"
+              data-checked={dotnetHosting === value || undefined}
+            >
+              <input
+                type="radio"
+                name="dotnet-hosting"
+                value={value}
+                checked={dotnetHosting === value}
+                onChange={() => {
+                  setDotnetHosting(value);
+                  // Only IIS serves a published site folder.
+                  if (value === "service" && dotnetSource === "site") setDotnetSource("source");
+                }}
+              />
+              {text}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <fieldset className="uptend-choice-group span-2">
         <legend>Deploy from</legend>
-        {(
-          [
-            ["source", "Source code (built with dotnet publish)"],
-            ["published", "Published output (run as it is)"],
-          ] as const
-        ).map(([value, text]) => (
+        {dotnetSources.map(([value, text]) => (
           <label
             key={value}
             className="uptend-choice"
@@ -1083,15 +1139,17 @@ export function ApplicationForm({
         ))}
       </fieldset>
       <label className="uptend-field span-2">
-        .NET version
+        {dotnetSource === "site" ? ".NET version (ASP.NET Core sites only)" : ".NET version"}
         <select
           value={windows.dotnet_version ?? ""}
           onChange={(e) => setWindows({ ...windows, dotnet_version: e.target.value })}
         >
           <option value="">
-            {dotnetSource === "published"
-              ? "The version it was built for (none for a self-contained build)"
-              : "The version the project targets (its TargetFramework)"}
+            {dotnetSource === "site"
+              ? "Windows' own .NET Framework, or the version the site was built for"
+              : dotnetSource === "published"
+                ? "The version it was built for (none for a self-contained build)"
+                : "The version the project targets (its TargetFramework)"}
           </option>
           {MANAGED_DOTNET_VERSIONS.map((version) => (
             <option key={version} value={version}>
@@ -1100,7 +1158,21 @@ export function ApplicationForm({
           ))}
         </select>
       </label>
-      {dotnetSource === "source" ? (
+      {dotnetSource === "site" ? (
+        <label className="uptend-field span-2">
+          Site folder (relative to source)
+          <input
+            placeholder="publish"
+            value={windows.site_dir ?? ""}
+            onChange={(e) => setWindows({ ...windows, site_dir: e.target.value })}
+          />
+          <span className="uptend-field-hint">
+            The folder with the site&apos;s <code>web.config</code>: for a .NET Framework site (Web
+            Forms, MVC 5, Web API 2), what Visual Studio&apos;s Publish to Folder makes, with the
+            assemblies in <code>bin</code>. Blank: the top of the source.
+          </span>
+        </label>
+      ) : dotnetSource === "source" ? (
         <>
           <label className="uptend-field">
             Project file (optional)
@@ -1137,6 +1209,18 @@ export function ApplicationForm({
           </span>
         </label>
       )}
+      {underIIS && (
+        <p className="span-2 uptend-field-hint">
+          Each instance becomes an IIS site with its own application pool, bound to the
+          instance&apos;s port, and the application&apos;s secrets become the pool&apos;s
+          environment variables. The server needs IIS, with ASP.NET 4.8 for a .NET Framework site or
+          the ASP.NET Core Hosting Bundle for ASP.NET Core (which still runs on the Uptend-managed
+          .NET). A .NET Framework site reads secrets with{" "}
+          <code>Environment.GetEnvironmentVariable</code>, or maps them onto{" "}
+          <code>appSettings</code> and <code>connectionStrings</code> with the{" "}
+          <code>Microsoft.Configuration.ConfigurationBuilders.Environment</code> package.
+        </p>
+      )}
       <p className="span-2 uptend-field-hint">
         The Agent downloads the .NET SDK once per server (SHA-512 verified) and keeps it apart from
         any .NET already installed. Each deploy runs <code>dotnet restore</code> and{" "}
@@ -1160,7 +1244,10 @@ export function ApplicationForm({
               ["python", "Python (Django)"],
               ["node", "Node.js server"],
               ["static", "Static site"],
-              ["dotnet", ".NET (ASP.NET Core)"],
+              [
+                "dotnet",
+                isWindowsAdapter ? ".NET (ASP.NET Core, .NET Framework)" : ".NET (ASP.NET Core)",
+              ],
             ] as const
           ).map(([value, text]) => (
             <label

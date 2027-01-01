@@ -48,4 +48,24 @@ describe("describeDotnetRuntime", () => {
     expect(dotnetSourceOf({ entry_assembly: "publish/Shop.dll" })).toBe("published");
     expect(dotnetSourceOf({ entry_assembly: null })).toBe("source");
   });
+
+  it("describes a published site under IIS", () => {
+    expect(rows({ hosting: "iis", site_dir: "publish" })).toEqual({
+      "Runs as": "Published site under IIS",
+      "Hosted by": "IIS: a site and an application pool for each instance",
+      Site: "publish",
+      ".NET": "Windows' own .NET Framework 4.x, or the .NET an ASP.NET Core site was built for",
+    });
+    expect(rows({ hosting: "iis", site_dir: "." }).Site).toBe("the top of the source");
+    expect(dotnetSourceOf({ site_dir: "publish" })).toBe("site");
+  });
+
+  it("says when a project is hosted by IIS", () => {
+    expect(rows({ hosting: "iis", project_file: "Shop.csproj" })).toMatchObject({
+      "Runs as": ".NET application",
+      "Hosted by": "IIS: a site and an application pool for each instance",
+      Project: "Shop.csproj",
+    });
+    expect(rows({ hosting: "service" })).not.toHaveProperty("Hosted by");
+  });
 });
