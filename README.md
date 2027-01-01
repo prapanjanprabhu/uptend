@@ -21,9 +21,11 @@ dashboard.
   <img src="docs/images/landing-page.png" alt="Uptend's landing page" width="100%">
 </p>
 
-| The console | Adding a .NET application hosted under IIS |
+| The console | Windows and Linux servers, both online |
 |---|---|
-| <img src="docs/images/console-overview.png" alt="Uptend console overview"> | <img src="docs/images/new-dotnet-application.png" alt="Add Application form with .NET selected and IIS hosting"> |
+| <img src="docs/images/console-overview.png" alt="Uptend console overview with two servers online and recent deployments"> | <img src="docs/images/servers.png" alt="Servers page with a Windows and a Linux server online"> |
+| **Every deployment, scale and rollback** | **Adding a .NET application hosted under IIS** |
+| <img src="docs/images/deployments.png" alt="Deployments page with three successful deployments"> | <img src="docs/images/new-dotnet-application.png" alt="Add Application form with .NET selected and IIS hosting"> |
 
 ## Contents
 
