@@ -125,6 +125,7 @@ not Django. `runtime` says what the application is:
 | `python` (the default) | A Django project, served by waitress (everything above). |
 | `node` | A Node.js server: Express, Fastify, NestJS, Next.js, Nuxt, SvelteKit (adapter-node), Remix / React Router, Astro (Node adapter)... |
 | `static` | Files the Agent serves itself: a Vite, Create React App, Angular, Gatsby or Astro build, a Next.js static export, or a folder of plain HTML. No web server to install. |
+| `dotnet` | A .NET web application: ASP.NET Core built with an Uptend-managed .NET SDK or already published, or, under IIS on Windows, a .NET Framework 4.x site. See [.NET applications](#net-applications). |
 
 ```yaml
 # A Node.js server
@@ -187,6 +188,27 @@ windows:
   these applications. Saving works with any Agent, but validating,
   deploying, updating or scaling on an older one is refused with a request
   to update it.
+
+## .NET applications
+
+```yaml
+windows:                          # or linux_systemd:
+  runtime: dotnet
+  dotnet_version: "10.0"          # an Uptend-managed .NET: 8.0, 9.0, 10.0 or 11.0; unset: what the project targets
+  project_file: src/Shop.Web      # unset: the one project, or the one web project
+  # entry_assembly: publish/Shop.dll   # published output instead: run as it is
+  # build_configuration: Release
+  # hosting: iis                  # Windows only: each instance is an IIS site
+  # site_dir: publish             # with hosting: iis, a published site folder (.NET Framework)
+```
+
+The Agent downloads the .NET SDK itself (SHA-512 verified), builds with
+`dotnet publish`, and runs each instance with `ASPNETCORE_URLS` set to its
+port. With `hosting: iis`, each instance is an IIS site and application
+pool instead, which also runs .NET Framework 4.x sites (Web Forms, MVC 5,
+Web API 2) from their published folder. Everything about building, running,
+IIS, settings and logs is in
+[`docs/dotnet-applications.md`](dotnet-applications.md).
 
 ## Git repositories
 
@@ -267,7 +289,7 @@ Limits:
 | `adapter` | `windows-waitress-service`, `linux-systemd` or `linux-docker` — the same vocabulary as `AdapterType` and the Agent's own reported capabilities. |
 | `server_id` | The registered server this application targets. Must actually run an Agent whose reported capabilities include this adapter. |
 | `source` | Where the code (or image) comes from. `folder`/`git` for the native adapters (`windows-waitress-service`, `linux-systemd`); `dockerfile`/`image` for `linux-docker`. A `git` source takes an `https://` address, an optional `ref` (branch, tag or full commit; default branch when left out), `subdirectory` and `username` (see "Git repositories"). Image sources require `repository@sha256:<64 hex digits>`. |
-| `windows` / `linux` / `linux_systemd` | Adapter-specific fields — exactly one is present, matching `adapter`. In `windows` and `linux_systemd`, `runtime` is `python` (default), `node` or `static`. For Python, exactly one of `python_version` and `python_executable` names the Python, and `wsgi_module` and `settings_module` are required; for Node.js, `node_version` and one of `start_script` / `start_file`; for a static site, `output_dir` (see above). |
+| `windows` / `linux` / `linux_systemd` | Adapter-specific fields — exactly one is present, matching `adapter`. In `windows` and `linux_systemd`, `runtime` is `python` (default), `node`, `static` or `dotnet`. For Python, exactly one of `python_version` and `python_executable` names the Python, and `wsgi_module` and `settings_module` are required; for Node.js, `node_version` and one of `start_script` / `start_file`; for a static site, `output_dir`; for .NET, everything is optional (`dotnet_version`, `project_file` or `entry_assembly`, `build_configuration`, and on Windows `hosting` and `site_dir`) (see above). |
 | `health` | HTTP health check path + timing thresholds. |
 | `ports` | The port range Uptend may allocate instances into on `server_id` (allocation itself is Phase 9). |
 | `domain` | The public hostname, and optionally existing CRT/KEY file paths (validated through the Gateway Manager — never generated or uploaded). |

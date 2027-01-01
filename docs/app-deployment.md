@@ -93,6 +93,20 @@ shell), or the Agent's own `static-serve` mode for a static site, on the
 instance's port. Stopping the instance stops every process it started
 (a Windows job object; a process group, inside the systemd unit, on Linux).
 
+### .NET applications
+
+For `runtime: dotnet`, `deploy_release` runs `snapshot`, `dotnet` (installs
+the Uptend-managed .NET SDK on first use), `restore`, `publish`
+(`dotnet publish` into the release's `.publish` folder), `shared_dirs` and
+`verify`; published output skips `restore` and `publish`. `start_instance`
+runs `dotnet <App>.dll` as the instance's service with `ASPNETCORE_URLS`
+set to its port. With `hosting: iis` on Windows, a `web_config` step points
+web.config at the managed .NET, and each instance is an IIS site and
+application pool (`permissions`, `iis_site`, `iis_start`); a .NET Framework
+site is deployed from its published folder with nothing built. Stopping an
+instance removes its service and, on a server with IIS, its site and pool.
+See [`docs/dotnet-applications.md`](dotnet-applications.md).
+
 Neither command ever carries a shell command string — every field is
 structured (paths, a version string, a wsgi module name); the Agent builds
 its own `exec.Command` argument arrays locally. See
