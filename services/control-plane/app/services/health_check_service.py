@@ -16,6 +16,7 @@ makes the request itself (`check_instance_once`), as it always did.
 """
 
 import asyncio
+import logging
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -30,6 +31,8 @@ from app.db.models.health import HealthCheck, HealthCheckResult
 from app.db.models.server import Server
 from app.services import command_service
 from app.ws.connection_manager import connection_manager
+
+logger = logging.getLogger(__name__)
 
 CHECK_HEALTH_FEATURE = "check_health"
 
@@ -108,9 +111,10 @@ async def check_instance(
     instance_id: uuid.UUID | None = None,
 ) -> HealthOutcome | None:
     """One health check, run wherever it should run (see the module
-    docstring). Returns None when no answer is possible: the server's Agent
-    runs checks itself but isn't connected, so the instance can be called
-    neither healthy nor unhealthy.
+    docstring). Returns None when there is no answer: the server's Agent runs
+    checks itself but isn't connected, or didn't reply in time. That says
+    something about the Agent, not the application, so the instance can be
+    called neither healthy nor unhealthy.
     """
     agent = session.scalars(select(Agent).where(Agent.server_id == server.id)).first()
     if not agent_runs_health_checks(agent):
@@ -143,10 +147,11 @@ async def check_instance(
             str(result.get("detail") or ""),
             _int_or_none(result.get("response_time_ms")),
         )
-    if command.status in (AgentCommandStatus.FAILED, AgentCommandStatus.TIMED_OUT):
+    if command.status == AgentCommandStatus.FAILED:
         reason = command.error or command.status.value
         return False, f"the agent could not run the health check: {reason}", None
-    return False, "the agent did not answer the health check in time", None
+    logger.warning("agent %s did not answer a health check for port %d in time", agent.id, port)
+    return None
 
 
 async def wait_until_healthy(
@@ -162,8 +167,9 @@ async def wait_until_healthy(
     (returns False) — the same thresholds a continuous poller would use,
     just run once. Every attempt is recorded as a HealthCheckResult so the
     instance table's "health"/"response time" columns have real data from
-    the moment an instance starts. An Agent that isn't connected counts as a
-    failed attempt here: the instance can't be shown to be healthy.
+    the moment an instance starts. An Agent that isn't connected or doesn't
+    answer counts as a failed attempt here: the instance can't be shown to be
+    healthy.
     """
     consecutive_successes = 0
     consecutive_failures = 0
@@ -179,7 +185,7 @@ async def wait_until_healthy(
             instance_id=instance_id,
         )
         if outcome is None:
-            outcome = (False, "the server's agent is not connected", None)
+            outcome = (False, "the server's agent is not connected or did not answer", None)
         healthy, detail, response_time_ms = outcome
         if healthy:
             consecutive_successes += 1

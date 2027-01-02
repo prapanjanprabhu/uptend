@@ -53,6 +53,9 @@ or any other expected-high-stakes, expected-high-traffic event.
    attempted recovery automatically for anything that reached
    `unhealthy` — a notification means it gave up; use Restart, or Stop
    and let the next scale-up create a fresh replacement.
+   A "self healing on hold" notification means most instances are failing
+   together: check what they share (usually the database) first. Restarting
+   them only helps if the application itself is hanging.
 2. **A release is bad**: roll back through the dashboard (see above).
    The previous release was never removed from traffic during a failed
    switch (`docs/blue-green-deployment.md`'s core guarantee) — you are

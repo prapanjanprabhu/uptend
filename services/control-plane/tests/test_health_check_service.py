@@ -266,14 +266,15 @@ def test_an_agent_that_cannot_run_the_check_counts_as_unhealthy(db_session, agen
     assert healthy is False
     assert "port 0 is out of range" in detail
 
-    agent_answers.answer["command"] = SimpleNamespace(
-        status=AgentCommandStatus.SENT, result=None, error=None
-    )
-    healthy, detail, _ = asyncio.run(
-        health_check_service.check_instance(db_session, server, 9034, "/", 5)
-    )
-    assert healthy is False
-    assert "did not answer" in detail
+
+@pytest.mark.parametrize("status", [AgentCommandStatus.SENT, AgentCommandStatus.TIMED_OUT])
+def test_an_agent_that_does_not_answer_in_time_gives_no_answer(db_session, agent_answers, status):
+    server = _server_with_agent(db_session, features=["check_health"])
+    agent_answers.answer["command"] = SimpleNamespace(status=status, result=None, error=None)
+
+    outcome = asyncio.run(health_check_service.check_instance(db_session, server, 9034, "/", 5))
+
+    assert outcome is None
 
 
 def test_an_offline_agent_gives_no_answer_instead_of_unhealthy(
@@ -331,7 +332,7 @@ def test_wait_until_healthy_counts_an_offline_agent_as_a_failed_attempt(
             HealthCheckResult.instance_id == instance.id
         )
     ]
-    assert details == ["the server's agent is not connected"] * 2
+    assert details == ["the server's agent is not connected or did not answer"] * 2
 
 
 @pytest.mark.parametrize(

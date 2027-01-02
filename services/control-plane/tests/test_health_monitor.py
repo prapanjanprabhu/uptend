@@ -16,12 +16,14 @@ import asyncio
 import threading
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from types import SimpleNamespace
 
 import pytest
 
 from app.db.models.application import Instance
 from app.db.models.enums import AgentStatus, InstanceStatus
 from app.db.models.health import HealthCheck, HealthCheckResult
+from app.db.models.notification import Notification
 from app.db.session import SessionLocal
 from app.services import health_monitor
 from tests.factories import make_agent, make_application, make_server
@@ -204,3 +206,185 @@ def test_tick_retries_an_already_unhealthy_instance_every_tick(real_session, mon
 
     asyncio.run(health_monitor.tick())
     assert calls == [instance.id]
+
+
+# --- Shared failures: most instances failing together ---------------------
+
+TIMEOUT = (False, "timed out", None)
+REFUSED = (False, "dial tcp 127.0.0.1:9001: connect: connection refused", None)
+OK = (True, "HTTP 200", 5)
+
+
+@pytest.fixture()
+def replicas(real_session, monkeypatch):
+    """`start(n)` sets up an application with n RUNNING instances on ports
+    9001, 9002, ...; `outcomes[port]` is what the next check of each returns
+    and `healed` collects the ports handed to self-healing."""
+    session, created = real_session
+    outcomes = {}
+    healed = []
+
+    async def fake_check(session, server, port, *args, **kwargs):
+        return outcomes[port]
+
+    async def fake_heal(session, application, instance, health_check):
+        healed.append(instance.port)
+
+    monkeypatch.setattr(health_monitor.health_check_service, "check_instance", fake_check)
+    monkeypatch.setattr(health_monitor.self_healing_service, "handle_unhealthy_instance", fake_heal)
+    monkeypatch.setattr(health_monitor, "_held_applications", set())
+
+    def start(count):
+        application, first, _ = _setup(session, created, port=9001, interval_seconds=0)
+        for port in range(9002, 9001 + count):
+            session.add(
+                Instance(
+                    application_id=application.id,
+                    server_id=first.server_id,
+                    port=port,
+                    status=InstanceStatus.RUNNING,
+                    service_name=f"Uptend-{application.slug}-{port}",
+                )
+            )
+        session.commit()
+        return application
+
+    def set_status(application, port, status):
+        session.query(Instance).filter(
+            Instance.application_id == application.id, Instance.port == port
+        ).update({"status": status})
+        session.commit()
+
+    def notifications(application):
+        session.expire_all()
+        found = (
+            session.query(Notification)
+            .filter(
+                Notification.notification_type == "self_healing_on_hold",
+                Notification.message.startswith(f"{application.name}:"),
+            )
+            .all()
+        )
+        created.extend(n for n in found if n not in created)
+        return found
+
+    return SimpleNamespace(
+        start=start,
+        set_status=set_status,
+        notifications=notifications,
+        outcomes=outcomes,
+        healed=healed,
+    )
+
+
+def _tick(times=1):
+    for _ in range(times):
+        asyncio.run(health_monitor.tick())
+
+
+def test_healing_is_held_when_every_instance_times_out(replicas):
+    application = replicas.start(3)
+    replicas.outcomes.update({9001: TIMEOUT, 9002: TIMEOUT, 9003: TIMEOUT})
+
+    _tick(5)
+
+    assert replicas.healed == []
+    [notification] = replicas.notifications(application)  # once, not every tick
+    assert "3 of 3" in notification.message
+
+
+def test_healing_is_held_when_instances_reach_the_threshold_at_different_times(replicas):
+    application = replicas.start(2)
+    replicas.outcomes.update({9001: TIMEOUT, 9002: OK})
+    _tick()
+    replicas.outcomes[9002] = TIMEOUT
+    _tick()  # 9001 is at the threshold of 2, 9002 has only failed once
+
+    assert replicas.healed == []
+    assert len(replicas.notifications(application)) == 1
+
+
+def test_a_minority_of_failing_instances_is_still_healed(replicas):
+    application = replicas.start(3)
+    replicas.outcomes.update({9001: TIMEOUT, 9002: OK, 9003: OK})
+
+    _tick(2)
+
+    assert replicas.healed == [9001]
+    assert replicas.notifications(application) == []
+
+
+def test_exactly_half_failing_is_still_healed(replicas):
+    replicas.start(2)
+    replicas.outcomes.update({9001: TIMEOUT, 9002: OK})
+
+    _tick(2)
+
+    assert replicas.healed == [9001]
+
+
+def test_a_single_instance_application_is_still_healed(replicas):
+    replicas.start(1)
+    replicas.outcomes[9001] = TIMEOUT
+
+    _tick(2)
+
+    assert replicas.healed == [9001]
+
+
+def test_crashed_instances_are_healed_even_when_all_are_down(replicas):
+    application = replicas.start(2)
+    replicas.outcomes.update({9001: REFUSED, 9002: REFUSED})
+
+    _tick(2)
+
+    assert sorted(replicas.healed) == [9001, 9002]
+    assert replicas.notifications(application) == []
+
+
+def test_healing_resumes_and_a_new_incident_notifies_again(replicas):
+    application = replicas.start(2)
+    replicas.outcomes.update({9001: TIMEOUT, 9002: TIMEOUT})
+    _tick(2)
+    replicas.outcomes.update({9001: OK, 9002: OK})
+    _tick()
+    assert replicas.healed == []
+
+    replicas.outcomes[9001] = TIMEOUT
+    _tick(2)
+    assert replicas.healed == [9001]
+
+    replicas.outcomes[9002] = TIMEOUT
+    _tick(2)
+    assert len(replicas.notifications(application)) == 2
+
+
+def test_an_instance_that_gave_no_answer_is_not_counted(replicas):
+    replicas.start(3)
+    replicas.outcomes.update({9001: TIMEOUT, 9002: None, 9003: OK})
+
+    _tick(2)
+
+    assert replicas.healed == [9001]
+
+
+def test_unhealthy_instances_wait_while_the_rest_are_failing_too(replicas):
+    application = replicas.start(2)
+    replicas.set_status(application, 9001, InstanceStatus.UNHEALTHY)
+    replicas.outcomes[9002] = TIMEOUT
+    _tick(3)
+    assert replicas.healed == []
+
+    replicas.outcomes[9002] = OK
+    _tick()
+    assert replicas.healed == [9001]
+
+
+def test_unhealthy_instances_are_not_held_with_nothing_running(replicas):
+    application = replicas.start(2)
+    replicas.set_status(application, 9001, InstanceStatus.UNHEALTHY)
+    replicas.set_status(application, 9002, InstanceStatus.UNHEALTHY)
+
+    _tick()
+
+    assert sorted(replicas.healed) == [9001, 9002]

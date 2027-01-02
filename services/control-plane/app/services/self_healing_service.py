@@ -84,6 +84,34 @@ def _notify_administrators(
     session.commit()
 
 
+def record_healing_held(
+    session: Session, application: Application, failing: int, total: int
+) -> None:
+    """Called by health_monitor once per incident, when it holds healing back
+    because most of an application's instances are failing together."""
+    session.add(
+        Notification(
+            organisation_id=application.organisation_id,
+            user_id=None,
+            notification_type="self_healing_on_hold",
+            message=(
+                f"{application.name}: {failing} of {total} instances are failing their health "
+                "check together, which points to something they share, such as the database. "
+                "Automatic restarts are on hold until fewer are failing"
+            ),
+        )
+    )
+    audit_service.record(
+        session,
+        actor_id=None,
+        action="application.healing_held",
+        target_type="application",
+        target_id=str(application.id),
+        detail={"failing": failing, "total": total},
+    )
+    session.commit()
+
+
 def _give_up(
     session: Session,
     application: Application,

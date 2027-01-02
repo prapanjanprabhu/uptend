@@ -64,16 +64,50 @@ Every tick (`health_monitor.POLL_INTERVAL_SECONDS`, 5s):
   feature: the Control Plane makes the same GET to
   `http://<server hostname>:<port><path>` itself, as it always did.
 
-If the Agent runs checks itself but is **not connected**, the monitor
-records nothing for that tick and doesn't heal: there is no answer either
+If the Agent runs checks itself but is **not connected**, or doesn't answer
+in time, the monitor records nothing for that tick and doesn't heal: there is no answer either
 way, and a restart couldn't reach the server anyway. During a deploy,
-scale-up or healing restart (`wait_until_healthy`), an unconnected Agent
+scale-up or healing restart (`wait_until_healthy`), an unconnected or silent Agent
 counts as a failed attempt, since the new instance can't be shown healthy.
 
 `check_health` commands are only the transport for a result that is stored
 as a `HealthCheckResult`, so the hourly cleanup
 (`metrics_retention.cleanup_once`) deletes them after an hour; the Agent
 doesn't write them to its command journal at all.
+
+## When most instances fail together
+
+If more than half of an application's instances (and at least two) are
+failing at once, the cause is probably something they share, such as a slow
+database. Restarting can't fix that, and would use up every instance's
+attempts and leave them all FAILED after the database is back. So healing is
+**held**:
+
+- The instances are not restarted and **stay in Nginx**. They keep being
+  checked, and healing resumes once half or fewer are failing.
+- Administrators get one `self_healing_on_hold` notification per incident and
+  an `application.healing_held` audit record is written. The incident ends
+  when every instance is healthy again.
+- An instance that **refuses connections** is still healed: its process is
+  down, so a restart can help, for example after a server reboot.
+- An instance counts as failing from its first failed check, since instances
+  reach `unhealthy_threshold` at slightly different moments.
+
+Two limits to know about:
+
+- An application with a **single instance** is never held, because one failure
+  can't be told apart from a shared one.
+- If every instance **hangs** because of a bug in the application itself, it
+  looks the same as a slow database: healing is held, and an administrator has
+  to restart the instances.
+
+## Choosing a health path
+
+Point `health.path` at something that only shows **this instance** can answer
+requests. It should not query the database, a cache or another service:
+restarting the instance can't repair those, and a slow one would fail every
+instance at once. Keep dependency checks on a separate path for your own
+monitoring.
 
 ## Remediation (`self_healing_service.handle_unhealthy_instance`)
 
@@ -139,8 +173,11 @@ broadcast one.
   up on it immediately rather than trying a second replacement in the same
   event (the overall `max_restart_attempts` bound still applies across
   ticks if it later fails again).
-- No cross-instance correlation ("3 instances failed within a minute, this
-  might be a bad release") — each instance heals independently.
+- Cross-instance correlation is limited to holding healing while most
+  instances fail together (above). It doesn't work out the cause, such as a
+  bad release.
+- One health path serves for both liveness (restart it) and readiness (take it
+  out of traffic); the two can't be configured separately.
 
 ## Recovery playbook
 
